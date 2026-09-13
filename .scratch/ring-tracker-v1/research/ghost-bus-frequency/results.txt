@@ -1,0 +1,255 @@
+# Ghost-bus frequency  (2025-09-26 .. 2026-09-12, service days 06:00-06:00 local)
+trips loaded 9206; temp-weekend SK/MOR-colored trips relabelled as gray: 138
+scheduled departures 11551; on holidays (excluded) 699; non-holiday 10852
+
+## 1. Untracked share
+  A. all non-holiday departures: scheduled 10852, untracked 4427 (40.8%)
+     Mor 00:30 only (default schedule): scheduled 193, untracked 192 (99.5%)
+  B. A without Mor 00:30: scheduled 10659, untracked 4235 (39.7%)
+  C. B without logger-down days/outages (weekend zero-row days counted as ghost): scheduled 9569, untracked 3160 (33.0%)
+  D. C without weekend zero-row days  <- used for breakdowns: scheduled 9261, untracked 2852 (30.8%)
+  E. D without the 2026-02-08..15 logger restart week: scheduled 9084, untracked 2684 (29.5%)
+
+untracked departures in B (4235) by kind:
+  a. logger-down day (multi-line zero-row run) or global outage: 1075 (25.4%)
+  b. weekend zero-row day (gray only scheduled; ambiguous): 308 (7.3%)
+  c. line absent all day, other lines logged: 1049 (24.8%)
+  d. line logged that day, this departure missing: 1803 (42.6%)
+  (untracked with a D-8 fragment but no trip, i.e. tracker alive 8 min before: 58)
+
+zero-row non-holiday service-day runs:
+  2025-11-23 Sun .. 2025-11-23 Sun: 1 days, 0 weekdays -> weekend only: gray vehicle only, ambiguous
+  2025-12-21 Sun .. 2025-12-21 Sun: 1 days, 0 weekdays -> weekend only: gray vehicle only, ambiguous
+  2025-12-28 Sun .. 2025-12-28 Sun: 1 days, 0 weekdays -> weekend only: gray vehicle only, ambiguous
+  2026-01-18 Sun .. 2026-02-07 Sat: 21 days, 15 weekdays -> multi-line run (weekdays included): downtime or no service
+  2026-02-09 Mon .. 2026-02-10 Tue: 2 days, 2 weekdays -> multi-line run (weekdays included): downtime or no service
+  2026-02-28 Sat .. 2026-03-01 Sun: 2 days, 0 weekdays -> weekend only: gray vehicle only, ambiguous
+  2026-03-14 Sat .. 2026-03-15 Sun: 2 days, 0 weekdays -> weekend only: gray vehicle only, ambiguous
+  2026-03-28 Sat .. 2026-03-29 Sun: 2 days, 0 weekdays -> weekend only: gray vehicle only, ambiguous
+  2026-04-12 Sun .. 2026-04-12 Sun: 1 days, 0 weekdays -> weekend only: gray vehicle only, ambiguous
+  2026-05-02 Sat .. 2026-05-03 Sun: 2 days, 0 weekdays -> weekend only: gray vehicle only, ambiguous
+  2026-05-09 Sat .. 2026-05-09 Sat: 1 days, 0 weekdays -> weekend only: gray vehicle only, ambiguous
+  2026-06-07 Sun .. 2026-06-07 Sun: 1 days, 0 weekdays -> weekend only: gray vehicle only, ambiguous
+  2026-06-14 Sun .. 2026-06-14 Sun: 1 days, 0 weekdays -> weekend only: gray vehicle only, ambiguous
+  2026-06-20 Sat .. 2026-06-21 Sun: 2 days, 0 weekdays -> weekend only: gray vehicle only, ambiguous
+  2026-07-06 Mon .. 2026-07-12 Sun: 7 days, 5 weekdays -> multi-line run (weekdays included): downtime or no service
+  2026-07-18 Sat .. 2026-07-18 Sat: 1 days, 0 weekdays -> weekend only: gray vehicle only, ambiguous
+  2026-08-09 Sun .. 2026-08-09 Sun: 1 days, 0 weekdays -> weekend only: gray vehicle only, ambiguous
+  2026-08-16 Sun .. 2026-08-16 Sun: 1 days, 0 weekdays -> weekend only: gray vehicle only, ambiguous
+  2026-09-06 Sun .. 2026-09-06 Sun: 1 days, 0 weekdays -> weekend only: gray vehicle only, ambiguous
+
+heuristic check: trips >=10 min on non-holiday days not assigned to any departure: 92 (of 6628)
+  orphans by (line, offset to nearest departure): [(('GS', '>=7'), 2), (('KAH', '<-9'), 6), (('KAH', '>=7'), 1), (('LAC', '<-9'), 3), (('LAC', '>=7'), 8), (('MOR', '>=7'), 5), (('SK', '<-9'), 4), (('SK', '>=7'), 63)]
+
+## 1b. Breakdowns (set D)
+
+### by line
+| line | scheduled | untracked | share | on line-absent days | on partial days |
+|---|---|---|---|---|---|
+| SK | 5192 | 1302 | 25.1% | 52 | 1250 |
+| KAH | 1019 | 393 | 38.6% | 348 | 45 |
+| LAC | 848 | 299 | 35.3% | 235 | 64 |
+| MOR | 1246 | 471 | 37.8% | 320 | 151 |
+| GS | 655 | 265 | 40.5% | 22 | 243 |
+| GA | 301 | 122 | 40.5% | 72 | 50 |
+
+### by line, set C (weekend zero-row days counted)
+| line, set C (weekend zero-row days counted) | scheduled | untracked | share | on line-absent days | on partial days |
+|---|---|---|---|---|---|
+| SK | 5192 | 1302 | 25.1% | 52 | 1250 |
+| KAH | 1019 | 393 | 38.6% | 348 | 45 |
+| LAC | 848 | 299 | 35.3% | 235 | 64 |
+| MOR | 1246 | 471 | 37.8% | 320 | 151 |
+| GS | 866 | 476 | 55.0% | 233 | 243 |
+| GA | 398 | 219 | 55.0% | 169 | 50 |
+
+### by schedule and line
+| schedule and line | scheduled | untracked | share | on line-absent days | on partial days |
+|---|---|---|---|---|---|
+| default GA | 265 | 106 | 40.0% | 60 | 46 |
+| default GS | 583 | 242 | 41.5% | 22 | 220 |
+| default KAH | 1019 | 393 | 38.6% | 348 | 45 |
+| default LAC | 848 | 299 | 35.3% | 235 | 64 |
+| default MOR | 1026 | 406 | 39.6% | 270 | 136 |
+| default SK | 4444 | 1109 | 25.0% | 52 | 1057 |
+| temporary GA | 36 | 16 | 44.4% | 12 | 4 |
+| temporary GS | 72 | 23 | 31.9% | 0 | 23 |
+| temporary MOR | 220 | 65 | 29.5% | 50 | 15 |
+| temporary SK | 748 | 193 | 25.8% | 0 | 193 |
+
+### by period
+| period | scheduled | untracked | share | on line-absent days | on partial days |
+|---|---|---|---|---|---|
+| 0 before Fall 2025 | 75 | 41 | 54.7% | 6 | 35 |
+| 1 2025-2026 Fall | 3745 | 1221 | 32.6% | 453 | 768 |
+| 2 semester break | 177 | 168 | 94.9% | 85 | 83 |
+| 3 2025-2026 Spring | 3694 | 909 | 24.6% | 330 | 579 |
+| 4 summer before temporary schedule | 494 | 216 | 43.7% | 113 | 103 |
+| 5 temporary schedule | 1076 | 297 | 27.6% | 62 | 235 |
+
+### by departure hour
+| departure hour | scheduled | untracked | share | on line-absent days | on partial days |
+|---|---|---|---|---|---|
+| 08 | 65 | 30 | 46.2% | 2 | 28 |
+| 09 | 654 | 154 | 23.5% | 8 | 146 |
+| 10 | 666 | 166 | 24.9% | 8 | 158 |
+| 11 | 654 | 200 | 30.6% | 8 | 192 |
+| 12 | 666 | 166 | 24.9% | 8 | 158 |
+| 13 | 654 | 147 | 22.5% | 8 | 139 |
+| 14 | 666 | 148 | 22.2% | 8 | 140 |
+| 15 | 654 | 191 | 29.2% | 8 | 183 |
+| 16 | 665 | 181 | 27.2% | 8 | 173 |
+| 17 | 482 | 169 | 35.1% | 16 | 153 |
+| 18 | 793 | 286 | 36.1% | 222 | 64 |
+| 19 | 902 | 328 | 36.4% | 280 | 48 |
+| 20 | 614 | 250 | 40.7% | 176 | 74 |
+| 21 | 395 | 156 | 39.5% | 102 | 54 |
+| 22 | 280 | 106 | 37.9% | 71 | 35 |
+| 23 | 451 | 174 | 38.6% | 116 | 58 |
+
+### by weekday
+| weekday | scheduled | untracked | share | on line-absent days | on partial days |
+|---|---|---|---|---|---|
+| 0 Mon | 1699 | 463 | 27.3% | 182 | 281 |
+| 1 Tue | 1609 | 443 | 27.5% | 163 | 280 |
+| 2 Wed | 1681 | 511 | 30.4% | 190 | 321 |
+| 3 Thu | 1617 | 507 | 31.4% | 191 | 316 |
+| 4 Fri | 1699 | 541 | 31.8% | 229 | 312 |
+| 5 Sat | 536 | 229 | 42.7% | 73 | 156 |
+| 6 Sun | 420 | 158 | 37.6% | 21 | 137 |
+
+### by month
+| month | scheduled | untracked | share | on line-absent days | on partial days |
+|---|---|---|---|---|---|
+| 2025-09 | 161 | 85 | 52.8% | 23 | 62 |
+| 2025-10 | 1017 | 244 | 24.0% | 106 | 138 |
+| 2025-11 | 1004 | 317 | 31.6% | 131 | 186 |
+| 2025-12 | 1085 | 342 | 31.5% | 119 | 223 |
+| 2026-01 | 553 | 274 | 49.5% | 80 | 194 |
+| 2026-02 | 639 | 254 | 39.7% | 119 | 135 |
+| 2026-03 | 892 | 281 | 31.5% | 114 | 167 |
+| 2026-04 | 1015 | 233 | 23.0% | 72 | 161 |
+| 2026-05 | 650 | 171 | 26.3% | 65 | 106 |
+| 2026-06 | 1008 | 234 | 23.2% | 107 | 127 |
+| 2026-07 | 496 | 213 | 42.9% | 69 | 144 |
+| 2026-08 | 525 | 132 | 25.1% | 31 | 101 |
+| 2026-09 | 216 | 72 | 33.3% | 13 | 59 |
+
+### untracked share per default-schedule departure time (set D)
+SK 09:00 20.5%; SK 09:20 24.6%; SK 09:40 22.2%; SK 10:00 21.1%; SK 10:20 29.2%; SK 10:40 19.3%; SK 11:00 33.9%; SK 11:20 20.5%; SK 11:40 27.5%; SK 12:00 18.1%; SK 12:20 32.7%; SK 12:40 22.2%; SK 13:00 17.5%; SK 13:20 19.9%; SK 13:40 26.3%; SK 14:00 18.7%; SK 14:20 21.1%; SK 14:40 21.6%; SK 15:00 25.7%; SK 15:20 22.2%; SK 15:40 33.3%; SK 16:00 20.5%; SK 16:20 35.7%; SK 16:40 25.3%; SK 17:05 31.2%; SK 17:35 38.0%; KAH 18:20 39.2%; KAH 18:40 38.0%; KAH 19:00 37.1%; KAH 19:20 36.8%; KAH 19:40 38.5%; KAH 20:00 41.9%; LAC 18:00 34.5%; LAC 18:30 33.3%; LAC 19:00 33.5%; LAC 19:30 34.9%; LAC 20:00 40.1%; MOR 20:30 45.0%; MOR 21:10 39.8%; MOR 21:50 39.2%; MOR 22:30 39.2%; MOR 23:10 36.8%; MOR 23:50 37.4%; GS 08:30 50.9%; GS 09:30 47.2%; GS 10:30 34.0%; GS 11:30 35.8%; GS 12:30 34.0%; GS 13:30 39.6%; GS 14:30 45.3%; GS 15:30 45.3%; GS 16:30 43.4%; GS 17:30 41.5%; GS 18:30 39.6%; GA 19:30 39.6%; GA 20:30 34.0%; GA 21:30 39.6%; GA 22:30 35.8%; GA 23:30 50.9%
+
+## 2. Clustering (set D)
+line-days by share of that day's departures tracked:
+  SK: line-days 215: 0% (line absent) 2, <50% 25, 50-<80% 79, 80-<100% 85, 100% 24
+  KAH: line-days 171: 0% (line absent) 59, <50% 4, 50-<80% 6, 80-<100% 6, 100% 96
+  LAC: line-days 171: 0% (line absent) 50, <50% 7, 50-<80% 5, 80-<100% 15, 100% 94
+  MOR: line-days 215: 0% (line absent) 58, <50% 11, 50-<80% 24, 80-<100% 23, 100% 99
+  GS: line-days 65: 0% (line absent) 5, <50% 22, 50-<80% 5, 80-<100% 22, 100% 11
+  GA: line-days 65: 0% (line absent) 18, <50% 6, 50-<80% 8, 80-<100% 7, 100% 26
+untracked departures on line-absent days: 1049 of 2852 (36.8%)
+
+SK days with some but not all departures tracked: P(untracked at i+j | untracked at i); plate shared by tracked i and i+j
+  j=1: P(untracked) 31.5% (n=994); same plate 0.9% (n=2518)
+  j=2: P(untracked) 55.8% (n=942); same plate 47.8% (n=2654)
+  j=3: P(untracked) 35.2% (n=901); same plate 2.2% (n=2353)
+
+MOR days with some but not all departures tracked: P(untracked at i+j | untracked at i); plate shared by tracked i and i+j
+  j=1: P(untracked) 64.7% (n=102); same plate 96.1% (n=490)
+  j=2: P(untracked) 44.8% (n=87); same plate 92.3% (n=375)
+  j=3: P(untracked) 25.0% (n=68); same plate 87.7% (n=268)
+
+GS days with some but not all departures tracked: P(untracked at i+j | untracked at i); plate shared by tracked i and i+j
+  j=1: P(untracked) 71.3% (n=171); same plate 94.4% (n=266)
+  j=2: P(untracked) 66.9% (n=154); same plate 91.5% (n=236)
+  j=3: P(untracked) 59.6% (n=136); same plate 87.8% (n=197)
+  (SK unconditional untracked share, default schedule: 25.0%)
+default-schedule SK days by number of untracked departures (of 26): [(0, 19), (1, 15), (2, 19), (3, 9), (4, 17), (5, 9), (6, 10), (7, 14), (8, 10), (9, 9), (10, 7), (11, 2), (12, 4), (13, 7), (14, 3), (15, 3), (16, 3), (17, 1), (18, 3), (19, 1), (21, 2), (22, 1), (25, 1), (26, 2)]
+  median: 5
+
+runs of consecutive scheduled days (set D) with the line entirely absent: {run length: count}
+  SK: absent line-days 2 of 215; runs {1: 2}
+  KAH: absent line-days 58 of 171; runs {1: 21, 2: 10, 3: 3, 4: 2}
+  LAC: absent line-days 47 of 171; runs {1: 22, 2: 4, 3: 4, 5: 1}
+  MOR: absent line-days 55 of 215; runs {1: 18, 2: 13, 3: 2, 5: 1}
+  GS: absent line-days 2 of 65; runs {1: 2}
+  GA: absent line-days 16 of 65; runs {1: 10, 2: 3}
+
+## 3. Logger downtime
+global outages (all vehicles vanish in the same minute, >=2 reappear together, >=3 min): 6
+  2025-10-10 Fri 19:54 -> 19:58 (4 min)
+  2025-10-13 Mon 19:58 -> 20:00 (2 min)
+  2025-10-14 Tue 18:56 -> 19:00 (4 min)
+  2025-10-14 Tue 19:53 -> 19:57 (4 min)
+  2025-10-21 Tue 19:55 -> 19:59 (4 min)
+  2026-06-15 Mon 17:14 -> 17:27 (13 min)
+longest stretch with zero rows from any line between 09:00 and 18:15 on default-schedule weekdays in set D:
+   {'>=180': 7, '10-<30': 51, '30-<60': 39, '60-<180': 24, '<10': 50}  days with >=60 min: [('2025-09-26', 401), ('2025-10-01', 78), ('2025-10-06', 69), ('2025-10-07', 76), ('2025-10-30', 76), ('2025-10-31', 151), ('2025-11-05', 94), ('2025-11-20', 63), ('2025-11-21', 180), ('2025-11-27', 61), ('2025-12-09', 122), ('2025-12-15', 83), ('2025-12-16', 82), ('2025-12-17', 83), ('2025-12-19', 61), ('2025-12-25', 61), ('2026-01-05', 69), ('2026-01-07', 221), ('2026-01-08', 87), ('2026-01-09', 269), ('2026-01-12', 95), ('2026-01-13', 174), ('2026-02-11', 555), ('2026-02-13', 555), ('2026-03-18', 64), ('2026-03-25', 79), ('2026-03-30', 60), ('2026-04-17', 62), ('2026-05-04', 79), ('2026-06-08', 166), ('2026-07-01', 182)]
+median seconds between rows within a trip, per ISO week (logger configuration fingerprint):
+  2025-W39 22.3; 2025-W40 20.3; 2025-W41 20.5; 2025-W42 20.7; 2025-W43 20.6; 2025-W44 20.1; 2025-W45 8.9; 2025-W46 8.8; 2025-W47 8.7; 2025-W48 8.8; 2025-W49 8.9; 2025-W50 8.8; 2025-W51 8.8; 2025-W52 8.9; 2026-W01 8.7; 2026-W02 8.9; 2026-W03 8.7; 2026-W06 13.0; 2026-W07 26.4; 2026-W08 19.6; 2026-W09 19.0; 2026-W10 19.3; 2026-W11 19.2; 2026-W12 19.8; 2026-W13 19.0; 2026-W14 19.5; 2026-W15 19.5; 2026-W16 19.7; 2026-W17 19.5; 2026-W18 18.9; 2026-W19 19.2; 2026-W20 19.2; 2026-W21 19.3; 2026-W22 21.0; 2026-W23 18.8; 2026-W24 19.3; 2026-W25 18.8; 2026-W26 19.8; 2026-W27 19.8; 2026-W29 18.6; 2026-W30 17.2; 2026-W31 17.4; 2026-W32 16.9; 2026-W33 16.5; 2026-W34 18.0; 2026-W35 18.3; 2026-W36 17.3; 2026-W37 18.1
+untracked departures (set D) with zero rows from ANY line in [D-8, D+duration]: 1316 of 2852; by line [('GA', 115), ('GS', 251), ('KAH', 167), ('LAC', 126), ('MOR', 425), ('SK', 232)]
+
+## 4. Losing tracking mid-trip (tracked departures in set D)
+tracked departures 6409. coverage = (last row of that vehicle's trip fragments - D) / scheduled duration
+  5%,10%,..,95% quantiles: 0.71 0.76 0.80 0.83 0.85 0.87 0.90 0.93 0.95 0.99 1.02 1.03 1.04 1.08 1.20 1.24 1.36 1.43 1.50
+  logging stops before 60% of scheduled duration: 160 (2.5%); by line [('GA', 22), ('GS', 18), ('KAH', 1), ('LAC', 2), ('MOR', 11), ('SK', 106)] vs tracked [('GA', 179), ('GS', 390), ('KAH', 626), ('LAC', 549), ('MOR', 775), ('SK', 3890)]
+  last stop reported by those: [('ODTU A1 Kapisi', 30), ('Jeoloji Muh.', 28), ('ODTU A2 Kapisi', 15), ('Insaat Muh.', 12), ('Makina Muh.', 11), ('Gida Muh.', 9)]
+  of which the same plate is logged again later that service day: 67
+polling holes >3 min inside those departures' trips, by (position, moved?): [(('between trip ids', '-'), 59), (('end', 'moved'), 4), (('end', 'stationary'), 285), (('mid', 'moved'), 27), (('mid', 'stationary'), 327), (('start', 'stationary'), 2)]
+tracked departures with a mid-trip hole where the vehicle moved (or a >3 min gap between its trip ids): 83 (1.3%)
+UNION (stops before 60% or moving mid-trip hole): 242 (3.8%); by line SK 4.5%, KAH 0.3%, LAC 2.0%, MOR 1.5%, GS 5.1%, GA 12.8%
+short (<60%) trips by (line, schedule, last stop): [(('SK', 'default', 'Jeoloji Muh.'), 23), (('GA', 'temp', 'ODTU A1 Kapisi'), 20), (('SK', 'default', 'ODTU A2 Kapisi'), 12), (('SK', 'default', 'Insaat Muh.'), 11), (('SK', 'default', 'Makina Muh.'), 9), (('GS', 'temp', 'ODTU A1 Kapisi'), 7), (('SK', 'default', 'Gida Muh.'), 6), (('SK', 'default', 'Isa Demiray'), 6), (('SK', 'default', 'Mimarlik'), 5), (('SK', 'default', 'Havacilik'), 5), (('SK', 'temp', 'Jeoloji Muh.'), 5), (('SK', 'default', 'YDYO'), 4)]
+
+## 5. Vehicle signal (default-schedule weekdays in set D)
+plates logged that weekday -> (weekdays, mean untracked departures of 43): {1: (2, 43), 2: (5, 23.8), 3: (18, 23.2), 4: (50, 13.6), 5: (63, 10.9), 6: (24, 5.5), 7: (8, 10), 8: (1, 12)}
+  weekdays with 0 untracked: 13; a regular plate (logged on >=50% of weekdays within +-14 d) absent all day: 8 (61.5%)
+  weekdays with 1-3 untracked: 21; a regular plate (logged on >=50% of weekdays within +-14 d) absent all day: 10 (47.6%)
+  weekdays with >=4 untracked: 137; a regular plate (logged on >=50% of weekdays within +-14 d) absent all day: 111 (81.0%)
+
+line absent all day (KAH/LAC/MOR/SK, default weekdays): what was its usual vehicle doing?
+  same plate as previous tracked day: [(('KAH', False), 82), (('KAH', True), 29), (('LAC', False), 82), (('LAC', True), 38), (('MOR', False), 82), (('MOR', True), 40), (('SK', False), 2), (('SK', True), 166)]
+  ('KAH', 'any usual vehicle absent all day'): 33
+  ('KAH', "logged earlier/later that day, not during this line's hours"): 19
+  ('KAH', 'usual vehicle seen elsewhere'): 6
+  ('LAC', 'any usual vehicle absent all day'): 17
+  ('LAC', "logged earlier/later that day, not during this line's hours"): 18
+  ('LAC', 'usual vehicle seen elsewhere'): 12
+  ('MOR', 'any usual vehicle absent all day'): 19
+  ('MOR', "logged earlier/later that day, not during this line's hours"): 23
+  ('MOR', 'usual vehicle seen elsewhere'): 3
+  ('SK', 'any usual vehicle absent all day'): 1
+  ('SK', "logged earlier/later that day, not during this line's hours"): 1
+
+plate activity: service days logged per plate (non-holiday) and lines driven
+  06 BR 2698: days 58, first 2025-09-28, last 2026-09-11, assigned trips by line {'GS': 22, 'GA': 13, 'SK': 126, 'LAC': 15, 'KAH': 39, 'MOR': 27}
+  06 DF 8063: days 156, first 2025-09-25, last 2026-09-13, assigned trips by line {'SK': 440, 'GS': 103, 'LAC': 117, 'MOR': 121, 'GA': 30, 'KAH': 90}
+  06 DF 8064: days 184, first 2025-09-25, last 2026-09-11, assigned trips by line {'LAC': 170, 'SK': 801, 'KAH': 160, 'MOR': 227, 'GS': 117, 'GA': 61}
+  06 DN 6789: days 149, first 2025-09-27, last 2026-09-11, assigned trips by line {'GS': 79, 'SK': 606, 'LAC': 76, 'MOR': 133, 'KAH': 134, 'GA': 35}
+  06 DV 5326: days 151, first 2025-09-25, last 2026-09-13, assigned trips by line {'SK': 588, 'KAH': 115, 'MOR': 218, 'LAC': 82, 'GS': 87, 'GA': 42}
+  06 FZ 6305: days 61, first 2026-02-12, last 2026-09-11, assigned trips by line {'SK': 285}
+  06 FZ 9974: days 112, first 2025-10-02, last 2026-09-10, assigned trips by line {'SK': 484, 'LAC': 31, 'MOR': 6, 'GS': 9, 'KAH': 1}
+  06 GE 5351: days 38, first 2025-09-26, last 2026-09-11, assigned trips by line {'MOR': 11, 'GS': 8, 'SK': 89, 'LAC': 14, 'GA': 7, 'KAH': 11}
+  06 GE 5352: days 101, first 2025-09-26, last 2026-09-11, assigned trips by line {'SK': 349, 'LAC': 31, 'MOR': 23, 'KAH': 49, 'GS': 3}
+  06 GE 5354: days 56, first 2025-10-01, last 2026-09-10, assigned trips by line {'SK': 183, 'LAC': 33, 'MOR': 24, 'GS': 8, 'GA': 12, 'KAH': 30}
+  06 GE 5355: days 13, first 2025-09-25, last 2026-07-21, assigned trips by line {'GS': 5, 'GA': 5, 'SK': 17, 'KAH': 18}
+  06 LKY 29: days 3, first 2026-03-26, last 2026-03-30, assigned trips by line {'SK': 5}
+
+## 6. Lines logged on days their weekend flag excludes
+  2026-04-23 Thu GA: trips 10, holiday=True, plates ['06 DF 8063']
+  2026-04-23 Thu GS: trips 19, holiday=True, plates ['06 DF 8063', '06 GE 5351']
+temporary-schedule weekend days with Sarı-Kırmızı/Mor-colored trips (treated as gray):
+  2026-07-19 Sun: colored-as {'SK': 9}; gray departures tracked 4/9; plates ['06 BR 2698', '06 FZ 9974']
+  2026-07-25 Sat: colored-as {'SK': 4, 'MOR': 2}; gray departures tracked 4/9; plates ['06 DF 8064']
+  2026-07-26 Sun: colored-as {'SK': 8, 'MOR': 4}; gray departures tracked 8/9; plates ['06 DF 8064']
+  2026-08-01 Sat: colored-as {'SK': 10, 'MOR': 4}; gray departures tracked 9/9; plates ['06 DV 5326']
+  2026-08-02 Sun: colored-as {'SK': 10, 'MOR': 4}; gray departures tracked 6/9; plates ['06 DV 5326']
+  2026-08-08 Sat: colored-as {'SK': 10, 'MOR': 4}; gray departures tracked 9/9; plates ['06 GE 5354']
+  2026-08-15 Sat: colored-as {'SK': 3}; gray departures tracked 1/9; plates ['06 GE 5351']
+  2026-08-22 Sat: colored-as {'SK': 10, 'MOR': 4}; gray departures tracked 9/9; plates ['06 DV 5326']
+  2026-08-23 Sun: colored-as {'SK': 2}; gray departures tracked 1/9; plates ['06 DV 5326']
+  2026-08-29 Sat: colored-as {'SK': 10, 'MOR': 4}; gray departures tracked 9/9; plates ['06 DF 8063']
+  2026-08-30 Sun: colored-as {'SK': 8, 'MOR': 4}; gray departures tracked 8/9; plates ['06 DF 8063']
+  2026-09-05 Sat: colored-as {'SK': 2}; gray departures tracked 1/9; plates ['06 DF 8064']
+  2026-09-12 Sat: colored-as {'SK': 8, 'MOR': 4}; gray departures tracked 8/9; plates ['06 DV 5326']
+  2026-09-13 Sun: colored-as {'SK': 10}; gray departures tracked 0/0; plates ['06 DF 8063', '06 DV 5326']
+#737373 trips during the temporary schedule: 0
+Sarı-Kırmızı/Mor-colored trips on default-schedule weekends: 0

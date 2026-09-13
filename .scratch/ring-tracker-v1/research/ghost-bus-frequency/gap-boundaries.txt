@@ -1,0 +1,47 @@
+== 2026-01-17 evening .. 2026-02-12 (Jan-Feb gap and restart week)
+ src |        trip_id        |   plate    |  color  | min_id | max_id | rows |     first_local     |     last_local      |   first_addr   |   last_addr    
+-----+-----------------------+------------+---------+--------+--------+------+---------------------+---------------------+----------------+----------------
+ h   | RVbuMDSV8lj2uLjM9aR7Y | 06 DN 6789 | #737373 | 514527 | 514567 |   41 | 2026-01-17 21:00:05 | 2026-01-17 21:06:10 | Isa Demiray    | ODTU A2 Kapisi
+ h   | 6JVapgXELzFYJ4hDFj7xz | 06 DN 6789 | #737373 | 514578 | 514834 |  257 | 2026-01-17 21:31:45 | 2026-01-17 22:09:34 | ODTU A2 Kapisi | ODTU A2 Kapisi
+ h   | zW9cfREKSgDuH7ndhloaa | 06 DN 6789 | #737373 | 514844 | 515085 |  242 | 2026-01-17 22:32:27 | 2026-01-17 23:09:46 | ODTU A2 Kapisi | ODTU A2 Kapisi
+ a   | Ye7Ql1ovvnDMHrvvDJxFB | 06 DN 6789 | #737373 | 515096 | 515112 |   17 | 2026-01-17 23:30:37 | 2026-01-17 23:33:02 | ODTU A2 Kapisi | Egitim Fak.
+ a   | YFviUydBxfksmGvTB856O | 06 DF 8063 | #737373 | 515113 | 515816 |  704 | 2026-02-08 18:47:00 | 2026-02-08 18:58:57 | Dogu yurtlar   | Isa Demiray
+ a   | RzyUxLtVbGJF5rzY3IWsm | 06 DF 8063 | #737373 | 515817 | 515827 |   11 | 2026-02-08 20:28:37 | 2026-02-08 20:31:06 | ODTU Garaj     | ODTU A2 Kapisi
+ a   | P2bF1nOmsTTSwo6OzRdDV | 06 DF 8063 | #737373 | 515828 | 515834 |    7 | 2026-02-08 20:33:36 | 2026-02-08 20:34:31 | ODTU A2 Kapisi | Egitim Fak.
+ a   | qwFqz8I7SLk2pnVy5HmtX | 06 DF 8063 | #737373 | 515835 | 515840 |    6 | 2026-02-08 20:49:38 | 2026-02-08 20:50:18 | Rektorluk      | Rektorluk
+ a   | 4ydoVFpup6LBlBNUh5Wc5 | 06 DF 8063 | #737373 | 515841 | 515846 |    6 | 2026-02-08 21:05:23 | 2026-02-08 21:06:04 | Enformatik     | Enformatik
+ a   | Oh3s4GkHkLiCutQFvexus | 06 DF 8063 | #737373 | 515847 | 515849 |    3 | 2026-02-08 22:30:07 | 2026-02-08 22:30:28 | ODTU A2 Kapisi | ODTU A2 Kapisi
+ a   | jTKRJhwQqqyfCzt7Ao7eq | 06 DF 8063 | #737373 | 515850 | 515866 |   17 | 2026-02-08 22:30:36 | 2026-02-08 22:30:52 | ODTU A2 Kapisi | ODTU A2 Kapisi
+ a   | QMoIM8eMYXTthGPYlrOcK | 06 DF 8063 | #737373 | 515867 | 515874 |    8 | 2026-02-08 22:42:33 | 2026-02-08 22:43:33 | Ziraat Bankasi | Dogu yurtlar
+ a   | XyhALpPYKAGBtpfa0xT94 | 06 DF 8063 | #737373 | 515875 | 515914 |   40 | 2026-02-08 22:56:21 | 2026-02-08 23:02:13 | Havacilik      | ODTU A2 Kapisi
+ a   | ZHT2pxkJRpP0fONrDIqLj | 06 DF 8063 | #737373 | 515915 | 515927 |   13 | 2026-02-08 23:22:03 | 2026-02-08 23:27:23 | ODTU Garaj     | ODTU Garaj
+ a   | 9LTf0fv0s59T5eZvzXYxm | 06 DF 8063 | #737373 | 515929 | 515934 |    6 | 2026-02-08 23:28:31 | 2026-02-08 23:30:30 | ODTU Garaj     | ODTU A2 Kapisi
+ a   | jIYIRhVwdJvz5eAkVaxfn | 06 DF 8063 | #737373 | 515935 | 515953 |   19 | 2026-02-08 23:30:50 | 2026-02-08 23:33:43 | ODTU A2 Kapisi | BOTE-MYO
+ a   | EkOAeeg9XsecE7uqIL8dG | 06 DF 8063 | #737373 | 515954 | 516085 |  131 | 2026-02-08 23:34:03 | 2026-02-09 00:10:55 | BOTE-MYO       | 
+ a   | EkOAeeg9XsecE7uqItest | 06 DF 8063 | #737373 | 515970 | 515970 |    1 | 2026-02-08 23:34:03 | 2026-02-08 23:34:03 | BOTE-MYO       | BOTE-MYO
+ a   | yXHbSCk2H4gtvc8QXgVC3 | 06 DF 8063 | #737373 | 516086 | 516098 |   13 | 2026-02-09 00:26:22 | 2026-02-09 00:29:58 | ODTU A1 Kapisi | ODTU Garaj
+ a   | IkxYNR7OCE6hbuhDyJPY2 | 06 DF 8063 | #9600CD | 516099 | 516113 |   15 | 2026-02-11 21:32:28 | 2026-02-11 21:35:28 | BOTE-MYO       | ODTU A1 Kapisi
+ a   | 9ayl7o8jMdSiaUe8GSN36 | 06 DF 8063 | #9600CD | 516203 | 516216 |   14 | 2026-02-11 22:26:58 | 2026-02-11 22:30:37 | BOTE-MYO       | ODTU A1 Kapisi
+ a   | Rkays9aZKPH0OWMF99PnT | 06 DF 8063 | #9600CD | 516301 | 516315 |   15 | 2026-02-11 23:27:50 | 2026-02-11 23:31:23 | Garajlar       | ODTU A1 Kapisi
+ a   | Wu9uvvLgH9QSqcjMWIuuL | 06 DF 8063 | #9600CD | 516316 | 516354 |   39 | 2026-02-11 23:31:42 | 2026-02-11 23:39:02 | ODTU A1 Kapisi | Insaat Muh.
+ a   | 6HNRlTIfo0kAgsSyZGS1P | 06 FZ 6305 | #FFFF57 | 516355 | 516374 |   20 | 2026-02-12 08:52:03 | 2026-02-12 08:59:27 | ODTU A2 Kapisi | ODTU A2 Kapisi
+ a   | trRFvMUwlkIRRUIugMXvp | 06 DF 8064 | #FFFF57 | 516417 | 516736 |  103 | 2026-02-12 09:12:03 | 2026-02-12 09:59:35 | ODTU Garaj     | ODTU Garaj
+ a   | keJl1caJehyNn2bnEtcx2 | 06 DF 8063 | #FFFF57 | 516534 | 516738 |   56 | 2026-02-12 09:32:02 | 2026-02-12 09:59:50 | ODTU Garaj     | ODTU Garaj
+(26 rows)
+
+== 2026-07-05 evening .. 2026-07-13 morning (Jul 6-12 gap)
+ src |        trip_id        |   plate    |  color  | min_id | max_id | rows |     first_local     |     last_local      |   first_addr   |   last_addr    
+-----+-----------------------+------------+---------+--------+--------+------+---------------------+---------------------+----------------+----------------
+ a   | xdJ4feokPjCJuOYrSMo9A | 06 DV 5326 | #737373 | 913863 | 913886 |   24 | 2026-07-05 20:22:03 | 2026-07-05 20:31:24 | ODTU Garaj     | ODTU A2 Kapisi
+ h   | T2YRvuTnJ0oIgvbfSNTZB | 06 DV 5326 | #737373 | 913887 | 913987 |  101 | 2026-07-05 20:31:39 | 2026-07-05 20:59:34 | ODTU A2 Kapisi | ODTU A2 Kapisi
+ a   | QQdURcbgt9D1Y4cNbFAx6 | 06 DV 5326 | #737373 | 913988 | 914008 |   21 | 2026-07-05 22:22:02 | 2026-07-05 22:29:55 | ODTU Garaj     | ODTU A2 Kapisi
+ a   | j22Yjv7NIc560ixEJLNX7 | 06 DV 5326 | #737373 | 914009 | 914165 |  157 | 2026-07-05 22:30:20 | 2026-07-05 23:30:08 | ODTU A2 Kapisi | ODTU A2 Kapisi
+ a   | ZO8Rp9Bz55siJTA6F2JMr | 06 DV 5326 | #737373 | 914166 | 914296 |  131 | 2026-07-05 23:30:23 | 2026-07-06 00:14:04 | ODTU A2 Kapisi | ODTU Garaj
+ a   | EFHvUkvgkSL82YvGzgWas | 06 FZ 6305 | #FFFF57 | 914297 | 914315 |   19 | 2026-07-13 08:52:02 | 2026-07-13 09:00:10 | ODTU Garaj     | ODTU A2 Kapisi
+ h   | NXMcVictCj6ufr6p0Q8zH | 06 FZ 6305 | #FFFF57 | 914316 | 914370 |   55 | 2026-07-13 09:00:39 | 2026-07-13 09:16:48 | ODTU A2 Kapisi | Ziraat Bankasi
+ h   | NXMcVictCj6ufr6p0Q8zH | 06 FZ 6305 | #FF0000 | 914371 | 914410 |   40 | 2026-07-13 09:17:07 | 2026-07-13 09:27:46 | Dogu yurtlar   | ODTU A2 Kapisi
+ a   | 77Yg3Pyay6yCsM7FTJhGu | 06 DF 8063 | #FFFF57 | 914411 | 914414 |    4 | 2026-07-13 10:01:12 | 2026-07-13 10:02:11 | ODTU A2 Kapisi | ODTU A2 Kapisi
+ h   | Hk7PqBLuNzlynEeX3mK1J | 06 DF 8063 | #FFFF57 | 914415 | 914483 |   69 | 2026-07-13 10:02:36 | 2026-07-13 10:22:07 | ODTU A2 Kapisi | Ziraat Bankasi
+ h   | Hk7PqBLuNzlynEeX3mK1J | 06 DF 8063 | #FF0000 | 914484 | 914508 |   25 | 2026-07-13 10:22:31 | 2026-07-13 10:29:50 | Dogu yurtlar   | Endustri Muh.
+(11 rows)
+

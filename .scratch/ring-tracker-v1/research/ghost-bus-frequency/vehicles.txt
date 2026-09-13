@@ -1,0 +1,59 @@
+## co-absence of lines on default-schedule weekdays (line absent all day)
+  P(LAC absent | KAH absent) = 39.0% (n=59);  P(LAC absent) = 29.2%
+  P(MOR absent | KAH absent) = 55.9% (n=59);  P(MOR absent) = 28.1%
+  P(MOR absent | LAC absent) = 38.0% (n=50);  P(MOR absent) = 28.1%
+  P(MOR absent | SK absent) = 100.0% (n=2);  P(MOR absent) = 28.1%
+  P(KAH absent | SK absent) = 100.0% (n=2);  P(KAH absent) = 34.5%
+  weekdays by number of evening lines (KAH, LAC, MOR) absent all day: {0: 77, 1: 43, 2: 39, 3: 12}
+
+## line sequence per plate per default weekday (tracked departures only, consecutive repeats collapsed)
+  SK: 449 (59.9%)
+  SK>LAC: 80 (10.7%)
+  SK>MOR: 61 (8.1%)
+  SK>KAH>MOR: 48 (6.4%)
+  SK>KAH: 45 (6.0%)
+  SK>LAC>MOR: 26 (3.5%)
+  LAC: 15 (2.0%)
+  KAH: 14 (1.9%)
+  MOR: 4 (0.5%)
+  KAH>MOR: 4 (0.5%)
+  SK>LAC>KAH: 1 (0.1%)
+  SK>KAH>LAC: 1 (0.1%)
+  SK>KAH>LAC>MOR: 1 (0.1%)
+  plate-days: 749
+
+## plates logged per month: service days with >=1 row (non-holiday) / days the logger had any row
+| plate | 25-09 | 25-10 | 25-11 | 25-12 | 26-01 | 26-02 | 26-03 | 26-04 | 26-05 | 26-06 | 26-07 | 26-08 | 26-09 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| logger-up days | 5 | 29 | 29 | 29 | 16 | 18 | 22 | 28 | 17 | 26 | 22 | 28 | 11 |
+| 06 DF 8064 | 1 | 18 | 25 | 21 | 7 | 7 | 18 | 24 | 10 | 22 | 15 | 11 | 4 |
+| 06 DF 8063 | 2 | 11 | 18 | 11 | 12 | 12 | 15 | 20 | 14 | 20 | 6 | 9 | 4 |
+| 06 DN 6789 | 4 | 22 | 20 | 16 | 11 | 6 | 12 | 13 | 16 | 13 | 5 | 9 | 2 |
+| 06 DV 5326 | 0 | 5 | 18 | 19 | 8 | 12 | 10 | 16 | 13 | 12 | 14 | 18 | 4 |
+| 06 FZ 9974 | 0 | 6 | 1 | 22 | 3 | 10 | 6 | 14 | 2 | 20 | 14 | 13 | 1 |
+| 06 GE 5352 | 3 | 13 | 3 | 13 | 4 | 10 | 14 | 9 | 3 | 14 | 5 | 4 | 6 |
+| 06 FZ 6305 | 0 | 0 | 0 | 0 | 0 | 9 | 7 | 3 | 0 | 3 | 13 | 20 | 6 |
+| 06 BR 2698 | 2 | 7 | 7 | 6 | 1 | 7 | 4 | 3 | 1 | 1 | 2 | 11 | 6 |
+| 06 GE 5354 | 0 | 23 | 4 | 11 | 2 | 1 | 0 | 0 | 0 | 11 | 0 | 2 | 2 |
+| 06 GE 5351 | 3 | 9 | 5 | 0 | 0 | 0 | 2 | 1 | 0 | 2 | 0 | 10 | 6 |
+| 06 GE 5355 | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 1 | 2 | 4 | 1 | 0 | 0 |
+| 06 LKY 29 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
+fleet plates never logged: [] ; logged plates not in fleet: []
+
+## per month: plates seen vs untracked share (set D)
+  2025-09: plates seen 7, untracked 52.8%
+  2025-10: plates seen 9, untracked 24.0%
+  2025-11: plates seen 10, untracked 31.6%
+  2025-12: plates seen 8, untracked 31.5%
+  2026-01: plates seen 8, untracked 49.5%
+  2026-02: plates seen 9, untracked 39.7%
+  2026-03: plates seen 10, untracked 31.5%
+  2026-04: plates seen 10, untracked 23.0%
+  2026-05: plates seen 8, untracked 26.3%
+  2026-06: plates seen 11, untracked 23.2%
+  2026-07: plates seen 9, untracked 42.9%
+  2026-08: plates seen 10, untracked 25.1%
+  2026-09: plates seen 10, untracked 33.3%
+
+## Sarı-Kırmızı trip ids per default weekday on days SK was logged (why a naive count looks near-complete)
+  days 169; median distinct trip ids (both tables) 25, history only 20, departures tracked 21 of 26
