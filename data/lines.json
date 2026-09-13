@@ -1,0 +1,249 @@
+{
+  "lines": [
+    {
+      "id": "yellow-red",
+      "name": "Sarı-Kırmızı Ring",
+      "sections": [
+        {
+          "name": "Sarı",
+          "color": "#FFFF57",
+          "geojson": "yellow-ring.geojson",
+          "stops": [
+            "a2Metro",
+            "kolej",
+            "boteOutbound",
+            "egitimOutbound",
+            "teknokent",
+            "odtukentSpor",
+            "odtukentKavsak",
+            "isaOutbound",
+            "havacilik",
+            "isaInbound",
+            "gida",
+            "jeoloji",
+            "makine",
+            "endustri",
+            "yuva",
+            "mimarlik",
+            "ydyo",
+            "iibf",
+            "rektorluk",
+            "ziraat",
+            "doguYurtlar"
+          ]
+        },
+        {
+          "name": "Kırmızı",
+          "color": "#FF0000",
+          "geojson": "red-ring.geojson",
+          "stops": [
+            "doguYurtlar",
+            "isBank",
+            "kkm",
+            "insaat",
+            "yuksel",
+            "makine",
+            "endustri",
+            "yuva",
+            "mimarlik",
+            "egitimInbound",
+            "boteInbound",
+            "garajlar",
+            "a2Metro"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "brown",
+      "name": "Kahverengi Ring",
+      "sections": [
+        {
+          "name": "Kahverengi Ring",
+          "color": "#A64D00",
+          "geojson": "brown-ring.geojson",
+          "stops": [
+            "a1Kapisi",
+            "iibf",
+            "rektorluk",
+            "devrimKavsak",
+            "insaat",
+            "yuksel",
+            "makine",
+            "endustri",
+            "yuva",
+            "mimarlik",
+            "ydyo",
+            "a1Kapisi"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blue",
+      "name": "Lacivert Ring",
+      "sections": [
+        {
+          "name": "Lacivert Ring",
+          "color": "#0000FF",
+          "geojson": "blue-ring.geojson",
+          "stops": [
+            "doguYurtlar",
+            "isBank",
+            "kkm",
+            "insaat",
+            "yuksel",
+            "makine",
+            "endustri",
+            "yuva",
+            "mimarlik",
+            "teknokent",
+            "odtukentSpor",
+            "odtukentKavsak",
+            "isaOutbound",
+            "havacilik",
+            "isaInbound",
+            "gida",
+            "jeoloji",
+            "yukselInbound",
+            "insaatInbound",
+            "ziraat",
+            "doguYurtlar"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "purple",
+      "name": "Mor Ring",
+      "sections": [
+        {
+          "name": "Mor Ring",
+          "color": "#9600CD",
+          "geojson": "purple-ring.geojson",
+          "stops": [
+            "a1Kapisi",
+            "iibf",
+            "rektorluk",
+            "ziraat",
+            "doguYurtlar",
+            "isBank",
+            "kkm",
+            "insaat",
+            "yuksel",
+            "makine",
+            "endustri",
+            "yuva",
+            "mimarlik",
+            "teknokent",
+            "odtukentSpor",
+            "odtukentKavsak",
+            "isaOutbound",
+            "havacilik",
+            "isaInbound",
+            "gida",
+            "jeoloji",
+            "yukselInbound",
+            "insaatInbound",
+            "kkmKavsak",
+            "a1Kapisi"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gray-day",
+      "name": "Gri Ring Sabah",
+      "sections": [
+        {
+          "name": "Gri Ring Sabah",
+          "color": "#737373",
+          "geojson": "gray-day-ring.geojson",
+          "stops": [
+            "a2Metro",
+            "kolej",
+            "boteOutbound",
+            "egitimOutbound",
+            "teknokent",
+            "odtukentSpor",
+            "odtukentKavsak",
+            "isaOutbound",
+            "havacilik",
+            "isaInbound",
+            "odtukentSporInbound",
+            "teknokentInbound",
+            "ydyo",
+            "iibf",
+            "rektorluk",
+            "ziraat",
+            "doguYurtlar",
+            "isBank",
+            "kkm",
+            "a1Kapisi",
+            "iibf",
+            "rektorluk",
+            "insaat",
+            "yuksel",
+            "gidaGray",
+            "isaOutbound",
+            "havacilik",
+            "isaInbound",
+            "odtukentSporInbound",
+            "teknokentInbound",
+            "egitimInbound",
+            "boteInbound",
+            "garajlar",
+            "a2Metro"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gray-night",
+      "name": "Gri Ring Akşam",
+      "sections": [
+        {
+          "name": "Gri Ring Akşam",
+          "color": "#737373",
+          "geojson": "gray-night-ring.geojson",
+          "stops": [
+            "a2Metro",
+            "kolej",
+            "boteOutbound",
+            "egitimOutbound",
+            "teknokent",
+            "odtukentSpor",
+            "odtukentKavsak",
+            "isaOutbound",
+            "havacilik",
+            "isaInbound",
+            "gida",
+            "jeoloji",
+            "yukselInbound",
+            "insaatInbound",
+            "ziraat",
+            "doguYurtlar",
+            "isBank",
+            "kkm",
+            "a1Kapisi",
+            "iibf",
+            "rektorluk",
+            "insaat",
+            "yuksel",
+            "jeoloji",
+            "gida",
+            "isaOutbound",
+            "havacilik",
+            "isaInbound",
+            "odtukentSporInbound",
+            "teknokentInbound",
+            "egitimInbound",
+            "boteInbound",
+            "garajlar",
+            "a2Metro"
+          ]
+        }
+      ]
+    }
+  ]
+}

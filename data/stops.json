@@ -1,0 +1,215 @@
+{
+  "a2Metro": {
+    "name": "A2 Metro Çıkışı",
+    "lat": 39.907035,
+    "lng": 32.765866,
+    "address": "ODTU A2 Kapisi"
+  },
+  "kolej": {
+    "name": "Kolej",
+    "lat": 39.904278,
+    "lng": 32.769507,
+    "address": "Garajlar"
+  },
+  "boteOutbound": {
+    "name": "BÖTE Karşısı",
+    "lat": 39.901453,
+    "lng": 32.772894,
+    "address": "BOTE-MYO"
+  },
+  "egitimOutbound": {
+    "name": "Eğitim Fakültesi Karşısı",
+    "lat": 39.899817,
+    "lng": 32.776011,
+    "address": "Egitim Fak."
+  },
+  "teknokent": {
+    "name": "Teknokent",
+    "lat": 39.896648,
+    "lng": 32.776858,
+    "address": "Teknokent"
+  },
+  "teknokentInbound": {
+    "name": "Teknokent Karşısı",
+    "lat": 39.89666,
+    "lng": 32.776972,
+    "address": "Teknokent"
+  },
+  "odtukentSpor": {
+    "name": "ODTÜKENT Spor Salonu",
+    "lat": 39.892267,
+    "lng": 32.777322,
+    "address": "Enformatik"
+  },
+  "odtukentSporInbound": {
+    "name": "ODTÜKENT Spor Salonu Karşısı",
+    "lat": 39.892466,
+    "lng": 32.777364,
+    "address": "Enformatik"
+  },
+  "odtukentKavsak": {
+    "name": "ODTÜKENT Kavşağı",
+    "lat": 39.889105,
+    "lng": 32.77759
+  },
+  "isaOutbound": {
+    "name": "İsa Demiray",
+    "lat": 39.887465,
+    "lng": 32.777747,
+    "address": "Isa Demiray"
+  },
+  "havacilik": {
+    "name": "Havacılık ve Uzay Mühendisliği",
+    "lat": 39.884808,
+    "lng": 32.777767,
+    "address": "Havacilik"
+  },
+  "isaInbound": {
+    "name": "İsa Demiray Karşısı",
+    "lat": 39.887669,
+    "lng": 32.777803,
+    "address": "Isa Demiray"
+  },
+  "gida": {
+    "name": "Gıda Mühendisliği",
+    "lat": 39.887716,
+    "lng": 32.779361,
+    "address": "Gida Muh."
+  },
+  "gidaGray": {
+    "name": "Gıda Mühendisliği Karşısı",
+    "lat": 39.887735,
+    "lng": 32.779453,
+    "address": "Gida Muh."
+  },
+  "jeoloji": {
+    "name": "Jeoloji Mühendisliği",
+    "lat": 39.886503,
+    "lng": 32.781192,
+    "address": "Jeoloji Muh."
+  },
+  "makine": {
+    "name": "Makine Mühendisliği",
+    "lat": 39.890091,
+    "lng": 32.781446,
+    "address": "Makina Muh."
+  },
+  "endustri": {
+    "name": "Endüstri Mühendisliği",
+    "lat": 39.892367,
+    "lng": 32.781131,
+    "address": "Endustri Muh."
+  },
+  "yuva": {
+    "name": "Yuva",
+    "lat": 39.895811,
+    "lng": 32.780858,
+    "address": "Yuva Md."
+  },
+  "mimarlik": {
+    "name": "Mimarlık",
+    "lat": 39.898106,
+    "lng": 32.780756,
+    "address": "Mimarlik"
+  },
+  "ydyo": {
+    "name": "YDYO",
+    "lat": 39.900392,
+    "lng": 32.781954,
+    "address": "YDYO"
+  },
+  "iibf": {
+    "name": "İİBF",
+    "lat": 39.898758,
+    "lng": 32.783756,
+    "address": "IIBF"
+  },
+  "rektorluk": {
+    "name": "Rektörlük",
+    "lat": 39.895808,
+    "lng": 32.784364,
+    "address": "Rektorluk"
+  },
+  "ziraat": {
+    "name": "Ziraat Bankası",
+    "lat": 39.891827,
+    "lng": 32.787946,
+    "address": "Ziraat Bankasi"
+  },
+  "doguYurtlar": {
+    "name": "Doğu Yurtlar",
+    "lat": 39.889329,
+    "lng": 32.790685,
+    "address": "Dogu yurtlar"
+  },
+  "isBank": {
+    "name": "İş Bankası",
+    "lat": 39.891848,
+    "lng": 32.789227,
+    "address": "Is bankasi"
+  },
+  "kkm": {
+    "name": "Kültür Kongre Merkezi",
+    "lat": 39.89337,
+    "lng": 32.785504,
+    "address": "KKM"
+  },
+  "kkmKavsak": {
+    "name": "Devrim Kavşağı KKM Tarafı",
+    "lat": 39.893477,
+    "lng": 32.785049
+  },
+  "insaat": {
+    "name": "İnşaat Mühendisliği",
+    "lat": 39.889759,
+    "lng": 32.784241,
+    "address": "Insaat Muh."
+  },
+  "insaatInbound": {
+    "name": "İnşaat Mühendisliği Karşısı",
+    "lat": 39.889794,
+    "lng": 32.784367,
+    "address": "Insaat Muh."
+  },
+  "yuksel": {
+    "name": "Yüksel Proje Amfisi",
+    "lat": 39.887329,
+    "lng": 32.782543,
+    "address": "Kimya Muh."
+  },
+  "yukselInbound": {
+    "name": "Yüksel Proje Karşısı",
+    "lat": 39.887253,
+    "lng": 32.782567,
+    "address": "Kimya Muh."
+  },
+  "egitimInbound": {
+    "name": "Eğitim Fakültesi",
+    "lat": 39.899951,
+    "lng": 32.776104,
+    "address": "Egitim Fak."
+  },
+  "boteInbound": {
+    "name": "BÖTE",
+    "lat": 39.901578,
+    "lng": 32.773044,
+    "address": "BOTE-MYO"
+  },
+  "garajlar": {
+    "name": "Garajlar",
+    "lat": 39.904335,
+    "lng": 32.769676,
+    "address": "Garajlar"
+  },
+  "a1Kapisi": {
+    "name": "A1 Kapısı",
+    "lat": 39.907108,
+    "lng": 32.783908,
+    "address": "ODTU A1 Kapisi"
+  },
+  "devrimKavsak": {
+    "name": "Devrim Kavşağı",
+    "lat": 39.89341,
+    "lng": 32.784877
+  }
+}
