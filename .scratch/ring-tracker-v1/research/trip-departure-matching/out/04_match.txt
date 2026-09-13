@@ -1,0 +1,398 @@
+# 1. Line group assignment
+farthest stop from first stop (m): {'SK': 2891, 'KAH': 2202, 'LAC': 1433, 'MOR': 2534, 'GRAY': 2891}
+  period=default   fallback=False color=GRAY -> group=GRAY 732
+  period=default   fallback=False color=KAH  -> group=KAH  734
+  period=default   fallback=False color=LAC  -> group=LAC  673
+  period=default   fallback=False color=MOR  -> group=MOR  823
+  period=default   fallback=False color=SK   -> group=SK   4819
+  period=holiday   fallback=False color=GRAY -> group=GRAY 90
+  period=holiday   fallback=False color=SK   -> group=SK   21
+  period=holiday   fallback=True  color=GRAY -> group=LAC  2
+  period=holiday   fallback=True  color=GRAY -> group=MOR  1
+  period=holiday   fallback=True  color=GRAY -> group=SK   26
+  period=holiday   fallback=True  color=MOR  -> group=GRAY 4
+  period=holiday   fallback=True  color=SK   -> group=GRAY 8
+  period=temporary fallback=False color=MOR  -> group=MOR  312
+  period=temporary fallback=False color=SK   -> group=SK   835
+  period=temporary fallback=True  color=MOR  -> group=GRAY 30
+  period=temporary fallback=True  color=SK   -> group=GRAY 86
+
+  fallback trips by weekday/time (non-holiday):
+    {('temporary', 'Sat', 'SK', 'GRAY'): 57, ('temporary', 'Sun', 'SK', 'GRAY'): 29, ('temporary', 'Sat', 'MOR', 'GRAY'): 22, ('temporary', 'Sun', 'MOR', 'GRAY'): 8}
+
+# 1b. Route geometry: median share of route rows off each section geometry (trips that drove, >= 20 route rows)
+                                                               SK        KAH        LAC        MOR   GRAY_DAY GRAY_NIGHT
+  default weekday color=KAH start<19h n=208                 0.125      0.000      0.410      0.029      0.300      0.357
+  default weekday color=KAH start>=19h n=418                0.132      0.000      0.405      0.029      0.300      0.356
+  default weekday color=LAC start<19h n=226                 0.000      0.667      0.000      0.000      0.130      0.157
+  default weekday color=LAC start>=19h n=326                0.000      0.639      0.000      0.000      0.142      0.173
+  default weekday color=MOR start>=19h n=616                0.056      0.476      0.186      0.000      0.110      0.139
+  default weekday color=SK start<19h n=3279                 0.000      0.578      0.218      0.157      0.216      0.267
+  default weekend color=GRAY start<19h n=325                0.038      0.687      0.316      0.121      0.000      0.034
+  default weekend color=GRAY start>=19h n=150               0.043      0.694      0.260      0.109      0.000      0.000
+  holiday weekday color=GRAY start<19h n=9                  0.035      0.667      0.313      0.114      0.000      0.026
+  holiday weekday color=GRAY start>=19h n=4                 0.041      0.710      0.279      0.106      0.000      0.000
+  holiday weekday color=SK start<19h n=16                   0.000      0.563      0.222      0.155      0.220      0.282
+  holiday weekend color=GRAY start<19h n=30                 0.046      0.681      0.325      0.121      0.000      0.034
+  holiday weekend color=GRAY start>=19h n=15                0.051      0.691      0.278      0.125      0.000      0.000
+  holiday weekend color=MOR start<19h n=1                   0.034      0.763      0.322      0.136      0.000      0.034
+  holiday weekend color=MOR start>=19h n=3                  0.036      0.764      0.274      0.145      0.000      0.000
+  holiday weekend color=SK start<19h n=4                    0.037      0.679      0.354      0.123      0.000      0.028
+  temporary weekday color=MOR start<19h n=65                0.059      0.462      0.198      0.000      0.110      0.136
+  temporary weekday color=MOR start>=19h n=90               0.064      0.471      0.205      0.000      0.091      0.128
+  temporary weekday color=SK start<19h n=550                0.000      0.590      0.220      0.160      0.202      0.252
+  temporary weekend color=MOR start<19h n=7                 0.019      0.714      0.324      0.141      0.000      0.047
+  temporary weekend color=MOR start>=19h n=20               0.038      0.736      0.255      0.135      0.000      0.000
+  temporary weekend color=SK start<19h n=42                 0.041      0.690      0.323      0.123      0.000      0.028
+  transition weekday color=SK start<19h n=26                0.000      0.590      0.217      0.161      0.205      0.250
+  transition weekend color=GRAY start<19h n=9               0.054      0.681      0.317      0.141      0.000      0.033
+  transition weekend color=GRAY start>=19h n=6              0.063      0.695      0.355      0.215      0.000      0.000
+
+# 2. trip_id classes
+  default   archive drove, never came back to first stop                                     105
+  default   archive fragment: never got far from first stop                                  1892
+  default   archive full: left first stop, came back                                         40
+  default   archive starts away from first stop (positioning or tracking began mid-trip)     293
+  default   history drove, never came back to first stop                                     92
+  default   history full: left first stop, came back                                         5353
+  default   history starts away from first stop (positioning or tracking began mid-trip)     6
+  holiday   archive drove, never came back to first stop                                     8
+  holiday   archive fragment: never got far from first stop                                  67
+  holiday   archive full: left first stop, came back                                         1
+  holiday   archive starts away from first stop (positioning or tracking began mid-trip)     3
+  holiday   history full: left first stop, came back                                         73
+  temporary archive drove, never came back to first stop                                     44
+  temporary archive fragment: never got far from first stop                                  479
+  temporary archive full: left first stop, came back                                         5
+  temporary archive starts away from first stop (positioning or tracking began mid-trip)     10
+  temporary history drove, never came back to first stop                                     10
+  temporary history full: left first stop, came back                                         715
+
+# 3. start offset vs nearest scheduled departure of the group (min), trips that drove, non-holiday
+  default   GRAY archive n=20 min=0.7 p1=0.7 p5=0.7 p50=1.3 p95=6.5 p99=6.5 max=6.5
+  default   GRAY history n=471 min=0.3 p1=0.5 p5=0.7 p50=1.4 p95=3.1 p99=4.5 max=7.2
+  default   KAH  history n=626 min=0.1 p1=0.3 p5=0.6 p50=1.1 p95=2.2 p99=4.4 max=8.8
+  default   LAC  archive n=6 min=0.1 p1=0.1 p5=0.1 p50=1.8 p95=8.2 p99=8.2 max=8.2
+  default   LAC  history n=546 min=-2.1 p1=0.4 p5=0.7 p50=1.2 p95=3.1 p99=7.1 max=10.6
+  default   MOR  archive n=5 min=-18.1 p1=-18.1 p5=-18.1 p50=0.8 p95=1.6 p99=1.6 max=1.6
+  default   MOR  history n=611 min=0.2 p1=0.3 p5=0.6 p50=1.0 p95=1.9 p99=3.3 max=8.2
+  default   SK   archive n=114 min=-5.6 p1=-4.8 p5=0.4 p50=0.9 p95=1.7 p99=2.0 max=5.5
+  default   SK   history n=3191 min=-10.0 p1=0.1 p5=0.5 p50=1.0 p95=2.3 p99=5.0 max=12.0
+  temporary GRAY archive n=28 min=0.6 p1=0.6 p5=0.7 p50=1.3 p95=3.2 p99=3.4 max=3.4
+  temporary GRAY history n=41 min=0.7 p1=0.7 p5=0.8 p50=1.3 p95=2.4 p99=3.5 max=3.5
+  temporary MOR  archive n=1 min=0.7 p1=0.7 p5=0.7 p50=0.7 p95=0.7 p99=0.7 max=0.7
+  temporary MOR  history n=154 min=-0.2 p1=0.3 p5=0.6 p50=1.1 p95=2.3 p99=5.4 max=7.7
+  temporary SK   archive n=20 min=0.4 p1=0.4 p5=0.6 p50=1.1 p95=4.2 p99=4.2 max=4.2
+  temporary SK   history n=530 min=-0.4 p1=0.1 p5=0.4 p50=1.1 p95=3.0 p99=4.7 max=5.7
+  history, share inside [-3, +5] / [-3, +10]:
+    default   GRAY 99.58% / 100.00%
+    default   KAH  99.68% / 100.00%
+    default   LAC  97.44% / 99.82%
+    default   MOR  99.84% / 100.00%
+    default   SK   98.56% / 99.50%
+    temporary GRAY 100.00% / 100.00%
+    temporary MOR  98.70% / 100.00%
+    temporary SK   99.43% / 100.00%
+
+# 4. Rule: per (service day, line group), order-preserving one-to-one alignment of trips that drove to departures; window {'SK': (-3, 10), 'KAH': (-3, 10), 'LAC': (-3, 15), 'MOR': (-3, 15), 'GRAY': (-3, 20)}
+  default   GRAY archive drove=   20 matched=   20 unmatched=   0 (0.00%) in-window-of-2-departures=0
+  default   GRAY history drove=  471 matched=  471 unmatched=   0 (0.00%) in-window-of-2-departures=0
+  default   KAH  history drove=  626 matched=  626 unmatched=   0 (0.00%) in-window-of-2-departures=0
+  default   LAC  archive drove=    6 matched=    6 unmatched=   0 (0.00%) in-window-of-2-departures=0
+  default   LAC  history drove=  546 matched=  546 unmatched=   0 (0.00%) in-window-of-2-departures=0
+  default   MOR  archive drove=    5 matched=    4 unmatched=   1 (20.00%) in-window-of-2-departures=0
+  default   MOR  history drove=  611 matched=  611 unmatched=   0 (0.00%) in-window-of-2-departures=0
+  default   SK   archive drove=  114 matched=  110 unmatched=   4 (3.51%) in-window-of-2-departures=0
+  default   SK   history drove= 3191 matched= 3175 unmatched=  16 (0.50%) in-window-of-2-departures=0
+  temporary GRAY archive drove=   28 matched=   28 unmatched=   0 (0.00%) in-window-of-2-departures=0
+  temporary GRAY history drove=   41 matched=   41 unmatched=   0 (0.00%) in-window-of-2-departures=0
+  temporary MOR  archive drove=    1 matched=    1 unmatched=   0 (0.00%) in-window-of-2-departures=0
+  temporary MOR  history drove=  154 matched=  154 unmatched=   0 (0.00%) in-window-of-2-departures=0
+  temporary SK   archive drove=   20 matched=   20 unmatched=   0 (0.00%) in-window-of-2-departures=0
+  temporary SK   history drove=  530 matched=  530 unmatched=   0 (0.00%) in-window-of-2-departures=0
+  TOTAL default   history unmatched 16/5445 (0.29%)
+  TOTAL default   archive unmatched 5/145 (3.45%)
+  TOTAL default   both    unmatched 21/5590 (0.38%)
+  TOTAL temporary history unmatched 0/725 (0.00%)
+  TOTAL temporary archive unmatched 0/49 (0.00%)
+  TOTAL temporary both    unmatched 0/774 (0.00%)
+
+  every unmatched trip that drove:
+    default history wzRaaMI6C1DuUojEsy6o0 2025-10-16 Thu SK   color=SK   start 16:52:02 nearest 16:40 (+12.0 min) taken_by=- prev=SK/history end 16:50:00
+        neighbouring departures (scheduled<-matched start): 16:20<-16:20:41, 16:40<-none, 17:05<-17:06:07
+    default history QA1tVutXNTVWU71NCuEiK 2025-11-24 Mon SK   color=SK   start 16:59:39 nearest 17:05 (-5.3 min) taken_by=- prev=SK/history end 11:18:39
+        neighbouring departures (scheduled<-matched start): 16:40<-16:40:59, 17:05<-none
+    default history MwJhtxQkoB5FXZd10lptO 2025-12-03 Wed SK   color=SK   start 17:00:31 nearest 17:05 (-4.5 min) taken_by=riZTCINJmjNTsEegpPum1 start 17:05:46 prev=SK/history end 14:52:58
+        neighbouring departures (scheduled<-matched start): 16:40<-16:41:32, 17:05<-17:05:46, 17:35<-17:36:09
+    default history JkMUt0enD0HnLNzlvAP8Q 2025-12-05 Fri SK   color=SK   start 16:59:49 nearest 17:05 (-5.2 min) taken_by=IuCNyzZtXdhlZ1p79JBdk start 17:06:08 prev=SK/history end 11:53:38
+        neighbouring departures (scheduled<-matched start): 16:40<-none, 17:05<-17:06:08
+    default history nWU4YZYqMgOHqfLcHqzXE 2025-12-10 Wed SK   color=SK   start 17:01:09 nearest 17:05 (-3.9 min) taken_by=dmqpj2c4ziM85JfLMstxQ start 17:06:09 prev=SK/history end 17:19:24
+        neighbouring departures (scheduled<-matched start): 16:40<-none, 17:05<-17:06:09, 17:35<-17:36:06
+    default history 13glQtSpXfz5FQl3JyZP7 2025-12-16 Tue SK   color=SK   start 16:59:19 nearest 17:05 (-5.7 min) taken_by=- prev=SK/history end 17:21:56
+        neighbouring departures (scheduled<-matched start): 16:40<-16:40:44, 17:05<-none
+    default history I5P6OKIxSsENWYTnn9CBx 2025-12-17 Wed SK   color=SK   start 17:00:44 nearest 17:05 (-4.3 min) taken_by=- prev=SK/history end 17:20:41
+        neighbouring departures (scheduled<-matched start): 16:40<-16:40:55, 17:05<-none, 17:35<-none
+    default history GL9X3uxD9pjxPx6AEX35s 2025-12-17 Wed SK   color=SK   start 17:30:56 nearest 17:35 (-4.1 min) taken_by=- prev=SK/history end 15:58:31
+        neighbouring departures (scheduled<-matched start): 17:05<-none, 17:35<-none
+    default history l9wQIzegPw3X2EvpKVr99 2025-12-19 Fri SK   color=SK   start 16:59:01 nearest 17:05 (-6.0 min) taken_by=- prev=SK/history end 17:20:38
+        neighbouring departures (scheduled<-matched start): 16:40<-16:40:50, 17:05<-none
+    default history WTmo8gXdhGRaZ1QaDf00S 2025-12-23 Tue SK   color=SK   start 17:00:27 nearest 17:05 (-4.5 min) taken_by=- prev=SK/history end 17:20:21
+        neighbouring departures (scheduled<-matched start): 16:40<-16:40:41, 17:05<-none, 17:35<-17:36:17
+    default history PLYYKHlr6SSa0bkYYAb0I 2025-12-24 Wed SK   color=SK   start 17:00:23 nearest 17:05 (-4.6 min) taken_by=- prev=SK/history end 17:21:41
+        neighbouring departures (scheduled<-matched start): 16:40<-16:41:02, 17:05<-none, 17:35<-none
+    default history QFC5vMMJvYHSAsQffjFGQ 2025-12-25 Thu SK   color=SK   start 16:59:19 nearest 17:05 (-5.7 min) taken_by=- prev=SK/history end 17:20:05
+        neighbouring departures (scheduled<-matched start): 16:40<-none, 17:05<-none
+    default history E3z7rEsMvlR3HuVNZf0S6 2025-12-26 Fri SK   color=SK   start 17:01:25 nearest 17:05 (-3.6 min) taken_by=- prev=SK/history end 17:20:30
+        neighbouring departures (scheduled<-matched start): 16:40<-16:42:31, 17:05<-none, 17:35<-none
+    default archive 1UZGkafvEjBe1s2OjZLGH 2025-12-30 Tue SK   color=SK   start 17:01:39 nearest 17:05 (-3.4 min) taken_by=voRMnYrGtWKul0zvMYr8q start 17:06:09 prev=SK/history end 17:21:14
+        neighbouring departures (scheduled<-matched start): 16:40<-16:41:13, 17:05<-17:06:09, 17:35<-17:36:21
+    default archive yUTdMrMs8DiNEsyyLZmTp 2025-12-31 Wed SK   color=SK   start 17:00:09 nearest 17:05 (-4.8 min) taken_by=6b09kEEwRYuAeaKtiIGVf start 17:06:09 prev=SK/archive end 17:20:18
+        neighbouring departures (scheduled<-matched start): 16:40<-16:41:02, 17:05<-17:06:09, 17:35<-none
+    default archive tF84EaZlKYp47jTyKb25x 2026-01-02 Fri SK   color=SK   start 16:59:24 nearest 17:05 (-5.6 min) taken_by=mXssPlM4RQRjIKYgtElN8 start 17:06:12 prev=SK/archive end 17:18:01
+        neighbouring departures (scheduled<-matched start): 16:40<-16:40:49, 17:05<-17:06:12
+    default history vguDLombiyPG1okN8GmwA 2026-01-08 Thu SK   color=SK   start 16:58:20 nearest 17:05 (-6.7 min) taken_by=- prev=SK/history end 10:36:18
+        neighbouring departures (scheduled<-matched start): 16:40<-none, 17:05<-none
+    default archive 3ZlAjsoafVTeiAhXnRQnd 2026-01-09 Fri SK   color=SK   start 17:00:10 nearest 17:05 (-4.8 min) taken_by=- prev=SK/history end 17:18:27
+        neighbouring departures (scheduled<-matched start): 16:40<-16:40:23, 17:05<-none, 17:35<-none
+    default archive Wu9uvvLgH9QSqcjMWIuuL 2026-02-11 Wed MOR  color=MOR  start 23:31:57 nearest 23:50 (-18.1 min) taken_by=- prev=MOR/archive end 23:31:23
+        neighbouring departures (scheduled<-matched start): 23:10<-none, 23:50<-none
+    default history JuNKq3woiBMhxhVq1A3i4 2026-03-24 Tue SK   color=SK   start 13:30:02 nearest 13:40 (-10.0 min) taken_by=- prev=SK/archive end 13:29:33
+        neighbouring departures (scheduled<-matched start): 13:00<-none, 13:20<-none, 13:40<-none, 14:00<-14:01:29
+    default history R5NxI9kcUuXBtVKsT7kXL 2026-06-09 Tue SK   color=SK   start 15:30:02 nearest 15:40 (-10.0 min) taken_by=- prev=SK/history end 15:29:08
+        neighbouring departures (scheduled<-matched start): 15:00<-15:00:35, 15:20<-none, 15:40<-none, 16:00<-16:01:01
+
+  departures by number of matched trips (0 = nothing logged that drove it):
+    default   GRAY matched=0: 357
+    default   GRAY matched=1: 491
+    default   KAH  matched=0: 406
+    default   KAH  matched=1: 626
+    default   LAC  matched=0: 308
+    default   LAC  matched=1: 552
+    default   MOR  matched=0: 589
+    default   MOR  matched=1: 615
+    default   SK   matched=0: 1187
+    default   SK   matched=1: 3285
+    temporary GRAY matched=0: 39
+    temporary GRAY matched=1: 69
+    temporary MOR  matched=0: 65
+    temporary MOR  matched=1: 155
+    temporary SK   matched=0: 198
+    temporary SK   matched=1: 550
+
+# 5. Window sensitivity (trips that drove, non-holiday)
+  [-2,+5] all groups     default   unmatched   76/5590 (1.36%) in-window-of-2=0 assignments differing from chosen=55
+  [-2,+5] all groups     temporary unmatched    5/774 (0.65%) in-window-of-2=0 assignments differing from chosen=5
+  [-3,+8] all groups     default   unmatched   31/5590 (0.55%) in-window-of-2=0 assignments differing from chosen=10
+  [-3,+8] all groups     temporary unmatched    0/774 (0.00%) in-window-of-2=0 assignments differing from chosen=0
+  chosen                 default   unmatched   21/5590 (0.38%) in-window-of-2=0 assignments differing from chosen=0
+  chosen                 temporary unmatched    0/774 (0.00%) in-window-of-2=0 assignments differing from chosen=0
+  [-5, headway-5]        default   unmatched   11/5590 (0.20%) in-window-of-2=0 assignments differing from chosen=10
+  [-5, headway-5]        temporary unmatched    0/774 (0.00%) in-window-of-2=0 assignments differing from chosen=0
+
+# 6. Naive rule (trip -> nearest departure of its group, no one-to-one): departures claimed by >1 trip that drove
+    {('default', 'SK', 2): 6}
+
+# 7. GRAY: arrival back near a2Metro vs the next gray departure (matched trips)
+  default    history slack n=445 min=6.1 p1=9.6 p5=13.3 p50=20.4 p95=26.0 p99=29.1 max=37.8 | negative=0 | arrival seen=437/445
+  default    archive slack n=9 min=25.7 p1=25.7 p5=25.7 p50=42.3 p95=54.2 p99=54.2 max=54.2 | negative=0 | arrival seen=0/9
+  default    both    slack n=454 min=6.1 p1=9.6 p5=13.3 p50=20.5 p95=26.8 p99=42.3 max=54.2 | negative=0 | arrival seen=437/454
+  transition history slack n=7 min=25.6 p1=25.6 p5=25.6 p50=29.2 p95=30.8 p99=30.8 max=30.8 | negative=0 | arrival seen=6/7
+  transition archive slack n=6 min=1.4 p1=1.4 p5=1.4 p50=24.5 p95=29.2 p99=29.2 max=29.2 | negative=0 | arrival seen=1/6
+  transition both    slack n=13 min=1.4 p1=1.4 p5=1.4 p50=27.2 p95=30.8 p99=30.8 max=30.8 | negative=0 | arrival seen=7/13
+  temporary  history slack n=41 min=60.0 p1=60.0 p5=76.7 p50=83.7 p95=89.2 p99=90.5 max=90.5 | negative=0 | arrival seen=40/41
+  temporary  archive slack n=21 min=39.6 p1=39.6 p5=39.8 p50=98.4 p95=102.3 p99=102.4 max=102.4 | negative=0 | arrival seen=1/21
+  temporary  both    slack n=62 min=39.6 p1=39.6 p5=41.2 p50=84.3 p95=101.2 p99=102.4 max=102.4 | negative=0 | arrival seen=41/62
+  same slack but using the trip_id's last poll as the end (legacy trip_id end, includes terminal wait):
+    default    n=454 min=-2.1 p1=6.0 p5=13.1 p50=20.3 p95=26.6 p99=42.3 max=54.2 | negative=3
+    transition n=13 min=-0.1 p1=-0.1 p5=-0.1 p50=27.2 p95=30.4 p99=30.4 max=30.4 | negative=1
+    temporary  n=62 min=39.6 p1=39.6 p5=41.2 p50=84.0 p95=101.2 p99=102.4 max=102.4 | negative=0
+  gray start->arrival duration (min):
+    default    Gri Ring Sabah  n=313 min=29.2 p1=31.6 p5=33.1 p50=38.8 p95=45.7 p99=49.4 max=50.5
+    default    Gri Ring Akşam  n=141 min=28.6 p1=28.7 p5=31.3 p50=36.2 p95=42.0 p99=44.2 max=51.4
+    transition Gri Ring Sabah  n=5 min=27.7 p1=27.7 p5=27.7 p50=29.5 p95=31.9 p99=31.9 max=31.9
+    transition Gri Ring Akşam  n=2 min=27.6 p1=27.6 p5=27.6 p50=57.9 p95=57.9 p99=57.9 max=57.9
+    temporary  Gri Ring Sabah  n=41 min=28.2 p1=28.2 p5=29.5 p50=34.7 p95=40.0 p99=44.6 max=44.6
+    temporary  Gri Ring Akşam  n=0
+  15 smallest slacks:
+    slack=  1.4 transition archive j22Yjv7NIc560ixEJLNX7 2026-07-05 Sun dep 22:30 Gri Ring Akşam left 22:30:41 back 23:28:37 | next 23:30 Gri Ring Akşam | color=GRAY far=3424 garage_rows=29 offcampus_rows=3
+    slack=  6.1 default    history V31705nciYm8ptvtLsLkb 2025-11-15 Sat dep 18:30 Gri Ring Sabah left 18:33:22 back 19:23:55 | next 19:30 Gri Ring Akşam | color=GRAY far=2903 garage_rows=0 offcampus_rows=0
+    slack=  7.1 default    history VbQVJihfMmuLtU1cdEASx 2025-09-28 Sun dep 19:30 Gri Ring Akşam left 19:31:29 back 20:22:52 | next 20:30 Gri Ring Akşam | color=GRAY far=2917 garage_rows=0 offcampus_rows=0
+    slack=  7.5 default    history vCwuegtwyrNPVtlkf9yWY 2026-04-18 Sat dep 17:30 Gri Ring Sabah left 17:32:30 back 18:22:31 | next 18:30 Gri Ring Sabah | color=GRAY far=2912 garage_rows=0 offcampus_rows=0
+    slack=  9.6 default    history hPiWWw9Hz7gezjODpvu8x 2025-11-15 Sat dep 17:30 Gri Ring Sabah left 17:30:50 back 18:20:26 | next 18:30 Gri Ring Sabah | color=GRAY far=2903 garage_rows=0 offcampus_rows=0
+    slack=  9.6 default    history 5u91Cts6UFSifdw4riyHQ 2025-11-15 Sat dep 12:30 Gri Ring Sabah left 12:30:59 back 13:20:22 | next 13:30 Gri Ring Sabah | color=GRAY far=2887 garage_rows=0 offcampus_rows=0
+    slack=  9.7 default    history XUgtOCrj5Z3DtwKmxCayd 2025-12-06 Sat dep 15:30 Gri Ring Sabah left 15:31:21 back 16:20:19 | next 16:30 Gri Ring Sabah | color=GRAY far=2910 garage_rows=0 offcampus_rows=0
+    slack=  9.7 default    history E5dAEWwThg9mxUHTlOx59 2025-11-30 Sun dep 17:30 Gri Ring Sabah left 17:32:14 back 18:20:17 | next 18:30 Gri Ring Sabah | color=GRAY far=2899 garage_rows=0 offcampus_rows=0
+    slack= 10.6 default    history 34wrNExI5BuYOhj1vIGhi 2025-12-06 Sat dep 14:30 Gri Ring Sabah left 14:32:10 back 15:19:27 | next 15:30 Gri Ring Sabah | color=GRAY far=2912 garage_rows=0 offcampus_rows=0
+    slack= 10.8 default    history chnyhGWC8PKevKISY72AP 2026-04-18 Sat dep 11:30 Gri Ring Sabah left 11:32:25 back 12:19:11 | next 12:30 Gri Ring Sabah | color=GRAY far=2908 garage_rows=0 offcampus_rows=0
+    slack= 11.1 default    history jDTmYHNyDZvlJSRGemCrr 2025-09-28 Sun dep 21:30 Gri Ring Akşam left 21:34:42 back 22:18:53 | next 22:30 Gri Ring Akşam | color=GRAY far=2908 garage_rows=0 offcampus_rows=0
+    slack= 11.4 default    history tU26ywKdKMcgNLP4aGIFV 2025-11-15 Sat dep 15:30 Gri Ring Sabah left 15:31:15 back 16:18:37 | next 16:30 Gri Ring Sabah | color=GRAY far=2917 garage_rows=0 offcampus_rows=0
+    slack= 11.6 default    history 5v3dM88qG48Fl8ePLfwvn 2025-09-28 Sun dep 13:30 Gri Ring Sabah left 13:31:34 back 14:18:23 | next 14:30 Gri Ring Sabah | color=GRAY far=2901 garage_rows=0 offcampus_rows=0
+    slack= 11.8 default    history dkBDcKU9NFv4pIUfKEg1v 2025-09-28 Sun dep 12:30 Gri Ring Sabah left 12:32:14 back 13:18:09 | next 13:30 Gri Ring Sabah | color=GRAY far=2906 garage_rows=0 offcampus_rows=0
+    slack= 12.3 default    history TR3dnAIaoyF89JhXnXVGu 2025-11-15 Sat dep 11:30 Gri Ring Sabah left 11:31:27 back 12:17:40 | next 12:30 Gri Ring Sabah | color=GRAY far=2886 garage_rows=0 offcampus_rows=0
+  last Sabah departure of the day -> first Akşam departure:
+    default    n=29 min=6.1 p1=6.1 p5=12.6 p50=18.3 p95=23.6 p99=24.3 max=24.3
+    transition n=2 min=27.2 p1=27.2 p5=27.2 p50=29.2 p95=29.2 p99=29.2 max=29.2
+    temporary  n=7 min=96.0 p1=96.0 p5=96.0 p50=98.8 p95=102.2 p99=102.2 max=102.2
+     slack=6.1 default V31705nciYm8ptvtLsLkb 2025-11-15 left 18:33:22 back 19:23:55
+     slack=12.6 default QhMb82WpEO8W4t6EXTlLh 2025-10-25 left 18:31:16 back 19:17:22
+     slack=14.7 default w0cc6NJFYqdUUMRYjrOHW 2025-09-28 left 18:30:51 back 19:15:17
+     slack=15.5 default sGTC5CwYZlmZJvx4kBLVV 2025-10-11 left 18:34:13 back 19:14:28
+     slack=15.6 default HiaJyTyrBfTKkpAeCTxSk 2025-11-02 left 18:31:14 back 19:14:22
+  consecutive matched gray trips on a day where the later one leaves before the earlier one is back:
+    overlapping pairs: 0 of 499
+  any two gray trips that drove (matched or not, any source) in progress at the same time on one day:
+    count: 0
+
+# 8. trip_id segmentation vs departures
+  other trip_ids of the same vehicle overlapping [scheduled departure - 15 min, arrival or last poll] of a matched trip:
+    default   archive alone                                                                          35 e.g. ['LQQk3OU3BGaVKf5Yxp2l7', 'SODb0w3wC9EnDYTdIYmum']
+    default   archive fragment before (approach/wait)                                                67 e.g. ['79KAjx2QxfVA44MYJVcNU', 'ZtyDV1QNNS8ZkpPIAReQJ']
+    default   archive fragment before (approach/wait) + previous trip_id ends as this one begins      2 e.g. ['GSyahpPMXOj5RGXfwYcYa', '5OocISmXSGFjq7bEPfLN1']
+    default   archive previous trip_id ends as this one begins                                       36 e.g. ['oiN4QgUTUucTBleTQhKRm', '1LnGgPuqjvtXu05PVaMtP']
+    default   history alone                                                                        1063 e.g. ['ddE48l344XZS5NPSpbyU6', 'RvVPTnAi0Co5iMaaFIK90']
+    default   history fragment before (approach/wait)                                              1739 e.g. ['3MmYysmb3OxycuRPCFAb7', 'GD91lfIRxwrEZQnhUELHF']
+    default   history fragment before (approach/wait) + previous trip_id ends as this one begins     92 e.g. ['mOo8qWG5FeQIbw2Um3vQC', 'wEAns01i8rniCwN5JnTjW']
+    default   history previous trip_id ends as this one begins                                     2535 e.g. ['5fsaSgg6H29uC1jq2pIok', 'mphZgUYZL1r4y2NUVhoic']
+    temporary archive alone                                                                          27 e.g. ['tZTOxyDdvQeeDa5NgRNbp', 'YkjVQL79Vt8oBfd2bmI7d']
+    temporary archive fragment before (approach/wait)                                                16 e.g. ['2T2hdQGO8DCZeptEjrBJ6', 'zpzLcJOW6bGNbHrLG4caE']
+    temporary archive previous trip_id ends as this one begins                                        6 e.g. ['iYS4nq3tD6vmRAmxiSdEw', 'Nwxgzitwj7aeytMnttmas']
+    temporary history alone                                                                           2 e.g. ['VAkR8SrNiG7medD7Uhy1v', 'xTudBT52oMN2YPznE7emz']
+    temporary history fragment before (approach/wait)                                               447 e.g. ['NXMcVictCj6ufr6p0Q8zH', 'Hk7PqBLuNzlynEeX3mK1J']
+    temporary history fragment before (approach/wait) + previous trip_id ends as this one begins      1 e.g. ['K9H5O8QxIy1irCW5qtpTO']
+    temporary history previous trip_id ends as this one begins                                      275 e.g. ['YnTAACkkEMvuwiozijp2r', 'tOvIoNV50O8fPp2vAz61E']
+
+  matched trips whose trip_id contains more than one departure (>= 2 returns to first stop): 0
+  departures with >1 trip_id that drove inside [departure-3, departure+window]: {}
+
+  trip_ids that drove but never came back, followed by the same vehicle within 10 min by a trip_id that starts away from its first stop:
+    {('default', 'history->archive', 'same group'): 4, ('default', 'archive->archive', 'same group'): 5}
+     ('Ey1PTWDtqmCAb1WMorf68', datetime.date(2026, 6, 18), '10:09:00', ' - Makina Muh. - red', 'ePkd2sDdBt6liGTyKQEOr', '10:17:58', ' - ODTU Garaj - red', 408)
+     ('QlFZZ3PaoIitst4Zuk53m', datetime.date(2025, 11, 10), '20:49:20', 'Isa Demiray - Havacilik - purple', 'A3bFdrmAZYC1UkSW60UxM', '20:53:54', 'Kimya Muh. - Insaat Muh. - purple', 2078)
+     ('mGdQL5Rw8vTTYRwjpHAEQ', datetime.date(2026, 2, 24), '09:14:27', ' - Isa Demiray - yellow', 'aMu92sHG5IpX0CB7Cd8Se', '09:21:04', ' - Dogu yurtlar - red', 2902)
+     ('OwnITZDSKkSPqyQbo6GcL', datetime.date(2026, 4, 21), '16:55:57', ' - Gida Muh. - yellow', 'ReBkyYeGsfk4rF8XyyJrM', '17:04:56', ' - Insaat Muh. - yellow', 2630)
+     ('7WEHFd3IxIKbpWmusIY68', datetime.date(2025, 11, 25), '18:06:41', ' - Rektorluk - yellow', 'YXHiKXLVmfBU6xzSyjc4I', '18:13:08', ' - Ziraat Bankasi - yellow', 2906)
+     ('YyBEfmrX40WPTc3f2R0NV', datetime.date(2025, 12, 30), '17:59:32', ' - Rektorluk - yellow', '9KQrUrUJkBEHw3i0Uu77c', '18:03:38', ' - Ziraat Bankasi - yellow', 2898)
+
+# 9. Sarı-Kırmızı color-run patterns between start and arrival (runs >= 3 rows), matched trips
+  default   archive Y      68
+  default   archive YR     42
+  default   history R      6
+  default   history Y      20
+  default   history YR     3148
+  default   history YRY    1
+  temporary archive Y      14
+  temporary archive YR     6
+  temporary history R      1
+  temporary history Y      1
+  temporary history YR     528
+  max Sarı-Kırmızı trips in progress at once per default weekday (matched, start..arrival):
+    {1: 16, 2: 125, 3: 28}
+  Sarı-Kırmızı start->arrival (min), default: n=3160 min=21.4 p1=24.7 p5=27.4 p50=32.5 p95=39.2 p99=42.9 max=50.5
+  Sarı-Kırmızı start->arrival (min), temporary: n=527 min=21.5 p1=23.9 p5=25.2 p50=27.6 p95=30.6 p99=32.3 max=36.1
+
+# 10. Vehicles changing lines
+  vehicle-days (with a trip that drove): 1029, serving >1 line group: 277
+  first trip after a line change: 351, of which unmatched: 0
+
+# 11. (day, group) with >= 4 matched trips where < 60 % of the scheduled departures got a trip, non-holiday
+  2025-09-30 Tue default   SK   matched 13/26 departures; matched minute-of-hour: {'00': 4, '20': 4, '35': 1, '40': 4}
+  2025-10-01 Wed default   SK   matched 13/26 departures; matched minute-of-hour: {'00': 4, '20': 5, '40': 4}
+  2025-10-06 Mon default   SK   matched 14/26 departures; matched minute-of-hour: {'00': 4, '20': 6, '40': 4}
+  2025-10-09 Thu default   MOR  matched  4/ 7 departures; matched minute-of-hour: {'10': 1, '30': 1, '50': 2}
+  2025-10-12 Sun default   GRAY matched  9/16 departures; matched minute-of-hour: {'30': 9}
+  2025-10-18 Sat default   GRAY matched  5/16 departures; matched minute-of-hour: {'30': 5}
+  2025-10-31 Fri default   SK   matched 13/26 departures; matched minute-of-hour: {'00': 5, '20': 4, '40': 4}
+  2025-11-01 Sat default   GRAY matched  6/16 departures; matched minute-of-hour: {'30': 6}
+  2025-11-02 Sun default   GRAY matched  7/16 departures; matched minute-of-hour: {'30': 7}
+  2025-11-09 Sun default   GRAY matched  7/16 departures; matched minute-of-hour: {'30': 7}
+  2025-11-21 Fri default   SK   matched 12/26 departures; matched minute-of-hour: {'00': 4, '20': 3, '35': 1, '40': 4}
+  2025-11-22 Sat default   GRAY matched  6/16 departures; matched minute-of-hour: {'30': 6}
+  2025-11-24 Mon default   MOR  matched  4/ 7 departures; matched minute-of-hour: {'10': 1, '30': 1, '50': 2}
+  2025-11-24 Mon default   SK   matched 15/26 departures; matched minute-of-hour: {'00': 5, '20': 5, '40': 5}
+  2025-11-27 Thu default   SK   matched 11/26 departures; matched minute-of-hour: {'00': 4, '20': 4, '40': 3}
+  2025-12-04 Thu default   MOR  matched  4/ 7 departures; matched minute-of-hour: {'10': 1, '30': 2, '50': 1}
+  2025-12-09 Tue default   SK   matched 12/26 departures; matched minute-of-hour: {'00': 4, '20': 5, '40': 3}
+  2025-12-14 Sun default   GRAY matched  9/16 departures; matched minute-of-hour: {'30': 9}
+  2025-12-16 Tue default   SK   matched 10/26 departures; matched minute-of-hour: {'00': 4, '20': 2, '40': 4}
+  2025-12-17 Wed default   SK   matched 14/26 departures; matched minute-of-hour: {'00': 3, '20': 6, '40': 5}
+  2025-12-19 Fri default   MOR  matched  4/ 7 departures; matched minute-of-hour: {'10': 1, '30': 1, '50': 2}
+  2025-12-20 Sat default   GRAY matched  4/16 departures; matched minute-of-hour: {'30': 4}
+  2025-12-22 Mon default   MOR  matched  4/ 7 departures; matched minute-of-hour: {'10': 1, '30': 1, '50': 2}
+  2025-12-22 Mon default   SK   matched 13/26 departures; matched minute-of-hour: {'00': 4, '20': 4, '35': 1, '40': 4}
+  2025-12-25 Thu default   SK   matched 14/26 departures; matched minute-of-hour: {'00': 5, '20': 5, '40': 4}
+  2026-01-05 Mon default   MOR  matched  4/ 7 departures; matched minute-of-hour: {'10': 2, '30': 1, '50': 1}
+  2026-01-05 Mon default   SK   matched 14/26 departures; matched minute-of-hour: {'00': 4, '20': 4, '35': 1, '40': 5}
+  2026-01-06 Tue default   SK   matched  9/26 departures; matched minute-of-hour: {'00': 4, '20': 2, '35': 1, '40': 2}
+  2026-01-07 Wed default   MOR  matched  4/ 7 departures; matched minute-of-hour: {'10': 1, '30': 2, '50': 1}
+  2026-01-08 Thu default   SK   matched  6/26 departures; matched minute-of-hour: {'00': 2, '20': 3, '40': 1}
+  2026-01-11 Sun default   GRAY matched  5/16 departures; matched minute-of-hour: {'30': 5}
+  2026-01-13 Tue default   SK   matched  9/26 departures; matched minute-of-hour: {'00': 2, '20': 2, '35': 1, '40': 4}
+  2026-01-14 Wed default   SK   matched 11/26 departures; matched minute-of-hour: {'00': 3, '20': 4, '40': 4}
+  2026-03-03 Tue default   MOR  matched  4/ 7 departures; matched minute-of-hour: {'10': 1, '30': 1, '50': 2}
+  2026-03-09 Mon default   SK   matched 13/26 departures; matched minute-of-hour: {'00': 3, '05': 1, '20': 6, '40': 3}
+  2026-03-17 Tue default   SK   matched 13/26 departures; matched minute-of-hour: {'00': 4, '20': 4, '35': 1, '40': 4}
+  2026-03-18 Wed default   SK   matched 12/26 departures; matched minute-of-hour: {'00': 4, '20': 4, '40': 4}
+  2026-03-24 Tue default   SK   matched 15/26 departures; matched minute-of-hour: {'00': 5, '20': 3, '35': 1, '40': 6}
+  2026-03-25 Wed default   SK   matched  8/26 departures; matched minute-of-hour: {'00': 3, '20': 2, '40': 3}
+  2026-04-01 Wed default   SK   matched 14/26 departures; matched minute-of-hour: {'00': 5, '05': 1, '20': 4, '40': 4}
+  2026-04-17 Fri default   SK   matched 13/26 departures; matched minute-of-hour: {'00': 4, '05': 1, '20': 4, '35': 1, '40': 3}
+  2026-04-24 Fri default   SK   matched 13/26 departures; matched minute-of-hour: {'00': 5, '20': 4, '40': 4}
+  2026-04-25 Sat default   GRAY matched  4/16 departures; matched minute-of-hour: {'30': 4}
+  2026-04-26 Sun default   GRAY matched  4/16 departures; matched minute-of-hour: {'30': 4}
+  2026-05-04 Mon default   SK   matched  8/26 departures; matched minute-of-hour: {'00': 3, '05': 1, '20': 1, '40': 3}
+  2026-06-08 Mon default   SK   matched 12/26 departures; matched minute-of-hour: {'00': 4, '05': 1, '20': 3, '40': 4}
+  2026-06-27 Sat default   GRAY matched  5/16 departures; matched minute-of-hour: {'30': 5}
+  2026-06-28 Sun default   GRAY matched  4/16 departures; matched minute-of-hour: {'30': 4}
+  2026-07-01 Wed default   SK   matched  7/26 departures; matched minute-of-hour: {'00': 7}
+  2026-07-02 Thu default   SK   matched  9/26 departures; matched minute-of-hour: {'00': 8, '05': 1}
+  2026-07-03 Fri default   SK   matched 10/26 departures; matched minute-of-hour: {'00': 8, '05': 1, '35': 1}
+  2026-07-04 Sat default   GRAY matched  6/16 departures; matched minute-of-hour: {'30': 6}
+  2026-07-05 Sun default   GRAY matched  9/16 departures; matched minute-of-hour: {'30': 9}
+  2026-07-13 Mon temporary SK   matched  8/17 departures; matched minute-of-hour: {'00': 8}
+  2026-07-17 Fri temporary SK   matched 10/17 departures; matched minute-of-hour: {'00': 7, '30': 3}
+  2026-07-19 Sun temporary GRAY matched  4/ 9 departures; matched minute-of-hour: {'30': 4}
+  2026-07-21 Tue temporary SK   matched  7/17 departures; matched minute-of-hour: {'00': 3, '30': 4}
+  2026-07-25 Sat temporary GRAY matched  4/ 9 departures; matched minute-of-hour: {'30': 4}
+  2026-08-19 Wed temporary SK   matched  8/17 departures; matched minute-of-hour: {'00': 5, '30': 3}
+  2026-08-27 Thu temporary SK   matched  9/17 departures; matched minute-of-hour: {'00': 5, '30': 4}
+  2026-08-28 Fri temporary SK   matched 10/17 departures; matched minute-of-hour: {'00': 6, '30': 4}
+  2026-09-01 Tue temporary SK   matched  8/17 departures; matched minute-of-hour: {'00': 3, '30': 5}
+  2026-09-03 Thu temporary SK   matched  7/17 departures; matched minute-of-hour: {'00': 4, '30': 3}
+
+# 12. Matched departure times per day around the temporary schedule's start (2026-06-29..2026-07-20)
+  2026-06-29 Mon default   SK   21/26 departures matched: 09:00 09:20 09:40 10:00 11:40 12:00 12:20 13:00 13:20 13:40 14:00 14:20 14:40 15:00 15:20 15:40 16:00 16:20 16:40 17:05 17:35
+  2026-06-29 Mon default   MOR   6/ 7 departures matched: 20:30 21:10 21:50 22:30 23:10 23:50
+  2026-06-29 Mon default   KAH   6/ 6 departures matched: 18:20 18:40 19:00 19:20 19:40 20:00
+  2026-06-29 Mon default   LAC   0/ 5 departures matched: 
+  2026-06-30 Tue default   SK   26/26 departures matched: 09:00 09:20 09:40 10:00 10:20 10:40 11:00 11:20 11:40 12:00 12:20 12:40 13:00 13:20 13:40 14:00 14:20 14:40 15:00 15:20 15:40 16:00 16:20 16:40 17:05 17:35
+  2026-06-30 Tue default   MOR   6/ 7 departures matched: 20:30 21:10 21:50 22:30 23:10 23:50
+  2026-06-30 Tue default   KAH   6/ 6 departures matched: 18:20 18:40 19:00 19:20 19:40 20:00
+  2026-06-30 Tue default   LAC   5/ 5 departures matched: 18:00 18:30 19:00 19:30 20:00
+  2026-07-01 Wed default   SK    7/26 departures matched: 09:00 10:00 11:00 12:00 13:00 14:00 15:00
+  2026-07-01 Wed default   MOR   0/ 7 departures matched: 
+  2026-07-01 Wed default   KAH   0/ 6 departures matched: 
+  2026-07-01 Wed default   LAC   0/ 5 departures matched: 
+  2026-07-02 Thu default   SK    9/26 departures matched: 09:00 10:00 11:00 12:00 13:00 14:00 15:00 16:00 17:05
+  2026-07-02 Thu default   MOR   0/ 7 departures matched: 
+  2026-07-02 Thu default   KAH   0/ 6 departures matched: 
+  2026-07-02 Thu default   LAC   0/ 5 departures matched: 
+  2026-07-03 Fri default   SK   10/26 departures matched: 09:00 10:00 11:00 12:00 13:00 14:00 15:00 16:00 17:05 17:35
+  2026-07-03 Fri default   MOR   0/ 7 departures matched: 
+  2026-07-03 Fri default   KAH   0/ 6 departures matched: 
+  2026-07-03 Fri default   LAC   0/ 5 departures matched: 
+  2026-07-04 Sat default   GRAY  6/16 departures matched: 08:30 16:30 18:30 20:30 22:30 23:30
+  2026-07-05 Sun default   GRAY  9/16 departures matched: 08:30 10:30 12:30 14:30 16:30 18:30 20:30 22:30 23:30
+  2026-07-13 Mon temporary SK    8/17 departures matched: 09:00 10:00 11:00 12:00 13:00 14:00 15:00 16:00
+  2026-07-13 Mon temporary MOR   0/ 5 departures matched: 
+  2026-07-14 Tue temporary SK    3/17 departures matched: 10:00 11:00 14:00
+  2026-07-14 Tue temporary MOR   0/ 5 departures matched: 
+  2026-07-16 Thu temporary SK   14/17 departures matched: 09:00 09:30 10:00 10:30 11:00 11:30 12:00 12:30 13:00 14:00 15:00 16:00 16:30 17:00
+  2026-07-16 Thu temporary MOR   5/ 5 departures matched: 17:30 18:30 20:30 22:30 23:30
+  2026-07-17 Fri temporary SK   10/17 departures matched: 09:00 09:30 10:00 10:30 12:00 12:30 13:00 14:00 15:00 16:00
+  2026-07-17 Fri temporary MOR   4/ 5 departures matched: 17:30 18:30 22:30 23:30
+  2026-07-19 Sun temporary GRAY  4/ 9 departures matched: 08:30 10:30 12:30 14:30
+  2026-07-20 Mon temporary SK   16/17 departures matched: 09:00 09:30 10:00 10:30 11:00 11:30 12:00 12:30 13:00 13:30 14:00 15:00 15:30 16:00 16:30 17:00
+  2026-07-20 Mon temporary MOR   3/ 5 departures matched: 17:30 18:30 20:30
+
+  service days with no rows at all inside the logged range (excluding 2026-01-19..2026-02-15):
+    2025-10-29 Wed(hol), 2025-11-23 Sun, 2025-12-21 Sun, 2025-12-28 Sun, 2026-01-01 Thu(hol), 2026-01-18 Sun, 2026-02-28 Sat, 2026-03-01 Sun, 2026-03-14 Sat, 2026-03-15 Sun, 2026-03-20 Fri(hol), 2026-03-28 Sat, 2026-03-29 Sun, 2026-04-12 Sun, 2026-05-01 Fri(hol), 2026-05-02 Sat, 2026-05-03 Sun, 2026-05-09 Sat, 2026-05-19 Tue(hol), 2026-05-23 Sat(hol), 2026-05-24 Sun(hol), 2026-05-25 Mon(hol), 2026-05-26 Tue(hol), 2026-05-27 Wed(hol), 2026-05-28 Thu(hol), 2026-05-29 Fri(hol), 2026-05-30 Sat(hol), 2026-06-07 Sun, 2026-06-14 Sun, 2026-06-20 Sat, 2026-06-21 Sun, 2026-07-06 Mon, 2026-07-07 Tue, 2026-07-08 Wed, 2026-07-09 Thu, 2026-07-10 Fri, 2026-07-11 Sat, 2026-07-12 Sun, 2026-07-15 Wed(hol), 2026-07-18 Sat, 2026-08-09 Sun, 2026-08-16 Sun, 2026-09-06 Sun

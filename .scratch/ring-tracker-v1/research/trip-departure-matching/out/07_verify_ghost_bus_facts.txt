@@ -1,0 +1,95 @@
+# 1. start offsets vs nearest departure of the trip's color group (min), non-holiday, days with departures
+  fragments (far < 1500 m): t0 - nearest departure, rounded to the minute, top 12 by count:
+    archive  -8 min: 2024
+    archive  +12 min: 57
+    archive  -2 min: 35
+    archive  -4 min: 33
+    archive  -5 min: 30
+    archive  -6 min: 29
+    archive  -1 min: 29
+    archive  -3 min: 25
+    archive  +0 min: 24
+    archive  -7 min: 22
+    archive  +1 min: 15
+    archive  +2 min: 6
+  fragments at -8 min: 2024/2368 (85.5%); of those in archive: 2024
+  trips that began within 350 m of their first stop and got >= 1500 m away: t0 - nearest departure, floor minute:
+    {-10: 1, -7: 1, -6: 6, -5: 7, -4: 3, -3: 2, -2: 2, -1: 65, 0: 4434, 1: 1372, 2: 233, 3: 70, 4: 44, 5: 22, 6: 11, 7: 7, 8: 8, 9: 1, 10: 2}
+    share in [0, 2) min: 92.3% of 6292; share in [2, 8) min: 6.2%
+
+# 2. gray color over the summer
+  last service day with any #737373 trip: 2026-07-05 ; #737373 trips on/after 2026-07-13: 0
+  #737373 trips 2026-06-20..2026-07-12 by day: {'2026-07-04': 12, '2026-06-28': 8, '2026-06-27': 10, '2026-07-05': 17}
+  temporary-schedule weekend service days with any trip: 12
+    2026-07-19 Sun {'SK': 9}
+    2026-07-25 Sat {'SK': 4, 'MOR': 2}
+    2026-07-26 Sun {'SK': 8, 'MOR': 4}
+    2026-08-01 Sat {'SK': 10, 'MOR': 4}
+    2026-08-02 Sun {'SK': 10, 'MOR': 4}
+    2026-08-08 Sat {'SK': 10, 'MOR': 4}
+    2026-08-15 Sat {'SK': 3}
+    2026-08-22 Sat {'SK': 10, 'MOR': 4}
+    2026-08-23 Sun {'SK': 2}
+    2026-08-29 Sat {'SK': 10, 'MOR': 4}
+    2026-09-05 Sat {'SK': 2}
+    2026-09-12 Sat {'SK': 8, 'MOR': 4}
+  weekend days in the temporary range up to 2026-09-12: 17
+
+# 3. rows per service day and median poll gap within trips, 2026-01-14..2026-02-18 and 2026-07-03..2026-07-15
+  2026-01-14 Wed history=  5193 archive=   161 median_gap_s=11.0
+  2026-01-15 Thu history=  6408 archive=    83 median_gap_s=11.0
+  2026-01-16 Fri history=  6992 archive=   252 median_gap_s=11.0
+  2026-01-17 Sat history=  3905 archive=    17 median_gap_s=11.0
+  2026-01-18 Sun history=     0 archive=     0 median_gap_s=-
+  2026-01-19 Mon history=     0 archive=     0 median_gap_s=-
+  2026-01-20 Tue history=     0 archive=     0 median_gap_s=-
+  2026-01-21 Wed history=     0 archive=     0 median_gap_s=-
+  2026-01-22 Thu history=     0 archive=     0 median_gap_s=-
+  2026-01-23 Fri history=     0 archive=     0 median_gap_s=-
+  2026-01-24 Sat history=     0 archive=     0 median_gap_s=-
+  2026-01-25 Sun history=     0 archive=     0 median_gap_s=-
+  2026-01-26 Mon history=     0 archive=     0 median_gap_s=-
+  2026-01-27 Tue history=     0 archive=     0 median_gap_s=-
+  2026-01-28 Wed history=     0 archive=     0 median_gap_s=-
+  2026-01-29 Thu history=     0 archive=     0 median_gap_s=-
+  2026-01-30 Fri history=     0 archive=     0 median_gap_s=-
+  2026-01-31 Sat history=     0 archive=     0 median_gap_s=-
+  2026-02-01 Sun history=     0 archive=     0 median_gap_s=-
+  2026-02-02 Mon history=     0 archive=     0 median_gap_s=-
+  2026-02-03 Tue history=     0 archive=     0 median_gap_s=-
+  2026-02-04 Wed history=     0 archive=     0 median_gap_s=-
+  2026-02-05 Thu history=     0 archive=     0 median_gap_s=-
+  2026-02-06 Fri history=     0 archive=     0 median_gap_s=-
+  2026-02-07 Sat history=     0 archive=     0 median_gap_s=-
+  2026-02-08 Sun history=     0 archive=   985 median_gap_s=1.0
+  2026-02-09 Mon history=     0 archive=     0 median_gap_s=-
+  2026-02-10 Tue history=     0 archive=     0 median_gap_s=-
+  2026-02-11 Wed history=     0 archive=    83 median_gap_s=15
+  2026-02-12 Thu history=     0 archive=  1582 median_gap_s=31.0
+  2026-02-13 Fri history=     0 archive=    95 median_gap_s=25
+  2026-02-14 Sat history=     0 archive=   135 median_gap_s=31
+  2026-02-15 Sun history=     0 archive=   120 median_gap_s=31.0
+  2026-02-16 Mon history=  2550 archive=  1444 median_gap_s=21
+  2026-02-17 Tue history=  4048 archive=   515 median_gap_s=18.0
+  2026-02-18 Wed history=  2235 archive=   613 median_gap_s=18.0
+  2026-07-03 Fri history=  1007 archive=   225 median_gap_s=16.0
+  2026-07-04 Sat history=   400 archive=   336 median_gap_s=20.0
+  2026-07-05 Sun history=   383 archive=   794 median_gap_s=19.0
+  2026-07-06 Mon history=     0 archive=     0 median_gap_s=-
+  2026-07-07 Tue history=     0 archive=     0 median_gap_s=-
+  2026-07-08 Wed history=     0 archive=     0 median_gap_s=-
+  2026-07-09 Thu history=     0 archive=     0 median_gap_s=-
+  2026-07-10 Fri history=     0 archive=     0 median_gap_s=-
+  2026-07-11 Sat history=     0 archive=     0 median_gap_s=-
+  2026-07-12 Sun history=     0 archive=     0 median_gap_s=-
+  2026-07-13 Mon history=   715 archive=   214 median_gap_s=17
+  2026-07-14 Tue history=   307 archive=    70 median_gap_s=16.0
+  2026-07-15 Wed history=     0 archive=     0 median_gap_s=-
+  trip_ids containing 'test': {('archive', 'EkOAeeg9XsecE7uqItest', '2026-02-08'): 1}
+  last poll before service day 2026-07-06: 2026-07-06 00:14:04+03:00 ; first poll after service day 2026-07-12: 2026-07-13 08:52:02+03:00
+
+# 4. Mor Ring 00:30 departure
+  non-holiday service days with any Mor-colored trip: 169; of those with a scheduled 00:30 departure: 127
+  Mor-colored trip_ids leaving a1Kapisi between 00:00 and 00:59: [(datetime.date(2025, 12, 3), 'history', 'Vs2VQG3oP2mFRHrkT9Jgh', '00:30:47')]
+  latest Mor-colored poll of each service day, distribution of local hour:minute bucket:
+    {'18:30': 1, '20:30': 6, '21:30': 5, '22:00': 2, '22:30': 2, '23:00': 1, '23:30': 40, '24:00': 111, '24:30': 1}

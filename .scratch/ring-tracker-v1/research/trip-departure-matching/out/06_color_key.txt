@@ -1,0 +1,13 @@
+archive  #0000FF  key=blue     rows=   6144 
+archive  #737373  key=gray     rows=   9835 
+archive  #9600CD  key=purple   rows=  11674 
+archive  #A64D00  key=brown    rows=   3951 
+archive  #FF0000  key=red      rows=   6919 
+archive  #FFFF57  key=yellow   rows=  56821 
+history  #0000FF  key=blue     rows=  61376 
+history  #737373  key=gray     rows=  86846 
+history  #9600CD  key=purple   rows=  91882 
+history  #A64D00  key=brown    rows=  46265 
+history  #FF0000  key=red      rows= 206830 
+history  #FFFF57  key=yellow   rows= 351197 
+rows where key color name != color hex: 0
