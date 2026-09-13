@@ -1,0 +1,183 @@
+## 1. Daily trips and poll cadence around outages
+
+| service date | weekday | history trips | archive trips | rows | median gap s | p90 gap s |
+|---|---|---|---|---|---|---|
+| 2026-01-10 | Sat | 0 | 1 | 35 | 11 | 11 |
+| 2026-01-11 | Sun | 5 | 1 | 1376 | 11 | 12 |
+| 2026-01-12 | Mon | 33 | 5 | 6431 | 11 | 11 |
+| 2026-01-13 | Tue | 19 | 4 | 3629 | 11 | 11 |
+| 2026-01-14 | Wed | 28 | 2 | 5354 | 11 | 11 |
+| 2026-01-15 | Thu | 33 | 2 | 6491 | 11 | 11 |
+| 2026-01-16 | Fri | 36 | 2 | 7244 | 11 | 11 |
+| 2026-01-17 | Sat | 15 | 1 | 3922 | 11 | 11 |
+| 2026-01-18 | Sun | 0 | 0 | 0 | - | - |
+| 2026-01-19 | Mon | 0 | 0 | 0 | - | - |
+| 2026-01-20 | Tue | 0 | 0 | 0 | - | - |
+| 2026-01-21 | Wed | 0 | 0 | 0 | - | - |
+| 2026-01-22 | Thu | 0 | 0 | 0 | - | - |
+| 2026-01-23 | Fri | 0 | 0 | 0 | - | - |
+| 2026-01-24 | Sat | 0 | 0 | 0 | - | - |
+| 2026-01-25 | Sun | 0 | 0 | 0 | - | - |
+| 2026-01-26 | Mon | 0 | 0 | 0 | - | - |
+| 2026-01-27 | Tue | 0 | 0 | 0 | - | - |
+| 2026-01-28 | Wed | 0 | 0 | 0 | - | - |
+| 2026-01-29 | Thu | 0 | 0 | 0 | - | - |
+| 2026-01-30 | Fri | 0 | 0 | 0 | - | - |
+| 2026-01-31 | Sat | 0 | 0 | 0 | - | - |
+| 2026-02-01 | Sun | 0 | 0 | 0 | - | - |
+| 2026-02-02 | Mon | 0 | 0 | 0 | - | - |
+| 2026-02-03 | Tue | 0 | 0 | 0 | - | - |
+| 2026-02-04 | Wed | 0 | 0 | 0 | - | - |
+| 2026-02-05 | Thu | 0 | 0 | 0 | - | - |
+| 2026-02-06 | Fri | 0 | 0 | 0 | - | - |
+| 2026-02-07 | Sat | 0 | 0 | 0 | - | - |
+| 2026-02-08 | Sun | 0 | 15 | 985 | 1 | 15 |
+| 2026-02-09 | Mon | 0 | 0 | 0 | - | - |
+| 2026-02-10 | Tue | 0 | 0 | 0 | - | - |
+| 2026-02-11 | Wed | 0 | 4 | 83 | 15 | 23 |
+| 2026-02-12 | Thu | 0 | 24 | 1582 | 31 | 31 |
+| 2026-02-13 | Fri | 0 | 4 | 95 | 25 | 31 |
+| 2026-02-14 | Sat | 0 | 6 | 135 | 31 | 31 |
+| 2026-02-15 | Sun | 0 | 6 | 120 | 31 | 31 |
+| 2026-02-16 | Mon | 25 | 30 | 3994 | 21 | 31 |
+| 2026-02-17 | Tue | 38 | 21 | 4563 | 18 | 31 |
+| 2026-02-18 | Wed | 18 | 20 | 2848 | 18 | 31 |
+| 2026-02-19 | Thu | 21 | 18 | 3248 | 17 | 31 |
+| 2026-02-20 | Fri | 42 | 26 | 5248 | 17 | 31 |
+
+| service date | weekday | history trips | archive trips | rows | median gap s | p90 gap s |
+|---|---|---|---|---|---|---|
+| 2026-06-28 | Sun | 3 | 5 | 514 | 19 | 31 |
+| 2026-06-29 | Mon | 31 | 29 | 3679 | 16 | 31 |
+| 2026-06-30 | Tue | 41 | 33 | 4655 | 17 | 31 |
+| 2026-07-01 | Wed | 5 | 9 | 875 | 16 | 31 |
+| 2026-07-02 | Thu | 9 | 9 | 1168 | 16 | 31 |
+| 2026-07-03 | Fri | 10 | 10 | 1232 | 16 | 31 |
+| 2026-07-04 | Sat | 4 | 8 | 736 | 20 | 31 |
+| 2026-07-05 | Sun | 4 | 13 | 1177 | 19 | 31 |
+| 2026-07-06 | Mon | 0 | 0 | 0 | - | - |
+| 2026-07-07 | Tue | 0 | 0 | 0 | - | - |
+| 2026-07-08 | Wed | 0 | 0 | 0 | - | - |
+| 2026-07-09 | Thu | 0 | 0 | 0 | - | - |
+| 2026-07-10 | Fri | 0 | 0 | 0 | - | - |
+| 2026-07-11 | Sat | 0 | 0 | 0 | - | - |
+| 2026-07-12 | Sun | 0 | 0 | 0 | - | - |
+| 2026-07-13 | Mon | 7 | 9 | 929 | 17 | 31 |
+| 2026-07-14 | Tue | 3 | 4 | 377 | 16 | 31 |
+| 2026-07-15 | Wed | 0 | 0 | 0 | - | - |
+| 2026-07-16 | Thu | 19 | 14 | 2236 | 17 | 31 |
+| 2026-07-17 | Fri | 14 | 11 | 1794 | 17 | 31 |
+| 2026-07-18 | Sat | 0 | 0 | 0 | - | - |
+
+Median poll gap by month (all trips):
+
+| month | median gap s | p90 gap s |
+|---|---|---|
+| 2025-09 | 19 | 31 |
+| 2025-10 | 17 | 31 |
+| 2025-11 | 11 | 11 |
+| 2025-12 | 11 | 11 |
+| 2026-01 | 11 | 11 |
+| 2026-02 | 18 | 31 |
+| 2026-03 | 17 | 31 |
+| 2026-04 | 18 | 31 |
+| 2026-05 | 17 | 31 |
+| 2026-06 | 17 | 31 |
+| 2026-07 | 16 | 31 |
+| 2026-08 | 16 | 31 |
+| 2026-09 | 16 | 31 |
+
+## 2. Trip start offset to nearest scheduled Departure of any line (min, 1-min bins)
+
+| offset bin | history complete | history fragment | archive complete | archive fragment |
+|---|---|---|---|---|
+| -15 | 0 | 0 | 0 | 1 |
+| -12 | 0 | 0 | 0 | 2 |
+| -11 | 0 | 0 | 0 | 2 |
+| -10 | 1 | 0 | 0 | 5 |
+| -9 | 0 | 0 | 2 | 4 |
+| -8 | 0 | 5 | 6 | 2210 |
+| -7 | 0 | 1 | 0 | 34 |
+| -6 | 0 | 5 | 0 | 34 |
+| -5 | 3 | 5 | 0 | 50 |
+| -4 | 1 | 2 | 1 | 40 |
+| -3 | 1 | 1 | 0 | 39 |
+| -2 | 3 | 0 | 0 | 36 |
+| -1 | 64 | 1 | 0 | 31 |
+| 0 | 4261 | 77 | 33 | 119 |
+| 1 | 1337 | 32 | 9 | 28 |
+| 2 | 223 | 10 | 6 | 17 |
+| 3 | 68 | 2 | 6 | 7 |
+| 4 | 40 | 2 | 1 | 14 |
+| 5 | 18 | 0 | 4 | 9 |
+| 6 | 9 | 1 | 1 | 4 |
+| 7 | 5 | 0 | 4 | 7 |
+| 8 | 5 | 1 | 2 | 4 |
+| 9 | 1 | 0 | 2 | 10 |
+| 10 | 1 | 0 | 0 | 4 |
+| 12 | 0 | 0 | 0 | 65 |
+| 13 | 0 | 0 | 0 | 1 |
+| 14 | 0 | 0 | 0 | 2 |
+
+Fragments (poor fit) starting in bin -8: 2215; median share of fixes inside garage polygon 0.60; median duration 8.3 min
+Other fragments: 721; median garage share 0.00
+
+Matched (scored) history trips: 5895; with >= 1 fix inside the garage polygon: 34
+  their departure delay: median +0.4, min +0.1, max +8.1 min
+Matched trips: first fix minus scheduled departure (min): p1 -0.0, p5 +0.3, median +0.8, p95 +2.2, p99 +4.6; share < -2 min 0.03%
+
+## 3. Temporary-schedule weekend service days
+
+Weekend service days with any logged trip: 14
+- 2026-07-19 Sun: archive #FFFF57 x5, history #FFFF57/#FF0000 x4
+- 2026-07-25 Sat: archive #9600CD x2, archive #FFFF57 x2, history #FFFF57/#FF0000 x2
+- 2026-07-26 Sun: archive #9600CD x4, archive #FFFF57 x4, history #FFFF57/#FF0000 x4
+- 2026-08-01 Sat: archive #9600CD x4, archive #FFFF57 x5, history #FFFF57/#FF0000 x5
+- 2026-08-02 Sun: archive #9600CD x4, archive #FFFF57 x5, history #FFFF57/#FF0000 x5
+- 2026-08-08 Sat: archive #9600CD x4, archive #FFFF57 x5, archive #FFFF57/#FF0000 x1, history #FFFF57/#FF0000 x4
+- 2026-08-15 Sat: archive #FFFF57 x2, history #FFFF57/#FF0000 x1
+- 2026-08-22 Sat: archive #9600CD x4, archive #FFFF57 x5, history #FFFF57/#FF0000 x5
+- 2026-08-23 Sun: archive #FFFF57 x1, history #FFFF57/#FF0000 x1
+- 2026-08-29 Sat: archive #9600CD x4, archive #FFFF57 x5, history #FFFF57/#FF0000 x5
+- 2026-08-30 Sun: archive #9600CD x4, archive #FFFF57 x4, archive #FFFF57/#FF0000 x1, history #FFFF57/#FF0000 x3
+- 2026-09-05 Sat: archive #FFFF57 x1, history #FFFF57/#FF0000 x1
+- 2026-09-12 Sat: archive #9600CD x4, archive #FFFF57 x4, history #FFFF57/#FF0000 x4
+- 2026-09-13 Sun: history #FFFF57 x5, history #FFFF57/#FF0000 x5
+
+#9600CD trips on temporary-schedule weekends: 34
+| date | first fix | offset to nearest gray departure (min) | duration (min) | garage share | fits (coverage, off-route share) |
+|---|---|---|---|---|---|
+| 2026-07-25 | 22:22 | -8.0 | 28.1 | 0.14 | {'Sarı-Kırmızı Ring': (0.684, 0.315), 'Kahverengi Ring': (0.985, 0.932), 'Lacivert Ring': (0.202, 0.986), 'Mor Ring': (0.272, 0.808), 'Gri Ring Akşam': (0.546, 0.137)} |
+| 2026-07-25 | 23:22 | -8.0 | 27.5 | 0.15 | {'Sarı-Kırmızı Ring': (0.684, 0.366), 'Kahverengi Ring': (0.976, 0.915), 'Lacivert Ring': (0.186, 0.986), 'Mor Ring': (0.272, 0.817), 'Gri Ring Akşam': (0.543, 0.169)} |
+| 2026-07-26 | 18:22 | -8.0 | 31.9 | 0.11 | {'Sarı-Kırmızı Ring': (0.685, 0.36), 'Kahverengi Ring': (0.989, 0.831), 'Lacivert Ring': (0.098, 0.966), 'Mor Ring': (0.273, 0.798), 'Gri Ring Sabah': (0.577, 0.225)} |
+| 2026-07-26 | 20:22 | -8.0 | 25.6 | 0.21 | {'Sarı-Kırmızı Ring': (0.688, 0.219), 'Kahverengi Ring': (0.973, 0.945), 'Lacivert Ring': (0.199, 0.986), 'Mor Ring': (0.276, 0.808), 'Gri Ring Akşam': (0.542, 0.068)} |
+| 2026-07-26 | 22:22 | -8.0 | 27.0 | 0.19 | {'Sarı-Kırmızı Ring': (0.677, 0.25), 'Kahverengi Ring': (0.967, 0.95), 'Lacivert Ring': (0.202, 0.988), 'Mor Ring': (0.265, 0.875), 'Gri Ring Akşam': (0.541, 0.1)} |
+| 2026-07-26 | 23:22 | -8.0 | 26.4 | 0.01 | {'Sarı-Kırmızı Ring': (0.685, 0.534), 'Kahverengi Ring': (0.991, 0.932), 'Lacivert Ring': (0.202, 0.986), 'Mor Ring': (0.273, 0.863), 'Gri Ring Akşam': (0.548, 0.356)} |
+| 2026-08-01 | 18:22 | -8.0 | 29.0 | 0.1 | {'Sarı-Kırmızı Ring': (0.684, 0.207), 'Kahverengi Ring': (0.977, 0.859), 'Lacivert Ring': (0.364, 0.913), 'Mor Ring': (0.272, 0.793), 'Gri Ring Sabah': (0.574, 0.239)} |
+| 2026-08-01 | 20:22 | -8.0 | 26.9 | 0.24 | {'Sarı-Kırmızı Ring': (0.686, 0.276), 'Kahverengi Ring': (0.984, 0.934), 'Lacivert Ring': (0.202, 0.987), 'Mor Ring': (0.274, 0.882), 'Gri Ring Akşam': (0.546, 0.118)} |
+| 2026-08-01 | 22:22 | -8.0 | 26.7 | 0.09 | {'Sarı-Kırmızı Ring': (0.685, 0.377), 'Kahverengi Ring': (0.99, 0.935), 'Lacivert Ring': (0.202, 0.987), 'Mor Ring': (0.273, 0.818), 'Gri Ring Akşam': (0.548, 0.221)} |
+| 2026-08-01 | 23:22 | -8.0 | 23.6 | 0.18 | {'Sarı-Kırmızı Ring': (0.688, 0.239), 'Kahverengi Ring': (0.971, 0.93), 'Lacivert Ring': (0.2, 0.986), 'Mor Ring': (0.276, 0.859), 'Gri Ring Akşam': (0.542, 0.099)} |
+| 2026-08-02 | 18:22 | -8.0 | 29.1 | 0.27 | {'Sarı-Kırmızı Ring': (0.685, 0.423), 'Kahverengi Ring': (0.968, 0.866), 'Lacivert Ring': (0.098, 0.938), 'Mor Ring': (0.273, 0.784), 'Gri Ring Sabah': (0.571, 0.299)} |
+| 2026-08-02 | 20:22 | -8.0 | 20.1 | 1.0 | {'Sarı-Kırmızı Ring': (0.0, 1.0), 'Kahverengi Ring': (0.0, 1.0), 'Lacivert Ring': (0.0, 1.0), 'Mor Ring': (0.0, 1.0), 'Gri Ring Akşam': (0.0, 1.0)} |
+| 2026-08-02 | 22:22 | -8.0 | 20.3 | 1.0 | {'Sarı-Kırmızı Ring': (0.0, 1.0), 'Kahverengi Ring': (0.0, 1.0), 'Lacivert Ring': (0.0, 1.0), 'Mor Ring': (0.0, 1.0), 'Gri Ring Akşam': (0.0, 1.0)} |
+| 2026-08-02 | 23:22 | -8.0 | 20.4 | 1.0 | {'Sarı-Kırmızı Ring': (0.0, 1.0), 'Kahverengi Ring': (0.0, 1.0), 'Lacivert Ring': (0.0, 1.0), 'Mor Ring': (0.0, 1.0), 'Gri Ring Akşam': (0.0, 1.0)} |
+| 2026-08-08 | 18:22 | -8.0 | 29.6 | 0.13 | {'Sarı-Kırmızı Ring': (0.685, 0.378), 'Kahverengi Ring': (0.947, 0.867), 'Lacivert Ring': (0.099, 0.956), 'Mor Ring': (0.273, 0.811), 'Gri Ring Sabah': (0.569, 0.244)} |
+| 2026-08-08 | 20:22 | -8.0 | 27.2 | 0.15 | {'Sarı-Kırmızı Ring': (0.684, 0.282), 'Kahverengi Ring': (0.972, 0.936), 'Lacivert Ring': (0.202, 0.987), 'Mor Ring': (0.272, 0.782), 'Gri Ring Akşam': (0.542, 0.128)} |
+| 2026-08-08 | 22:22 | -8.0 | 25.7 | 0.15 | {'Sarı-Kırmızı Ring': (0.688, 0.295), 'Kahverengi Ring': (0.984, 0.923), 'Lacivert Ring': (0.199, 0.987), 'Mor Ring': (0.276, 0.833), 'Gri Ring Akşam': (0.546, 0.167)} |
+| 2026-08-08 | 23:22 | -8.0 | 29.4 | 0.0 | {'Sarı-Kırmızı Ring': (0.688, 0.547), 'Kahverengi Ring': (0.968, 0.86), 'Lacivert Ring': (0.378, 0.977), 'Mor Ring': (0.276, 0.791), 'Gri Ring Akşam': (0.541, 0.57)} |
+| 2026-08-22 | 18:22 | -8.0 | 31.1 | 0.2 | {'Sarı-Kırmızı Ring': (0.688, 0.447), 'Kahverengi Ring': (0.968, 0.845), 'Lacivert Ring': (0.366, 0.99), 'Mor Ring': (0.276, 0.806), 'Gri Ring Sabah': (0.571, 0.32)} |
+| 2026-08-22 | 20:22 | -8.0 | 28.2 | 0.14 | {'Sarı-Kırmızı Ring': (0.688, 0.333), 'Kahverengi Ring': (0.982, 0.926), 'Lacivert Ring': (0.2, 0.988), 'Mor Ring': (0.276, 0.815), 'Gri Ring Akşam': (0.545, 0.173)} |
+| 2026-08-22 | 22:22 | -8.0 | 28.4 | 0.23 | {'Sarı-Kırmızı Ring': (0.685, 0.225), 'Kahverengi Ring': (0.99, 0.938), 'Lacivert Ring': (0.198, 0.988), 'Mor Ring': (0.273, 0.875), 'Gri Ring Akşam': (0.548, 0.075)} |
+| 2026-08-22 | 23:31 | 1.7 | 18.1 | 0.0 | {'Sarı-Kırmızı Ring': (0.684, 0.308), 'Kahverengi Ring': (0.975, 0.923), 'Lacivert Ring': (0.188, 0.981), 'Mor Ring': (0.272, 0.808), 'Gri Ring Akşam': (0.543, 0.096)} |
+| 2026-08-29 | 18:22 | -8.0 | 28.9 | 0.16 | {'Sarı-Kırmızı Ring': (0.679, 0.267), 'Kahverengi Ring': (0.976, 0.86), 'Lacivert Ring': (0.366, 0.988), 'Mor Ring': (0.266, 0.814), 'Gri Ring Sabah': (0.574, 0.105)} |
+| 2026-08-29 | 20:22 | -8.0 | 26.8 | 0.19 | {'Sarı-Kırmızı Ring': (0.685, 0.257), 'Kahverengi Ring': (0.993, 0.929), 'Lacivert Ring': (0.202, 0.986), 'Mor Ring': (0.273, 0.857), 'Gri Ring Akşam': (0.549, 0.1)} |
+| 2026-08-29 | 22:22 | -8.0 | 25.6 | 0.16 | {'Sarı-Kırmızı Ring': (0.688, 0.288), 'Kahverengi Ring': (0.961, 0.945), 'Lacivert Ring': (0.202, 0.986), 'Mor Ring': (0.276, 0.808), 'Gri Ring Akşam': (0.539, 0.137)} |
+| 2026-08-29 | 23:22 | -8.0 | 25.6 | 0.17 | {'Sarı-Kırmızı Ring': (0.688, 0.361), 'Kahverengi Ring': (0.993, 0.903), 'Lacivert Ring': (0.202, 0.958), 'Mor Ring': (0.276, 0.903), 'Gri Ring Akşam': (0.549, 0.167)} |
+| 2026-08-30 | 18:22 | -8.0 | 28.6 | 0.16 | {'Sarı-Kırmızı Ring': (0.688, 0.241), 'Kahverengi Ring': (0.965, 0.861), 'Lacivert Ring': (0.098, 0.975), 'Mor Ring': (0.276, 0.734), 'Gri Ring Sabah': (0.571, 0.089)} |
+| 2026-08-30 | 20:22 | -8.0 | 27.1 | 0.13 | {'Sarı-Kırmızı Ring': (0.686, 0.341), 'Kahverengi Ring': (0.971, 0.927), 'Lacivert Ring': (0.198, 0.988), 'Mor Ring': (0.274, 0.841), 'Gri Ring Akşam': (0.542, 0.171)} |
+| 2026-08-30 | 22:22 | -8.0 | 24.1 | 0.15 | {'Sarı-Kırmızı Ring': (0.688, 0.294), 'Kahverengi Ring': (0.971, 0.941), 'Lacivert Ring': (0.202, 0.985), 'Mor Ring': (0.276, 0.794), 'Gri Ring Akşam': (0.542, 0.147)} |
+| 2026-08-30 | 23:22 | -8.0 | 26.8 | 0.01 | {'Sarı-Kırmızı Ring': (0.688, 0.425), 'Kahverengi Ring': (0.963, 0.932), 'Lacivert Ring': (0.184, 0.986), 'Mor Ring': (0.276, 0.836), 'Gri Ring Akşam': (0.539, 0.26)} |
+| 2026-09-12 | 18:22 | -8.0 | 25.8 | 0.24 | {'Sarı-Kırmızı Ring': (0.688, 0.423), 'Kahverengi Ring': (0.969, 0.936), 'Lacivert Ring': (0.202, 0.974), 'Mor Ring': (0.276, 0.859), 'Gri Ring Sabah': (0.572, 0.385)} |
+| 2026-09-12 | 20:22 | -8.0 | 25.7 | 0.22 | {'Sarı-Kırmızı Ring': (0.688, 0.221), 'Kahverengi Ring': (0.975, 0.948), 'Lacivert Ring': (0.202, 0.987), 'Mor Ring': (0.276, 0.844), 'Gri Ring Akşam': (0.543, 0.078)} |
+| 2026-09-12 | 22:28 | -1.1 | 18.2 | 0.0 | {'Sarı-Kırmızı Ring': (0.687, 0.211), 'Kahverengi Ring': (0.975, 0.93), 'Lacivert Ring': (0.202, 0.982), 'Mor Ring': (0.275, 0.789), 'Gri Ring Akşam': (0.543, 0.018)} |
+| 2026-09-12 | 23:22 | -8.0 | 23.5 | 0.0 | {'Sarı-Kırmızı Ring': (0.988, 0.898), 'Kahverengi Ring': (0.985, 0.932), 'Lacivert Ring': (0.201, 0.983), 'Mor Ring': (0.276, 0.678), 'Gri Ring Akşam': (0.546, 0.085)} |

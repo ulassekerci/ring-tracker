@@ -1,0 +1,50 @@
+== <DATA_DIR>/history.pkl 6259
+   ('default', 'wkday', 'Gri Ring Akşam', 'Gri Ring Akşam', 'colour') 4
+   ('default', 'wkday', 'Gri Ring Sabah', 'Gri Ring Sabah', 'colour') 9
+   ('default', 'wkday', 'Kahverengi Ring', 'Kahverengi Ring', 'colour') 623
+   ('default', 'wkday', 'Kahverengi Ring', 'Kahverengi Ring', 'poor-fit') 3
+   ('default', 'wkday', 'Lacivert Ring', 'Lacivert Ring', 'colour') 539
+   ('default', 'wkday', 'Lacivert Ring', 'Lacivert Ring', 'poor-fit') 7
+   ('default', 'wkday', 'Mor Ring', 'Mor Ring', 'colour') 576
+   ('default', 'wkday', 'Mor Ring', 'Mor Ring', 'poor-fit') 37
+   ('default', 'wkday', 'Sarı-Kırmızı Ring', 'Sarı-Kırmızı Ring', 'colour') 3142
+   ('default', 'wkday', 'Sarı-Kırmızı Ring', 'Sarı-Kırmızı Ring', 'poor-fit') 69
+   ('default', 'wkend', 'Gri Ring Akşam', 'Gri Ring Akşam', 'colour') 156
+   ('default', 'wkend', 'Gri Ring Akşam', 'Gri Ring Akşam', 'poor-fit') 4
+   ('default', 'wkend', 'Gri Ring Sabah', 'Gri Ring Sabah', 'colour') 342
+   ('default', 'wkend', 'Gri Ring Sabah', 'Gri Ring Sabah', 'poor-fit') 10
+   ('temp', 'wkday', 'Mor Ring', 'Mor Ring', 'colour') 150
+   ('temp', 'wkday', 'Mor Ring', 'Mor Ring', 'poor-fit') 4
+   ('temp', 'wkday', 'Sarı-Kırmızı Ring', 'Sarı-Kırmızı Ring', 'colour') 524
+   ('temp', 'wkday', 'Sarı-Kırmızı Ring', 'Sarı-Kırmızı Ring', 'poor-fit') 6
+   ('temp', 'wkend', 'Sarı-Kırmızı Ring', 'Gri Ring Sabah', 'geometry') 48
+   ('temp', 'wkend', 'Sarı-Kırmızı Ring', 'Sarı-Kırmızı Ring', 'poor-fit') 6
+  coverage quantiles p1/p5/p10/p50 [0.762 0.983 0.984 0.995]
+  off-route share quantiles p50/p90/p95/p99 [0.    0.051 0.066 0.107]
+  s_first (m) p10/p50/p90/p95/p99 [115. 161. 261. 297. 364.]
+  end gap L - s_last (m) p10/p50/p90/p95 [  0.  57. 203. 214.]
+== <DATA_DIR>/archive.pkl 2947
+   ('default', 'wkday', 'Gri Ring Akşam', 'Gri Ring Akşam', 'poor-fit') 6
+   ('default', 'wkday', 'Gri Ring Sabah', 'Gri Ring Sabah', 'poor-fit') 10
+   ('default', 'wkday', 'Kahverengi Ring', 'Kahverengi Ring', 'colour') 5
+   ('default', 'wkday', 'Kahverengi Ring', 'Kahverengi Ring', 'poor-fit') 103
+   ('default', 'wkday', 'Lacivert Ring', 'Lacivert Ring', 'colour') 4
+   ('default', 'wkday', 'Lacivert Ring', 'Lacivert Ring', 'poor-fit') 123
+   ('default', 'wkday', 'Mor Ring', 'Mor Ring', 'colour') 3
+   ('default', 'wkday', 'Mor Ring', 'Mor Ring', 'poor-fit') 207
+   ('default', 'wkday', 'Sarı-Kırmızı Ring', 'Sarı-Kırmızı Ring', 'colour') 48
+   ('default', 'wkday', 'Sarı-Kırmızı Ring', 'Sarı-Kırmızı Ring', 'poor-fit') 1581
+   ('default', 'wkend', 'Gri Ring Akşam', 'Gri Ring Akşam', 'colour') 5
+   ('default', 'wkend', 'Gri Ring Akşam', 'Gri Ring Akşam', 'poor-fit') 105
+   ('default', 'wkend', 'Gri Ring Sabah', 'Gri Ring Sabah', 'colour') 7
+   ('default', 'wkend', 'Gri Ring Sabah', 'Gri Ring Sabah', 'poor-fit') 193
+   ('temp', 'wkday', 'Mor Ring', 'Mor Ring', 'poor-fit') 158
+   ('temp', 'wkday', 'Sarı-Kırmızı Ring', 'Sarı-Kırmızı Ring', 'colour') 8
+   ('temp', 'wkday', 'Sarı-Kırmızı Ring', 'Sarı-Kırmızı Ring', 'poor-fit') 297
+   ('temp', 'wkend', 'Mor Ring', 'Mor Ring', 'poor-fit') 34
+   ('temp', 'wkend', 'Sarı-Kırmızı Ring', 'Gri Ring Sabah', 'geometry') 2
+   ('temp', 'wkend', 'Sarı-Kırmızı Ring', 'Sarı-Kırmızı Ring', 'poor-fit') 48
+  coverage quantiles p1/p5/p10/p50 [0.    0.    0.004 0.039]
+  off-route share quantiles p50/p90/p95/p99 [0.421 0.95  0.963 1.   ]
+  s_first (m) p10/p50/p90/p95/p99 [  0. 285. 497. 516. 802.]
+  end gap L - s_last (m) p10/p50/p90/p95 [ 7393. 12089. 13755. 16121.]

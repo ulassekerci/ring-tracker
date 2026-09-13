@@ -1,0 +1,2 @@
+stop passages checked: 32733
+abs(time of closest fix - time projection reaches stop-40 m), seconds: median 0, p90 21, p99 60, share > 120 s 0.06%
