@@ -1,0 +1,68 @@
+# Ring Tracker v1
+
+Label: wayfinder:map
+
+## Destination
+
+A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a public, mobile-first web map of METU rings showing tracked vehicles, ghost buses and arrival estimates at stops. It is fed by a new logger (plus a one-time import of the legacy logs) and a ghost-bus predictor chosen by replaying those logs.
+
+## Notes
+
+- **Domain**: use the vocabulary in `CONTEXT.md` (Line, Section, Departure, Trip, Service day, Service time, Default schedule, Temporary schedule, Holiday, Vehicle, Tracker, Ghost bus).
+- **Skills**: grilling tickets call `grilling` and `domain-modeling`; research tickets call `research`; prototype tickets call `prototype`.
+- **Stack**: TypeScript, Hono, pnpm, luxon, turf, postgres.js, Postgres. Deployed with Dokploy on the user's Oracle server.
+- **Settled while charting**
+  - Departures are never cancelled: the schedule is sparse but reliable. Any departure in progress with no tracked trip is a ghost bus.
+    - Mor Ring's 00:30 runs every weekday night, but the feed never lists it, so it is a ghost bus every time.
+  - A trip almost always has either full tracking or no data at all. Losing tracking mid-trip is rare.
+  - Holidays get reduced service, announced by email and different every time.
+    - On holidays show live data only: no ghost buses, no arrival estimates.
+    - The same applies to days an `unknown` temporary schedule covers.
+  - The default schedule hasn't changed over the logged year, and service returned to it on 2026-09-14.
+    - Temporary schedules (summer school, semester breaks) fully replace it for a date range.
+    - Not every break gets an announcement.
+    - 17:05 may have been 17:00 in winter: [Did the Sarı-Kırmızı 17:05 departure leave at 17:00 in winter?](issues/09-sari-kirmizi-1705-winter.md)
+  - The stop minutes that used to be in `lines.json` were the user's guesses, so stop timing has to come from the logs.
+  - Gri Ring Sabah and Gri Ring Akşam share `#737373` but are separated by schedule. The upstream color itself is unreliable, though:
+    - On summer weekends gray trips carried Sarı-Kırmızı or Mor colors (see [How accurately does the timetable alone place a bus?](issues/03-timetable-baseline-accuracy.md)).
+    - On 2026-02-12 Mor trips carried Lacivert's color.
+  - v1 includes arrival estimates at stops: they come almost free from the predictor.
+- **Static data**: `data/` holds everything the code reads:
+  - `lines.json` (route data), `schedule.json`, `stops.json`, `vehicles.json`, `semesters.json`, and `geojson/` for section paths and the campus and garage polygons.
+  - It moves into the monorepo when pnpm is set up.
+- **Upstream feed**: `docs/upstream.md`.
+- **Legacy logs**: read-only, never write. Connection string is in `.env` as `LEGACY_DATABASE_URL`.
+  - `ring_history` (about 845K rows, 2025-09-25 onward, still logging) holds trips. A daily cleaner moves unusual trips to `ring_archive` (about 95K rows); its rules are in [legacy-cleaner.ts](assets/legacy-cleaner.ts).
+  - One `trip_id` is one trip by one vehicle. `service_time` is seconds since 06:00 Europe/Istanbul. `timestamp` is poll time in UTC. `fix_ts` exists only from 2026-08-03. `lat`/`lng` are strings.
+  - Stale fixes aren't a concern: a dead tracker drops out of the feed within a few minutes.
+
+## Decisions so far
+
+<!-- the index: one line per closed ticket, enough to judge relevance, then zoom the link for the detail the ticket holds -->
+
+- [How reliably can a logged trip be matched to its departure?](issues/01-trip-departure-matching.md): reliably (0.38% unmatched) by detecting when a vehicle leaves the first stop and pairing in order with departures, not by legacy trip ids. Gray trips never overlap, but gray must be recognised from the schedule, not the color.
+- [How common are ghost buses, and are they whole days or scattered trips?](issues/02-ghost-bus-frequency.md): common, 31% of departures. They come as one vehicle's dead tracker for a shift or a whole day, and mid-trip loss is rare. The logger was down 2026-01-18 to 02-07.
+- [How accurately does the timetable alone place a bus?](issues/03-timetable-baseline-accuracy.md): p90 about 2 km and 6.4 min, growing through the trip. The timetable runs too slow and does much worse outside semesters. A historical profile from a matching period cuts Sarı-Kırmızı error by about a third.
+- [What shape should the schedule file have?](issues/04-schedule-file-shape.md): route data (`data/lines.json`) is kept apart from `data/schedule.json`. The schedule file holds:
+  - a default and non-overlapping temporary schedules, each with weekday and weekend blocks of HH:MM departures by line id
+  - holidays as date ranges, with each arife counted as a whole day
+
+  A holiday beats a temporary schedule, which beats the default. An `unknown` temporary schedule marks service that ran on a timetable nobody has.
+
+## Not yet specified
+
+- **Live serving**: how the server polls upstream and pushes positions and estimates to phones; caching; expected client load.
+- **Frontend**: framework and map library.
+- **Deployment**: service layout on Dokploy (logger, API, web, Postgres).
+- **Repo layout**: the pnpm monorepo's packages, and where `data/` moves.
+- **Losing tracking mid-trip**: how a tracked trip that drops out of the feed hands over to a ghost bus. Rare, but it happens.
+- **Arrival estimate scope**: which stops, departures that haven't left yet, tracked vs ghost estimates.
+- **Cutover**: running the new logger alongside the legacy one, then retiring the legacy one.
+- **Holiday experience**: how the map tells riders there are no predictions today, on holidays and on days whose timetable is unknown.
+- **Missing temporary schedules**: when a break gets no announcement, the map keeps using the default. It shows ghost buses for departures that aren't driven until the user adds an entry. How does the user notice the drift?
+- **Spec assembly**: pulling the decisions into `spec.md`.
+
+## Out of scope
+
+- User-facing history (travel-time stats, line reliability, day replays): v1 uses history only to feed the predictor.
+- Predicting holiday service: holiday schedules, traffic and dwell times differ every time.
