@@ -1,0 +1,26 @@
+== 3 s poll: consecutive fix gaps (s, 4 = 4+): {0: 3, 1: 7404, 2: 1341, 3: 1328, 4: 84623}
+   expected share of fixes a 3 s poller never sees: 5.7% of 94699
+garage centroid distance from first stops (m): {'a1Kapisi': 1184, 'a2Metro': 410, 'doguYurtlar': 2503}
+
+== arrival radius: 695 matched trips
+  a1Kapisi (143 trips): reached within 50 m 60.8%, 100 m 88.8%, 150 m 97.9%, 200 m 97.9%, 300 m 97.9%
+     closest fix after reaching 300 m (m): p10=23 p25=26 p50=36 p75=68 p90=98 n=140
+     seconds from first fix within 300 m to first within 200 m: p10=0 p25=0 p50=0 p75=26 p90=30 n=140
+     seconds from first fix within 300 m to first within 150 m: p10=0 p25=0 p50=22 p75=30 p90=31 n=140
+     seconds from first fix within 300 m to first within 100 m: p10=0 p25=0 p50=25 p75=30 p90=31 n=127
+     seconds from first fix within 300 m to first within 50 m: p10=0 p25=24 p50=29 p75=31 p90=31 n=87
+     reached 300 m but never 100 m, then: {'listing ended': 13}
+     last trip of a listing: distance of last listed fix (m): p10=23 p25=26 p50=36 p75=68 p90=98 n=140
+  a2Metro (552 trips): reached within 50 m 56.3%, 100 m 62.5%, 150 m 76.1%, 200 m 91.7%, 300 m 91.7%
+     closest fix after reaching 300 m (m): p10=3 p25=5 p50=11 p75=137 p90=166 n=506
+     seconds from first fix within 300 m to first within 200 m: p10=0 p25=0 p50=0 p75=0 p90=30 n=506
+     seconds from first fix within 300 m to first within 150 m: p10=0 p25=0 p50=18 p75=29 p90=31 n=420
+     seconds from first fix within 300 m to first within 100 m: p10=15 p25=18 p50=26 p75=30 p90=34 n=345
+     seconds from first fix within 300 m to first within 50 m: p10=18 p25=23 p50=29 p75=31 p90=42 n=311
+     reached 300 m but never 100 m, then: {'listing ended': 161}
+     last trip of a listing: distance of last listed fix (m): p10=20 p25=73 p50=140 p75=163 p90=174 n=270
+  last trip of a listing: seconds listed after first fix within 300 m: p10=0 p25=0 p50=12 p75=30 p90=32 n=410
+  last trip of a listing: seconds listed after first fix within 100 m: p10=0 p25=0 p50=0 p75=0 p90=1615 n=236
+  per line: trips, reached 300 m, reached 100 m: {'gray-day': (48, 40, 17), 'gray-night': (19, 0, 0), 'purple': (143, 140, 127), 'yellow-red': (485, 466, 328)}
+  a1Kapisi: last listed fix distance, 25 m bins: {0: 23, 25: 64, 50: 21, 75: 19, 100: 11, 125: 2}; distance to garage centroid: p10=1165 p25=1176 p50=1196 p75=1208 p90=1212 n=140
+  a2Metro: last listed fix distance, 25 m bins: {0: 37, 25: 17, 50: 16, 75: 20, 100: 19, 125: 64, 150: 80, 175: 16, 300: 1}; distance to garage centroid: p10=239 p25=252 p50=282 p75=338 p90=397 n=270

@@ -1,0 +1,35 @@
+== E. first stops, and lines passing them mid-route
+  a1Kapisi: first stop of ['brown', 'purple']; passed mid-route by ['gray-day', 'gray-night']; last stop of ['brown', 'purple']
+  a2Metro: first stop of ['yellow-red', 'gray-day', 'gray-night']; passed mid-route by []; last stop of ['yellow-red', 'gray-day', 'gray-night']
+  doguYurtlar: first stop of ['blue']; passed mid-route by ['yellow-red', 'purple', 'gray-day', 'gray-night']; last stop of ['blue']
+== E. overlapping departure windows between different lines sharing a first stop
+  default/weekdays: departures at the same HH:MM on different lines: ['19:00', '20:00']
+  none
+
+== B. detected starts 3718, matched to a departure 2277
+   departures on logged service days with a known timetable: 3304
+
+== A. how matched trips' vehicles were first listed by upstream
+    1186  vehicle listed by upstream 0-15 min before the departure
+    1020  same listing as the vehicle's previous trip
+      69  vehicle listed >15 min before, no earlier trip in that listing
+       2  vehicle appeared after the departure time (start found later)
+
+   minutes between being listed and the departure, by line (fresh appearances only):
+   blue        n=  39 p5=1.3 p25=8.0 p50=8.0 p75=8.0 p95=12.2  share in [7.5, 8.5]: 85%
+   brown       n=  27 p5=8.0 p25=8.0 p50=8.0 p75=8.0 p95=8.0  share in [7.5, 8.5]: 96%
+   gray-day    n=  78 p5=2.1 p25=8.0 p50=8.0 p75=8.0 p95=8.0  share in [7.5, 8.5]: 91%
+   gray-night  n=  39 p5=1.2 p25=8.0 p50=8.0 p75=8.0 p95=8.0  share in [7.5, 8.5]: 92%
+   purple      n=  88 p5=6.2 p25=8.0 p50=8.0 p75=8.0 p95=8.0  share in [7.5, 8.5]: 93%
+   yellow-red  n= 915 p5=4.3 p25=8.0 p50=8.0 p75=8.0 p95=8.0  share in [7.5, 8.5]: 90%
+   histogram (rounded min): {0: 5, 1: 17, 2: 21, 3: 10, 4: 12, 5: 11, 6: 7, 7: 7, 8: 1074, 12: 2, 13: 19, 15: 1}
+   where the first row is: {'in garage polygon': 983, 'within 350 m of first stop': 139, 'elsewhere': 64}
+   fix age at first row (s): no fix_ts
+   (line, color word at first row): {('yellow-red', 'yellow'): 913, ('purple', 'purple'): 88, ('gray-day', 'gray'): 78, ('blue', 'blue'): 39, ('gray-night', 'gray'): 39, ('brown', 'brown'): 27, ('yellow-red', 'red'): 2}
+   listed >15 min before without an earlier trip, minutes: p5=19.4 p25=33.0 p50=38.0 p75=48.0 p95=53.0
+
+== C. minutes the vehicle stays listed after its last trip of that listing arrives
+   p10=0.0 p25=0.0 p50=0.2 p75=0.5 p90=0.5 n=1170
+   histogram: {0: 981, 1: 168, 3: 1, 5: 7, 6: 1, 7: 1, 8: 1, 11: 1, 12: 1, 14: 1, 16: 1, 19: 2, 30: 4}
+
+== F. listings with no matched trip: 263 of 1520; duration min p5=1.0 p25=18.9 p50=40.2 p75=45.3 p95=56.0

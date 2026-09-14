@@ -8,12 +8,12 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
 
 ## Notes
 
-- **Domain**: use the vocabulary in `CONTEXT.md` (Line, Section, Departure, Trip, Service day, Service time, Default schedule, Temporary schedule, Holiday, Vehicle, Tracker, Ghost bus).
+- **Domain**: use the vocabulary in `CONTEXT.md` (Line, Section, Departure, Trip, Service day, Service time, Default schedule, Temporary schedule, Holiday, Vehicle, Tracker, Upstream, Listing, Assigned bus, Ghost bus).
 - **Skills**: grilling tickets call `grilling` and `domain-modeling`; research tickets call `research`; prototype tickets call `prototype`.
 - **Stack**: TypeScript, Hono, pnpm, luxon, turf, postgres.js, Postgres. Deployed with Dokploy on the user's Oracle server.
 - **Settled while charting**
   - Departures are never cancelled: the schedule is sparse but reliable. Any departure in progress with no tracked trip is a ghost bus.
-    - Mor Ring's 00:30 runs every weekday night, but the feed never lists it, so it is a ghost bus every time.
+    - Mor Ring's 00:30 runs every weekday night, but upstream never lists it, so it is a ghost bus every time.
   - A trip almost always has either full tracking or no data at all. Losing tracking mid-trip is rare.
   - Holidays get reduced service, announced by email and different every time.
     - On holidays show live data only: no ghost buses, no arrival estimates.
@@ -30,11 +30,11 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
 - **Static data**: `data/` holds everything the code reads:
   - `lines.json` (route data), `schedule.json`, `stops.json`, `vehicles.json`, `semesters.json`, and `geojson/` for section paths and the campus and garage polygons.
   - It moves into the monorepo when pnpm is set up.
-- **Upstream feed**: `docs/upstream.md`.
+- **Upstream**: `docs/upstream.md`.
 - **Legacy logs**: read-only, never write. Connection string is in `.env` as `LEGACY_DATABASE_URL`.
   - `ring_history` (about 845K rows, 2025-09-25 onward, still logging) holds trips. A daily cleaner moves unusual trips to `ring_archive` (about 95K rows); its rules are in [legacy-cleaner.ts](assets/legacy-cleaner.ts).
   - One `trip_id` is one trip by one vehicle. `service_time` is seconds since 06:00 Europe/Istanbul. `timestamp` is poll time in UTC. `fix_ts` exists only from 2026-08-03. `lat`/`lng` are strings.
-  - Stale fixes aren't a concern: a dead tracker drops out of the feed within a few minutes.
+  - Stale fixes aren't a concern: upstream drops a dead tracker within a few minutes.
 
 ## Decisions so far
 
@@ -48,14 +48,17 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
   - holidays as date ranges, with each arife counted as a whole day
 
   A holiday beats a temporary schedule, which beats the default. An `unknown` temporary schedule marks service that ran on a timetable nobody has.
+- [What should the new logger store?](issues/05-logger-storage.md): observations (one row per new fix, in upstream's fields, polled every second), listings and coverage, all kept forever. Trips (one per departure: tracked, ghost bus or uncovered) and stop passages are derived from them nightly. Assigned buses are live only.
 
 ## Not yet specified
 
 - **Live serving**: how the server polls upstream and pushes positions and estimates to phones; caching; expected client load.
+  - Nothing derived is stored during the day, so the live side keeps today's state in memory: trips in progress, assigned buses, departures not yet due. How does it get that back from stored observations and listings after a restart?
+  - A live start shows when a vehicle leaves the first stop, but the matching rule's 60%-of-farthest-distance check only confirms it partway through the trip.
 - **Frontend**: framework and map library.
 - **Deployment**: service layout on Dokploy (logger, API, web, Postgres).
 - **Repo layout**: the pnpm monorepo's packages, and where `data/` moves.
-- **Losing tracking mid-trip**: how a tracked trip that drops out of the feed hands over to a ghost bus. Rare, but it happens.
+- **Losing tracking mid-trip**: how a tracked trip that upstream stops listing hands over to a ghost bus. Rare, but it happens.
 - **Arrival estimate scope**: which stops, departures that haven't left yet, tracked vs ghost estimates.
 - **Cutover**: running the new logger alongside the legacy one, then retiring the legacy one.
 - **Holiday experience**: how the map tells riders there are no predictions today, on holidays and on days whose timetable is unknown.

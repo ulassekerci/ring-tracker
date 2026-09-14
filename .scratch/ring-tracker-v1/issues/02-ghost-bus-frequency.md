@@ -38,5 +38,5 @@ Ghost buses are common and come as whole days or whole vehicles, not scattered t
   - The one weekday gray ran was 2026-04-23, a holiday.
 - **Matching heuristic used**: a trip of the same line starts in [departure − 9 min, departure + 7 min) and is still logged 2 min after the departure. Only 92 of 6,628 trips of 10 min or more went unmatched.
 - **Surfaced**:
-  - The feed seems to list each vehicle about 8 minutes before its departure: a trip fragment from the garage to the first stop begins exactly 8 minutes early, and most such fragments ended up in `ring_archive`.
+  - Upstream seems to list each vehicle about 8 minutes before its departure: a trip fragment from the garage to the first stop begins exactly 8 minutes early, and most such fragments ended up in `ring_archive`.
   - Mor 00:30 was logged on only 1 of 193 nights, which challenges "departures are never cancelled" for that departure.

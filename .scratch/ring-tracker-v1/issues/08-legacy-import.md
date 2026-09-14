@@ -21,3 +21,16 @@ From [What shape should the schedule file have?](04-schedule-file-shape.md):
 - **Days with no known timetable.** The logged year includes holidays and 2026-07-01 to 07-12, an `unknown` temporary schedule. How are trips on those days imported when there's no departure to match them to?
 - **The semester break.** Logged days in Semester Break 2026 (02-08 to 02-15, after the logger downtime) match against that temporary schedule, not the default.
 - **Changed schedule data.** Past dates resolve through `data/schedule.json`. If an entry is added or corrected later, can the import be re-run over those dates?
+
+From [What should the new logger store?](05-logger-storage.md):
+
+- **The new schema.** The logger stores observations, listings and coverage. Trips and stop passages are derived from those by the nightly code, which also runs over any date range.
+- **Observations** have an autoincrement `id`, `timestamp` (poll time), `plate`, `lat`, `lng`, `addr`, `dir`, `sp`, `clr`, `ago` and `key`, one row per new fix.
+  - Legacy rows are already one per new fix.
+  - Legacy `address`, `color` and `state` map to `addr`, `clr` and `key`.
+  - Legacy has no `dir` or `sp`, and no `ago`: only `fix_ts`, from 2026-08-03.
+- **Listings and coverage don't exist in the legacy logs, but derivation needs both.**
+  - Listings are `plate`, `listed_at` and `unlisted_at`. A trip is lost when its listing closes.
+  - Coverage is the intervals of successful polls, plus gaps. A departure is uncovered when it overlaps a gap.
+  - Parked trackers report at least every 300 s, so a gap under that between a vehicle's legacy rows doesn't mean it was unlisted.
+- **Days with no known timetable get no trips**, imported or not. Their observations can still be imported.

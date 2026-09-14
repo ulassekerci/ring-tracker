@@ -21,3 +21,13 @@ Questions:
 - Which vehicles drove the ~17:00 trips, and what did they drive before and after?
 - If the legacy logs can't settle it, what would winter 2026–27 data need to show?
 - What should change: the default schedule, a temporary schedule, or only the matching window for these two departures?
+
+## Comments
+
+From [What should the new logger store?](05-logger-storage.md):
+
+- **Upstream's own timetable still expects a 17:00.** According to the user, it expects both 17:00 and 17:05 Sarı-Kırmızı departures on default weekdays, and lists a bus for each about 8 min ahead.
+  - In spring 2026 (47 weekdays), the bus listed at about 16:52 never left `a2Metro` on 21 days. It drove the 17:05 on 18 days and the 17:35 on 8.
+  - The bus listed at about 16:57 drove the 17:05 on 16 of 20 days.
+  - In Summer School 2026 the 17:00 is real, and its 16:52 listing drove it.
+  - Script and output: [check_1700.py](../assets/logger-storage/check_1700.py), [spring output](../assets/logger-storage/out/check_1700_spring.txt).

@@ -1,6 +1,6 @@
 # Ring Tracker
 
-Tracks METU campus shuttles ("rings") from the university's live GPS feed, keeps their history, and shows where buses with dead trackers probably are.
+Tracks METU campus shuttles ("rings") from upstream's live positions, keeps their history, and shows where buses with dead trackers probably are.
 
 ## Language
 
@@ -51,9 +51,21 @@ A physical bus, identified by its license plate. A vehicle can serve different l
 _Avoid_: ring, bus (in code and specs)
 
 **Tracker**:
-The GPS unit on a vehicle that reports its position to the university's live feed.
+The GPS unit on a vehicle that reports its position to upstream.
 _Avoid_: GPS, device
 
+**Upstream**:
+The university's live service that collects tracker positions and publishes the vehicles it currently lists. It decides from its own timetable when a vehicle is listed, and that timetable isn't always right. The colors and stops it reports are its own guesses.
+_Avoid_: feed, live feed, API
+
+**Listing**:
+The period upstream shows a vehicle. Upstream opens a listing about 8 minutes before the departure it expects the vehicle to drive, usually while the vehicle is still in the garage, and closes it as the vehicle gets back to its line's first stop, or soon after its tracker stops reporting. A vehicle driving back-to-back trips stays listed between them. Upstream's own timetable decides when listings open, and it isn't always right.
+_Avoid_: presence, session, sighting
+
+**Assigned bus**:
+The vehicle upstream expects to drive a departure, because its listing opened about 8 minutes before that departure. A listing assigns nothing if no departure is due then. It's only upstream's guess: an assigned bus that doesn't leave in time loses the departure, and a vehicle can drive a departure it wasn't assigned.
+_Avoid_: claim, claimed vehicle
+
 **Ghost bus**:
-A trip that never shows up in the live feed, usually because its vehicle's tracker is dead. Some departures are ghost buses every time: Mor Ring's 00:30 runs but the feed never lists it. Usually we can't tell which vehicle it is.
+A trip upstream never lists, usually because its vehicle's tracker is dead. Some departures are ghost buses every time: Mor Ring's 00:30 runs but upstream never lists it. Usually we can't tell which vehicle it is.
 _Avoid_: outage, dead bus, missing bus

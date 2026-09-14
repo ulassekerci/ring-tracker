@@ -1,0 +1,9 @@
+== fixes while driving (consecutive fixes >20 m apart): metres p10=79 p25=118 p50=158 p75=200 p90=231 n=140178; seconds p10=12 p25=15 p50=19 p75=28 p90=30 n=140178
+== share of stop visits on arrived trips with a fix within R m of the stop
+  blue        visits=  4522 15 m 68% 30 m 82% 50 m 89% 100 m 99%
+  brown       visits=  2810 15 m 77% 30 m 87% 50 m 90% 100 m 97%
+  gray-day    visits=  1314 15 m 60% 30 m 78% 50 m 89% 100 m 99%
+  gray-night  visits=   814 15 m 61% 30 m 79% 50 m 90% 100 m 100%
+  purple      visits=  5773 15 m 64% 30 m 77% 50 m 85% 100 m 96%
+  yellow-red  visits= 29463 15 m 73% 30 m 85% 50 m 93% 100 m 99%
+  all         visits= 44696 15 m 71% 30 m 83% 50 m 91% 100 m 99%

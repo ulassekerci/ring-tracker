@@ -1,0 +1,36 @@
+== (timetable, listing time, outcome): count
+     9  ('default', 'listed other', 'left ~17:05')
+     4  ('default', 'listed other', 'never left a2Metro')
+     8  ('default', 'listed ~16:52', 'left later')
+    18  ('default', 'listed ~16:52', 'left ~17:05')
+    21  ('default', 'listed ~16:52', 'never left a2Metro')
+     1  ('default', 'listed ~16:57', 'left later')
+    16  ('default', 'listed ~16:57', 'left ~17:05')
+     3  ('default', 'listed ~16:57', 'never left a2Metro')
+
+== sample of individual listings
+  2026-06-01 Mon default            06 DF 8064 listed 17:01:41 (149m from a2Metro, yellow) start 17:06:30 listed for 35 min
+  2026-06-02 Tue default            06 DF 8063 listed 16:52:02 (garage, yellow) no start listed for 7 min
+  2026-06-02 Tue default            06 DV 5326 listed 16:57:03 (garage, yellow) start 17:36:18 listed for 194 min
+  2026-06-03 Wed default            06 DF 8063 listed 16:52:03 (garage, yellow) no start listed for 54 min
+  2026-06-03 Wed default            06 DF 8064 listed 16:57:02 (garage, yellow) start 17:06:07 listed for 44 min
+  2026-06-04 Thu default            06 DF 8063 listed 16:52:03 (garage, yellow) no start listed for 5 min
+  2026-06-04 Thu default            06 DF 8063 listed 17:03:49 (garage, yellow) no start listed for 39 min
+  2026-06-04 Thu default            06 DV 5326 listed 16:57:02 (garage, yellow) start 17:06:22 listed for 41 min
+  2026-06-05 Fri default            06 DF 8063 listed 16:52:02 (garage, yellow) no start listed for 5 min
+  2026-06-05 Fri default            06 DF 8063 listed 17:02:41 (garage, yellow) no start listed for 39 min
+  2026-06-05 Fri default            06 DV 5326 listed 16:57:02 (garage, yellow) start 17:06:25 listed for 44 min
+  2026-06-08 Mon default            06 DF 8063 listed 16:52:02 (garage, yellow) no start listed for 51 min
+  2026-06-08 Mon default            06 DF 8064 listed 16:57:05 (garage, yellow) start 17:05:44 listed for 38 min
+  2026-06-09 Tue default            06 DF 8063 listed 16:52:03 (garage, yellow) no start listed for 52 min
+  2026-06-09 Tue default            06 FZ 9974 listed 17:01:26 (garage, yellow) start 17:06:13 listed for 36 min
+  2026-06-10 Wed default            06 DF 8063 listed 16:52:02 (garage, yellow) no start listed for 1 min
+  2026-06-11 Thu default            06 DF 8063 listed 16:52:02 (garage, yellow) no start listed for 63 min
+  2026-06-11 Thu default            06 DF 8064 listed 17:00:17 (garage, yellow) start 17:06:52 listed for 35 min
+  2026-06-12 Fri default            06 DF 8063 listed 16:52:03 (garage, yellow) no start listed for 48 min
+  2026-06-15 Mon default            06 DF 8063 listed 16:52:02 (4288m from a2Metro, yellow) no start listed for 22 min
+  2026-06-16 Tue default            06 DF 8063 listed 16:54:41 (garage, yellow) no start listed for 0 min
+  2026-06-16 Tue default            06 FZ 9974 listed 16:59:40 (garage, yellow) start 17:07:21 listed for 39 min
+  2026-06-17 Wed default            06 DF 8063 listed 16:52:03 (garage, yellow) start 17:07:36 listed for 47 min
+  2026-06-18 Thu default            06 DF 8063 listed 17:01:07 (garage, yellow) start 17:08:25 listed for 37 min
+  2026-06-19 Fri default            06 DF 8063 listed 16:52:03 (garage, yellow) no start listed for 49 min
