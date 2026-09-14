@@ -18,21 +18,21 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
   - Holidays get reduced service, announced by email and different every time.
     - On holidays show live data only: no ghost buses, no arrival estimates.
     - The same applies to days an `unknown` temporary schedule covers.
-  - The default schedule hasn't changed over the logged year, and service returned to it on 2026-09-14.
+  - The default schedule hasn't changed over the logged year.
     - Temporary schedules (summer school, semester breaks) fully replace it for a date range.
-    - Not every break gets an announcement.
-    - 17:05 may have been 17:00 in winter: [Did the Sarı-Kırmızı 17:05 departure leave at 17:00 in winter?](issues/09-sari-kirmizi-1705-winter.md)
+    - Not every break gets an announcement (unknown schedule).
   - The stop minutes that used to be in `lines.json` were the user's guesses, so stop timing has to come from the logs.
   - Gri Ring Sabah and Gri Ring Akşam share `#737373` but are separated by schedule. The upstream color itself is unreliable, though:
     - On summer weekends gray trips carried Sarı-Kırmızı or Mor colors (see [How accurately does the timetable alone place a bus?](issues/03-timetable-baseline-accuracy.md)).
     - On 2026-02-12 Mor trips carried Lacivert's color.
+    - In Nov 2025–Jan 2026 a ring bus on a temporary extra service with its own route carried Sarı-Kırmızı's color (see [Did the Sarı-Kırmızı 17:05 departure leave at 17:00 in winter?](issues/09-sari-kirmizi-1705-winter.md)).
   - v1 includes arrival estimates at stops: they come almost free from the predictor.
 - **Static data**: `data/` holds everything the code reads:
   - `lines.json` (route data), `schedule.json`, `stops.json`, `vehicles.json`, `semesters.json`, and `geojson/` for section paths and the campus and garage polygons.
   - It moves into the monorepo when pnpm is set up.
 - **Upstream**: `docs/upstream.md`.
 - **Legacy logs**: read-only, never write. Connection string is in `.env` as `LEGACY_DATABASE_URL`.
-  - `ring_history` (about 845K rows, 2025-09-25 onward, still logging) holds trips. A daily cleaner moves unusual trips to `ring_archive` (about 95K rows); its rules are in [legacy-cleaner.ts](assets/legacy-cleaner.ts).
+  - `ring_history` (about 845K rows, 2025-09-25 onward, still logging) holds trips. A daily cleaner moves unusual trips to `ring_archive` (about 95K rows); its rules are in [legacy-cleaner.ts](assets/legacy-cleaner.ts). Before Feb 2026 it deleted what some of its rules caught instead. Sep 2025–Jan 2026 has no garage or off-campus rows in either table because of that.
   - One `trip_id` is one trip by one vehicle. `service_time` is seconds since 06:00 Europe/Istanbul. `timestamp` is poll time in UTC. `fix_ts` exists only from 2026-08-03. `lat`/`lng` are strings.
   - Stale fixes aren't a concern: upstream drops a dead tracker within a few minutes.
 
@@ -50,6 +50,7 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
   A holiday beats a temporary schedule, which beats the default. An `unknown` temporary schedule marks service that ran on a timetable nobody has.
 - [What should the new logger store?](issues/05-logger-storage.md): observations (one row per new fix, in upstream's fields, polled every second), listings and coverage, all kept forever. Trips (one per departure: tracked, ghost bus or uncovered) and stop passages are derived from them nightly. Assigned buses are live only.
 - [Which ghost-bus predictor, and what accuracy is good enough?](issues/06-ghost-bus-predictor.md): one predictor for tracked trips, ghost buses and departures not yet started. It learns stop-to-stop times from past tracked trips of the same line, semester status and time of day, and gives the map an estimate, a p10–p90 range and a trip count. A departure with no expected vehicle is a ghost bus from its departure time. A walk-forward replay decides, per line and semester status, whether ghost-bus estimates show (arrival p90 ≤ 4 min, position p90 ≤ 1.5 km) and how far ahead tracked ones do (≤ 2 min up to 10 min ahead, ≤ 4 min beyond; otherwise stops left).
+- [Did the Sarı-Kırmızı 17:05 departure leave at 17:00 in winter?](issues/09-sari-kirmizi-1705-winter.md): no. The ~17:00 starts in Nov 2025–Jan 2026 were runs of a temporary extra service, which flagged as Sarı-Kırmızı and got in through the start rule's 350 m allowance. The default schedule keeps 17:05 and the matching window stays [−3, +10].
 
 ## Not yet specified
 

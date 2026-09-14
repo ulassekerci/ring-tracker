@@ -35,6 +35,13 @@ From [What should the new logger store?](05-logger-storage.md):
   - After a coverage gap, a plate listed before the gap keeps its assignment. A plate first seen after the gap gets none.
   - **Gap in the signal:** a vehicle driving back-to-back trips is never assigned its next departure, because upstream doesn't list it again. That was 1,020 of 2,277 matched spring trips. So a departure with no assigned bus isn't necessarily a ghost bus, and how strong that signal is hasn't been measured.
 
+From [Did the Sarı-Kırmızı 17:05 departure leave at 17:00 in winter?](09-sari-kirmizi-1705-winter.md):
+
+- **An assigned bus that leaves for another service keeps its departure until the window closes.** The draft rules only take it away while the bus is still in the garage.
+  - In Nov 2025–Jan 2026, 06 GE 5352 ran a temporary extra service at about 17:00, with its own route and Sarı-Kırmızı's color. Whether upstream listed it is unknown.
+  - If it was listed at ~16:57, the draft rules give it the 17:05. It isn't in the garage 3 min after departure time, so the 17:05 becomes a ghost bus only at 17:15.
+  - Followed up in [What should the expected-vehicle rule do with a listed vehicle that doesn't drive a departure?](14-listed-vehicle-not-driving.md).
+
 ## Answer
 
 v1 uses one predictor for tracked buses and ghost buses. It learns stop-to-stop travel times from past tracked trips. Its estimates show only where a replay against the logs clears a bar, judged per line and semester status. Fix-gap measurements, scripts and outputs: [`assets/ghost-bus-predictor/`](../assets/ghost-bus-predictor/).

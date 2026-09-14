@@ -53,3 +53,9 @@ Route data and the schedule live in separate files under `data/`, which moves in
   - The summer file's Gri Ring Gündüz and Gece are Gri Ring Sabah and Akşam.
   - Lacivert Ring's departures (18:00 to 20:00, every 30 minutes) are current.
   - Sarı-Kırmızı keeps 17:05 until [Did the Sarı-Kırmızı 17:05 departure leave at 17:00 in winter?](09-sari-kirmizi-1705-winter.md) is investigated.
+
+## Comments
+
+From [Did the Sarı-Kırmızı 17:05 departure leave at 17:00 in winter?](09-sari-kirmizi-1705-winter.md):
+
+- **Sarı-Kırmızı keeps 17:05.** It never moved to 17:00 in winter: the ~17:00 starts were a temporary extra service. No 17:00 and no temporary schedule are needed.

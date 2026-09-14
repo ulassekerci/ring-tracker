@@ -21,3 +21,11 @@ Nobody has measured how good that call is. Replay it on the legacy logs for spri
 - "Due back" needs an arrival estimate for the returning trip. Use the line's median trip duration in that semester status, from departures within ±30 min.
 - Which parts of the rule cause most errors? Would a different garage wait (3 min) or listing offset (8 ± 1 min) fix them?
 - Is the call good enough to show a ghost bus from its departure time, or does the map need a softer state until the window closes? The answer feeds [How should ghost buses and arrival estimates look on the map?](07-ghost-bus-map-ux.md).
+
+## Comments
+
+From [Did the Sarı-Kırmızı 17:05 departure leave at 17:00 in winter?](09-sari-kirmizi-1705-winter.md):
+
+- **A case this replay can't see: an assigned bus that leaves for another service.** It keeps its departure until the window closes. In Nov 2025–Jan 2026, 06 GE 5352 ran a temporary extra service at about 17:00; whether upstream listed it is unknown.
+  - Spring and Summer School have no such runs, and fall 2025 has no garage rows to infer listings from.
+  - It's handled in [What should the expected-vehicle rule do with a listed vehicle that doesn't drive a departure?](14-listed-vehicle-not-driving.md).

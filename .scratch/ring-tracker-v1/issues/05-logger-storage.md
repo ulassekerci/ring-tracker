@@ -24,6 +24,13 @@ From [What shape should the schedule file have?](04-schedule-file-shape.md):
 - **Another wrong color.** Upstream colors were also wrong during the 2026 semester break: on 2026-02-12, Mor trips carried Lacivert's color.
 - **Mor's 00:30.** Upstream never lists Mor Ring's 00:30 departure, so live matching will never see a trip for it.
 
+From [Did the Sarı-Kırmızı 17:05 departure leave at 17:00 in winter?](09-sari-kirmizi-1705-winter.md):
+
+- **Start** keeps ticket 01's 350 m first-poll allowance, which counted 17 runs of a temporary extra service as Sarı-Kırmızı starts in Nov 2025–Jan 2026.
+  - 16 of the "21 of 5,590" unmatched starts are those runs, and one more was matched to the 17:05.
+  - Reopened as [Should a trip's start require a fix within 150 m of the first stop?](13-trip-start-near-first-stop.md).
+- **"Only 17:05 is real"** still holds on default weekdays. The winter ~17:00 wasn't a Sarı-Kırmızı departure either.
+
 ## Answer
 
 The logger writes three things as they happen and keeps them forever: observations, listings and coverage. Trips and stop passages are derived from them by a nightly run, which can also rebuild any date range. Facts, scripts and outputs: [`assets/logger-storage/`](../assets/logger-storage/).

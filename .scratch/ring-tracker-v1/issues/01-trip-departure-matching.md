@@ -40,3 +40,11 @@ Yes, a logged trip can be matched to exactly one departure, but not by using leg
 - **Surfaced**:
   - Unscheduled service ran 2026-07-01 to 07-14 (hourly Sarı-Kırmızı, and gray on temporary times before the 07-13 start). No schedule file describes it.
   - The 17:05 Sarı-Kırmızı departure seems to have been about 17:00 in winter.
+
+## Comments
+
+From [Did the Sarı-Kırmızı 17:05 departure leave at 17:00 in winter?](09-sari-kirmizi-1705-winter.md):
+
+- **The ~17:00 Sarı-Kırmızı starts weren't Sarı-Kırmızı trips.** They were runs of a temporary extra service by 06 GE 5352, carrying Sarı-Kırmızı's color. None came within 150 m of `a2Metro`; the start rule's 350 m first-poll allowance let them in.
+  - 16 of them are the unmatched trips above. The 17th, on 2025-12-12 at 17:02:19, was matched to the 17:05 and hid that day's untracked 17:05.
+  - Whether starts should require a fix near the first stop: [Should a trip's start require a fix within 150 m of the first stop?](13-trip-start-near-first-stop.md).

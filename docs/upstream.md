@@ -69,6 +69,7 @@ Returns a JSON array of vehicle objects.
 
 - **Upstream lists vehicles on its own timetable.** A vehicle appears about 8 minutes before the departure upstream expects it to drive, usually while still in the garage, even if its tracker was already reporting. It disappears within about 30 seconds of arriving back at its line's first stop. At A2 Metro that's often 125–200 m before the stop, as it heads to the garage. A vehicle driving back-to-back trips stays in the array between them.
 - **That timetable isn't always right.** On default weekdays it expects Sarı-Kırmızı departures at both 17:00 and 17:05. Only 17:05 is real, so it lists an extra bus at about 16:52 that often never leaves the garage.
+- **Upstream colors also can be wrong.** From Nov 2025 to Jan 2026 a ring bus ran a temporary extra service with its own route, and `clr` showed it as Sarı-Kırmızı. Do not trust colors blindly, they are just upstream predictions.
 - **`addr` and `key` come from upstream's own stop detection, which isn't trusted.** Work out stops from positions and route geometry instead.
 
 ### Error Responses

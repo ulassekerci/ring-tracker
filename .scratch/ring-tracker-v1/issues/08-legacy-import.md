@@ -2,7 +2,7 @@
 
 Type: grilling
 Status: open
-Blocked by: 05
+Blocked by: 05, 13
 
 ## Question
 
@@ -44,3 +44,20 @@ From [Which ghost-bus predictor, and what accuracy is good enough?](06-ghost-bus
 - **Stop passages from imported trips follow the predictor's rules.** Drop a passage whose fix gap is over 60 s after merging, and take the last stop from the trip's arrival.
 - **`ring_history` trips start already past their line's first stop**, so a "left first stop" passage can't be derived for them.
 - **Off-route fixes.** Many Sarı-Kırmızı fixes near `isBank` and `havacilik` sit about 190 m off the route: [Is Sarı-Kırmızı's route geometry wrong near isBank and havacilik?](12-sari-kirmizi-geometry.md).
+
+From [Did the Sarı-Kırmızı 17:05 departure leave at 17:00 in winter?](09-sari-kirmizi-1705-winter.md):
+
+- **Sep 2025–Jan 2026 rows need the start allowance.** Rows from before the pull-out are missing then, most likely deleted with the garage rows by the cleaner, so requiring a fix within 150 m of the first stop would reject 334 real trips.
+  - The allowance also lets in 17 runs of a temporary extra service, one of them matched to the 17:05 on 2025-12-12.
+  - How the import handles that waits on [Should a trip's start require a fix within 150 m of the first stop?](13-trip-start-near-first-stop.md).
+- **Before Feb 2026 the cleaner deleted rows** caught by some of its rules instead of moving them to `ring_archive` (from the user). Those rows can't be imported: Sep 2025–Jan 2026 has no garage or off-campus rows in either table ([Did the Sarı-Kırmızı 17:05 departure leave at 17:00 in winter?](09-sari-kirmizi-1705-winter.md)).
+
+From checking what legacy rows hold before a trip leaves its first stop ([pre_departure.py](../assets/pre-departure-rows/pre_departure.py) → [output](../assets/pre-departure-rows/out/pre_departure.txt), [garage_and_fragments.py](../assets/pre-departure-rows/garage_and_fragments.py) → [output](../assets/pre-departure-rows/out/garage_and_fragments.txt)):
+
+- **Sep 2025–Jan 2026 trips start at the pull-out.** Counted over driven `ring_history` trips from `a2Metro` that don't follow another trip by the same vehicle within 20 min: 915 before Feb, 1,667 in Feb–Aug 2026.
+  - Before Feb, a trip's rows before leaving cover a median 0.5 min. Only 3 trips have an approach fragment before them, and neither table has a garage row in any month.
+  - 73% have a poll within 150 m of `a2Metro`, inside their own `trip_id`. The other 27% have no row before leaving.
+  - So before Feb the rows can't show when a listing opened: a vehicle's first row is its pull-out, not the listing about 8 min earlier.
+- **From 2026-02-08 the approach is logged.** About 99.5% of trips have an approach fragment before them, in `ring_archive`. It usually starts in the garage (84–96% of trips have a garage fix) and covers a median 9.0 min before leaving.
+  - The poll near `a2Metro` is often in that fragment, not the trip: 67–79% of trips have one in their own `trip_id`, 99–100% counting the fragment. Starts have to come from all of a vehicle's rows across both tables, not from one `trip_id`.
+- **`a1Kapisi` and `doguYurtlar` trips differ before Feb.** About half of the 130 such trips have an archived approach fragment before them. It has no garage row, and at `a1Kapisi` it starts 1.2–1.3 km from the stop and lasts a median 6–8 min.
