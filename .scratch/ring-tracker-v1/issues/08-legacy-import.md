@@ -34,3 +34,13 @@ From [What should the new logger store?](05-logger-storage.md):
   - Coverage is the intervals of successful polls, plus gaps. A departure is uncovered when it overlaps a gap.
   - Parked trackers report at least every 300 s, so a gap under that between a vehicle's legacy rows doesn't mean it was unlisted.
 - **Days with no known timetable get no trips**, imported or not. Their observations can still be imported.
+
+From [Which ghost-bus predictor, and what accuracy is good enough?](06-ghost-bus-predictor.md):
+
+- **Legacy rows aren't one per fix.** This corrects the comment above ([fix-gaps.md](../assets/ghost-bus-predictor/fix-gaps.md)).
+  - 27% of `ring_history` rows repeat the previous row's position.
+  - Checked against `fix_ts`, 99.8% of those repeats are the same fix served again, its age growing up to 300 s. In Nov–Jan the same fix was rewritten every 11 s.
+  - Merge repeats into one fix, timed at its first row, before deriving anything. Otherwise fix gaps look shorter than they are.
+- **Stop passages from imported trips follow the predictor's rules.** Drop a passage whose fix gap is over 60 s after merging, and take the last stop from the trip's arrival.
+- **`ring_history` trips start already past their line's first stop**, so a "left first stop" passage can't be derived for them.
+- **Off-route fixes.** Many Sarı-Kırmızı fixes near `isBank` and `havacilik` sit about 190 m off the route: [Is Sarı-Kırmızı's route geometry wrong near isBank and havacilik?](12-sari-kirmizi-geometry.md).

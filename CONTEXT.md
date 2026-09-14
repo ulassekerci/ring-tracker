@@ -22,6 +22,10 @@ _Avoid_: slot, scheduled trip
 One vehicle driving one departure, from the line's first stop to its last.
 _Avoid_: run, ring, tour
 
+**Stop passage**:
+When a trip reached and left one stop on its line. A trip has one per stop in its line's order, so a stop the line visits twice gets two.
+_Avoid_: stop visit, stop event
+
 ### Schedules
 
 **Service day**:
@@ -43,6 +47,10 @@ _Avoid_: special schedule
 **Holiday**:
 A service day of reduced service, announced by email and different every time. An arife counts as a whole holiday. On a holiday only live positions are trustworthy.
 _Avoid_: day off, break
+
+**Semester**:
+A teaching term, Fall or Spring, with set start and end dates. Every service day is either in semester or out of semester, whichever timetable applies. Summer school and semester breaks are out of semester. Out of semester the campus is quieter and buses run faster.
+_Avoid_: period, regime
 
 ### Vehicles
 
@@ -66,6 +74,16 @@ _Avoid_: presence, session, sighting
 The vehicle upstream expects to drive a departure, because its listing opened about 8 minutes before that departure. A listing assigns nothing if no departure is due then. It's only upstream's guess: an assigned bus that doesn't leave in time loses the departure, and a vehicle can drive a departure it wasn't assigned.
 _Avoid_: claim, claimed vehicle
 
+**Expected vehicle**:
+A vehicle expected to drive a departure before it leaves: its assigned bus, or a vehicle on a trip of the same line due back at the first stop in time. A departure nobody is expected to drive is taken as a ghost bus from its departure time.
+_Avoid_: likely bus
+
 **Ghost bus**:
 A trip upstream never lists, usually because its vehicle's tracker is dead. Some departures are ghost buses every time: Mor Ring's 00:30 runs but upstream never lists it. Usually we can't tell which vehicle it is.
 _Avoid_: outage, dead bus, missing bus
+
+### Estimates
+
+**Arrival estimate**:
+When a vehicle, tracked or a ghost bus, is expected to reach a stop, given with a range and the number of past trips behind it. A departure that hasn't started is estimated from its departure time.
+_Avoid_: prediction

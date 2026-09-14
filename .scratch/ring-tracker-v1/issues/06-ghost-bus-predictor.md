@@ -1,7 +1,7 @@
 # Which ghost-bus predictor, and what accuracy is good enough?
 
 Type: grilling
-Status: open
+Status: resolved
 Blocked by: 02, 03
 
 ## Question
@@ -34,3 +34,77 @@ From [What should the new logger store?](05-logger-storage.md):
   - The vehicle that starts a departure drives it, assigned or not. If two are assigned one departure, the first to start drives it.
   - After a coverage gap, a plate listed before the gap keeps its assignment. A plate first seen after the gap gets none.
   - **Gap in the signal:** a vehicle driving back-to-back trips is never assigned its next departure, because upstream doesn't list it again. That was 1,020 of 2,277 matched spring trips. So a departure with no assigned bus isn't necessarily a ghost bus, and how strong that signal is hasn't been measured.
+
+## Answer
+
+v1 uses one predictor for tracked buses and ghost buses. It learns stop-to-stop travel times from past tracked trips. Its estimates show only where a replay against the logs clears a bar, judged per line and semester status. Fix-gap measurements, scripts and outputs: [`assets/ghost-bus-predictor/`](../assets/ghost-bus-predictor/).
+
+### How it estimates
+
+- **Two starting points, one predictor.**
+  - A departure no vehicle has started is counted from its departure time. That covers departures not due yet, ones whose bus is waiting, and ghost buses.
+  - A tracked trip is counted from its latest stop passage.
+- **Travel-time profile.** From stop passages it learns how long trips take between stops. The median is the estimate and p10–p90 is the range. A position between stops is placed along the route geometry.
+- **Split by semester status.** In semester and out of semester are learned separately, using `data/semesters.json`.
+  - Out of semester pools default-schedule days outside semesters, summer school and semester breaks.
+  - A profile from the other status can do worse than the timetable (see [How accurately does the timetable alone place a bus?](03-timetable-baseline-accuracy.md)).
+- **Which past trips count.** Trips of the same line and semester status that departed within ±30 min of this departure.
+  - With fewer than 8 such trips, all of the line's trips in that status count.
+  - If the line has none in that status, its trips in the other status count.
+  - The replay tunes the 30 min and the 8 trips.
+  - Mor Ring's 00:30 is never tracked, so it always falls back.
+- **All history counts**, with no age cut-off or weighting.
+- **No same-day adjustment in v1**, unless [Do today's tracked trips improve ghost-bus estimates?](11-same-day-adjustment.md) shows it cuts ghost-bus arrival p90 by at least 15% on the lines it applies to.
+
+### What it learns from
+
+- **Tracked trips only.** Ghost buses and uncovered departures teach it nothing.
+- **No holidays or `unknown` days.** They have no trips, and no flag is kept.
+- **Lost trips** count up to the moment they were lost.
+- **Departure lateness is kept.** Profiles run from the departure time, not from when the bus actually left. An unstarted departure's estimate therefore includes the usual late start.
+- **Unreliable stop passages are dropped.**
+  - Repeated rows of the same fix are merged first.
+  - A passage is dropped if the gap between the two fixes around it is over 60 s. The trip's other passages stay.
+- **The last stop uses the trip's arrival time**, not an interpolated passage. Arrival is the first fix back within 200 m of the first stop, from [What should the new logger store?](05-logger-storage.md).
+- Everything else about legacy rows (`ring_archive`, restarts) is for [How do the legacy logs get into the new schema?](08-legacy-import.md).
+
+### Ghost buses, live
+
+- A departure is a ghost bus from its departure time, unless a vehicle is expected to drive it. That vehicle is either:
+  - its assigned bus, under the draft rules in the comments above, adopted as written, or
+  - a vehicle on a trip of the same line that its own arrival estimate puts back at the first stop before the departure's window closes.
+- The departure becomes a ghost bus at the moment its expected vehicle loses it. That happens if the vehicle is still in the garage 3 min after departure time, or hasn't started by the end of the window.
+- How often this wrongly calls or misses a ghost bus is measured in [How often does the expected-vehicle rule get ghost buses wrong?](10-expected-vehicle-accuracy.md).
+
+### What the map gets
+
+- Every estimate comes with its p10–p90 range and the number of past trips behind it.
+- For a ghost bus's position the range is a stretch of route. For an arrival it's a time range.
+
+### Accuracy bar
+
+- **Replay.**
+  - The replay walks forward through the logs, predicting each test day from earlier days only.
+  - Tracked trips are scored as if their tracker died at departure, on two errors: along-route position error each minute, and arrival error at each stop.
+- **Judged per line and semester status.** Only cells with at least 30 test trips are held to the bar. Thinner cells ship without one.
+- **Ghost-bus bar: arrival p90 ≤ 4 min and position p90 ≤ 1.5 km.**
+  - A cell that misses it shows no ghost-bus pins and no ghost-bus arrival estimates. The map says the departure is running, position unknown.
+  - Tracked buses on that line are unaffected.
+- **Tracked-bus bar: arrival p90 ≤ 2 min for stops up to 10 min ahead, and ≤ 4 min beyond that.**
+  - A cell that misses it hides only the part that fails: estimates up to 10 min ahead, beyond 10 min, or both.
+  - Where an estimate is hidden, the map shows how many stops are left instead.
+  - Live pins always stay.
+
+### Facts behind it
+
+From fix gaps in the legacy logs, over 5,757 trips and 312K passages ([fix-gaps.md](../assets/ghost-bus-predictor/fix-gaps.md)):
+
+- **Legacy rows aren't one per fix.** 27% repeat the previous row's position. Checked against `fix_ts`, 99.8% of those are the same fix served again. The "fast" Nov–Jan cadence was this: one fix rewritten every 11 s.
+- **While driving, merged fixes are at most 31–34 s apart** (p99, in every period). A gap over 60 s is almost always a silent tracker, a logger outage, or fixes dropped for being off the route.
+- **What 60 s costs.** At intermediate stops it drops 0.38% of passages and touches 4.3% of trips (45 s would drop 0.60% and touch 7.9%).
+  - For the gaps kept, the worst-case error is 37 s (p90).
+  - Re-interpolating densely tracked passages from sparser fixes gave p99 about 20 s, unless over 30 s of dwell hid inside the gap.
+- **Leaving after a long dwell is fine.** A still tracker reports within one normal interval of moving (29 / 31 s, p50 / p90), so "left" times need no special rule.
+- **The last stop is different.** The bus waits p50 112 m short of the end, so 16.8% of last-stop "reached" passages have a gap over 60 s, mostly Mor and Lacivert.
+- **Off-route fixes.** 16–20% of gaps over 60 s come from fixes about 190 m off the route, mostly Sarı-Kırmızı around `isBank` and `havacilik`. Follow-up: [Is Sarı-Kırmızı's route geometry wrong near isBank and havacilik?](12-sari-kirmizi-geometry.md).
+- **One vehicle stands out.** 06 DV 5326 has 55 of the 142 spring and summer trips with a gap over 60 s at an intermediate stop.

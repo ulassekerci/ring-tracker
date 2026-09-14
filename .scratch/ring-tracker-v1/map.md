@@ -8,7 +8,7 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
 
 ## Notes
 
-- **Domain**: use the vocabulary in `CONTEXT.md` (Line, Section, Departure, Trip, Service day, Service time, Default schedule, Temporary schedule, Holiday, Vehicle, Tracker, Upstream, Listing, Assigned bus, Ghost bus).
+- **Domain**: use the vocabulary in `CONTEXT.md` (Line, Section, Departure, Trip, Stop passage, Service day, Service time, Default schedule, Temporary schedule, Holiday, Semester, Vehicle, Tracker, Upstream, Listing, Assigned bus, Expected vehicle, Ghost bus, Arrival estimate).
 - **Skills**: grilling tickets call `grilling` and `domain-modeling`; research tickets call `research`; prototype tickets call `prototype`.
 - **Stack**: TypeScript, Hono, pnpm, luxon, turf, postgres.js, Postgres. Deployed with Dokploy on the user's Oracle server.
 - **Settled while charting**
@@ -49,6 +49,7 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
 
   A holiday beats a temporary schedule, which beats the default. An `unknown` temporary schedule marks service that ran on a timetable nobody has.
 - [What should the new logger store?](issues/05-logger-storage.md): observations (one row per new fix, in upstream's fields, polled every second), listings and coverage, all kept forever. Trips (one per departure: tracked, ghost bus or uncovered) and stop passages are derived from them nightly. Assigned buses are live only.
+- [Which ghost-bus predictor, and what accuracy is good enough?](issues/06-ghost-bus-predictor.md): one predictor for tracked trips, ghost buses and departures not yet started. It learns stop-to-stop times from past tracked trips of the same line, semester status and time of day, and gives the map an estimate, a p10–p90 range and a trip count. A departure with no expected vehicle is a ghost bus from its departure time. A walk-forward replay decides, per line and semester status, whether ghost-bus estimates show (arrival p90 ≤ 4 min, position p90 ≤ 1.5 km) and how far ahead tracked ones do (≤ 2 min up to 10 min ahead, ≤ 4 min beyond; otherwise stops left).
 
 ## Not yet specified
 
@@ -58,8 +59,9 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
 - **Frontend**: framework and map library.
 - **Deployment**: service layout on Dokploy (logger, API, web, Postgres).
 - **Repo layout**: the pnpm monorepo's packages, and where `data/` moves.
-- **Losing tracking mid-trip**: how a tracked trip that upstream stops listing hands over to a ghost bus. Rare, but it happens.
-- **Arrival estimate scope**: which stops, departures that haven't left yet, tracked vs ghost estimates.
+- **Losing tracking mid-trip**: how a tracked trip that upstream stops listing hands over to a ghost bus. Rare, but it happens. The predictor can carry on from the trip's latest stop passage. What's open is when the map switches, and how that reads.
+- **Arrival estimate scope**: which stops show arrival estimates, and how many departures ahead. The predictor already covers tracked trips, ghost buses and departures that haven't started.
+- **Keeping the replay current**: the replay decides per line and semester status which estimates show. History keeps growing, so a line that fails now may pass later. Does the check rerun, how often, and where do its results live for the live side to read?
 - **Cutover**: running the new logger alongside the legacy one, then retiring the legacy one.
 - **Holiday experience**: how the map tells riders there are no predictions today, on holidays and on days whose timetable is unknown.
 - **Missing temporary schedules**: when a break gets no announcement, the map keeps using the default. It shows ghost buses for departures that aren't driven until the user adds an entry. How does the user notice the drift?
