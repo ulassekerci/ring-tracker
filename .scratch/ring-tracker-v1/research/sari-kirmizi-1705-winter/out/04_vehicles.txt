@@ -1,0 +1,402 @@
+# 1. Can the legacy logs show a listing before the pull-out? By month, all SK trips that drove on default or
+     temporary weekdays and are the first trip of their listing (not back-to-back):
+     lead = trip start - listing start. A listing that opens ~8 min ahead in the garage shows as lead >= 5.
+  2025-09 n=  15  lead<1:   15  1-5:    0  >=5:    0  listing starts in garage:    0   | garage rows      0 of    8900 rows
+  2025-10 n= 174  lead<1:  166  1-5:    1  >=5:    7  listing starts in garage:    0   | garage rows      0 of   82842 rows
+  2025-11 n= 332  lead<1:  327  1-5:    0  >=5:    5  listing starts in garage:    0   | garage rows      0 of  145045 rows
+  2025-12 n= 401  lead<1:  395  1-5:    1  >=5:    5  listing starts in garage:    0   | garage rows      0 of  161206 rows
+  2026-01 n= 136  lead<1:  134  1-5:    0  >=5:    2  listing starts in garage:    0   | garage rows      0 of   55613 rows
+  2026-02 n= 150  lead<1:    2  1-5:    6  >=5:  142  listing starts in garage:  117   | garage rows   4563 of   51212 rows
+  2026-03 n= 255  lead<1:    1  1-5:   15  >=5:  239  listing starts in garage:  230   | garage rows   5099 of   80129 rows
+  2026-04 n= 305  lead<1:    2  1-5:   14  >=5:  289  listing starts in garage:  278   | garage rows   6298 of   98139 rows
+  2026-05 n= 214  lead<1:    1  1-5:   10  >=5:  203  listing starts in garage:  191   | garage rows   4504 of   64197 rows
+  2026-06 n= 361  lead<1:    6  1-5:   15  >=5:  340  listing starts in garage:  309   | garage rows   6959 of   92958 rows
+  2026-07 n=  83  lead<1:    2  1-5:    5  >=5:   76  listing starts in garage:   64   | garage rows   2175 of   34058 rows
+  2026-08 n= 133  lead<1:    0  1-5:    1  >=5:  132  listing starts in garage:  126   | garage rows   3802 of   48976 rows
+  2026-09 n=  53  lead<1:    1  1-5:    4  >=5:   48  listing starts in garage:   48   | garage rows   1100 of   17425 rows
+
+# 2. Per trip, default weekdays up to 2026-01-17 (slots 16:40 .. 17:35) and later days with a ~17:00 or ~17:30 trip
+  day        slot     plate      start     listing                          previous                              next
+  2025-09-29 16:40    06 GE 5352 16:45:36  listed 15:21 (a2Metro 124m)      SK 16:00 back 16:43 b2b               LAC 18:00 start 18:01 relisted
+  2025-09-29 17:35    06 BR 2698 17:36:23  rows start at pull-out (<1 min)  first trip; first row 17:35 a2Metro 118m none; last row 18:18 a2Metro 126m
+  2025-09-30 16:40    06 GE 5352 16:46:40  listed 15:20 (a2Metro 119m)      SK 16:00 back 16:44 b2b               MOR 21:10 start 21:10 relisted
+  2025-09-30 17:35    06 DN 6789 17:36:10  rows start at pull-out (<1 min)  SK 14:20 back 14:48 then unlisted     none; last row 18:14 a2Metro 25m
+  2025-10-02 16:40    06 GE 5352 16:41:29  listed 15:20 (a2Metro 202m)      SK 16:00 back 16:36 b2b               KAH 18:20 start 18:21 relisted
+  2025-10-03 16:40    06 GE 5352 16:40:31  listed 15:20 (a2Metro 128m)      SK 16:00 back 16:35 b2b               none; last row 17:12 a2Metro 74m
+  2025-10-03 17:35    06 GE 5354 17:35:53  rows start at pull-out (<1 min)  first trip; first row 17:35 a2Metro 121m none; last row 18:11 a2Metro 139m
+  2025-10-06 16:40    06 BR 2698 16:42:35  listed 15:20 (a2Metro 150m)      SK 16:00 back 16:40 b2b               none; last row 17:19 a2Metro 88m
+  2025-10-08 16:40    06 BR 2698 16:41:17  listed 15:21 (a2Metro 230m)      SK 16:00 back 16:39 b2b               none; last row 17:18 a2Metro 20m
+  2025-10-08 17:35    06 DN 6789 17:35:55  rows start at pull-out (<1 min)  SK 14:20 back 14:53 then unlisted     none; last row 18:15 a2Metro 11m
+  2025-10-09 16:40    06 BR 2698 16:47:02  listed 15:20 (a2Metro 141m)      SK 16:00 back 16:44 b2b               none; last row 17:23 a2Metro 77m
+  2025-10-10 16:40    06 DF 8064 16:40:58  listed 15:20 (a2Metro 194m)      SK 16:00 back 16:36 b2b               KAH 18:20 start 18:20 relisted
+  2025-10-10 17:05    06 BR 2698 17:05:10  rows start at pull-out (<1 min)  first trip; first row 17:05 a2Metro 150m none; last row 17:46 a2Metro 35m
+  2025-10-13 16:40    06 GE 5352 16:42:48  listed 15:20 (a2Metro 125m)      SK 16:00 back 16:40 b2b               none; last row 17:20 a2Metro 151m
+  2025-10-14 16:40    06 GE 5352 16:44:42  listed 15:20 (a2Metro 168m)      SK 16:00 back 16:42 b2b               KAH 18:20 start 18:21 relisted
+  2025-10-14 17:05    06 DV 5326 17:06:26  rows start at pull-out (<1 min)  first trip; first row 17:05 a2Metro 130m none; last row 17:46 a2Metro 18m
+  2025-10-14 17:35    06 DF 8064 17:36:01  rows start at pull-out (<1 min)  SK 14:40 back 15:12 then unlisted     MOR 20:30 start 20:30 relisted
+  2025-10-15 16:40    06 GE 5352 16:46:47  listed 15:21 (a2Metro 127m)      SK 16:00 back 16:44 b2b               MOR 21:10 start 21:10 relisted
+  2025-10-16 16:40+10 06 GE 5352 16:52:02  listed 15:20 (a2Metro 119m)      SK 16:00 back 16:48 b2b               none; last row 17:29 a2Metro 77m
+  2025-10-16 17:05    06 DF 8064 17:06:07  rows start at pull-out (<1 min)  SK 14:40 back 15:12 then unlisted     none; last row 17:42 a2Metro 162m
+  2025-10-17 16:40    06 GE 5352 16:46:15  listed 15:21 (a2Metro 177m)      SK 16:00 back 16:43 b2b               KAH 18:20 start 18:21 relisted
+  2025-10-20 16:40    06 GE 5352 16:43:23  listed 15:20 (a2Metro 122m)      SK 16:00 back 16:41 b2b               KAH 18:20 start 18:22 relisted
+  2025-10-20 17:35    06 DF 8064 17:35:49  rows start at pull-out (<1 min)  SK 14:40 back 15:12 then unlisted     none; last row 18:13 a2Metro 28m
+  2025-10-21 16:40    06 GE 5352 16:48:36  listed 16:39 (2.1km out)         SK 15:20 back 16:01 then unlisted     LAC 18:00 start 18:01 relisted
+  2025-10-21 17:35    06 DF 8064 17:35:55  rows start at pull-out (<1 min)  SK 14:40 back 15:14 then unlisted     MOR 21:50 start 21:51 relisted
+  2025-10-22 16:40    06 GE 5352 16:40:56  listed 15:20 (a2Metro 200m)      SK 16:00 back 16:37 b2b               none; last row 17:16 a2Metro 137m
+  2025-10-22 17:35    06 DN 6789 17:36:03  rows start at pull-out (<1 min)  first trip; first row 17:35 a2Metro 145m MOR 20:30 start 20:31 relisted
+  2025-10-23 16:40    06 GE 5352 16:44:00  listed 15:20 (a2Metro 123m)      SK 16:00 back 16:41 b2b               LAC 18:00 start 18:01 relisted
+  2025-10-23 17:35    06 GE 5354 17:36:11  rows start at pull-out (<1 min)  SK 16:20 back 16:56 then unlisted     KAH 18:20 start 18:24 b2b
+  2025-10-24 16:40    06 GE 5352 16:41:02  listed 15:20 (a2Metro 123m)      SK 16:00 back 16:36 b2b               MOR 20:30 start 20:32 relisted
+  2025-10-27 16:40    06 DV 5326 16:40:48  listed 15:20 (a2Metro 147m)      SK 16:00 back 16:33 b2b               none; last row 17:17 a2Metro 29m
+  2025-11-03 16:40    06 DN 6789 16:40:11  listed 15:19 (a2Metro 120m)      SK 16:00 back 16:32 b2b               LAC 19:00 start 19:01 relisted
+  2025-11-03 17:05    06 DF 8063 17:06:09  rows start at pull-out (<1 min)  SK 14:20 back 14:50 then unlisted     none; last row 17:40 a2Metro 109m
+  2025-11-03 17:35    06 DV 5326 17:36:04  rows start at pull-out (<1 min)  SK 15:40 back 16:11 then unlisted     KAH 18:40 start 18:40 relisted
+  2025-11-04 16:40    06 DN 6789 16:40:46  listed 15:20 (a2Metro 165m)      SK 16:00 back 16:35 b2b               none; last row 17:11 a2Metro 134m
+  2025-11-04 17:05    06 DF 8064 17:05:53  rows start at pull-out (<1 min)  SK 14:40 back 15:16 then unlisted     KAH 18:20 start 18:21 relisted
+  2025-11-05 16:40    06 DN 6789 16:41:03  rows start at pull-out (<1 min)  SK 16:00 back 16:33 then unlisted     SK 17:35 start 17:35 relisted
+  2025-11-05 17:05    06 DF 8063 17:06:08  rows start at pull-out (<1 min)  SK 14:20 back 14:51 then unlisted     none; last row 17:37 a2Metro 112m
+  2025-11-05 17:35    06 DN 6789 17:35:45  rows start at pull-out (<1 min)  SK 16:40 back 17:10 then unlisted     none; last row 18:07 a2Metro 166m
+  2025-11-06 16:40    06 DN 6789 16:40:40  rows start at pull-out (<1 min)  SK 16:00 back 16:34 then unlisted     none; last row 17:09 a2Metro 174m
+  2025-11-06 17:05    06 DF 8063 17:06:05  rows start at pull-out (<1 min)  SK 14:20 back 14:51 then unlisted     LAC 18:00 start 18:01 relisted
+  2025-11-06 17:35    06 DF 8064 17:36:18  rows start at pull-out (<1 min)  SK 14:40 back 15:15 then unlisted     MOR 23:50 start 23:51 relisted
+  2025-11-07 17:05    06 DF 8063 17:06:07  rows start at pull-out (<1 min)  SK 14:20 back 14:49 then unlisted     none; last row 17:42 a2Metro 15m
+  2025-11-07 17:35    06 FZ 9974 17:35:32  rows start at pull-out (<1 min)  first trip; first row 17:35 a2Metro 126m none; last row 18:08 a2Metro 75m
+  2025-11-10 16:40    06 DN 6789 16:40:32  rows start at pull-out (<1 min)  SK 16:00 back 16:29 then unlisted     SK 17:35 start 17:36 relisted
+  2025-11-10 17:05    06 DF 8063 17:06:14  rows start at pull-out (<1 min)  SK 14:20 back 14:49 then unlisted     KAH 18:20 start 18:23 relisted
+  2025-11-10 17:35    06 DN 6789 17:36:25  rows start at pull-out (<1 min)  SK 16:40 back 17:10 then unlisted     MOR 23:10 start 23:10 relisted
+  2025-11-11 16:40    06 DN 6789 16:40:28  rows start at pull-out (<1 min)  SK 16:00 back 16:32 then unlisted     none; last row 17:09 a2Metro 151m
+  2025-11-11 17:05    06 DF 8063 17:06:16  rows start at pull-out (<1 min)  SK 14:20 back 14:53 then unlisted     LAC 18:00 start 18:01 relisted
+  2025-11-12 16:40    06 DN 6789 16:40:25  rows start at pull-out (<1 min)  SK 16:00 back 16:28 then unlisted     LAC 18:00 start 18:01 relisted
+  2025-11-12 17:05    06 DF 8063 17:07:01  rows start at pull-out (<1 min)  SK 14:20 back 14:54 then unlisted     none; last row 17:40 a2Metro 11m
+  2025-11-12 17:35    06 DV 5326 17:36:30  rows start at pull-out (<1 min)  SK 16:20 back 16:52 then unlisted     KAH 18:20 start 18:21 b2b
+  2025-11-13 16:40    06 DN 6789 16:41:03  rows start at pull-out (<1 min)  SK 16:00 back 16:31 then unlisted     none; last row 17:10 a2Metro 176m
+  2025-11-13 17:05    06 DF 8063 17:06:07  rows start at pull-out (<1 min)  SK 14:20 back 14:50 then unlisted     none; last row 17:36 a2Metro 13m
+  2025-11-13 17:35    06 DV 5326 17:35:56  rows start at pull-out (<1 min)  SK 16:20 back 16:53 then unlisted     MOR 20:30 start 20:31 relisted
+  2025-11-14 16:40    06 DN 6789 16:41:27  rows start at pull-out (<1 min)  SK 16:00 back 16:33 then unlisted     LAC 18:00 start 18:00 relisted
+  2025-11-14 17:05    06 DF 8063 17:06:04  rows start at pull-out (<1 min)  SK 14:20 back 14:49 then unlisted     none; last row 17:40 a2Metro 32m
+  2025-11-14 17:35    06 GE 5351 17:37:17  rows start at pull-out (<1 min)  first trip; first row 17:37 a2Metro 125m none; last row 18:11 a2Metro 167m
+  2025-11-17 16:40    06 DN 6789 16:41:04  rows start at pull-out (<1 min)  SK 16:00 back 16:32 then unlisted     none; last row 17:11 a2Metro 158m
+  2025-11-17 17:05    06 DF 8063 17:05:59  rows start at pull-out (<1 min)  first trip; first row 17:05 a2Metro 159m none; last row 17:48 a2Metro 29m
+  2025-11-18 16:40    06 DN 6789 16:40:38  rows start at pull-out (<1 min)  SK 16:00 back 16:33 then unlisted     none; last row 17:14 a2Metro 136m
+  2025-11-18 17:05    06 DF 8063 17:06:32  rows start at pull-out (<1 min)  SK 14:20 back 14:51 then unlisted     none; last row 17:44 a2Metro 39m
+  2025-11-18 17:35    06 BR 2698 17:36:15  rows start at pull-out (<1 min)  first trip; first row 17:35 a2Metro 141m none; last row 18:17 a2Metro 73m
+  2025-11-19 16:40    06 BR 2698 16:40:40  listed 15:20 (a2Metro 125m)      SK 16:00 back 16:36 b2b               KAH 18:20 start 18:23 relisted
+  2025-11-19 17:05    06 DF 8063 17:06:19  rows start at pull-out (<1 min)  SK 14:20 back 14:48 then unlisted     none; last row 17:40 a2Metro 20m
+  2025-11-19 17:35    06 DV 5326 17:36:13  rows start at pull-out (<1 min)  SK 16:20 back 16:53 then unlisted     MOR 20:30 start 20:30 relisted
+  2025-11-20 16:40    06 DN 6789 16:40:42  rows start at pull-out (<1 min)  SK 16:00 back 16:32 then unlisted     none; last row 17:12 a2Metro 81m
+  2025-11-21 16:40    06 DN 6789 16:41:09  rows start at pull-out (<1 min)  SK 16:00 back 16:34 then unlisted     none; last row 17:12 a2Metro 27m
+  2025-11-21 17:35    06 DF 8064 17:35:45  rows start at pull-out (<1 min)  SK 14:40 back 15:14 then unlisted     KAH 18:20 start 18:24 b2b
+  2025-11-24 16:40    06 DN 6789 16:40:59  rows start at pull-out (<1 min)  SK 12:00 back 12:19 then unlisted     none; last row 17:12 a2Metro 177m
+  2025-11-24 ~17:00   06 GE 5352 16:59:39  rows start at pull-out (<1 min)  SK 10:40 back 11:18 then unlisted     none; last row 17:20 2.1km out
+  2025-11-25 16:40    06 DN 6789 16:41:07  rows start at pull-out (<1 min)  SK 16:00 back 16:32 then unlisted     KAH 18:20 start 18:23 relisted
+  2025-11-25 17:35    06 DV 5326 17:35:53  rows start at pull-out (<1 min)  SK 16:20 back 16:51 then unlisted     none; last row 18:30 a2Metro 25m
+  2025-11-26 16:40    06 DN 6789 16:41:02  rows start at pull-out (<1 min)  SK 16:00 back 16:34 then unlisted     none; last row 17:12 a2Metro 103m
+  2025-11-26 17:35    06 DV 5326 17:36:03  rows start at pull-out (<1 min)  SK 16:20 back 16:52 then unlisted     KAH 19:20 start 19:21 relisted
+  2025-11-27 16:40    06 DN 6789 16:40:43  rows start at pull-out (<1 min)  SK 16:00 back 16:33 then unlisted     none; last row 17:14 a2Metro 143m
+  2025-11-28 16:40    06 DN 6789 16:40:42  rows start at pull-out (<1 min)  SK 16:00 back 16:34 then unlisted     KAH 18:20 start 18:21 relisted
+  2025-11-28 17:05    06 GE 5354 17:06:18  rows start at pull-out (<1 min)  first trip; first row 17:05 a2Metro 124m none; last row 17:45 a2Metro 83m
+  2025-11-28 17:35    06 DV 5326 17:36:20  rows start at pull-out (<1 min)  SK 16:20 back 16:52 then unlisted     MOR 20:30 start 20:31 relisted
+  2025-12-01 16:40    06 DN 6789 16:41:35  listed 16:00 (a2Metro 186m)      SK 16:00 back 16:36 b2b               LAC 18:00 start 18:00 relisted
+  2025-12-01 17:05    06 DF 8064 17:05:59  rows start at pull-out (<1 min)  SK 15:20 back 15:56 then unlisted     KAH 18:20 start 18:23 relisted
+  2025-12-01 17:35    06 DV 5326 17:40:09  rows start at pull-out (<1 min)  SK 16:20 back 16:54 then unlisted     none; last row 18:14 a2Metro 21m
+  2025-12-02 16:40    06 BR 2698 16:41:25  listed 16:00 (a2Metro 124m)      SK 16:00 back 16:36 b2b               none; last row 17:15 a2Metro 146m
+  2025-12-02 17:05    06 DF 8064 17:05:58  rows start at pull-out (<1 min)  SK 13:20 back 13:54 then unlisted     none; last row 17:44 a2Metro 65m
+  2025-12-03 16:40    06 BR 2698 16:41:32  listed 16:00 (a2Metro 151m)      SK 16:00 back 16:36 b2b               none; last row 17:14 a2Metro 174m
+  2025-12-03 ~17:00   06 GE 5352 17:00:31  rows start at pull-out (<1 min)  first trip; first row 17:00 a2Metro 279m none; last row 17:21 2.1km out
+  2025-12-03 17:05    06 DF 8064 17:05:46  rows start at pull-out (<1 min)  SK 15:20 back 15:59 then unlisted     KAH 18:20 start 18:20 relisted
+  2025-12-03 17:35    06 DV 5326 17:36:09  rows start at pull-out (<1 min)  SK 16:20 back 16:54 then unlisted     MOR 20:30 start 20:31 relisted
+  2025-12-04 17:05    06 DF 8064 17:06:08  rows start at pull-out (<1 min)  SK 15:20 back 15:58 then unlisted     KAH 18:20 start 18:21 relisted
+  2025-12-04 17:35    06 DV 5326 17:36:27  rows start at pull-out (<1 min)  SK 16:20 back 16:54 then unlisted     MOR 20:30 start 20:30 relisted
+  2025-12-05 ~17:00   06 GE 5352 16:59:49  rows start at pull-out (<1 min)  SK 11:20 back 11:53 then unlisted     none; last row 17:19 2.1km out
+  2025-12-05 17:05    06 DF 8064 17:06:08  rows start at pull-out (<1 min)  SK 15:20 back 15:56 then unlisted     LAC 19:30 start 19:31 relisted
+  2025-12-08 17:05    06 GE 5354 17:06:17  rows start at pull-out (<1 min)  SK 14:00 back 14:35 then unlisted     MOR 21:10 start 21:14 relisted
+  2025-12-10 ~17:00   06 GE 5352 17:01:09  rows start at pull-out (<1 min)  first trip; first row 17:01 a2Metro 277m none; last row 17:21 2.1km out
+  2025-12-10 17:05    06 GE 5354 17:06:09  rows start at pull-out (<1 min)  first trip; first row 17:05 a2Metro 141m none; last row 17:41 a2Metro 16m
+  2025-12-10 17:35    06 DF 8064 17:36:06  rows start at pull-out (<1 min)  SK 14:40 back 15:14 then unlisted     LAC 18:30 start 18:35 relisted
+  2025-12-11 17:05    06 DF 8064 17:05:49  rows start at pull-out (<1 min)  SK 15:20 back 15:57 then unlisted     KAH 18:40 start 18:40 relisted
+  2025-12-12 16:40    06 DN 6789 16:43:26  listed 16:00 (a2Metro 128m)      SK 16:00 back 16:41 b2b               none; last row 17:16 a2Metro 73m
+  2025-12-12 ~17:00   06 GE 5352 17:02:19  rows start at pull-out (<1 min)  first trip; first row 17:02 a2Metro 280m none; last row 17:21 2.1km out
+  2025-12-12 17:35    06 DF 8064 17:36:25  rows start at pull-out (<1 min)  SK 15:20 back 15:59 then unlisted     MOR 20:30 start 20:30 relisted
+  2025-12-15 17:35    06 DF 8063 17:36:35  rows start at pull-out (<1 min)  first trip; first row 17:36 a2Metro 128m none; last row 18:14 a2Metro 178m
+  2025-12-16 16:40    06 DN 6789 16:40:44  rows start at pull-out (<1 min)  SK 16:00 back 16:33 then unlisted     KAH 18:20 start 18:21 relisted
+  2025-12-16 ~17:00   06 GE 5352 16:59:19  rows start at pull-out (<1 min)  first trip; first row 16:59 a2Metro 276m none; last row 17:20 2.1km out
+  2025-12-17 16:40    06 DN 6789 16:40:55  listed 16:00 (a2Metro 124m)      SK 16:00 back 16:35 b2b               KAH 18:20 start 18:21 relisted
+  2025-12-17 ~17:00   06 GE 5352 17:00:44  rows start at pull-out (<1 min)  first trip; first row 17:00 a2Metro 280m none; last row 17:20 2.1km out
+  2025-12-17 ~17:30   06 DF 8064 17:30:56  rows start at pull-out (<1 min)  SK 15:20 back 15:58 then unlisted     MOR 20:30 start 20:30 relisted
+  2025-12-18 16:40    06 DN 6789 16:40:47  listed 16:00 (a2Metro 123m)      SK 16:00 back 16:35 b2b               none; last row 17:12 a2Metro 171m
+  2025-12-18 17:05    06 GE 5354 17:06:13  rows start at pull-out (<1 min)  first trip; first row 17:05 a2Metro 138m none; last row 17:20 2.5km out
+  2025-12-18 17:35    06 BR 2698 17:36:15  rows start at pull-out (<1 min)  first trip; first row 17:35 a2Metro 138m none; last row 17:46 2.2km out
+  2025-12-19 16:40    06 DN 6789 16:40:50  listed 16:00 (a2Metro 126m)      SK 16:00 back 16:34 b2b               SK 17:35 start 17:36 relisted
+  2025-12-19 ~17:00   06 GE 5352 16:59:01  rows start at pull-out (<1 min)  first trip; first row 16:59 a2Metro 277m none; last row 17:20 2.1km out
+  2025-12-19 17:35    06 DN 6789 17:36:36  rows start at pull-out (<1 min)  SK 16:40 back 17:11 then unlisted     MOR 21:50 start 21:51 relisted
+  2025-12-22 16:40    06 DN 6789 16:42:11  listed 16:00 (a2Metro 125m)      SK 16:00 back 16:40 b2b               LAC 18:00 start 18:01 relisted
+  2025-12-22 17:35    06 DF 8064 17:36:14  rows start at pull-out (<1 min)  SK 15:20 back 16:04 then unlisted     MOR 21:50 start 21:51 relisted
+  2025-12-23 16:40    06 DN 6789 16:40:41  rows start at pull-out (<1 min)  SK 16:00 back 16:33 then unlisted     none; last row 17:15 a2Metro 177m
+  2025-12-23 ~17:00   06 GE 5352 17:00:27  rows start at pull-out (<1 min)  first trip; first row 17:00 a2Metro 273m none; last row 17:21 2.1km out
+  2025-12-23 17:35    06 FZ 9974 17:36:17  rows start at pull-out (<1 min)  SK 15:00 back 15:34 then unlisted     none; last row 18:18 a2Metro 25m
+  2025-12-24 16:40    06 DN 6789 16:41:02  listed 16:00 (a2Metro 125m)      SK 16:00 back 16:37 b2b               none; last row 17:12 a2Metro 165m
+  2025-12-24 ~17:00   06 GE 5352 17:00:23  rows start at pull-out (<1 min)  first trip; first row 17:00 a2Metro 279m none; last row 17:20 2.1km out
+  2025-12-25 ~17:00   06 GE 5352 16:59:19  rows start at pull-out (<1 min)  first trip; first row 16:59 a2Metro 277m none; last row 17:20 2.1km out
+  2025-12-26 16:40    06 DN 6789 16:42:31  listed 16:02 (a2Metro 142m)      SK 16:00 back 16:40 b2b               none; last row 17:12 a2Metro 142m
+  2025-12-26 ~17:00   06 GE 5352 17:01:25  rows start at pull-out (<1 min)  first trip; first row 17:01 a2Metro 277m none; last row 17:21 2.1km out
+  2025-12-29 16:40    06 DF 8063 16:41:10  rows start at pull-out (<1 min)  SK 16:00 back 16:32 then unlisted     KAH 18:20 start 18:22 relisted
+  2025-12-29 17:05    06 GE 5354 17:06:11  rows start at pull-out (<1 min)  first trip; first row 17:05 a2Metro 146m LAC 18:00 start 18:01 b2b
+  2025-12-29 17:35    06 DV 5326 17:35:49  rows start at pull-out (<1 min)  SK 16:20 back 16:51 then unlisted     MOR 20:30 start 20:32 relisted
+  2025-12-30 16:40    06 DF 8063 16:41:13  rows start at pull-out (<1 min)  SK 16:00 back 16:33 then unlisted     KAH 18:20 start 18:23 relisted
+  2025-12-30 ~17:00   06 GE 5352 17:01:39  rows start at pull-out (<1 min)  first trip; first row 17:01 a2Metro 278m none; last row 17:20 2.1km out
+  2025-12-30 17:05    06 GE 5354 17:06:09  rows start at pull-out (<1 min)  first trip; first row 17:05 a2Metro 140m none; last row 17:45 a2Metro 18m
+  2025-12-30 17:35    06 DV 5326 17:36:21  rows start at pull-out (<1 min)  SK 16:20 back 16:52 then unlisted     KAH 19:40 start 19:41 relisted
+  2025-12-31 16:40    06 DF 8063 16:41:02  rows start at pull-out (<1 min)  SK 16:00 back 16:28 then unlisted     KAH 18:20 start 18:21 relisted
+  2025-12-31 ~17:00   06 GE 5352 17:00:09  rows start at pull-out (<1 min)  first trip; first row 17:00 a2Metro 281m none; last row 17:18 2.1km out
+  2025-12-31 17:05    06 GE 5354 17:06:09  rows start at pull-out (<1 min)  first trip; first row 17:05 a2Metro 143m LAC 18:00 start 18:01 relisted
+  2026-01-02 16:40    06 DN 6789 16:40:49  rows start at pull-out (<1 min)  SK 16:00 back 16:33 then unlisted     none; last row 17:13 a2Metro 79m
+  2026-01-02 ~17:00   06 GE 5352 16:59:24  rows start at pull-out (<1 min)  first trip; first row 16:59 a2Metro 291m none; last row 17:18 2.1km out
+  2026-01-02 17:05    06 GE 5354 17:06:12  rows start at pull-out (<1 min)  SK 11:00 back 11:29 then unlisted     KAH 18:20 start 18:24 relisted
+  2026-01-02 17:35    06 DV 5326 17:35:53  rows start at pull-out (<1 min)  first trip; first row 17:35 a2Metro 130m none; last row 18:05 a2Metro 166m
+  2026-01-05 17:35    06 DF 8063 17:36:14  rows start at pull-out (<1 min)  SK 13:00 back 13:27 then unlisted     MOR 21:10 start 21:11 relisted
+  2026-01-06 16:40    06 DN 6789 16:41:10  listed 16:00 (a2Metro 130m)      SK 16:00 back 16:36 b2b               SK 17:35 start 17:36 relisted
+  2026-01-06 17:35    06 DN 6789 17:36:12  rows start at pull-out (<1 min)  SK 16:40 back 17:13 then unlisted     MOR 20:30 start 20:30 relisted
+  2026-01-08 ~17:00   06 GE 5352 16:58:20  listed ~16:57                    first trip; first row 16:58 a2Metro 296m none; last row 17:18 2.1km out
+  2026-01-09 16:40    06 BR 2698 16:40:23  listed 16:02 (0.4km out)         first trip; first row 16:02 0.4km out none; last row 17:13 a2Metro 151m
+  2026-01-09 ~17:00   06 GE 5352 17:00:10  rows start at pull-out (<1 min)  first trip; first row 17:00 a2Metro 292m none; last row 17:18 2.1km out
+  2026-01-12 16:40    06 DN 6789 16:40:56  rows start at pull-out (<1 min)  SK 16:00 back 16:34 then unlisted     KAH 18:20 start 18:21 relisted
+  2026-01-12 17:05    06 DF 8063 17:06:33  rows start at pull-out (<1 min)  SK 13:00 back 13:35 then unlisted     LAC 18:00 start 18:01 relisted
+  2026-01-12 17:35    06 DV 5326 17:36:10  rows start at pull-out (<1 min)  SK 16:20 back 16:50 then unlisted     MOR 20:30 start 20:30 relisted
+  2026-01-13 17:35    06 DF 8064 17:35:40  rows start at pull-out (<1 min)  first trip; first row 17:35 a2Metro 169m KAH 18:20 start 18:21 relisted
+  2026-01-14 16:40    06 DN 6789 16:41:03  rows start at pull-out (<1 min)  SK 16:00 back 16:34 then unlisted     KAH 18:20 start 18:21 relisted
+  2026-01-15 16:40    06 DN 6789 16:41:02  rows start at pull-out (<1 min)  SK 16:00 back 16:33 then unlisted     none; last row 17:14 a2Metro 95m
+  2026-01-15 17:35    06 DV 5326 17:36:05  rows start at pull-out (<1 min)  SK 16:20 back 16:48 then unlisted     MOR 23:10 start 23:10 relisted
+  2026-01-16 16:40    06 DN 6789 16:41:02  rows start at pull-out (<1 min)  SK 16:00 back 16:32 then unlisted     none; last row 17:14 a2Metro 138m
+  2026-01-16 17:05    06 DF 8063 17:06:04  rows start at pull-out (<1 min)  SK 15:00 back 15:29 then unlisted     KAH 18:20 start 18:21 relisted
+  2026-01-16 17:35    06 DF 8064 17:36:23  rows start at pull-out (<1 min)  SK 15:20 back 15:58 then unlisted     none; last row 18:08 a2Metro 171m
+
+# 3. Summary per date bucket and slot: plates, previous, next, listing
+  == 1 Fall 09-29..11-23  slot 16:40  trips=32
+     plate      06 GE 5352: 13; 06 DN 6789: 13; 06 BR 2698: 4; 06 DF 8064: 1; 06 DV 5326: 1
+     prev_class after SK 16:00 (b2b): 20; after SK 16:00 (relisted): 11; after SK 15:20 (relisted): 1
+     next_class none: 15; KAH 18:20 (relisted): 6; LAC 18:00 (relisted): 5; MOR 21:10 (relisted): 2; SK 17:35 (relisted): 2; LAC 19:00 (relisted): 1; MOR 20:30 (relisted): 1
+     listing    listed 15:20: 15; rows start at pull-out (<1 min): 11; listed 15:21: 4; listed 16:39: 1; listed 15:19: 1
+     gap        arrival of previous trip -> this start (min): 1 2 2 2 2 2 2 2 2 2 3 3 4 4 5 5 5 5 6 7 7 8 8 8 8 8 8 8 9 11 12 47
+  == 1 Fall 09-29..11-23  slot 17:05  trips=16
+     plate      06 DF 8063: 12; 06 DF 8064: 2; 06 BR 2698: 1; 06 DV 5326: 1
+     prev_class after SK 14:20 (relisted): 11; first trip of the day: 3; after SK 14:40 (relisted): 2
+     next_class none: 12; LAC 18:00 (relisted): 2; KAH 18:20 (relisted): 2
+     listing    rows start at pull-out (<1 min): 16
+     gap        arrival of previous trip -> this start (min): 110 114 133 133 135 135 135 135 136 136 136 137 138
+  == 1 Fall 09-29..11-23  slot 17:35  trips=20
+     plate      06 DF 8064: 5; 06 DN 6789: 5; 06 DV 5326: 4; 06 GE 5354: 2; 06 BR 2698: 2; 06 FZ 9974: 1; 06 GE 5351: 1
+     prev_class first trip of the day: 6; after SK 14:40 (relisted): 5; after SK 16:20 (relisted): 4; after SK 14:20 (relisted): 2; after SK 16:40 (relisted): 2; after SK 15:40 (relisted): 1
+     next_class none: 9; MOR 20:30 (relisted): 4; KAH 18:20 (b2b): 3; MOR 23:10 (relisted): 1; MOR 21:50 (relisted): 1; MOR 23:50 (relisted): 1; KAH 18:40 (relisted): 1
+     listing    rows start at pull-out (<1 min): 20
+     gap        arrival of previous trip -> this start (min): 25 26 39 43 43 44 85 141 141 141 143 144 162 168
+  == 2 Fall 11-24..01-09  slot 16:40  trips=23
+     plate      06 DN 6789: 17; 06 DF 8063: 3; 06 BR 2698: 3
+     prev_class after SK 16:00 (b2b): 11; after SK 16:00 (relisted): 10; first trip of the day: 1; after SK 12:00 (relisted): 1
+     next_class none: 12; KAH 18:20 (relisted): 7; SK 17:35 (relisted): 2; LAC 18:00 (relisted): 2
+     listing    rows start at pull-out (<1 min): 11; listed 16:00: 10; listed 16:02: 2
+     gap        arrival of previous trip -> this start (min): 2 2 2 4 4 4 5 5 5 5 6 6 7 7 7 7 8 8 8 9 12 262
+  == 2 Fall 11-24..01-09  slot 17:05  trips=14
+     plate      06 GE 5354: 8; 06 DF 8064: 6
+     prev_class first trip of the day: 6; after SK 15:20 (relisted): 5; after SK 13:20 (relisted): 1; after SK 11:00 (relisted): 1; after SK 14:00 (relisted): 1
+     next_class none: 5; KAH 18:20 (relisted): 4; LAC 18:00 (relisted): 1; LAC 18:00 (b2b): 1; KAH 18:40 (relisted): 1; LAC 19:30 (relisted): 1; MOR 21:10 (relisted): 1
+     listing    rows start at pull-out (<1 min): 14
+     gap        arrival of previous trip -> this start (min): 66 68 68 70 70 151 191 336
+  == 2 Fall 11-24..01-09  slot 17:35  trips=18
+     plate      06 DV 5326: 9; 06 DF 8064: 3; 06 DN 6789: 2; 06 DF 8063: 2; 06 FZ 9974: 1; 06 BR 2698: 1
+     prev_class after SK 16:20 (relisted): 8; first trip of the day: 3; after SK 16:40 (relisted): 2; after SK 15:20 (relisted): 2; after SK 14:40 (relisted): 1; after SK 13:00 (relisted): 1; after SK 15:00 (relisted): 1
+     next_class none: 6; MOR 20:30 (relisted): 6; MOR 21:50 (relisted): 2; LAC 18:30 (relisted): 1; MOR 21:10 (relisted): 1; KAH 19:20 (relisted): 1; KAH 19:40 (relisted): 1
+     listing    rows start at pull-out (<1 min): 18
+     gap        arrival of previous trip -> this start (min): 23 25 42 42 43 44 44 44 45 46 92 97 122 142 249
+  == 2 Fall 11-24..01-09  slot ~17:00  trips=17
+     plate      06 GE 5352: 17
+     prev_class first trip of the day: 15; after SK 11:20 (relisted): 1; after SK 10:40 (relisted): 1
+     next_class none: 17
+     listing    rows start at pull-out (<1 min): 16; listed ~16:57: 1
+     gap        arrival of previous trip -> this start (min): 307 342
+  == 2 Fall 11-24..01-09  slot ~17:30  trips=1
+     plate      06 DF 8064: 1
+     prev_class after SK 15:20 (relisted): 1
+     next_class MOR 20:30 (relisted): 1
+     listing    rows start at pull-out (<1 min): 1
+     gap        arrival of previous trip -> this start (min): 93
+  == 3 Fall 01-12..01-17  slot 16:40  trips=4
+     plate      06 DN 6789: 4
+     prev_class after SK 16:00 (relisted): 4
+     next_class none: 2; KAH 18:20 (relisted): 2
+     listing    rows start at pull-out (<1 min): 4
+     gap        arrival of previous trip -> this start (min): 6 7 8 8
+  == 3 Fall 01-12..01-17  slot 17:05  trips=2
+     plate      06 DF 8063: 2
+     prev_class after SK 13:00 (relisted): 1; after SK 15:00 (relisted): 1
+     next_class LAC 18:00 (relisted): 1; KAH 18:20 (relisted): 1
+     listing    rows start at pull-out (<1 min): 2
+     gap        arrival of previous trip -> this start (min): 96 211
+  == 3 Fall 01-12..01-17  slot 17:35  trips=4
+     plate      06 DV 5326: 2; 06 DF 8064: 2
+     prev_class after SK 16:20 (relisted): 2; after SK 15:20 (relisted): 1; first trip of the day: 1
+     next_class MOR 23:10 (relisted): 1; MOR 20:30 (relisted): 1; none: 1; KAH 18:20 (relisted): 1
+     listing    rows start at pull-out (<1 min): 4
+     gap        arrival of previous trip -> this start (min): 46 47 98
+  == 4 Spring 02-16..06-19  slot 16:40  trips=63
+     plate      06 DN 6789: 25; 06 GE 5352: 15; 06 FZ 9974: 8; 06 DF 8064: 8; 06 DF 8063: 4; 06 DV 5326: 2; 06 BR 2698: 1
+     prev_class after SK 16:00 (b2b): 52; after SK 15:20 (relisted): 5; after SK 15:00 (relisted): 4; after SK 14:00 (relisted): 1; after SK 16:00 (relisted): 1
+     next_class none: 37; LAC 18:00 (relisted): 11; SK 17:35 (relisted): 9; KAH 18:20 (relisted): 4; SK 17:35 (b2b): 2
+     listing    listed 15:52: 47; listed 16:32: 9; listed 15:55: 1; listed 15:56: 1; listed 16:35: 1; listed 16:38: 1; listed 15:57: 1; listed 14:32: 1; listed 16:00: 1
+     gap        arrival of previous trip -> this start (min): 2 2 2 2 2 2 2 3 3 3 3 3 4 4 4 4 4 5 5 5 5 5 6 6 6 6 6 6 6 7 7 7 7 7 7 7 8 8 8 8 8 9 9 9 9 9 9 9 9 10 10 10 18 41 43 47 47 47 64 66 68 68 129
+  == 4 Spring 02-16..06-19  slot 17:05  trips=62
+     plate      06 DF 8063: 21; 06 DV 5326: 20; 06 DF 8064: 11; 06 DN 6789: 4; 06 FZ 9974: 3; 06 FZ 6305: 2; 06 BR 2698: 1
+     prev_class after SK 15:00 (relisted): 18; after SK 16:20 (b2b): 14; after SK 15:20 (relisted): 9; after SK 16:20 (relisted): 9; first trip of the day: 6; after SK 16:00 (relisted): 4; after SK 13:00 (relisted): 1; after SK 12:20 (relisted): 1
+     next_class LAC 18:00 (relisted): 33; KAH 18:20 (relisted): 14; none: 14; SK 17:35 (b2b): 1
+     listing    listed ~16:52: 18; listed ~16:57: 18; listed 15:32: 13; listed 17:01: 4; listed 16:59: 3; listed 17:03: 2; listed 15:52: 1; listed 17:00: 1; listed 16:15: 1; listed 17:04: 1
+     gap        arrival of previous trip -> this start (min): 4 6 8 8 9 9 10 10 11 11 12 14 15 15 15 15 16 16 16 16 17 17 17 18 27 30 32 60 62 68 68 68 69 69 72 74 87 89 90 92 92 92 93 93 93 93 94 95 95 95 95 96 96 98 207 252
+  == 4 Spring 02-16..06-19  slot 17:35  trips=57
+     plate      06 DF 8064: 18; 06 DN 6789: 12; 06 DF 8063: 9; 06 DV 5326: 8; 06 BR 2698: 6; 06 GE 5352: 2; 06 FZ 6305: 1; 06 FZ 9974: 1
+     prev_class first trip of the day: 15; after SK 15:20 (relisted): 13; after SK 16:40 (relisted): 9; after SK 15:00 (relisted): 7; after SK 16:20 (relisted): 7; after SK 16:40 (b2b): 2; after SK 17:05 (b2b): 1; after SK 13:20 (relisted): 1; after SK 12:40 (relisted): 1; after SK 14:20 (relisted): 1
+     next_class KAH 18:20 (b2b): 19; none: 18; MOR 20:30 (relisted): 12; MOR 23:50 (relisted): 2; MOR 22:30 (relisted): 2; MOR 21:10 (relisted): 2; LAC 18:30 (b2b): 1; KAH 18:20 (relisted): 1
+     listing    listed 17:27: 31; listed ~16:52: 8; listed 17:31: 3; listed 16:32: 2; listed 17:30: 2; listed 17:29: 2; listed 17:28: 2; listed 16:15: 1; listed 17:34: 1; listed ~16:57: 1; rows start at pull-out (<1 min): 1; listed 17:32: 1; listed 17:35: 1; listed 17:33: 1
+     gap        arrival of previous trip -> this start (min): 2 14 14 20 21 22 23 24 24 25 26 29 43 44 44 46 46 48 48 94 94 95 96 96 97 98 98 99 100 101 102 103 120 121 121 123 124 124 125 164 221 260
+  == 5 after Spring (default, out of semester)  slot 16:40  trips=5
+     plate      06 DN 6789: 2; 06 GE 5352: 2; 06 GE 5351: 1
+     prev_class after SK 16:00 (b2b): 4; after SK 16:00 (relisted): 1
+     next_class none: 3; SK 17:35 (relisted): 2
+     listing    listed 15:52: 4; listed 16:35: 1
+     gap        arrival of previous trip -> this start (min): 9 11 13 13 14
+  == 5 after Spring (default, out of semester)  slot 17:05  trips=7
+     plate      06 FZ 9974: 4; 06 DF 8063: 2; 06 DV 5326: 1
+     prev_class after SK 16:20 (relisted): 4; after SK 15:00 (relisted): 2; after SK 14:00 (relisted): 1
+     next_class LAC 18:00 (relisted): 4; none: 2; MOR 20:30 (relisted): 1
+     listing    listed ~16:57: 3; listed ~16:52: 2; listed 17:02: 1; listed 16:59: 1
+     gap        arrival of previous trip -> this start (min): 18 19 21 23 96 97 159
+  == 5 after Spring (default, out of semester)  slot 17:35  trips=4
+     plate      06 DF 8064: 1; 06 DN 6789: 1; 06 GE 5352: 1; 06 DV 5326: 1
+     prev_class after SK 16:40 (relisted): 2; after SK 15:20 (relisted): 1; first trip of the day: 1
+     next_class KAH 18:20 (relisted): 2; none: 2
+     listing    listed 17:27: 3; listed 17:32: 1
+     gap        arrival of previous trip -> this start (min): 23 25 108
+
+# 4. Days in 2025-11-24..2026-01-09 with a ~17:00 trip: every plate with rows that day, its SK/other trips 15:30-19:30
+  2025-11-24 Mon  slots seen: 16:40 ~17:00
+     06 DF 8063 trips that day  3; 15:30-19:30: -
+     06 DF 8064 trips that day  3; 15:30-19:30: -
+     06 DN 6789 trips that day  3; 15:30-19:30: SK 16:40@16:40
+     06 DV 5326 trips that day 12; 15:30-19:30: SK 15:40@15:41, SK 16:20@16:21, LAC 18:00@18:01, LAC 18:30@18:31, LAC 19:00@19:01
+     06 GE 5352 trips that day  4; 15:30-19:30: SK unmatched@16:59@16:59
+  2025-12-03 Wed  slots seen: 16:40 17:05 17:35 ~17:00
+     06 BR 2698 trips that day  4; 15:30-19:30: SK 16:00@16:00, SK 16:40@16:41
+     06 DF 8064 trips that day 13; 15:30-19:30: SK 17:05@17:05, KAH 18:20@18:20, KAH 18:40@18:40, KAH 19:00@19:01, KAH 19:20@19:20
+     06 DV 5326 trips that day 14; 15:30-19:30: SK 15:40@15:41, SK 16:20@16:21, SK 17:35@17:36
+     06 FZ 9974 trips that day  6; 15:30-19:30: -
+     06 GE 5352 trips that day  1; 15:30-19:30: SK unmatched@17:00@17:00
+     06 GE 5354 trips that day  7; 15:30-19:30: LAC 18:00@18:02, LAC 18:30@18:31, LAC 19:00@19:01
+  2025-12-05 Fri  slots seen: 17:05 ~17:00
+     06 DF 8064 trips that day 12; 15:30-19:30: SK 17:05@17:06
+     06 DV 5326 trips that day  7; 15:30-19:30: SK 16:20@16:21
+     06 FZ 9974 trips that day  6; 15:30-19:30: -
+     06 GE 5352 trips that day  3; 15:30-19:30: SK unmatched@16:59@16:59
+     06 GE 5354 trips that day  4; 15:30-19:30: KAH 19:00@19:01, KAH 19:20@19:21
+  2025-12-10 Wed  slots seen: 17:05 17:35 ~17:00
+     06 BR 2698 trips that day  1; 15:30-19:30: -
+     06 DF 8063 trips that day  1; 15:30-19:30: -
+     06 DF 8064 trips that day 10; 15:30-19:30: SK 17:35@17:36, LAC 18:30@18:35, LAC 19:00@19:02
+     06 DN 6789 trips that day  1; 15:30-19:30: LAC 18:00@18:01
+     06 DV 5326 trips that day 11; 15:30-19:30: SK 15:40@15:41, SK 16:20@16:20, KAH 18:20@18:21, KAH 18:40@18:41, KAH 19:00@19:00, KAH 19:20@19:20
+     06 FZ 9974 trips that day  6; 15:30-19:30: -
+     06 GE 5352 trips that day  1; 15:30-19:30: SK unmatched@17:01@17:01
+     06 GE 5354 trips that day  1; 15:30-19:30: SK 17:05@17:06
+  2025-12-12 Fri  slots seen: 16:40 17:35 ~17:00
+     06 DF 8064 trips that day 13; 15:30-19:30: SK 17:35@17:36
+     06 DN 6789 trips that day  2; 15:30-19:30: SK 16:00@16:01, SK 16:40@16:43
+     06 DV 5326 trips that day 11; 15:30-19:30: SK 15:40@15:41, SK 16:20@16:20, LAC 18:00@18:00, LAC 18:30@18:31, LAC 19:00@19:01
+     06 FZ 9974 trips that day  6; 15:30-19:30: -
+     06 GE 5352 trips that day  1; 15:30-19:30: SK 17:05@17:02
+  2025-12-16 Tue  slots seen: 16:40 ~17:00
+     06 DF 8063 trips that day  5; 15:30-19:30: LAC 18:00@18:01, LAC 18:30@18:31, LAC 19:00@19:00
+     06 DN 6789 trips that day 12; 15:30-19:30: SK 16:00@16:00, SK 16:40@16:40, KAH 18:20@18:21, KAH 18:40@18:41, KAH 19:00@19:01, KAH 19:20@19:21
+     06 DV 5326 trips that day  1; 15:30-19:30: SK 16:20@16:21
+     06 FZ 9974 trips that day  5; 15:30-19:30: -
+     06 GE 5352 trips that day  1; 15:30-19:30: SK unmatched@16:59@16:59
+  2025-12-17 Wed  slots seen: 16:40 ~17:00 ~17:30
+     06 DF 8063 trips that day  5; 15:30-19:30: LAC 18:00@18:01, LAC 18:30@18:31, LAC 19:00@19:01
+     06 DF 8064 trips that day 10; 15:30-19:30: SK unmatched@17:30@17:30
+     06 DN 6789 trips that day 11; 15:30-19:30: SK 16:00@16:01, SK 16:40@16:40, KAH 18:20@18:21, KAH 18:40@18:41, KAH 19:00@19:01, KAH 19:20@19:21
+     06 DV 5326 trips that day  4; 15:30-19:30: SK 15:40@15:41, SK 16:20@16:20
+     06 FZ 9974 trips that day  2; 15:30-19:30: -
+     06 GE 5352 trips that day  1; 15:30-19:30: SK unmatched@17:00@17:00
+  2025-12-19 Fri  slots seen: 16:40 17:35 ~17:00
+     06 DF 8063 trips that day  5; 15:30-19:30: LAC 18:00@18:01, LAC 18:30@18:31, LAC 19:00@19:01
+     06 DN 6789 trips that day 11; 15:30-19:30: SK 16:00@16:01, SK 16:40@16:40, SK 17:35@17:36
+     06 DV 5326 trips that day  6; 15:30-19:30: SK 15:40@15:40, SK 16:20@16:21
+     06 FZ 9974 trips that day  5; 15:30-19:30: -
+     06 GE 5352 trips that day  1; 15:30-19:30: SK unmatched@16:59@16:59
+  2025-12-23 Tue  slots seen: 16:40 17:35 ~17:00
+     06 DF 8063 trips that day  5; 15:30-19:30: KAH 18:20@18:22, KAH 18:40@18:41, KAH 19:00@19:01, KAH 19:20@19:21
+     06 DF 8064 trips that day 10; 15:30-19:30: LAC 18:00@18:01, LAC 18:30@18:31, LAC 19:00@19:01
+     06 DN 6789 trips that day  6; 15:30-19:30: SK 16:00@16:00, SK 16:40@16:40
+     06 FZ 9974 trips that day  7; 15:30-19:30: SK 17:35@17:36
+     06 GE 5352 trips that day  1; 15:30-19:30: SK unmatched@17:00@17:00
+  2025-12-24 Wed  slots seen: 16:40 ~17:00
+     06 DF 8064 trips that day 11; 15:30-19:30: KAH 18:20@18:20, KAH 18:40@18:41, KAH 19:00@19:01, KAH 19:20@19:21
+     06 DN 6789 trips that day  6; 15:30-19:30: SK 16:00@16:00, SK 16:40@16:41
+     06 FZ 9974 trips that day  6; 15:30-19:30: -
+     06 GE 5352 trips that day  1; 15:30-19:30: SK unmatched@17:00@17:00
+  2025-12-25 Thu  slots seen: ~17:00
+     06 DF 8063 trips that day  2; 15:30-19:30: -
+     06 DF 8064 trips that day 11; 15:30-19:30: LAC 18:00@18:01, LAC 18:30@18:31, LAC 19:00@19:00
+     06 DN 6789 trips that day  8; 15:30-19:30: KAH 18:20@18:20, KAH 18:40@18:41, KAH 19:00@19:00, KAH 19:20@19:21
+     06 FZ 9974 trips that day  6; 15:30-19:30: -
+     06 GE 5352 trips that day  1; 15:30-19:30: SK unmatched@16:59@16:59
+  2025-12-26 Fri  slots seen: 16:40 ~17:00
+     06 DF 8064 trips that day  9; 15:30-19:30: LAC 18:00@18:01, LAC 18:30@18:31, LAC 19:00@19:01
+     06 DN 6789 trips that day  6; 15:30-19:30: SK 16:00@16:02, SK 16:40@16:42
+     06 FZ 9974 trips that day  5; 15:30-19:30: -
+     06 GE 5352 trips that day  1; 15:30-19:30: SK unmatched@17:01@17:01
+  2025-12-30 Tue  slots seen: 16:40 17:05 17:35 ~17:00
+     06 DF 8063 trips that day 13; 15:30-19:30: SK 16:00@15:59, SK 16:40@16:41, KAH 18:20@18:23, KAH 18:40@18:40, KAH 19:00@19:01, KAH 19:20@19:21
+     06 DV 5326 trips that day 12; 15:30-19:30: SK 15:40@15:41, SK 16:20@16:21, SK 17:35@17:36
+     06 FZ 9974 trips that day  6; 15:30-19:30: -
+     06 GE 5352 trips that day  1; 15:30-19:30: SK unmatched@17:01@17:01
+     06 GE 5354 trips that day  1; 15:30-19:30: SK 17:05@17:06
+  2025-12-31 Wed  slots seen: 16:40 17:05 ~17:00
+     06 DF 8063 trips that day 18; 15:30-19:30: SK 16:00@16:00, SK 16:40@16:41, KAH 18:20@18:21, KAH 18:40@18:40, KAH 19:00@19:00, KAH 19:20@19:20
+     06 DV 5326 trips that day  6; 15:30-19:30: SK 15:40@15:40, SK 16:20@16:20
+     06 FZ 9974 trips that day  6; 15:30-19:30: -
+     06 GE 5352 trips that day  1; 15:30-19:30: SK unmatched@17:00@17:00
+     06 GE 5354 trips that day  6; 15:30-19:30: SK 17:05@17:06, LAC 18:00@18:01, LAC 18:30@18:31, LAC 19:00@19:02
+  2026-01-02 Fri  slots seen: 16:40 17:05 17:35 ~17:00
+     06 DF 8063 trips that day 11; 15:30-19:30: SK 15:40@15:41, SK 16:20@16:20, LAC 18:30@18:31, LAC 19:00@19:00
+     06 DN 6789 trips that day  6; 15:30-19:30: SK 16:00@16:00, SK 16:40@16:40
+     06 DV 5326 trips that day  1; 15:30-19:30: SK 17:35@17:35
+     06 GE 5352 trips that day  1; 15:30-19:30: SK unmatched@16:59@16:59
+     06 GE 5354 trips that day  9; 15:30-19:30: SK 17:05@17:06, KAH 18:20@18:24, KAH 18:40@18:41, KAH 19:00@19:01, KAH 19:20@19:21
+  2026-01-08 Thu  slots seen: ~17:00
+     06 DF 8064 trips that day  6; 15:30-19:30: -
+     06 GE 5352 trips that day  1; 15:30-19:30: SK unmatched@16:58@16:58
+  2026-01-09 Fri  slots seen: 16:40 ~17:00
+     06 BR 2698 trips that day  1; 15:30-19:30: SK 16:40@16:40
+     06 DN 6789 trips that day  6; 15:30-19:30: KAH 18:20@18:20, KAH 18:40@18:41, KAH 19:00@19:00, KAH 19:20@19:20
+     06 DV 5326 trips that day  1; 15:30-19:30: -
+     06 GE 5352 trips that day  1; 15:30-19:30: SK unmatched@17:00@17:00
+
+# 5. check_1700.py re-run on every default and temporary weekday: listings opening 16:45-17:03 and what the vehicle did
+     start rule as check_1700: leave 150 m of a2Metro after being within it, and reach 1200 m. Both tables unless noted.
+     1  1 Fall 09-29..11-23                          listed other   never left a2Metro
+    17  2 Fall 11-24..01-09                          listed other   never left a2Metro
+     1  2 Fall 11-24..01-09                          listed ~16:57  never left a2Metro
+     1  3 Fall 01-12..01-17                          listed other   never left a2Metro
+    10  4 Spring 02-16..06-19                        listed other   left ~17:05
+     4  4 Spring 02-16..06-19                        listed other   never left a2Metro
+     8  4 Spring 02-16..06-19                        listed ~16:52  left later
+    18  4 Spring 02-16..06-19                        listed ~16:52  left ~17:05
+    30  4 Spring 02-16..06-19                        listed ~16:52  never left a2Metro
+     1  4 Spring 02-16..06-19                        listed ~16:57  left later
+    18  4 Spring 02-16..06-19                        listed ~16:57  left ~17:05
+     3  4 Spring 02-16..06-19                        listed ~16:57  never left a2Metro
+     2  5 after Spring (default, out of semester)    listed other   left ~17:05
+     2  5 after Spring (default, out of semester)    listed ~16:52  left ~17:05
+     2  5 after Spring (default, out of semester)    listed ~16:52  never left a2Metro
+     3  5 after Spring (default, out of semester)    listed ~16:57  left ~17:05
+     1  Semester Break 2026                          listed ~16:52  never left a2Metro
+     2  Summer School 2026                           listed other   left ~17:00
+     1  Summer School 2026                           listed other   never left a2Metro
+     7  Summer School 2026                           listed ~16:52  left ~17:00
+     2  Summer School 2026                           listed ~16:57  left ~17:00

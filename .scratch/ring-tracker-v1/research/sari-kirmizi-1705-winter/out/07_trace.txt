@@ -1,0 +1,136 @@
+# 0. Reference points
+  garage polygon centroid: 410 m from a2Metro; nearest stop of any line garajlar (131 m)
+  Sarı-Kırmızı stop order with distance from a2Metro:
+   a2Metro 0m, kolej 436m, boteOutbound 862m, egitimOutbound 1180m, teknokent 1487m, odtukentSpor 1910m, odtukentKavsak 2230m, isaOutbound 2400m, havacilik 2671m, isaInbound 2382m, gida 2437m, jeoloji 2630m, makine 2305m, endustri 2087m, yuva 1786m, mimarlik 1612m, ydyo 1558m, iibf 1782m, rektorluk 2012m, ziraat 2531m, doguYurtlar 2891m, K:doguYurtlar 2891m, K:isBank 2612m, K:kkm 2261m, K:insaat 2479m, K:yuksel 2612m, K:makine 2305m, K:endustri 2087m, K:yuva 1786m, K:mimarlik 1612m, K:egitimInbound 1176m, K:boteInbound 862m, K:garajlar 442m, K:a2Metro 0m
+
+# 1. Traces (start -> stops passed -> last polls)
+  [17:00 last departure, Summer School 2026] 2026-07-16 06BR2698 history start 17:01:22 rows 112 | arrived a2Metro 17:37:31 | last 5 polls moved 780m | polls of this plate in the next 40 min: 0
+      stops: kolej@17:01 boteOutbound@17:02 egitimOutbound@17:03 teknokent@17:05 odtukentSpor@17:06 odtukentKavsak@17:07 isaInbound@17:08 isaOutbound@17:08 havacilik@17:10 isaOutbound@17:11 odtukentKavsak@17:12 gida@17:13 jeoloji@17:14 makine@17:15 endustri@17:16 yuva@17:17 mimarlik@17:18 ydyo@17:19 iibf@17:20 rektorluk@17:21 kkm@17:22 ziraat@17:23 doguYurtlar@17:24 isBank@17:26 kkm@17:27 insaat@17:28 yuksel@17:29 makine@17:31 endustri@17:31 yuva@17:32 mimarlik@17:33 egitimInbound@17:34 boteInbound@17:35 garajlar@17:37
+  [17:00 last departure, Summer School 2026] 2026-07-20 06FZ9974 history start 17:00:47 rows 105 | arrived a2Metro 17:28:19 | last 5 polls moved 869m | polls of this plate in the next 40 min: 0
+      stops: garajlar@17:01 boteOutbound@17:01 egitimOutbound@17:02 odtukentSpor@17:04 odtukentKavsak@17:05 isaOutbound@17:06 havacilik@17:07 isaOutbound@17:08 isaInbound@17:08 odtukentKavsak@17:09 gida@17:10 jeoloji@17:10 makine@17:11 endustri@17:11 yuva@17:12 ydyo@17:14 iibf@17:15 rektorluk@17:15 kkm@17:16 ziraat@17:17 doguYurtlar@17:18 isBank@17:19 kkm@17:20 makine@17:23 yuva@17:24 mimarlik@17:24 egitimInbound@17:26 boteInbound@17:27 garajlar@17:27
+  [17:00 last departure, Summer School 2026] 2026-07-21 06FZ9974 history start 17:01:11 rows 123 | arrived a2Metro 17:29:03 | last 5 polls moved 865m | polls of this plate in the next 40 min: 0
+      stops: garajlar@17:01 boteOutbound@17:02 egitimOutbound@17:03 teknokent@17:04 odtukentSpor@17:05 odtukentKavsak@17:06 isaOutbound@17:06 havacilik@17:07 isaInbound@17:09 odtukentKavsak@17:09 gida@17:10 jeoloji@17:11 makine@17:12 endustri@17:12 yuva@17:13 ydyo@17:14 rektorluk@17:15 ziraat@17:17 doguYurtlar@17:18 kkm@17:21 insaat@17:22 yuksel@17:23 makine@17:23 endustri@17:24 yuva@17:25 mimarlik@17:25 egitimInbound@17:27 boteInbound@17:27 garajlar@17:28
+  [17:00 last departure, Summer School 2026] 2026-07-23 06FZ9974 history start 17:00:20 rows 117 | arrived a2Metro 17:27:45 | last 5 polls moved 871m | polls of this plate in the next 40 min: 0
+      stops: garajlar@17:00 boteOutbound@17:01 egitimOutbound@17:02 teknokent@17:03 odtukentSpor@17:04 odtukentKavsak@17:05 isaOutbound@17:06 havacilik@17:07 isaInbound@17:08 odtukentKavsak@17:09 gida@17:09 jeoloji@17:10 makine@17:11 endustri@17:11 yuva@17:12 mimarlik@17:12 ydyo@17:13 rektorluk@17:15 kkm@17:16 ziraat@17:16 doguYurtlar@17:18 isBank@17:19 kkm@17:20 insaat@17:21 yuksel@17:22 makine@17:23 endustri@17:23 yuva@17:24 egitimInbound@17:25 boteInbound@17:26 garajlar@17:27
+  [17:05 in 2025-11-24..01-09] 2025-11-28 06GE5354 history start 17:06:18 rows 286 | arrived a2Metro 17:45:31 | last 5 polls moved 371m | polls of this plate in the next 40 min: 0
+      stops: kolej@17:06 garajlar@17:07 boteOutbound@17:08 egitimOutbound@17:09 teknokent@17:10 odtukentSpor@17:11 odtukentKavsak@17:12 isaOutbound@17:13 havacilik@17:15 isaInbound@17:16 odtukentKavsak@17:17 gida@17:19 jeoloji@17:20 makine@17:21 endustri@17:22 yuva@17:23 mimarlik@17:24 ydyo@17:25 iibf@17:26 rektorluk@17:27 kkm@17:28 ziraat@17:30 doguYurtlar@17:31 isBank@17:33 kkm@17:35 insaat@17:37 yuksel@17:38 makine@17:39 endustri@17:40 yuva@17:40 mimarlik@17:41 egitimInbound@17:43 boteInbound@17:43 garajlar@17:45
+  [17:05 in 2025-11-24..01-09] 2025-12-01 06DF8064 history start 17:05:59 rows 273 | arrived a2Metro 17:44:46 | last 5 polls moved 439m | polls of this plate in the next 40 min: 0
+      stops: kolej@17:06 garajlar@17:06 boteOutbound@17:07 egitimOutbound@17:08 odtukentSpor@17:11 odtukentKavsak@17:12 isaOutbound@17:13 havacilik@17:15 isaOutbound@17:16 odtukentKavsak@17:17 gida@17:18 jeoloji@17:18 makine@17:19 endustri@17:20 yuva@17:21 mimarlik@17:22 ydyo@17:24 iibf@17:25 rektorluk@17:26 kkm@17:27 ziraat@17:29 doguYurtlar@17:30 isBank@17:32 kkm@17:33 insaat@17:35 yuksel@17:36 makine@17:37 endustri@17:38 yuva@17:39 mimarlik@17:40 egitimInbound@17:42 boteInbound@17:43 garajlar@17:44 a2Metro@17:45
+  [17:05 in 2025-11-24..01-09] 2025-12-02 06DF8064 history start 17:05:58 rows 263 | arrived a2Metro 17:44:05 | last 5 polls moved 388m | polls of this plate in the next 40 min: 0
+      stops: garajlar@17:06 kolej@17:06 boteOutbound@17:07 egitimOutbound@17:08 odtukentSpor@17:10 odtukentKavsak@17:11 isaOutbound@17:12 havacilik@17:14 isaInbound@17:16 odtukentKavsak@17:16 gida@17:17 jeoloji@17:17 makine@17:19 endustri@17:20 yuva@17:21 mimarlik@17:22 ydyo@17:23 iibf@17:25 rektorluk@17:26 kkm@17:27 ziraat@17:27 doguYurtlar@17:29 isBank@17:31 kkm@17:32 insaat@17:34 yuksel@17:35 makine@17:36 endustri@17:37 yuva@17:38 mimarlik@17:39 egitimInbound@17:40 boteInbound@17:42 garajlar@17:43
+  [17:05 in 2025-11-24..01-09] 2025-12-03 06DF8064 history start 17:05:46 rows 231 | arrived a2Metro 17:38:53 | last 5 polls moved 328m | polls of this plate in the next 40 min: 0
+      stops: boteOutbound@17:07 egitimOutbound@17:08 odtukentSpor@17:10 odtukentKavsak@17:11 isaOutbound@17:11 havacilik@17:13 isaInbound@17:14 odtukentKavsak@17:15 gida@17:16 jeoloji@17:16 makine@17:17 endustri@17:18 yuva@17:19 mimarlik@17:19 ydyo@17:21 iibf@17:22 rektorluk@17:22 ziraat@17:24 doguYurtlar@17:25 kkm@17:28 insaat@17:29 yuksel@17:30 makine@17:31 endustri@17:32 yuva@17:33 mimarlik@17:33 egitimInbound@17:35 boteInbound@17:36 garajlar@17:37
+  [17:35 in 2025-11-24..01-09] 2025-11-25 06DV5326 history start 17:35:53 rows 209 | last poll 2.2 km from a2Metro, kkm 52m, garage 1585m | last 5 polls moved 0m | polls of this plate in the next 40 min: 124
+      stops: kolej@17:36 boteOutbound@17:37 egitimOutbound@17:38 odtukentSpor@17:41 odtukentKavsak@17:42 isaOutbound@17:43 havacilik@17:45 isaOutbound@17:47 isaInbound@17:47 odtukentKavsak@17:48 gida@17:49 jeoloji@17:49 makine@17:51 endustri@17:52 yuva@17:54 mimarlik@17:54 ydyo@17:56 iibf@17:57 rektorluk@17:59 kkm@18:03
+      tail 18:06:19 2233m from a2Metro, nearest stop devrimKavsak 17m, garage 1585m, #FFFF57, state ' - Rektorluk - yellow'
+      tail 18:06:30 2233m from a2Metro, nearest stop devrimKavsak 17m, garage 1585m, #FFFF57, state ' - Rektorluk - yellow'
+      tail 18:06:41 2233m from a2Metro, nearest stop devrimKavsak 17m, garage 1585m, #FFFF57, state ' - Rektorluk - yellow'
+  [17:35 in 2025-11-24..01-09] 2025-11-26 06DV5326 history start 17:36:03 rows 247 | arrived a2Metro 18:10:52 | last 5 polls moved 431m | polls of this plate in the next 40 min: 0
+      stops: garajlar@17:36 boteOutbound@17:37 egitimOutbound@17:38 odtukentSpor@17:40 odtukentKavsak@17:41 isaOutbound@17:42 havacilik@17:44 isaOutbound@17:45 odtukentKavsak@17:45 gida@17:46 makine@17:48 endustri@17:49 yuva@17:50 mimarlik@17:51 ydyo@17:52 iibf@17:53 rektorluk@17:53 kkm@17:54 ziraat@17:55 doguYurtlar@17:56 isBank@17:58 kkm@17:59 insaat@18:01 yuksel@18:02 makine@18:03 endustri@18:04 yuva@18:05 mimarlik@18:06 egitimInbound@18:08 boteInbound@18:09 garajlar@18:10 a2Metro@18:11
+  [17:35 in 2025-11-24..01-09] 2025-11-28 06DV5326 history start 17:36:20 rows 233 | arrived a2Metro 18:11:35 | last 5 polls moved 433m | polls of this plate in the next 40 min: 0
+      stops: kolej@17:36 boteOutbound@17:37 egitimOutbound@17:39 egitimInbound@17:39 odtukentSpor@17:41 odtukentKavsak@17:42 isaOutbound@17:43 havacilik@17:45 isaInbound@17:46 odtukentKavsak@17:46 jeoloji@17:48 makine@17:49 endustri@17:49 yuva@17:50 mimarlik@17:51 ydyo@17:52 iibf@17:53 rektorluk@17:54 kkm@17:55 ziraat@17:56 doguYurtlar@17:57 kkm@18:02 yuksel@18:05 makine@18:06 endustri@18:06 yuva@18:07 egitimInbound@18:09 boteInbound@18:10 garajlar@18:11
+  [17:35 in 2025-11-24..01-09] 2025-12-01 06DV5326 history start 17:40:09 rows 239 | arrived a2Metro 18:14:22 | last 5 polls moved 434m | polls of this plate in the next 40 min: 0
+      stops: boteOutbound@17:41 egitimOutbound@17:42 odtukentSpor@17:44 odtukentKavsak@17:45 isaOutbound@17:46 havacilik@17:48 odtukentKavsak@17:49 gida@17:50 jeoloji@17:50 makine@17:52 endustri@17:53 yuva@17:54 mimarlik@17:55 ydyo@17:56 iibf@17:57 rektorluk@17:58 kkm@17:59 ziraat@17:59 isBank@18:00 doguYurtlar@18:02 isBank@18:03 kkm@18:05 insaat@18:06 yuksel@18:07 makine@18:08 endustri@18:09 yuva@18:09 mimarlik@18:10 egitimInbound@18:12 boteInbound@18:13 garajlar@18:13 a2Metro@18:14
+  [GE 5352 16:40 in 2025-10] 2025-10-02 06GE5352 history start 16:41:29 rows 112 | arrived a2Metro 17:12:37 | last 5 polls moved 597m | polls of this plate in the next 40 min: 0
+      stops: boteOutbound@16:42 egitimOutbound@16:43 odtukentSpor@16:46 odtukentKavsak@16:46 isaOutbound@16:47 havacilik@16:49 isaInbound@16:50 odtukentKavsak@16:50 gida@16:51 jeoloji@16:52 makine@16:53 endustri@16:53 yuva@16:54 mimarlik@16:55 ydyo@16:56 iibf@16:57 rektorluk@16:58 kkm@16:59 ziraat@16:59 doguYurtlar@17:01 isBank@17:03 kkm@17:04 yuksel@17:06 makine@17:07 endustri@17:08 yuva@17:08 egitimInbound@17:10 garajlar@17:12 a2Metro@17:13
+  [GE 5352 16:40 in 2025-10] 2025-10-03 06GE5352 history start 16:40:31 rows 114 | arrived a2Metro 17:11:41 | last 5 polls moved 752m | polls of this plate in the next 40 min: 0
+      stops: boteOutbound@16:41 egitimInbound@16:42 odtukentSpor@16:44 odtukentKavsak@16:44 isaOutbound@16:45 havacilik@16:47 isaInbound@16:48 odtukentKavsak@16:49 gida@16:50 jeoloji@16:50 makine@16:51 yuva@16:53 mimarlik@16:54 ydyo@16:55 iibf@16:56 rektorluk@16:56 kkm@16:57 ziraat@16:58 doguYurtlar@16:59 isBank@17:01 kkm@17:02 insaat@17:03 yuksel@17:05 makine@17:05 endustri@17:06 yuva@17:07 mimarlik@17:07 egitimInbound@17:09 boteOutbound@17:10 garajlar@17:11
+  [GE 5352 16:40 in 2025-10] 2025-10-13 06GE5352 history start 16:42:48 rows 115 | arrived a2Metro 17:20:16 | last 5 polls moved 507m | polls of this plate in the next 40 min: 0
+      stops: boteOutbound@16:43 egitimInbound@16:45 odtukentSpor@16:47 odtukentKavsak@16:48 isaOutbound@16:49 havacilik@16:52 odtukentKavsak@16:53 gida@16:54 jeoloji@16:55 makine@16:56 endustri@16:57 yuva@16:59 mimarlik@16:59 ydyo@17:01 iibf@17:02 rektorluk@17:02 kkm@17:04 ziraat@17:04 doguYurtlar@17:06 isBank@17:07 kkm@17:09 insaat@17:10 yuksel@17:11 makine@17:12 endustri@17:13 yuva@17:14 mimarlik@17:14 egitimInbound@17:16 boteInbound@17:17 garajlar@17:19
+  [GE 5352 16:40 in 2025-10] 2025-10-14 06GE5352 history start 16:44:42 rows 124 | arrived a2Metro 17:21:29 | last 5 polls moved 719m | polls of this plate in the next 40 min: 0
+      stops: kolej@16:44 boteOutbound@16:46 egitimOutbound@16:46 teknokent@16:48 odtukentSpor@16:49 odtukentKavsak@16:50 isaOutbound@16:51 havacilik@16:53 isaInbound@16:54 odtukentKavsak@16:55 gida@16:56 jeoloji@16:57 makine@16:58 endustri@16:59 yuva@17:00 ydyo@17:02 rektorluk@17:03 kkm@17:04 ziraat@17:05 doguYurtlar@17:06 isBank@17:08 kkm@17:09 insaat@17:10 yuksel@17:11 makine@17:12 endustri@17:13 yuva@17:16 mimarlik@17:17 egitimInbound@17:18 boteInbound@17:19 garajlar@17:20
+  [~17:00 default weekday] 2025-11-24 06GE5352 history start 16:59:39 rows 133 | last poll 2.1 km from a2Metro, rektorluk 121m, garage 1449m | last 5 polls moved 0m | polls of this plate in the next 40 min: 0
+      stops: kolej@17:00 boteOutbound@17:01 egitimOutbound@17:03 teknokent@17:05 odtukentSpor@17:06 odtukentKavsak@17:07 isaOutbound@17:08 havacilik@17:09 isaOutbound@17:11 odtukentKavsak@17:12 gida@17:13 jeoloji@17:14 yuksel@17:14
+      tail 17:20:15 2111m from a2Metro, nearest stop rektorluk 122m, garage 1449m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:20:26 2111m from a2Metro, nearest stop rektorluk 122m, garage 1449m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:20:37 2111m from a2Metro, nearest stop rektorluk 122m, garage 1449m, #FFFF57, state ' - Insaat Muh. - yellow'
+  [~17:00 default weekday] 2025-12-03 06GE5352 history start 17:00:31 rows 138 | last poll 2.1 km from a2Metro, rektorluk 71m, garage 1409m | last 5 polls moved 0m | polls of this plate in the next 40 min: 0
+      stops: kolej@17:01 garajlar@17:01 boteOutbound@17:02 egitimInbound@17:04 teknokent@17:06 odtukentSpor@17:07 odtukentKavsak@17:08 isaOutbound@17:09 havacilik@17:10 odtukentKavsak@17:13 gida@17:14 jeoloji@17:15 yuksel@17:15 insaat@17:16
+      tail 17:21:06 2075m from a2Metro, nearest stop rektorluk 71m, garage 1409m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:21:17 2075m from a2Metro, nearest stop rektorluk 71m, garage 1409m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:21:28 2075m from a2Metro, nearest stop rektorluk 71m, garage 1409m, #FFFF57, state ' - Insaat Muh. - yellow'
+  [~17:00 default weekday] 2025-12-05 06GE5352 history start 16:59:49 rows 133 | last poll 2.1 km from a2Metro, rektorluk 77m, garage 1415m | last 5 polls moved 0m | polls of this plate in the next 40 min: 0
+      stops: kolej@17:00 boteOutbound@17:01 egitimOutbound@17:03 odtukentSpor@17:05 odtukentKavsak@17:06 isaOutbound@17:07 havacilik@17:08 isaOutbound@17:10 isaInbound@17:10 odtukentKavsak@17:11 gida@17:12 jeoloji@17:12 yuksel@17:13
+      tail 17:19:02 2080m from a2Metro, nearest stop rektorluk 78m, garage 1415m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:19:13 2080m from a2Metro, nearest stop rektorluk 78m, garage 1415m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:19:24 2080m from a2Metro, nearest stop rektorluk 78m, garage 1415m, #FFFF57, state ' - Insaat Muh. - yellow'
+  [~17:00 default weekday] 2025-12-10 06GE5352 history start 17:01:09 rows 135 | last poll 2.1 km from a2Metro, rektorluk 70m, garage 1408m | last 5 polls moved 3m | polls of this plate in the next 40 min: 0
+      stops: garajlar@17:01 boteOutbound@17:03 egitimOutbound@17:04 odtukentSpor@17:07 odtukentKavsak@17:08 isaOutbound@17:09 havacilik@17:10 isaOutbound@17:12 isaInbound@17:12 gida@17:13 jeoloji@17:14 yuksel@17:15 insaat@17:16
+      tail 17:20:41 2074m from a2Metro, nearest stop rektorluk 71m, garage 1408m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:20:52 2074m from a2Metro, nearest stop rektorluk 71m, garage 1408m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:21:03 2074m from a2Metro, nearest stop rektorluk 71m, garage 1408m, #FFFF57, state ' - Insaat Muh. - yellow'
+  [~17:00 default weekday] 2025-12-12 06GE5352 history start 17:02:19 rows 134 | last poll 2.1 km from a2Metro, rektorluk 75m, garage 1413m | last 5 polls moved 0m | polls of this plate in the next 40 min: 0
+      stops: kolej@17:02 boteOutbound@17:04 egitimOutbound@17:05 teknokent@17:07 odtukentSpor@17:08 odtukentKavsak@17:09 isaOutbound@17:09 havacilik@17:10 isaOutbound@17:12 odtukentKavsak@17:13 gida@17:14 jeoloji@17:14 yuksel@17:15 insaat@17:17
+      tail 17:21:34 2079m from a2Metro, nearest stop rektorluk 75m, garage 1413m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:21:45 2079m from a2Metro, nearest stop rektorluk 75m, garage 1413m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:21:56 2079m from a2Metro, nearest stop rektorluk 75m, garage 1413m, #FFFF57, state ' - Insaat Muh. - yellow'
+  [~17:00 default weekday] 2025-12-16 06GE5352 history start 16:59:19 rows 140 | last poll 2.1 km from a2Metro, rektorluk 72m, garage 1409m | last 5 polls moved 0m | polls of this plate in the next 40 min: 0
+      stops: kolej@16:59 garajlar@17:00 boteOutbound@17:01 egitimOutbound@17:02 odtukentSpor@17:05 odtukentKavsak@17:06 isaOutbound@17:07 havacilik@17:09 isaOutbound@17:11 odtukentKavsak@17:12 gida@17:13 jeoloji@17:14 yuksel@17:14 insaat@17:15
+      tail 17:20:19 2075m from a2Metro, nearest stop rektorluk 73m, garage 1409m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:20:30 2075m from a2Metro, nearest stop rektorluk 73m, garage 1409m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:20:41 2075m from a2Metro, nearest stop rektorluk 73m, garage 1409m, #FFFF57, state ' - Insaat Muh. - yellow'
+  [~17:00 default weekday] 2025-12-17 06GE5352 history start 17:00:44 rows 130 | last poll 2.1 km from a2Metro, rektorluk 70m, garage 1407m | last 5 polls moved 0m | polls of this plate in the next 40 min: 0
+      stops: kolej@17:01 garajlar@17:01 boteOutbound@17:02 egitimOutbound@17:03 egitimInbound@17:04 teknokent@17:05 odtukentSpor@17:06 odtukentKavsak@17:07 isaOutbound@17:08 havacilik@17:09 isaOutbound@17:11 odtukentKavsak@17:11 gida@17:12 jeoloji@17:13 yuksel@17:14 insaat@17:15
+      tail 17:20:16 2073m from a2Metro, nearest stop rektorluk 71m, garage 1407m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:20:27 2073m from a2Metro, nearest stop rektorluk 71m, garage 1407m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:20:38 2073m from a2Metro, nearest stop rektorluk 71m, garage 1407m, #FFFF57, state ' - Insaat Muh. - yellow'
+  [~17:00 default weekday] 2025-12-19 06GE5352 history start 16:59:01 rows 144 | last poll 2.1 km from a2Metro, rektorluk 79m, garage 1414m | last 5 polls moved 0m | polls of this plate in the next 40 min: 0
+      stops: garajlar@16:59 egitimOutbound@17:02 teknokent@17:04 odtukentSpor@17:04 isaInbound@17:06 isaOutbound@17:06 havacilik@17:08 isaOutbound@17:10 odtukentKavsak@17:11 gida@17:12 jeoloji@17:13 yuksel@17:14 insaat@17:15 kkm@17:16
+      tail 17:19:58 2079m from a2Metro, nearest stop rektorluk 79m, garage 1414m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:20:10 2079m from a2Metro, nearest stop rektorluk 79m, garage 1414m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:20:21 2079m from a2Metro, nearest stop rektorluk 79m, garage 1414m, #FFFF57, state ' - Insaat Muh. - yellow'
+  [~17:00 default weekday] 2025-12-23 06GE5352 history start 17:00:27 rows 140 | last poll 2.1 km from a2Metro, rektorluk 78m, garage 1413m | last 5 polls moved 0m | polls of this plate in the next 40 min: 0
+      stops: garajlar@17:01 boteOutbound@17:02 egitimOutbound@17:03 teknokent@17:05 odtukentSpor@17:06 odtukentKavsak@17:07 isaOutbound@17:08 havacilik@17:10 isaInbound@17:12 odtukentKavsak@17:13 jeoloji@17:14 insaat@17:16
+      tail 17:21:19 2078m from a2Metro, nearest stop rektorluk 78m, garage 1413m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:21:30 2078m from a2Metro, nearest stop rektorluk 78m, garage 1413m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:21:41 2078m from a2Metro, nearest stop rektorluk 78m, garage 1413m, #FFFF57, state ' - Insaat Muh. - yellow'
+  [~17:00 default weekday] 2025-12-24 06GE5352 history start 17:00:23 rows 124 | last poll 2.1 km from a2Metro, rektorluk 74m, garage 1410m | last 5 polls moved 0m | polls of this plate in the next 40 min: 0
+      stops: kolej@17:00 garajlar@17:00 boteOutbound@17:02 egitimOutbound@17:03 teknokent@17:05 odtukentSpor@17:05 odtukentKavsak@17:07 isaOutbound@17:07 havacilik@17:09 isaOutbound@17:10 odtukentKavsak@17:11 gida@17:13 jeoloji@17:13 yuksel@17:13
+      tail 17:19:43 2076m from a2Metro, nearest stop rektorluk 74m, garage 1410m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:19:54 2076m from a2Metro, nearest stop rektorluk 74m, garage 1410m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:20:05 2076m from a2Metro, nearest stop rektorluk 74m, garage 1410m, #FFFF57, state ' - Insaat Muh. - yellow'
+  [~17:00 default weekday] 2025-12-25 06GE5352 history start 16:59:19 rows 142 | last poll 2.1 km from a2Metro, rektorluk 72m, garage 1410m | last 5 polls moved 0m | polls of this plate in the next 40 min: 0
+      stops: kolej@16:59 boteOutbound@17:01 egitimOutbound@17:02 odtukentSpor@17:05 odtukentKavsak@17:06 isaOutbound@17:07 havacilik@17:09 isaOutbound@17:11 odtukentKavsak@17:12 gida@17:13 jeoloji@17:13 yuksel@17:14
+      tail 17:20:08 2075m from a2Metro, nearest stop rektorluk 72m, garage 1410m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:20:19 2075m from a2Metro, nearest stop rektorluk 72m, garage 1410m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:20:30 2075m from a2Metro, nearest stop rektorluk 72m, garage 1410m, #FFFF57, state ' - Insaat Muh. - yellow'
+  [~17:00 default weekday] 2025-12-26 06GE5352 history start 17:01:25 rows 128 | last poll 2.1 km from a2Metro, rektorluk 74m, garage 1410m | last 5 polls moved 0m | polls of this plate in the next 40 min: 0
+      stops: kolej@17:02 boteOutbound@17:03 egitimOutbound@17:04 odtukentSpor@17:06 odtukentKavsak@17:08 isaOutbound@17:08 havacilik@17:10 isaOutbound@17:12 odtukentKavsak@17:12 jeoloji@17:14 yuksel@17:14
+      tail 17:20:52 2075m from a2Metro, nearest stop rektorluk 75m, garage 1410m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:21:03 2075m from a2Metro, nearest stop rektorluk 75m, garage 1410m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:21:14 2075m from a2Metro, nearest stop rektorluk 75m, garage 1410m, #FFFF57, state ' - Insaat Muh. - yellow'
+  [~17:00 default weekday] 2025-12-30 06GE5352 archive start 17:01:39 rows 129 | last poll 2.1 km from a2Metro, rektorluk 71m, garage 1408m | last 5 polls moved 0m | polls of this plate in the next 40 min: 0
+      stops: kolej@17:02 garajlar@17:02 egitimOutbound@17:04 odtukentSpor@17:06 odtukentKavsak@17:07 isaOutbound@17:08 havacilik@17:09 isaOutbound@17:11 odtukentKavsak@17:12 gida@17:13 jeoloji@17:14 yuksel@17:14
+      tail 17:19:56 2074m from a2Metro, nearest stop rektorluk 71m, garage 1408m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:20:07 2074m from a2Metro, nearest stop rektorluk 71m, garage 1408m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:20:18 2074m from a2Metro, nearest stop rektorluk 71m, garage 1408m, #FFFF57, state ' - Insaat Muh. - yellow'
+  [~17:00 default weekday] 2025-12-31 06GE5352 archive start 17:00:09 rows 120 | last poll 2.1 km from a2Metro, rektorluk 73m, garage 1409m | last 5 polls moved 0m | polls of this plate in the next 40 min: 0
+      stops: kolej@17:00 teknokent@17:03 odtukentSpor@17:04 odtukentKavsak@17:05 isaOutbound@17:06 havacilik@17:07 isaOutbound@17:09 odtukentKavsak@17:10 gida@17:11 jeoloji@17:11 yuksel@17:12
+      tail 17:17:39 2075m from a2Metro, nearest stop rektorluk 74m, garage 1409m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:17:50 2075m from a2Metro, nearest stop rektorluk 74m, garage 1409m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:18:01 2075m from a2Metro, nearest stop rektorluk 74m, garage 1409m, #FFFF57, state ' - Insaat Muh. - yellow'
+  [~17:00 default weekday] 2026-01-02 06GE5352 archive start 16:59:24 rows 123 | last poll 2.1 km from a2Metro, rektorluk 72m, garage 1408m | last 5 polls moved 0m | polls of this plate in the next 40 min: 0
+      stops: kolej@16:59 boteOutbound@17:01 egitimOutbound@17:02 odtukentSpor@17:04 odtukentKavsak@17:06 isaOutbound@17:06 havacilik@17:08 isaOutbound@17:10 odtukentKavsak@17:10 gida@17:11 jeoloji@17:12 yuksel@17:12
+      tail 17:18:15 2074m from a2Metro, nearest stop rektorluk 72m, garage 1408m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:18:26 2074m from a2Metro, nearest stop rektorluk 72m, garage 1408m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:18:37 2074m from a2Metro, nearest stop rektorluk 72m, garage 1408m, #FFFF57, state ' - Insaat Muh. - yellow'
+  [~17:00 default weekday] 2026-01-08 06GE5352 history start 16:58:20 rows 131 | last poll 2.1 km from a2Metro, rektorluk 77m, garage 1413m | last 5 polls moved 0m | polls of this plate in the next 40 min: 0
+      stops: kolej@16:58 egitimOutbound@17:01 odtukentSpor@17:03 odtukentKavsak@17:05 isaOutbound@17:05 havacilik@17:07 isaOutbound@17:08 odtukentKavsak@17:09 gida@17:10 jeoloji@17:11 yuksel@17:11 kkm@17:15
+      tail 17:18:05 2078m from a2Metro, nearest stop rektorluk 78m, garage 1413m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:18:16 2078m from a2Metro, nearest stop rektorluk 78m, garage 1413m, #FFFF57, state ' - Insaat Muh. - yellow'
+      tail 17:18:27 2078m from a2Metro, nearest stop rektorluk 78m, garage 1413m, #FFFF57, state ' - Insaat Muh. - yellow'
+  [~17:00 default weekday] 2026-01-09 06GE5352 archive start 17:00:10 rows 118 | last poll 2.1 km from a2Metro, rektorluk 72m, garage 1409m | last 5 polls moved 228m | polls of this plate in the next 40 min: 0
+      stops: garajlar@17:00 boteOutbound@17:02 egitimOutbound@17:03 egitimInbound@17:03 odtukentSpor@17:05 odtukentKavsak@17:07 isaOutbound@17:08 havacilik@17:10 odtukentKavsak@17:12 gida@17:13 jeoloji@17:14 yuksel@17:14 insaat@17:15 kkm@17:17
+      tail 17:18:02 2127m from a2Metro, nearest stop kkmKavsak 124m, garage 1467m, #FFFF57, state 'Kimya Muh. - Insaat Muh. - yellow'
+      tail 17:18:13 2074m from a2Metro, nearest stop rektorluk 72m, garage 1409m, #FFFF57, state 'Kimya Muh. - Insaat Muh. - yellow'
+      tail 17:18:24 2074m from a2Metro, nearest stop rektorluk 72m, garage 1409m, #FFFF57, state 'Kimya Muh. - Insaat Muh. - yellow'
+  [~17:30 in 2025-11-24..01-09] 2025-12-17 06DF8064 history start 17:30:56 rows 262 | arrived a2Metro 18:09:40 | last 5 polls moved 260m | polls of this plate in the next 40 min: 0
+      stops: garajlar@17:31 boteOutbound@17:32 egitimOutbound@17:34 odtukentSpor@17:36 odtukentKavsak@17:36 isaOutbound@17:37 havacilik@17:38 isaInbound@17:40 odtukentKavsak@17:40 gida@17:42 jeoloji@17:42 makine@17:43 endustri@17:44 yuva@17:45 mimarlik@17:46 ydyo@17:47 iibf@17:48 rektorluk@17:48 kkm@17:50 ziraat@17:50 doguYurtlar@17:52 isBank@17:54 kkm@17:56 insaat@17:58 yuksel@17:59 makine@18:00 endustri@18:01 yuva@18:02 mimarlik@18:03 egitimInbound@18:05 boteInbound@18:07 kolej@18:09
+
+# 2. How each group of trips ends
+  17:00 last departure, Summer School 2026         arrived: 24; no arrival; last poll nearest stop yuksel, garage <= 300 m: False: 2
+  17:05 in 2025-11-24..01-09                       arrived: 13; no arrival; last poll nearest stop isaOutbound, garage <= 300 m: False: 1
+  17:35 in 2025-11-24..01-09                       arrived: 15; no arrival; last poll nearest stop kkm, garage <= 300 m: False: 2; no arrival; last poll nearest stop odtukentKavsak, garage <= 300 m: False: 1
+  GE 5352 16:40 in 2025-10                         arrived: 11
+  ~17:00 default weekday                           no arrival; last poll nearest stop rektorluk, garage <= 300 m: False: 17
+  ~17:30 in 2025-11-24..01-09                      arrived: 1

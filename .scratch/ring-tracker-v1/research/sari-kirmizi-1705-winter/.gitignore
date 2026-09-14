@@ -1,0 +1,3 @@
+# raw legacy extracts and derived per-trip summaries (~130 MB); rebuild with 01_extract.py and 02_trips.py
+extract/
+__pycache__/

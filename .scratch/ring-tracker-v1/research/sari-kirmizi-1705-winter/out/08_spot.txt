@@ -1,0 +1,32 @@
+# 0. Parking spot P = median last poll of the 17 ~17:00 runs: 39.895183, 32.784660; 2075 m from a2Metro, 74 m from rektorluk; spread of last polls: max 49 m from P
+
+# 1. Stays >= 3 min within 100 m of P, all plates, both tables
+  by month (weekday / weekend) and start hour:
+    2025-12 wkday  17h×3
+    2026-02 wkday  17h×1
+    2026-04 wkday  09h×1 16h×1
+    2026-06 wkday  11h×1
+    2026-07 wkend  00h×1
+  by plate: 06GE5352×3, 06GE5354×1, 06FZ9974×1, 06DV5326×1, 06FZ6305×1, 06BR2698×1
+
+  every stay starting 16:30-18:00 (local), with what the plate did right after (next poll > 100 m away):
+    2025-12-19 Fri default    06 GE 5352 stay 17:17:09-17:20:21 ( 3.2 min) | no later poll that service day
+    2025-12-24 Wed default    06 GE 5352 stay 17:16:46-17:20:05 ( 3.3 min) | no later poll that service day
+    2025-12-31 Wed default    06 GE 5352 stay 17:14:50-17:18:01 ( 3.2 min) | no later poll that service day
+    2026-02-19 Thu default    06 BR 2698 stay 17:55:17-17:59:31 ( 4.2 min) | next poll away 18:00:02 (1 min later)
+
+# 2. Cost of a stricter 'drove' rule for SK: reached within 200 m of doguYurtlar, or showed #FF0000
+  default   matched   arrival seen FAILS      7
+  default   matched   arrival seen passes  3128
+  default   matched   no arrival   FAILS     77
+  default   matched   no arrival   passes    46
+  default   unmatched arrival seen passes     4
+  default   unmatched no arrival   FAILS     16
+  temporary matched   arrival seen passes   528
+  temporary matched   no arrival   FAILS     15
+  temporary matched   no arrival   passes     8
+  trips that fail:
+   default / matched / arrival seen / FAILS: 2026-05-06 06DV5326 15:40, 2026-05-08 06DF8063 17:06, 2026-05-06 06DV5326 17:06, 2026-06-08 06FZ9974 15:40, 2026-05-07 06DF8063 17:06, 2026-05-07 06DV5326 16:21, 2026-05-06 06DN6789 16:45
+   default / matched / no arrival / FAILS: 2025-11-25 06DV5326 17:35, 2026-06-09 06FZ9974 11:00, 2025-11-27 06DF8064 14:01, 2026-01-06 06FZ9974 09:01, 2025-12-10 06BR2698 12:41, 2026-06-25 06DF8063 09:01, 2025-12-12 06GE5352 17:02, 2026-04-21 06FZ9974 16:00, 2026-06-11 06GE5354 11:41, 2025-12-30 06DV5326 17:36, 2025-10-21 06GE5354 15:41, 2025-10-07 06BR2698 12:41, 2025-12-17 06FZ9974 09:01, 2025-11-27 06GE5354 13:01, 2025-12-09 06DV5326 10:21, 2026-06-01 06DF8063 14:20, 2025-11-27 06DF8064 09:21, 2026-04-20 06DF8063 13:00, 2025-11-03 06DV5326 17:36, 2026-06-03 06GE5354 09:00, 2025-10-13 06GE5354 09:00, 2025-12-09 06DV5326 12:21, 2026-03-30 06LKY29 12:00, 2025-12-15 06DN6789 12:40, 2026-06-19 06DN6789 10:40, 2026-06-29 06FZ9974 17:05, 2025-11-20 06DF8064 10:00, 2026-03-25 06DF8063 09:00, 2025-11-28 06GE5352 09:41, 2025-12-08 06FZ9974 14:20
+   default / unmatched / no arrival / FAILS: 2025-12-16 06GE5352 16:59, 2025-12-26 06GE5352 17:01, 2025-12-17 06GE5352 17:00, 2025-12-05 06GE5352 16:59, 2025-12-19 06GE5352 16:59, 2025-12-03 06GE5352 17:00, 2025-12-10 06GE5352 17:01, 2025-12-24 06GE5352 17:00, 2025-11-24 06GE5352 16:59, 2025-12-25 06GE5352 16:59, 2026-01-08 06GE5352 16:58, 2025-12-23 06GE5352 17:00, 2025-12-30 06GE5352 17:01, 2026-01-09 06GE5352 17:00, 2026-01-02 06GE5352 16:59, 2025-12-31 06GE5352 17:00
+   temporary / matched / no arrival / FAILS: 2026-07-16 06DV5326 16:31, 2026-07-13 06DF8063 12:00, 2026-07-30 06DV5326 15:00, 2026-08-26 06GE5351 12:00, 2026-08-10 06FZ9974 13:01, 2026-07-24 06FZ9974 16:30, 2026-07-27 06FZ9974 16:30, 2026-07-20 06DF8064 11:30, 2026-09-07 06BR2698 10:02, 2026-08-05 06DV5326 17:01, 2026-07-27 06DF8064 11:00, 2026-07-31 06DN6789 12:31, 2026-08-11 06FZ9974 16:31, 2026-09-07 06GE5352 10:32, 2026-07-22 06FZ9974 13:01

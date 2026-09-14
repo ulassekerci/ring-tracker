@@ -1,0 +1,59 @@
+# 1. First 4 polls: (time, m from a2Metro, m from garage polygon)
+  17:05  2025-11-28 06GE5354  17:05:47 | 05:47  125  151  05:58  125  151  06:09  125  151  06:18  271   69 | any of first 20 polls within 150 m of a2Metro: True
+  17:05  2025-12-01 06DF8064  17:05:30 | 05:30  124  152  05:41  124  152  05:52  124  152  05:59  253   52 | any of first 20 polls within 150 m of a2Metro: True
+  17:05  2025-12-02 06DF8064  17:05:28 | 05:28  122  152  05:39  122  152  05:50  122  152  05:58  265   60 | any of first 20 polls within 150 m of a2Metro: True
+  17:05  2025-12-03 06DF8064  17:05:34 | 05:34  143  103  05:45  143  103  05:46  202   18  05:57  202   18 | any of first 20 polls within 150 m of a2Metro: True
+  17:05  2025-12-04 06DF8064  17:05:37 | 05:37  142  101  05:48  142  101  05:59  142  101  06:08  299   97 | any of first 20 polls within 150 m of a2Metro: True
+  17:05  2025-12-05 06DF8064  17:05:51 | 05:51  126  147  06:02  126  147  06:08  199   21  06:19  199   21 | any of first 20 polls within 150 m of a2Metro: True
+  17:05  2025-12-08 06GE5354  17:06:00 | 06:00  125  155  06:11  125  155  06:17  204   18  06:28  204   18 | any of first 20 polls within 150 m of a2Metro: True
+  17:05  2025-12-10 06GE5354  17:05:38 | 05:38  141  106  05:49  141  106  06:00  141  106  06:09  291   87 | any of first 20 polls within 150 m of a2Metro: True
+  17:05  2025-12-11 06DF8064  17:05:33 | 05:33  129  128  05:35  133  120  05:46  133  120  05:49  207   13 | any of first 20 polls within 150 m of a2Metro: True
+  17:05  2025-12-18 06GE5354  17:05:41 | 05:41  139  108  05:53  139  108  06:04  139  108  06:13  280   78 | any of first 20 polls within 150 m of a2Metro: True
+  17:05  2025-12-29 06GE5354  17:05:40 | 05:40  147   95  05:51  147   95  06:02  147   95  06:11  293   89 | any of first 20 polls within 150 m of a2Metro: True
+  17:05  2025-12-30 06GE5354  17:05:40 | 05:40  140  110  05:51  140  110  06:02  140  110  06:09  276   76 | any of first 20 polls within 150 m of a2Metro: True
+  17:05  2025-12-31 06GE5354  17:05:38 | 05:38  144  105  05:49  144  105  06:00  144  105  06:09  288   87 | any of first 20 polls within 150 m of a2Metro: True
+  17:05  2026-01-02 06GE5354  17:05:42 | 05:42  135  118  05:53  135  118  06:04  135  118  06:12  292   89 | any of first 20 polls within 150 m of a2Metro: True
+  17:35  2025-11-25 06DV5326  17:35:53 | 35:53  196   25  36:04  196   25  36:15  196   25  36:24  357  156 | any of first 20 polls within 150 m of a2Metro: False
+  17:35  2025-11-26 06DV5326  17:35:31 | 35:31  126  151  35:43  126  151  35:54  126  151  36:03  259   54 | any of first 20 polls within 150 m of a2Metro: True
+  17:35  2025-11-28 06DV5326  17:35:49 | 35:49  135  121  36:00  135  121  36:11  135  121  36:20  275   72 | any of first 20 polls within 150 m of a2Metro: True
+  17:35  2025-12-01 06DV5326  17:39:39 | 39:39  141  100  39:50  141  100  40:01  141  100  40:09  294   92 | any of first 20 polls within 150 m of a2Metro: True
+  17:35  2025-12-03 06DV5326  17:35:38 | 35:38  126  146  35:49  126  146  36:00  126  146  36:09  273   71 | any of first 20 polls within 150 m of a2Metro: True
+  17:35  2025-12-04 06DV5326  17:35:59 | 35:59  129  121  36:10  129  121  36:21  129  121  36:27  265   62 | any of first 20 polls within 150 m of a2Metro: True
+  17:35  2025-12-10 06DF8064  17:36:06 | 36:06  206   14  36:17  206   14  36:24  316  111  36:35  316  111 | any of first 20 polls within 150 m of a2Metro: False
+  17:35  2025-12-12 06DF8064  17:35:54 | 35:54  118  156  36:05  118  156  36:16  118  156  36:25  263   61 | any of first 20 polls within 150 m of a2Metro: True
+  17:35  2025-12-15 06DF8063  17:36:05 | 36:05  129  135  36:16  129  135  36:27  129  135  36:35  288   86 | any of first 20 polls within 150 m of a2Metro: True
+  17:35  2025-12-18 06BR2698  17:35:45 | 35:45  139  113  35:56  139  113  36:07  139  113  36:15  265   64 | any of first 20 polls within 150 m of a2Metro: True
+  17:35  2025-12-19 06DN6789  17:36:36 | 36:36  157   81  36:47  157   81  36:58  157   81  37:04  334  133 | any of first 20 polls within 150 m of a2Metro: False
+  17:35  2025-12-22 06DF8064  17:35:55 | 35:55  124  153  36:06  124  153  36:14  211   12  36:25  211   12 | any of first 20 polls within 150 m of a2Metro: True
+  17:35  2025-12-23 06FZ9974  17:35:47 | 35:47  126  154  35:58  126  154  36:09  126  154  36:17  230   32 | any of first 20 polls within 150 m of a2Metro: True
+  17:35  2025-12-29 06DV5326  17:35:49 | 35:49  158   79  36:00  158   79  36:11  158   79  36:18  334  133 | any of first 20 polls within 150 m of a2Metro: False
+  17:35  2025-12-30 06DV5326  17:35:51 | 35:51  149   91  36:02  149   91  36:13  149   91  36:21  333  133 | any of first 20 polls within 150 m of a2Metro: True
+  17:35  2026-01-02 06DV5326  17:35:39 | 35:39  131  138  35:50  131  138  35:53  202   19  36:04  202   19 | any of first 20 polls within 150 m of a2Metro: True
+  17:35  2026-01-05 06DF8063  17:36:14 | 36:14  234   33  36:24  234   33  36:27  330  129  36:38  330  129 | any of first 20 polls within 150 m of a2Metro: False
+  17:35  2026-01-06 06DN6789  17:35:41 | 35:41  119  155  35:52  119  155  36:03  119  155  36:12  276   75 | any of first 20 polls within 150 m of a2Metro: True
+  ~17:00 2025-11-24 06GE5352  16:59:39 | 59:39  280   81  59:50  280   81  00:01  280   81  00:03  446  162 | any of first 20 polls within 150 m of a2Metro: False
+  ~17:00 2025-12-03 06GE5352  17:00:31 | 00:31  279   76  00:35  280   77  00:46  280   77  00:57  280   77 | any of first 20 polls within 150 m of a2Metro: False
+  ~17:00 2025-12-05 06GE5352  16:59:49 | 59:49  279   76  00:00  279   76  00:03  393  194  00:14  449  159 | any of first 20 polls within 150 m of a2Metro: False
+  ~17:00 2025-12-10 06GE5352  17:01:09 | 01:09  278   77  01:20  278   77  01:31  278   77  01:35  446  162 | any of first 20 polls within 150 m of a2Metro: False
+  ~17:00 2025-12-12 06GE5352  17:02:19 | 02:19  281   79  02:22  289   89  02:29  289   89  02:40  289   89 | any of first 20 polls within 150 m of a2Metro: False
+  ~17:00 2025-12-16 06GE5352  16:59:19 | 59:19  276   73  59:26  290   88  59:33  292   90  59:44  292   90 | any of first 20 polls within 150 m of a2Metro: False
+  ~17:00 2025-12-17 06GE5352  17:00:44 | 00:44  281   81  00:50  292   89  00:53  291   88  01:04  291   88 | any of first 20 polls within 150 m of a2Metro: False
+  ~17:00 2025-12-19 06GE5352  16:59:01 | 59:01  278   78  59:06  292   93  59:12  295   94  59:23  295   94 | any of first 20 polls within 150 m of a2Metro: False
+  ~17:00 2025-12-23 06GE5352  17:00:27 | 00:27  274   74  00:35  292   92  00:40  293   92  00:51  293   92 | any of first 20 polls within 150 m of a2Metro: False
+  ~17:00 2025-12-24 06GE5352  17:00:23 | 00:23  280   78  00:24  280   78  00:35  280   78  00:45  387  187 | any of first 20 polls within 150 m of a2Metro: False
+  ~17:00 2025-12-25 06GE5352  16:59:19 | 59:19  277   70  59:25  291   90  59:31  293   91  59:42  293   91 | any of first 20 polls within 150 m of a2Metro: False
+  ~17:00 2025-12-26 06GE5352  17:01:25 | 01:25  278   77  01:31  294   94  01:36  296   94  01:47  296   94 | any of first 20 polls within 150 m of a2Metro: False
+  ~17:00 2025-12-30 06GE5352  17:01:39 | 01:39  278   73  01:47  290   89  01:51  291   90  02:02  291   90 | any of first 20 polls within 150 m of a2Metro: False
+  ~17:00 2025-12-31 06GE5352  17:00:09 | 00:09  282   74  00:18  296   95  00:29  296   95  00:31  298   96 | any of first 20 polls within 150 m of a2Metro: False
+  ~17:00 2026-01-02 06GE5352  16:59:24 | 59:24  292   88  59:29  291   89  59:40  291   89  59:51  291   89 | any of first 20 polls within 150 m of a2Metro: False
+  ~17:00 2026-01-08 06GE5352  16:58:20 | 58:20  296   87  58:31  296   87  58:42  296   87  58:50  422  186 | any of first 20 polls within 150 m of a2Metro: False
+  ~17:00 2026-01-09 06GE5352  17:00:10 | 00:10  293   91  00:19  297   95  00:30  297   95  00:41  297   95 | any of first 20 polls within 150 m of a2Metro: False
+
+  17:05  n=14 first poll: median 137 m from a2Metro (min 122, max 147), median 114 m from garage; within 150 m of a2Metro early: 14
+  17:35  n=18 first poll: median 133 m from a2Metro (min 118, max 234), median 121 m from garage; within 150 m of a2Metro early: 13
+  ~17:00 n=17 first poll: median 279 m from a2Metro (min 274, max 296), median 77 m from garage; within 150 m of a2Metro early: 0
+
+# 2. Spring 2026 (Mar-Apr), SK trips whose same-plate polls in the 15 min before the start include the garage:
+   closest approach to a2Metro between the last garage poll and the start; first poll outside the garage
+  n=527; closest approach to a2Metro before start: p10 1 m, p50 4 m, p90 10 m, share <= 150 m: 100.0%
+  first poll outside the garage: median 226 m from a2Metro, median 51 m from the garage polygon

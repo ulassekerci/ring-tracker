@@ -1,0 +1,181 @@
+# 1. Trip shape, default weekdays 2025-11-24..2026-01-09 (trips that drove)
+  2025-12-16 ~17:00  06 GE 5352 history start 16:59:19 arrive - dur     - off_SK 0.000 colors Y    far 2771m garage_rows 0 offcampus 0
+  2025-12-19 17:35   06 DN 6789 history start 17:36:36 arrive 18:10:11 dur  33.6 off_SK 0.000 colors YR   far 2913m garage_rows 0 offcampus 0
+  2025-12-22 17:35   06 DF 8064 history start 17:36:14 arrive 18:10:52 dur  34.6 off_SK 0.000 colors YR   far 2900m garage_rows 0 offcampus 0
+  2025-12-31 17:05   06 GE 5354 history start 17:06:09 arrive 17:36:11 dur  30.0 off_SK 0.000 colors YR   far 2906m garage_rows 0 offcampus 0
+  2025-12-29 17:05   06 GE 5354 history start 17:06:11 arrive 17:46:08 dur  40.0 off_SK 0.000 colors YR   far 2898m garage_rows 0 offcampus 0
+  2025-11-25 17:35   06 DV 5326 history start 17:35:53 arrive - dur     - off_SK 0.000 colors Y    far 2773m garage_rows 0 offcampus 0
+  2025-12-01 17:05   06 DF 8064 history start 17:05:59 arrive 17:44:46 dur  38.8 off_SK 0.000 colors YR   far 2902m garage_rows 0 offcampus 0
+  2025-11-28 17:35   06 DV 5326 history start 17:36:20 arrive 18:11:35 dur  35.2 off_SK 0.000 colors YR   far 2905m garage_rows 0 offcampus 0
+  2025-12-10 17:05   06 GE 5354 history start 17:06:09 arrive 17:40:51 dur  34.7 off_SK 0.000 colors YR   far 2908m garage_rows 0 offcampus 0
+  2025-12-15 17:35   06 DF 8063 history start 17:36:35 arrive 18:14:52 dur  38.3 off_SK 0.000 colors YR   far 2886m garage_rows 0 offcampus 0
+  2025-12-11 17:05   06 DF 8064 history start 17:05:49 arrive 17:42:17 dur  36.5 off_SK 0.000 colors YR   far 2897m garage_rows 0 offcampus 0
+  2025-12-26 ~17:00  06 GE 5352 history start 17:01:25 arrive - dur     - off_SK 0.000 colors Y    far 2771m garage_rows 0 offcampus 0
+  2025-11-28 17:05   06 GE 5354 history start 17:06:18 arrive 17:45:31 dur  39.2 off_SK 0.000 colors YR   far 2905m garage_rows 0 offcampus 0
+  2026-01-02 17:35   06 DV 5326 history start 17:35:53 arrive 18:05:46 dur  29.9 off_SK 0.000 colors YR   far 2915m garage_rows 0 offcampus 0
+  2025-12-17 ~17:30  06 DF 8064 history start 17:30:56 arrive 18:09:40 dur  38.7 off_SK 0.000 colors YR   far 2907m garage_rows 0 offcampus 0
+  2025-12-10 17:35   06 DF 8064 history start 17:36:06 arrive 18:09:56 dur  33.8 off_SK 0.000 colors YR   far 2899m garage_rows 0 offcampus 0
+  2025-12-17 ~17:00  06 GE 5352 history start 17:00:44 arrive - dur     - off_SK 0.000 colors Y    far 2768m garage_rows 0 offcampus 0
+  2025-12-05 17:05   06 DF 8064 history start 17:06:08 arrive 17:41:17 dur  35.1 off_SK 0.000 colors YR   far 2913m garage_rows 0 offcampus 0
+  2025-12-05 ~17:00  06 GE 5352 history start 16:59:49 arrive - dur     - off_SK 0.000 colors Y    far 2766m garage_rows 0 offcampus 0
+  2025-12-12 ~17:00  06 GE 5352 history start 17:02:19 arrive - dur     - off_SK 0.000 colors Y    far 2774m garage_rows 0 offcampus 0
+  2025-12-04 17:35   06 DV 5326 history start 17:36:27 arrive 18:13:52 dur  37.4 off_SK 0.000 colors YR   far 2903m garage_rows 0 offcampus 0
+  2025-12-19 ~17:00  06 GE 5352 history start 16:59:01 arrive - dur     - off_SK 0.000 colors Y    far 2764m garage_rows 0 offcampus 0
+  2025-12-04 17:05   06 DF 8064 history start 17:06:08 arrive 17:42:12 dur  36.1 off_SK 0.000 colors YR   far 2912m garage_rows 0 offcampus 0
+  2025-12-02 17:05   06 DF 8064 history start 17:05:58 arrive 17:44:05 dur  38.1 off_SK 0.000 colors YR   far 2912m garage_rows 0 offcampus 0
+  2025-12-03 ~17:00  06 GE 5352 history start 17:00:31 arrive - dur     - off_SK 0.000 colors Y    far 2771m garage_rows 0 offcampus 0
+  2026-01-02 17:05   06 GE 5354 history start 17:06:12 arrive 17:37:45 dur  31.6 off_SK 0.000 colors YR   far 2900m garage_rows 0 offcampus 0
+  2025-12-10 ~17:00  06 GE 5352 history start 17:01:09 arrive - dur     - off_SK 0.000 colors Y    far 2769m garage_rows 0 offcampus 0
+  2025-12-03 17:35   06 DV 5326 history start 17:36:09 arrive 18:13:51 dur  37.7 off_SK 0.000 colors YR   far 2908m garage_rows 0 offcampus 0
+  2025-12-24 ~17:00  06 GE 5352 history start 17:00:23 arrive - dur     - off_SK 0.000 colors Y    far 2773m garage_rows 0 offcampus 0
+  2025-12-08 17:05   06 GE 5354 history start 17:06:17 arrive 17:44:19 dur  38.0 off_SK 0.000 colors YR   far 2901m garage_rows 0 offcampus 0
+  2025-12-12 17:35   06 DF 8064 history start 17:36:25 arrive 18:11:58 dur  35.5 off_SK 0.000 colors YR   far 2905m garage_rows 0 offcampus 0
+  2025-11-24 ~17:00  06 GE 5352 history start 16:59:39 arrive - dur     - off_SK 0.000 colors Y    far 2779m garage_rows 0 offcampus 0
+  2025-12-25 ~17:00  06 GE 5352 history start 16:59:19 arrive - dur     - off_SK 0.000 colors Y    far 2761m garage_rows 0 offcampus 0
+  2026-01-06 17:35   06 DN 6789 history start 17:36:12 arrive 18:05:22 dur  29.2 off_SK 0.000 colors YR   far 2912m garage_rows 0 offcampus 0
+  2025-12-03 17:05   06 DF 8064 history start 17:05:46 arrive 17:38:53 dur  33.1 off_SK 0.000 colors YR   far 2881m garage_rows 0 offcampus 0
+  2025-12-01 17:35   06 DV 5326 history start 17:40:09 arrive 18:14:22 dur  34.2 off_SK 0.000 colors YR   far 2908m garage_rows 0 offcampus 0
+  2026-01-05 17:35   06 DF 8063 history start 17:36:14 arrive 18:06:57 dur  30.7 off_SK 0.000 colors YR   far 2909m garage_rows 0 offcampus 0
+  2025-11-26 17:35   06 DV 5326 history start 17:36:03 arrive 18:10:52 dur  34.8 off_SK 0.000 colors YR   far 2913m garage_rows 0 offcampus 0
+  2026-01-08 ~17:00  06 GE 5352 history start 16:58:20 arrive - dur     - off_SK 0.000 colors Y    far 2757m garage_rows 0 offcampus 0
+  2025-12-30 17:05   06 GE 5354 history start 17:06:09 arrive 17:45:25 dur  39.3 off_SK 0.000 colors YR   far 2903m garage_rows 0 offcampus 0
+  2025-12-23 ~17:00  06 GE 5352 history start 17:00:27 arrive - dur     - off_SK 0.000 colors Y    far 2770m garage_rows 0 offcampus 0
+  2025-12-23 17:35   06 FZ 9974 history start 17:36:17 arrive 18:18:13 dur  41.9 off_SK 0.000 colors YR   far 2883m garage_rows 0 offcampus 0
+  2025-12-30 17:35   06 DV 5326 history start 17:36:21 arrive - dur     - off_SK 0.000 colors Y    far 2761m garage_rows 0 offcampus 0
+  2025-12-29 17:35   06 DV 5326 history start 17:35:49 arrive 18:08:54 dur  33.1 off_SK 0.000 colors YR   far 2900m garage_rows 0 offcampus 0
+  2025-12-30 ~17:00  06 GE 5352 archive start 17:01:39 arrive - dur     - off_SK 0.000 colors Y    far 2775m garage_rows 0 offcampus 0
+  2026-01-09 ~17:00  06 GE 5352 archive start 17:00:10 arrive - dur     - off_SK 0.000 colors Y    far 2775m garage_rows 0 offcampus 0
+  2025-12-18 17:05   06 GE 5354 archive start 17:06:13 arrive - dur     - off_SK 0.000 colors Y    far 2775m garage_rows 0 offcampus 0
+  2025-12-18 17:35   06 BR 2698 archive start 17:36:15 arrive - dur     - off_SK 0.000 colors Y    far 2224m garage_rows 0 offcampus 0
+  2026-01-02 ~17:00  06 GE 5352 archive start 16:59:24 arrive - dur     - off_SK 0.000 colors Y    far 2771m garage_rows 0 offcampus 0
+  2025-12-31 ~17:00  06 GE 5352 archive start 17:00:09 arrive - dur     - off_SK 0.000 colors Y    far 2774m garage_rows 0 offcampus 0
+
+  ~17:00  n=17 arrival seen  0  duration p50 -  start->last poll p50 19.9 min  median far 2771m  median off_SK 0.000  Y->R 0, Y only 17
+  17:35   n=18 arrival seen 15  duration p50 34.6  start->last poll p50 34.7 min  median far 2905m  median off_SK 0.000  Y->R 15, Y only 3
+  17:05   n=14 arrival seen 13  duration p50 36.5  start->last poll p50 37.0 min  median far 2903m  median off_SK 0.000  Y->R 13, Y only 1
+  ~17:30  n= 1 arrival seen  1  duration p50 38.7  start->last poll p50 39.0 min  median far 2907m  median off_SK 0.000  Y->R 1, Y only 0
+  all matched SK trips in the window: n=547 duration p10 29.7 p50 33.0 p90 37.4
+
+# 2. 06 GE 5352 trip_ids on default weekdays 2025-11-24..2026-01-17 (drove or not)
+  2025-11-24 Mon history rows  260 first 09:20:37 last 09:58:30 drove=True  09:20
+  2025-11-24 Mon history rows  297 first 10:00:39 last 10:45:05 drove=True  10:00
+  2025-11-24 Mon history rows  231 first 10:46:16 last 11:18:39 drove=True  10:40
+  2025-11-24 Mon history rows  133 first 16:59:39 last 17:20:37 drove=True  SK~17:00
+  2025-11-28 Fri archive rows  102 first 09:41:11 last 09:57:35 drove=True  09:40
+  2025-11-28 Fri history rows  286 first 13:00:42 last 13:41:36 drove=True  13:00
+  2025-11-28 Fri history rows  254 first 13:43:23 last 14:18:48 drove=True  13:40
+  2025-11-28 Fri history rows  235 first 14:20:29 last 14:52:58 drove=True  14:20
+  2025-12-03 Wed history rows  138 first 17:00:31 last 17:21:28 drove=True  SK~17:00
+  2025-12-05 Fri history rows  222 first 10:41:09 last 11:12:53 drove=True  10:40
+  2025-12-05 Fri history rows  231 first 11:20:47 last 11:53:38 drove=True  11:20
+  2025-12-05 Fri history rows  133 first 16:59:49 last 17:19:24 drove=True  SK~17:00
+  2025-12-10 Wed history rows  135 first 17:01:09 last 17:21:03 drove=True  SK~17:00
+  2025-12-12 Fri history rows  134 first 17:02:19 last 17:21:56 drove=True  SK~17:00
+  2025-12-16 Tue history rows  140 first 16:59:19 last 17:20:41 drove=True  SK~17:00
+  2025-12-17 Wed history rows  130 first 17:00:44 last 17:20:38 drove=True  SK~17:00
+  2025-12-19 Fri history rows  144 first 16:59:01 last 17:20:21 drove=True  SK~17:00
+  2025-12-23 Tue history rows  140 first 17:00:27 last 17:21:41 drove=True  SK~17:00
+  2025-12-24 Wed history rows  124 first 17:00:23 last 17:20:05 drove=True  SK~17:00
+  2025-12-25 Thu history rows  142 first 16:59:19 last 17:20:30 drove=True  SK~17:00
+  2025-12-26 Fri history rows  128 first 17:01:25 last 17:21:14 drove=True  SK~17:00
+  2025-12-30 Tue archive rows  129 first 17:01:39 last 17:20:18 drove=True  SK~17:00
+  2025-12-31 Wed archive rows  120 first 17:00:09 last 17:18:01 drove=True  SK~17:00
+  2026-01-02 Fri archive rows  123 first 16:59:24 last 17:18:37 drove=True  SK~17:00
+  2026-01-05 Mon history rows  232 first 09:20:53 last 09:54:55 drove=True  09:20
+  2026-01-05 Mon history rows  245 first 10:00:28 last 10:36:18 drove=True  10:00
+  2026-01-08 Thu history rows  131 first 16:58:20 last 17:18:27 drove=True  SK~17:00
+  2026-01-09 Fri archive rows  118 first 17:00:10 last 17:18:24 drove=True  SK~17:00
+
+# 3. Full-day rosters on window weekdays with a ~17:00 trip and no 17:05 trip (every plate seen; '(no trip)' = trip_ids that never drove)
+  2025-11-24 Mon
+     06 DF 8063 09:40 10:20 13:00
+     06 DF 8064 13:20 14:00 14:40
+     06 DN 6789 11:20 12:00 16:40
+     06 DV 5326 15:00 15:40 16:20 LAC 18:00 LAC 18:30 LAC 19:00 LAC 19:30 LAC 20:00 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50
+     06 GE 5352 09:20 10:00 10:40 SK~17:00
+  2025-12-12 Fri
+     06 DF 8064 09:20 10:00 12:00 13:20 14:40 15:20 17:35 MOR 20:30 MOR 21:10 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50
+     06 DN 6789 16:00 16:40
+     06 DV 5326 10:20 11:00 12:20 13:00 15:40 16:20 LAC 18:00 LAC 18:30 LAC 19:00 LAC 19:30 LAC 20:00
+     06 FZ 9974 09:00 09:40 11:40 13:40 14:20 15:00
+     06 GE 5352 SK~17:00
+  2025-12-16 Tue
+     06 DF 8063 LAC 18:00 LAC 18:30 LAC 19:00 LAC 19:30 LAC 20:00
+     06 DN 6789 12:40 14:00 16:00 16:40 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00 MOR 20:30 MOR 21:10
+     06 DV 5326 16:20
+     06 FZ 9974 09:40 11:40 13:00 14:20 15:00
+     06 GE 5352 SK~17:00
+  2025-12-17 Wed
+     06 DF 8063 LAC 18:00 LAC 18:30 LAC 19:00 LAC 19:30 LAC 20:00
+     06 DF 8064 13:20 14:40 15:20 SK @17:30 MOR 20:30 MOR 21:10 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50
+     06 DN 6789 11:20 12:40 14:00 16:00 16:40 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00
+     06 DV 5326 12:20 13:40 15:40 16:20
+     06 FZ 9974 09:00 14:20
+     06 GE 5352 SK~17:00
+  2025-12-19 Fri
+     06 DF 8063 LAC 18:00 LAC 18:30 LAC 19:00 LAC 19:30 LAC 20:00
+     06 DN 6789 10:40 11:20 12:40 14:00 16:00 16:40 17:35 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50
+     06 DV 5326 10:20 11:00 12:20 13:00 15:40 16:20
+     06 FZ 9974 09:00 11:40 13:40 14:20 15:00
+     06 GE 5352 SK~17:00
+  2025-12-23 Tue
+     06 DF 8063 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40
+     06 DF 8064 09:20 10:00 12:00 13:20 14:40 15:20 LAC 18:00 LAC 18:30 LAC 19:00 LAC 19:30
+     06 DN 6789 10:40 11:20 12:40 14:00 16:00 16:40
+     06 FZ 9974 09:00 09:40 11:40 13:00 14:20 15:00 17:35
+     06 GE 5352 SK~17:00
+  2025-12-24 Wed
+     06 DF 8064 09:20 10:00 12:00 13:20 14:40 15:20 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40
+     06 DN 6789 10:40 11:20 12:40 14:00 16:00 16:40
+     06 FZ 9974 09:00 09:40 11:40 13:00 14:20 15:00
+     06 GE 5352 SK~17:00
+  2025-12-25 Thu
+     06 DF 8063 10:40 11:20
+     06 DF 8064 09:20 10:00 12:00 13:20 14:40 15:20 LAC 18:00 LAC 18:30 LAC 19:00 LAC 19:30 LAC 20:00
+     06 DN 6789 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00 MOR 20:30 MOR 21:10
+     06 FZ 9974 09:00 09:40 11:40 13:00 14:20 15:00
+     06 GE 5352 SK~17:00
+  2025-12-26 Fri
+     06 DF 8064 09:20 12:00 13:20 14:40 15:20 LAC 18:00 LAC 18:30 LAC 19:00 LAC 19:30
+     06 DN 6789 10:40 11:20 12:40 14:00 16:00 16:40
+     06 FZ 9974 09:00 09:40 13:40 14:20 15:00
+     06 GE 5352 SK~17:00
+  2026-01-08 Thu
+     06 DF 8063 (no trip)
+     06 DF 8064 09:20 10:00 12:00 13:20 14:40 15:20
+     06 GE 5352 SK~17:00
+  2026-01-09 Fri
+     06 BR 2698 16:40
+     06 DN 6789 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00
+     06 DV 5326 11:00
+     06 GE 5352 SK~17:00
+
+# 4. Listings opening 16:45-17:03 on weekdays (rows split per plate on gaps > 330 s), by timetable/bucket, listing time, outcome and plate
+  -- both tables
+       1  1 Fall 09-29..11-23                          other   never left   06GE5352×1
+      17  2 Fall 11-24..01-09                          other   never left   06GE5352×16, 06FZ9974×1
+       1  2 Fall 11-24..01-09                          ~16:57  never left   06GE5352×1
+       1  3 Fall 01-12..01-17                          other   never left   06DN6789×1
+      10  4 Spring 02-16..06-19                        other   left ~17:05  06DF8064×5, 06DF8063×2, 06FZ9974×2, 06FZ6305×1
+       4  4 Spring 02-16..06-19                        other   never left   06DF8063×3, 06FZ9974×1
+       8  4 Spring 02-16..06-19                        ~16:52  left later   06DF8063×8
+      18  4 Spring 02-16..06-19                        ~16:52  left ~17:05  06DF8063×18
+      30  4 Spring 02-16..06-19                        ~16:52  never left   06DF8063×30
+       1  4 Spring 02-16..06-19                        ~16:57  left later   06DV5326×1
+      18  4 Spring 02-16..06-19                        ~16:57  left ~17:05  06DV5326×7, 06DF8064×5, 06DN6789×4, 06FZ6305×1, 06BR2698×1
+       3  4 Spring 02-16..06-19                        ~16:57  never left   06DF8063×1, 06DV5326×1, 06GE5352×1
+       2  5 after Spring (default, out of semester)    other   left ~17:05  06FZ9974×1, 06DV5326×1
+       2  5 after Spring (default, out of semester)    ~16:52  left ~17:05  06DF8063×2
+       2  5 after Spring (default, out of semester)    ~16:52  never left   06DF8063×2
+       3  5 after Spring (default, out of semester)    ~16:57  left ~17:05  06FZ9974×3
+       1  Semester Break 2026                          ~16:52  never left   06DF8063×1
+       2  Summer School 2026                           other   left ~17:00  06FZ9974×1, 06BR2698×1
+       1  Summer School 2026                           other   never left   06DN6789×1
+       7  Summer School 2026                           ~16:52  left ~17:00  06DV5326×3, 06DF8064×2, 06FZ9974×2
+       2  Summer School 2026                           ~16:57  left ~17:00  06GE5354×1, 06GE5351×1
+  -- ring_history only (as check_1700.py)
+       1  1 Fall 09-29..11-23                          other   left ~17:00  06GE5352×1
+      12  2 Fall 11-24..01-09                          other   never left   06GE5352×12
+       1  2 Fall 11-24..01-09                          ~16:57  never left   06GE5352×1
+      10  Summer School 2026                           other   left ~17:00  06FZ9974×3, 06DV5326×3, 06GE5354×1, 06DF8064×1, 06BR2698×1, 06GE5351×1
+       3  Summer School 2026                           other   never left   06DF8064×1, 06DN6789×1, 06FZ9974×1

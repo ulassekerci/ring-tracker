@@ -1,0 +1,227 @@
+# 1. 06 GE 5352: every weekday it drove anything (default and temporary schedules). SK departures shown bare.
+  2025-09-29 Mon default            14 trips: 11:20 12:00 12:40 15:20 16:00 16:40 LAC 18:00 LAC 18:30 LAC 19:00 LAC 19:30 LAC 20:00 MOR 22:30 MOR 23:10 MOR 23:50
+  2025-09-30 Tue default             9 trips: 11:20 12:00 12:40 15:20 16:00 16:40 MOR 21:10 MOR 23:10 MOR 23:50
+  2025-10-01 Wed default             3 trips: 09:20 10:00 10:40
+  2025-10-02 Thu default            12 trips: 11:20 12:00 12:40 15:20 16:00 16:40 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00
+  2025-10-03 Fri default             6 trips: 11:20 12:00 12:40 15:20 16:00 16:40
+  2025-10-13 Mon default             6 trips: 11:20 12:00 12:40 15:20 16:00 16:40
+  2025-10-14 Tue default            12 trips: 11:20 12:00 12:40 15:20 16:00 16:40 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00
+  2025-10-15 Wed default            11 trips: 11:20 12:00 12:40 15:20 16:00 16:40 MOR 21:10 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50
+  2025-10-16 Thu default             6 trips: 11:20 12:00 12:40 15:20 16:00 SK @16:52
+  2025-10-17 Fri default            12 trips: 11:20 12:00 12:40 15:20 16:00 16:40 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00
+  2025-10-20 Mon default            12 trips: 11:20 12:00 12:40 15:20 16:00 16:40 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00
+  2025-10-21 Tue default            10 trips: 11:20 12:00 12:40 15:20 16:40 LAC 18:00 LAC 18:30 LAC 19:00 LAC 19:30 LAC 20:00
+  2025-10-22 Wed default             6 trips: 11:20 12:00 12:40 15:20 16:00 16:40
+  2025-10-23 Thu default            13 trips: 11:20 12:00 12:40 15:20 16:00 16:40 LAC 18:00 LAC 18:30 LAC 19:00 LAC 19:30 LAC 20:00 MOR 23:10 MOR 23:50
+  2025-10-24 Fri default            12 trips: 11:20 12:00 12:40 15:20 16:00 16:40 MOR 20:30 MOR 21:10 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50
+  2025-11-12 Wed default             1 trips: 10:40
+  2025-11-24 Mon default             4 trips: 09:20 10:00 10:40 SK~17:00
+  2025-11-28 Fri default             4 trips: 09:40 13:00 13:40 14:20
+  2025-12-03 Wed default             1 trips: SK~17:00
+  2025-12-05 Fri default             3 trips: 10:40 11:20 SK~17:00
+  2025-12-10 Wed default             1 trips: SK~17:00
+  2025-12-12 Fri default             1 trips: SK~17:00
+  2025-12-16 Tue default             1 trips: SK~17:00
+  2025-12-17 Wed default             1 trips: SK~17:00
+  2025-12-19 Fri default             1 trips: SK~17:00
+  2025-12-23 Tue default             1 trips: SK~17:00
+  2025-12-24 Wed default             1 trips: SK~17:00
+  2025-12-25 Thu default             1 trips: SK~17:00
+  2025-12-26 Fri default             1 trips: SK~17:00
+  2025-12-30 Tue default             1 trips: SK~17:00
+  2025-12-31 Wed default             1 trips: SK~17:00
+  2026-01-02 Fri default             1 trips: SK~17:00
+  2026-01-05 Mon default             2 trips: 09:20 10:00
+  2026-01-08 Thu default             1 trips: SK~17:00
+  2026-01-09 Fri default             1 trips: SK~17:00
+  2026-02-17 Tue default             9 trips: 10:40 11:20 14:00 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00
+  2026-02-18 Wed default             2 trips: 17:35 MOR 23:50
+  2026-02-19 Thu default             4 trips: 10:40 11:20 12:40 14:00
+  2026-02-20 Fri default             4 trips: 17:35 MOR 22:30 MOR 23:10 MOR 23:50
+  2026-02-23 Mon default             4 trips: 10:40 11:20 12:40 14:00
+  2026-02-25 Wed default             6 trips: 10:40 11:20 12:40 14:00 16:00 16:40
+  2026-02-26 Thu default             6 trips: 10:40 11:20 12:40 14:00 16:00 16:40
+  2026-02-27 Fri default            11 trips: 10:40 11:20 12:40 14:00 16:00 16:40 LAC 18:00 LAC 18:30 LAC 19:00 LAC 19:30 LAC 20:00
+  2026-03-02 Mon default            10 trips: 10:40 11:20 12:40 14:00 16:00 LAC 18:00 LAC 18:30 LAC 19:00 LAC 19:30 LAC 20:00
+  2026-03-03 Tue default             6 trips: 10:40 11:20 12:40 14:00 16:00 16:40
+  2026-03-04 Wed default             3 trips: 14:00 16:00 16:40
+  2026-03-05 Thu default             6 trips: 10:40 11:20 12:40 14:00 16:00 16:40
+  2026-03-06 Fri default             6 trips: 10:40 11:20 12:40 14:00 16:00 16:40
+  2026-03-10 Tue default             3 trips: 14:00 16:00 16:40
+  2026-03-12 Thu default             4 trips: 10:40 11:20 12:40 14:00
+  2026-03-13 Fri default             4 trips: 10:40 11:20 12:40 14:00
+  2026-03-16 Mon default             4 trips: 10:40 11:20 12:40 14:00
+  2026-03-17 Tue default             6 trips: 10:40 11:20 12:40 14:00 16:00 16:40
+  2026-03-18 Wed default             3 trips: 10:40 11:20 12:40
+  2026-03-26 Thu default             6 trips: KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00
+  2026-03-30 Mon default             2 trips: 09:00 09:40
+  2026-03-31 Tue default             2 trips: 09:00 09:40
+  2026-04-02 Thu default             6 trips: 10:20 11:00 12:20 13:40 15:40 16:20
+  2026-04-03 Fri default             4 trips: 10:20 11:00 12:20 13:40
+  2026-04-06 Mon default             2 trips: 10:40 11:20
+  2026-04-09 Thu default             3 trips: 13:20 14:20 15:00
+  2026-04-13 Mon default             6 trips: 09:00 09:40 11:40 13:00 14:20 15:00
+  2026-04-17 Fri default             2 trips: 14:20 15:00
+  2026-04-20 Mon default             3 trips: 09:00 09:40 11:40
+  2026-04-27 Mon default             4 trips: 09:20 10:00 12:20 13:40
+  2026-04-28 Tue default             2 trips: 14:40 15:20
+  2026-05-05 Tue default             6 trips: 09:00 09:40 11:40 13:00 14:20 15:00
+  2026-05-12 Tue default             2 trips: 15:40 16:20
+  2026-05-18 Mon default             2 trips: 11:40 13:00
+  2026-06-02 Tue default             6 trips: 10:40 11:20 12:40 14:00 16:00 16:40
+  2026-06-03 Wed default            12 trips: 10:40 11:20 12:40 14:00 16:00 16:40 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00
+  2026-06-04 Thu default             6 trips: 10:40 11:20 12:40 14:00 16:00 16:40
+  2026-06-05 Fri default             6 trips: 10:40 11:20 12:40 14:00 16:00 16:40
+  2026-06-08 Mon default             3 trips: 14:00 16:00 16:40
+  2026-06-09 Tue default            11 trips: 10:40 11:20 12:40 14:00 16:00 16:40 LAC 18:00 LAC 18:30 LAC 19:00 LAC 19:30 LAC 20:00
+  2026-06-10 Wed default             5 trips: 10:00 12:00 13:20 14:40 15:20
+  2026-06-11 Thu default             6 trips: 09:20 10:00 12:00 13:20 14:40 15:20
+  2026-06-12 Fri default             6 trips: 09:20 10:00 12:00 13:20 14:40 15:20
+  2026-06-15 Mon default             6 trips: 09:20 10:00 12:00 13:20 14:40 15:20
+  2026-06-16 Tue default             6 trips: 09:20 10:00 12:00 13:20 14:40 15:20
+  2026-06-24 Wed default             6 trips: KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00
+  2026-06-29 Mon default             3 trips: 14:00 16:00 16:40
+  2026-06-30 Tue default             7 trips: 10:40 11:20 12:40 14:00 16:00 16:40 17:35
+  2026-07-13 Mon Summer School 2026  1 trips: 11:00
+  2026-08-07 Fri Summer School 2026  3 trips: 10:30 11:00 11:30
+  2026-08-10 Mon Summer School 2026  3 trips: 10:30 11:00 11:30
+  2026-08-12 Wed Summer School 2026  3 trips: 10:30 11:00 11:30
+  2026-08-31 Mon Summer School 2026  3 trips: 10:30 11:00 11:30
+  2026-09-01 Tue Summer School 2026  3 trips: 10:30 11:00 11:30
+  2026-09-02 Wed Summer School 2026  3 trips: 10:30 11:00 11:30
+  2026-09-03 Thu Summer School 2026  3 trips: 10:30 11:00 11:30
+  2026-09-04 Fri Summer School 2026  3 trips: 10:30 11:00 11:30
+  2026-09-07 Mon Summer School 2026  1 trips: 10:30
+  2026-09-11 Fri Summer School 2026  1 trips: 10:30
+
+# 1b. 06 GE 5352 by month: weekdays seen / weekdays it drove / its last trip of the day
+  2025-09 weekdays= 4 seen= 3 drove= 2  first=11:20:2  last=MOR 23:50:2
+  2025-10 weekdays=21 seen=13 drove=13  first=09:20:1  first=11:20:12  last=10:40:1  last=16:40:3  last=KAH 20:00:4  last=LAC 20:00:1  last=MOR 23:50:3  last=SK @16:52:1
+  2025-11 weekdays=20 seen= 3 drove= 3  first=09:20:1  first=09:40:1  first=10:40:1  last=10:40:1  last=14:20:1  last=SK~17:00:1
+  2025-12 weekdays=23 seen=13 drove=13  first=10:40:1  first=SK~17:00:12  last=SK~17:00:13
+  2026-01 weekdays=11 seen= 4 drove= 4  first=09:20:1  first=SK~17:00:3  last=10:00:1  last=SK~17:00:3
+  2026-02 weekdays=10 seen= 9 drove= 8  first=10:40:6  first=17:35:2  last=14:00:2  last=16:40:2  last=KAH 20:00:1  last=LAC 20:00:1  last=MOR 23:50:2
+  2026-03 weekdays=20 seen=14 drove=14  first=09:00:2  first=10:40:9  first=14:00:2  first=KAH 18:20:1  last=09:40:2  last=12:40:1  last=14:00:3  last=16:40:6  last=KAH 20:00:1  last=LAC 20:00:1
+  2026-04 weekdays=21 seen= 9 drove= 9  first=09:00:2  first=09:20:1  first=10:20:2  first=10:40:1  first=13:20:1  first=14:20:1  first=14:40:1  last=11:20:1  last=11:40:1  last=13:40:2  last=15:00:3  last=15:20:1  last=16:20:1
+  2026-05 weekdays=14 seen= 3 drove= 3  first=09:00:1  first=11:40:1  first=15:40:1  last=13:00:1  last=15:00:1  last=16:20:1
+  2026-06 weekdays=22 seen=14 drove=14  first=09:20:4  first=10:00:1  first=10:40:6  first=14:00:2  first=KAH 18:20:1  last=15:20:5  last=16:40:5  last=17:35:1  last=KAH 20:00:2  last=LAC 20:00:1
+
+# 2. 2025-10-27..2026-01-17 default weekdays: late-afternoon duties of every plate driving SK 16:00-17:50
+  (per plate: all trips of that day from 15:00, '|' separates plates; '-' = plate seen but no trip after 15:00)
+  2025-10-27 Mon | 06DV5326: 15:20 16:00 16:40
+  2025-10-30 Thu | 06GE5354: 15:40 16:20
+  2025-10-31 Fri | 
+  2025-11-03 Mon | 06DF8063: 17:05 | 06DN6789: 15:20 16:00 16:40 LAC 19:00 LAC 19:30 LAC 20:00 | 06DV5326: 15:00 15:40 17:35 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00
+  2025-11-04 Tue | 06DF8064: 17:05 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00 | 06DN6789: 15:20 16:00 16:40
+  2025-11-05 Wed | 06DF8063: 17:05 | 06DN6789: 16:00 16:40 17:35 | 06DV5326: 15:00 15:40 16:20 MOR 20:30 MOR 21:10 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50
+  2025-11-06 Thu | 06DF8063: 17:05 LAC 18:00 LAC 18:30 LAC 19:00 LAC 19:30 LAC 20:00 MOR 23:10 | 06DF8064: 17:35 MOR 23:50 | 06DN6789: 15:20 16:00 16:40
+  2025-11-07 Fri | 06DF8063: 17:05 | 06DN6789: 15:20 16:00 | 06FZ9974: 17:35
+  2025-11-10 Mon | 06DF8063: 17:05 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00 | 06DN6789: 15:20 16:00 16:40 17:35 MOR 23:10 MOR 23:50
+  2025-11-11 Tue | 06DF8063: 17:05 LAC 18:00 LAC 18:30 LAC 19:00 LAC 19:30 MOR 20:30 MOR 21:10 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50 | 06DN6789: 15:20 16:00 16:40 | 06DV5326: 15:00 15:40 16:20 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00
+  2025-11-12 Wed | 06DF8063: 17:05 | 06DN6789: 15:20 16:00 16:40 LAC 18:00 LAC 18:30 LAC 19:00 LAC 19:30 | 06DV5326: 15:00 15:40 16:20 17:35 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00 MOR 22:30 MOR 23:10 MOR 23:50
+  2025-11-13 Thu | 06DF8063: 17:05 | 06DN6789: 15:20 16:00 16:40 | 06DV5326: 15:00 15:40 16:20 17:35 MOR 20:30 MOR 21:10 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50
+  2025-11-14 Fri | 06DF8063: 17:05 | 06DN6789: 15:20 16:00 16:40 LAC 18:00 LAC 18:30 LAC 19:00 | 06GE5351: 17:35
+  2025-11-17 Mon | 06DF8063: 17:05 | 06DN6789: 15:20 16:00 16:40
+  2025-11-18 Tue | 06BR2698: 17:35 | 06DF8063: 17:05 | 06DN6789: 15:20 16:00 16:40 | 06DV5326: 15:00 15:40 16:20 LAC 18:00 LAC 18:30 LAC 19:00 LAC 19:30 LAC 20:00
+  2025-11-19 Wed | 06BR2698: 15:20 16:00 16:40 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00 | 06DF8063: 17:05 | 06DV5326: 15:00 15:40 16:20 17:35 MOR 20:30 MOR 21:10 MOR 21:50
+  2025-11-20 Thu | 06DN6789: 15:20 16:00 16:40
+  2025-11-21 Fri | 06DF8064: 17:35 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00 | 06DN6789: 15:20 16:00 16:40
+  2025-11-24 Mon | 06DN6789: 16:40 | 06DV5326: 15:00 15:40 16:20 LAC 18:00 LAC 18:30 LAC 19:00 LAC 19:30 LAC 20:00 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50 | 06GE5352: SK~17:00
+  2025-11-25 Tue | 06DN6789: 15:20 16:00 16:40 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00 MOR 20:30 MOR 21:10 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50 | 06DV5326: 15:00 15:40 16:20 17:35
+  2025-11-26 Wed | 06DN6789: 16:00 16:40 | 06DV5326: 15:00 15:40 16:20 17:35 KAH 19:20 KAH 19:40 KAH 20:00
+  2025-11-27 Thu | 06DN6789: 15:20 16:00 16:40
+  2025-11-28 Fri | 06DN6789: 15:20 16:00 16:40 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00 | 06DV5326: 15:00 15:40 16:20 17:35 MOR 20:30 MOR 21:10 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50 | 06GE5354: 17:05
+  2025-12-01 Mon | 06DF8064: 15:20 17:05 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00 MOR 20:30 MOR 21:10 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50 | 06DN6789: 16:00 16:40 LAC 18:00 LAC 18:30 LAC 19:00 LAC 19:30 LAC 20:00 | 06DV5326: 15:40 16:20 17:35
+  2025-12-02 Tue | 06BR2698: 16:00 16:40 | 06DF8064: 17:05 | 06DV5326: 15:40 16:20 MOR 21:10 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50
+  2025-12-03 Wed | 06BR2698: 16:00 16:40 | 06DF8064: 15:20 17:05 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00 | 06DV5326: 15:40 16:20 17:35 MOR 20:30 MOR 21:10 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50 MOR 00:30 | 06GE5352: SK~17:00
+  2025-12-04 Thu | 06DF8064: 15:20 17:05 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00 | 06DV5326: 15:40 16:20 17:35 MOR 20:30 MOR 21:10 MOR 21:50 MOR 22:30
+  2025-12-05 Fri | 06DF8064: 15:20 17:05 LAC 19:30 LAC 20:00 MOR 20:30 MOR 21:10 MOR 21:50 | 06DV5326: 16:20 MOR 23:10 MOR 23:50 | 06GE5352: SK~17:00
+  2025-12-08 Mon | 06DV5326: 15:40 16:20 | 06GE5354: 17:05 MOR 21:10 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50
+  2025-12-09 Tue | 
+  2025-12-10 Wed | 06DF8064: 17:35 LAC 18:30 LAC 19:00 LAC 19:30 LAC 20:00 | 06DV5326: 15:40 16:20 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00 | 06GE5352: SK~17:00 | 06GE5354: 17:05
+  2025-12-11 Thu | 06DF8064: 15:20 17:05 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00 | 06DV5326: 15:40 16:20 MOR 20:30 MOR 21:10 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50 | 06GE5354: 16:00
+  2025-12-12 Fri | 06DF8064: 15:20 17:35 MOR 20:30 MOR 21:10 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50 | 06DN6789: 16:00 16:40 | 06DV5326: 15:40 16:20 LAC 18:00 LAC 18:30 LAC 19:00 LAC 19:30 LAC 20:00 | 06GE5352: SK~17:00
+  2025-12-15 Mon | 06DF8063: 17:35
+  2025-12-16 Tue | 06DN6789: 16:00 16:40 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00 MOR 20:30 MOR 21:10 | 06DV5326: 16:20 | 06GE5352: SK~17:00
+  2025-12-17 Wed | 06DF8064: 15:20 SK @17:30 MOR 20:30 MOR 21:10 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50 | 06DN6789: 16:00 16:40 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00 | 06DV5326: 15:40 16:20 | 06GE5352: SK~17:00
+  2025-12-18 Thu | 06BR2698: 17:35 | 06DN6789: 16:00 16:40 | 06DV5326: 15:40 16:20 | 06GE5354: 17:05
+  2025-12-19 Fri | 06DN6789: 16:00 16:40 17:35 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50 | 06DV5326: 15:40 16:20 | 06GE5352: SK~17:00
+  2025-12-22 Mon | 06DF8064: 15:20 17:35 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50 | 06DN6789: 16:00 16:40 LAC 18:00 LAC 18:30 LAC 19:00 LAC 19:30 LAC 20:00
+  2025-12-23 Tue | 06DN6789: 16:00 16:40 | 06FZ9974: 15:00 17:35 | 06GE5352: SK~17:00
+  2025-12-24 Wed | 06DN6789: 16:00 16:40 | 06GE5352: SK~17:00
+  2025-12-25 Thu | 06GE5352: SK~17:00
+  2025-12-26 Fri | 06DN6789: 16:00 16:40 | 06GE5352: SK~17:00
+  2025-12-29 Mon | 06DF8063: 16:00 16:40 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00 | 06DV5326: 15:40 16:20 17:35 MOR 20:30 MOR 21:10 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50 | 06GE5354: 17:05 LAC 18:00 LAC 18:30 LAC 19:00 LAC 19:30 LAC 20:00
+  2025-12-30 Tue | 06DF8063: 16:00 16:40 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 MOR 22:30 MOR 23:10 MOR 23:50 | 06DV5326: 15:40 16:20 17:35 KAH 19:40 KAH 20:00 MOR 20:30 MOR 21:10 MOR 21:50 | 06GE5352: SK~17:00 | 06GE5354: 17:05
+  2025-12-31 Wed | 06DF8063: 16:00 16:40 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00 MOR 20:30 MOR 21:10 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50 | 06DV5326: 15:40 16:20 | 06GE5352: SK~17:00 | 06GE5354: 17:05 LAC 18:00 LAC 18:30 LAC 19:00 LAC 19:30 LAC 20:00
+  2026-01-02 Fri | 06DF8063: 15:00 15:40 16:20 LAC 18:30 LAC 19:00 LAC 19:30 LAC 20:00 | 06DN6789: 16:00 16:40 | 06DV5326: 17:35 | 06GE5352: SK~17:00 | 06GE5354: 17:05 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00
+  2026-01-05 Mon | 06DF8063: 17:35 MOR 21:10 MOR 22:30 MOR 23:10 MOR 23:50
+  2026-01-06 Tue | 06DN6789: 16:00 16:40 17:35 MOR 20:30 MOR 21:10 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50
+  2026-01-07 Wed | 
+  2026-01-08 Thu | 06GE5352: SK~17:00
+  2026-01-09 Fri | 06BR2698: 16:40 | 06GE5352: SK~17:00
+  2026-01-12 Mon | 06DF8063: 17:05 LAC 18:00 LAC 18:30 LAC 19:00 LAC 19:30 LAC 20:00 | 06DN6789: 16:00 16:40 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00 | 06DV5326: 15:40 16:20 17:35 MOR 20:30 MOR 21:10 MOR 21:50 MOR 23:10 MOR 23:50
+  2026-01-13 Tue | 06DF8064: 17:35 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00 MOR 20:30 MOR 21:10 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50
+  2026-01-14 Wed | 06DN6789: 16:00 16:40 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00 MOR 20:30 MOR 21:10 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50
+  2026-01-15 Thu | 06DN6789: 16:00 16:40 | 06DV5326: 15:40 16:20 17:35 MOR 23:10 MOR 23:50
+  2026-01-16 Fri | 06DF8063: 15:00 17:05 KAH 18:20 KAH 18:40 KAH 19:00 KAH 19:20 KAH 19:40 KAH 20:00 | 06DF8064: 15:20 17:35 | 06DN6789: 16:00 16:40 | 06DV5326: 16:20 MOR 21:10 MOR 21:50 MOR 22:30 MOR 23:10 MOR 23:50
+
+# 3. Slot vehicles and visibility inside 2025-11-24..2026-01-09
+  ~17:00  06 GE 5352×17
+  17:05   06 GE 5354×8, 06 DF 8064×6
+  ~17:30  06 DF 8064×1
+  17:35   06 DV 5326×9, 06 DF 8064×3, 06 DF 8063×2, 06 DN 6789×2, 06 BR 2698×1, 06 FZ 9974×1
+
+  per day: has ~17:00 / 17:05; GE5352 seen and its trips after 15:00; the 17:05 regulars (DF8064, GE5354) seen?
+  2025-11-24 Mon ~17:00=yes 17:05=no  | GE5352 seen=yes trips= 4 after15: SK~17:00                     | DF8064 seen=yes GE5354 seen=no 
+  2025-11-25 Tue ~17:00=no  17:05=no  | GE5352 seen=no  trips= 0 after15: -                            | DF8064 seen=yes GE5354 seen=no 
+  2025-11-26 Wed ~17:00=no  17:05=no  | GE5352 seen=no  trips= 0 after15: -                            | DF8064 seen=yes GE5354 seen=yes
+  2025-11-27 Thu ~17:00=no  17:05=no  | GE5352 seen=no  trips= 0 after15: -                            | DF8064 seen=yes GE5354 seen=yes
+  2025-11-28 Fri ~17:00=no  17:05=yes | GE5352 seen=yes trips= 4 after15: -                            | DF8064 seen=yes GE5354 seen=yes
+  2025-12-01 Mon ~17:00=no  17:05=yes | GE5352 seen=no  trips= 0 after15: -                            | DF8064 seen=yes GE5354 seen=yes
+  2025-12-02 Tue ~17:00=no  17:05=yes | GE5352 seen=no  trips= 0 after15: -                            | DF8064 seen=yes GE5354 seen=no 
+  2025-12-03 Wed ~17:00=yes 17:05=yes | GE5352 seen=yes trips= 1 after15: SK~17:00                     | DF8064 seen=yes GE5354 seen=yes
+  2025-12-04 Thu ~17:00=no  17:05=yes | GE5352 seen=no  trips= 0 after15: -                            | DF8064 seen=yes GE5354 seen=yes
+  2025-12-05 Fri ~17:00=yes 17:05=yes | GE5352 seen=yes trips= 3 after15: SK~17:00                     | DF8064 seen=yes GE5354 seen=yes
+  2025-12-08 Mon ~17:00=no  17:05=yes | GE5352 seen=no  trips= 0 after15: -                            | DF8064 seen=yes GE5354 seen=yes
+  2025-12-09 Tue ~17:00=no  17:05=no  | GE5352 seen=no  trips= 0 after15: -                            | DF8064 seen=yes GE5354 seen=no 
+  2025-12-10 Wed ~17:00=yes 17:05=yes | GE5352 seen=yes trips= 1 after15: SK~17:00                     | DF8064 seen=yes GE5354 seen=yes
+  2025-12-11 Thu ~17:00=no  17:05=yes | GE5352 seen=no  trips= 0 after15: -                            | DF8064 seen=yes GE5354 seen=yes
+  2025-12-12 Fri ~17:00=yes 17:05=no  | GE5352 seen=yes trips= 1 after15: SK~17:00                     | DF8064 seen=yes GE5354 seen=no 
+  2025-12-15 Mon ~17:00=no  17:05=no  | GE5352 seen=no  trips= 0 after15: -                            | DF8064 seen=yes GE5354 seen=no 
+  2025-12-16 Tue ~17:00=yes 17:05=no  | GE5352 seen=yes trips= 1 after15: SK~17:00                     | DF8064 seen=no  GE5354 seen=no 
+  2025-12-17 Wed ~17:00=yes 17:05=no  | GE5352 seen=yes trips= 1 after15: SK~17:00                     | DF8064 seen=yes GE5354 seen=no 
+  2025-12-18 Thu ~17:00=no  17:05=yes | GE5352 seen=no  trips= 0 after15: -                            | DF8064 seen=yes GE5354 seen=yes
+  2025-12-19 Fri ~17:00=yes 17:05=no  | GE5352 seen=yes trips= 1 after15: SK~17:00                     | DF8064 seen=no  GE5354 seen=no 
+  2025-12-22 Mon ~17:00=no  17:05=no  | GE5352 seen=no  trips= 0 after15: -                            | DF8064 seen=yes GE5354 seen=no 
+  2025-12-23 Tue ~17:00=yes 17:05=no  | GE5352 seen=yes trips= 1 after15: SK~17:00                     | DF8064 seen=yes GE5354 seen=no 
+  2025-12-24 Wed ~17:00=yes 17:05=no  | GE5352 seen=yes trips= 1 after15: SK~17:00                     | DF8064 seen=yes GE5354 seen=no 
+  2025-12-25 Thu ~17:00=yes 17:05=no  | GE5352 seen=yes trips= 1 after15: SK~17:00                     | DF8064 seen=yes GE5354 seen=no 
+  2025-12-26 Fri ~17:00=yes 17:05=no  | GE5352 seen=yes trips= 1 after15: SK~17:00                     | DF8064 seen=yes GE5354 seen=no 
+  2025-12-29 Mon ~17:00=no  17:05=yes | GE5352 seen=no  trips= 0 after15: -                            | DF8064 seen=no  GE5354 seen=yes
+  2025-12-30 Tue ~17:00=yes 17:05=yes | GE5352 seen=yes trips= 1 after15: SK~17:00                     | DF8064 seen=no  GE5354 seen=yes
+  2025-12-31 Wed ~17:00=yes 17:05=yes | GE5352 seen=yes trips= 1 after15: SK~17:00                     | DF8064 seen=no  GE5354 seen=yes
+  2026-01-02 Fri ~17:00=yes 17:05=yes | GE5352 seen=yes trips= 1 after15: SK~17:00                     | DF8064 seen=no  GE5354 seen=yes
+  2026-01-05 Mon ~17:00=no  17:05=no  | GE5352 seen=yes trips= 2 after15: -                            | DF8064 seen=no  GE5354 seen=no 
+  2026-01-06 Tue ~17:00=no  17:05=no  | GE5352 seen=no  trips= 0 after15: -                            | DF8064 seen=yes GE5354 seen=no 
+  2026-01-07 Wed ~17:00=no  17:05=no  | GE5352 seen=no  trips= 0 after15: -                            | DF8064 seen=yes GE5354 seen=no 
+  2026-01-08 Thu ~17:00=yes 17:05=no  | GE5352 seen=yes trips= 1 after15: SK~17:00                     | DF8064 seen=yes GE5354 seen=no 
+  2026-01-09 Fri ~17:00=yes 17:05=no  | GE5352 seen=yes trips= 1 after15: SK~17:00                     | DF8064 seen=no  GE5354 seen=no 
+
+# 4. Who drove 17:05 and 17:35 by date bucket (default weekdays), and what GE 5352 drove in each bucket
+  1 Fall 09-29..11-23                          16:40   06DN6789×13, 06GE5352×13, 06BR2698×4, 06DF8064×1, 06DV5326×1
+  1 Fall 09-29..11-23                          17:05   06DF8063×12, 06DF8064×2, 06BR2698×1, 06DV5326×1
+  1 Fall 09-29..11-23                          17:35   06DF8064×5, 06DN6789×5, 06DV5326×4, 06GE5354×2, 06BR2698×2, 06FZ9974×1, 06GE5351×1
+  2 Fall 11-24..01-09                          16:40   06DN6789×17, 06DF8063×3, 06BR2698×3
+  2 Fall 11-24..01-09                          17:05   06GE5354×8, 06DF8064×6
+  2 Fall 11-24..01-09                          17:35   06DV5326×9, 06DF8064×3, 06DN6789×2, 06DF8063×2, 06FZ9974×1, 06BR2698×1
+  2 Fall 11-24..01-09                          ~17:00  06GE5352×17
+  3 Fall 01-12..01-17                          16:40   06DN6789×4
+  3 Fall 01-12..01-17                          17:05   06DF8063×2
+  3 Fall 01-12..01-17                          17:35   06DV5326×2, 06DF8064×2
+  4 Spring 02-16..06-19                        16:40   06DN6789×25, 06GE5352×15, 06DF8064×8, 06FZ9974×8, 06DF8063×4, 06DV5326×2, 06BR2698×1
+  4 Spring 02-16..06-19                        17:05   06DF8063×21, 06DV5326×20, 06DF8064×11, 06DN6789×4, 06FZ9974×3, 06FZ6305×2, 06BR2698×1
+  4 Spring 02-16..06-19                        17:35   06DF8064×18, 06DN6789×12, 06DF8063×9, 06DV5326×8, 06BR2698×6, 06GE5352×2, 06FZ6305×1, 06FZ9974×1
+  5 after Spring (default, out of semester)    16:40   06DN6789×2, 06GE5352×2, 06GE5351×1
+  5 after Spring (default, out of semester)    17:05   06FZ9974×4, 06DF8063×2, 06DV5326×1
+  5 after Spring (default, out of semester)    17:35   06DF8064×1, 06DN6789×1, 06GE5352×1, 06DV5326×1
