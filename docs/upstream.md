@@ -67,5 +67,9 @@ Returns a JSON array of vehicle objects.
 - **There is an undocumented deadline for unreachable trackers.** Unreachable vehicles do get dropped from the array, its exact mechanism is unknown — possibly a heartbeat/keepalive from the tracker rather than pure fix age. Observed drop times so far: 126s, 216s, 246s, 252s. Treat this as noisy/variable rather than a fixed threshold, and don't hardcode any of these numbers as a cutoff.
 - **Parked/stationary vehicles do NOT drop from the array.** The GPS trackers reduce their reporting cadence when stationary, down to a minimum of once every 300 seconds — but unlike unreachable trackers, they stay present in the array with a growing `ago` value rather than disappearing. So a high `ago` alone is not a reliable signal that a vehicle is gone; a vehicle can simply be parked and slow to report.
 
+- **Upstream lists vehicles on its own timetable.** A vehicle appears about 8 minutes before the departure upstream expects it to drive, usually while still in the garage, even if its tracker was already reporting. It disappears within about 30 seconds of arriving back at its line's first stop. At A2 Metro that's often 125–200 m before the stop, as it heads to the garage. A vehicle driving back-to-back trips stays in the array between them.
+- **That timetable isn't always right.** On default weekdays it expects Sarı-Kırmızı departures at both 17:00 and 17:05. Only 17:05 is real, so it lists an extra bus at about 16:52 that often never leaves the garage.
+- **`addr` and `key` come from upstream's own stop detection, which isn't trusted.** Work out stops from positions and route geometry instead.
+
 ### Error Responses
 A structured error body have not been observed. If the service is down, expect a non-200 status or a connection failure, handle defensively.
