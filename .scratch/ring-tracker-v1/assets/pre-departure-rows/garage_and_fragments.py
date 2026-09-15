@@ -1,9 +1,10 @@
 r"""Garage-polygon rows per month and table, and approach fragments per month and first stop.
 
-Usage: python3 garage_and_fragments.py rows.csv > out/garage_and_fragments.txt
+Usage: python3 garage_and_fragments.py rows.csv [restored.csv] > out/garage_and_fragments.txt
 
 Read-only. rows.csv is an extract of both legacy tables (not committed), made with:
   psql "$LEGACY_DATABASE_URL" -c "\copy (select 'h' as src, id, trip_id, plate, extract(epoch from timestamp)::bigint as ts, lat, lng, color, state from ring_history union all select 'a', id, trip_id, plate, extract(epoch from timestamp)::bigint, lat, lng, color, state from ring_archive order by ts) to 'rows.csv' with csv header"
+restored.csv is the 2026-01-18 backup, made as in ../jan-18-backup/deleted_rows.py. Its rows whose id is in neither table are added as src 'd'.
 """
 import csv, json, math, sys
 from collections import defaultdict, Counter
@@ -26,18 +27,26 @@ def in_poly(lng, lat, poly):
         if (y1 > lat) != (y2 > lat) and lng < (x2 - x1) * (lat - y1) / (y2 - y1) + x1:
             inside = not inside
     return inside
+def read_rows():
+    """rows.csv as is, then restored.csv's rows whose id is in neither table, as src 'd'."""
+    ids = set()
+    for r in csv.DictReader(open(sys.argv[1])):
+        ids.add(r['id']); yield r
+    for path in sys.argv[2:3]:
+        for r in csv.DictReader(open(path)):
+            if r['id'] not in ids: r['src'] = 'd'; yield r
 garage = Counter(); total = Counter()
 trips = defaultdict(list)
-for r in csv.DictReader(open(sys.argv[1])):
+for r in read_rows():
     try: lat, lng = float(r['lat']), float(r['lng'])
     except ValueError: continue
     ts = int(r['ts']); m = (datetime.fromtimestamp(ts, TZ) - timedelta(hours=6)).strftime('%Y-%m')
     total[(m, r['src'])] += 1
     if in_poly(lng, lat, GARAGE): garage[(m, r['src'])] += 1
     trips[(r['src'], r['trip_id'])].append((ts, lat, lng, FAM.get(r['color'], '?')))
-print('== garage-polygon rows per service month (history / archive) ==')
+print('== garage-polygon rows per service month (history / archive / only in the backup) ==')
 for m in sorted({k[0] for k in total}):
-    print(f"{m}  history {garage[(m,'h')]:>5} of {total[(m,'h')]:>6}   archive {garage[(m,'a')]:>5} of {total[(m,'a')]:>6}")
+    print(f"{m}  history {garage[(m,'h')]:>5} of {total[(m,'h')]:>6}   archive {garage[(m,'a')]:>5} of {total[(m,'a')]:>6}   backup {garage[(m,'d')]:>5} of {total[(m,'d')]:>6}")
 # fragments: trip_ids never 1500 m from first stop, ending within 150 m of it
 print('\n== fragments (never >=1500 m from first stop, last row <=150 m from it) per month and first stop ==')
 agg = defaultdict(list); first_day = {}
@@ -52,10 +61,10 @@ for (src, tid), rs in trips.items():
     k = (stop, 'garage' if in_poly(rs[0][2], rs[0][1], GARAGE) else 'nogarage')
     d = day.strftime('%Y-%m-%d')
     first_day.setdefault(k, []).append(d)
-print(f"{'month':<8}{'stop':<12}{'n':>5}{'in hist':>8}{'starts in garage':>18}{'start dist p50':>16}{'dur min p50':>12}")
+print(f"{'month':<8}{'stop':<12}{'n':>5}{'in hist':>8}{'in backup':>10}{'starts in garage':>18}{'start dist p50':>16}{'dur min p50':>12}")
 for k in sorted(agg):
     v = agg[k]
-    print(f"{k[0]:<8}{k[1]:<12}{len(v):>5}{sum(x[0]=='h' for x in v):>8}{sum(x[1] for x in v):>18}{median(x[2] for x in v):>16.0f}{median(x[3] for x in v):>12.1f}")
+    print(f"{k[0]:<8}{k[1]:<12}{len(v):>5}{sum(x[0]=='h' for x in v):>8}{sum(x[0]=='d' for x in v):>10}{sum(x[1] for x in v):>18}{median(x[2] for x in v):>16.0f}{median(x[3] for x in v):>12.1f}")
 print('\n== earliest service days of fragments ==')
 for k, ds in sorted(first_day.items()):
     ds = sorted(set(ds)); print(k, ds[:4], 'days:', len(ds))

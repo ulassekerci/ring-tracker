@@ -1,0 +1,111 @@
+# 0. Garage-polygon rows by month (history + archive)
+  2025-09 5  2025-10 190  2025-11 1728  2025-12 1490  2026-01 716  2026-02 4563  2026-03 5099  2026-04 6298  2026-05 4504  2026-06 6959  2026-07 2175  2026-08 3802  2026-09 1100
+
+# 1. Sarı-Kırmızı (first stop a2Metro) by service-day month
+  month    drove   allow  runs  match  arriv garageLB  plateOK  reject rej-run
+  2025-09     35       9     0      9      8        1        9       0       0
+  2025-10    449     131     0    131    129       10      131       0       0
+  2025-11    405     114     1    113    104       11      111       3       1
+  2025-12    448      98    13     86     81       15       85      13      13
+  2026-01    140      56     3     53     51        7       53       3       3
+  2026-02    219      69     0     69     65       34       68       1       0
+  2026-03    373     119     0    118    115       74      119       0       0
+  2026-04    431     118     0    118    113       77      117       1       0
+  2026-05    291      98     0     98     98       61       98       0       0
+  2026-06    488     127     0    127    121       81      126       1       0
+  2026-07    176      39     0     39     36       16       39       0       0
+  2026-08    276      71     0     71     70       30       71       0       0
+  2026-09     98      24     0     24     21       10       23       1       0
+  total     3829    1073    17   1056   1012      427     1050      23      17
+  columns: drove = trips that drove (default + temporary); allow = start only via the 350 m allowance;
+  runs = of allow, the ~17:00 positioning runs; match = matched a departure; arriv = arrived back;
+  garageLB = plate had a garage poll in the 15 min before start; plateOK = plate came within 150 m of the
+  first stop in that lookback (after the last garage poll); reject = would fail a 150 m rule; rej-run = of reject, runs
+  the 17 runs: allowance-only 17, plate check rejects 17
+
+# 2. Sarı-Kırmızı from 2026-02 on, allowance-only trips the plate check would reject
+  count: 4
+  2026-02-12 SK    06DF8063  temp start 11:00:29 d0 169 m  matched 11:00 arrived yes garageLB no  closest in lookback none  src archive
+  2026-04-07 SK    06DV5326  defa start 11:01:30 d0 305 m  matched 11:00 arrived yes garageLB no  closest in lookback 2485 m  src archive
+  2026-06-01 SK    06DN6789  defa start 17:37:21 d0 323 m  matched 17:35 arrived no  garageLB no  closest in lookback none  src history
+  2026-09-11 SK    06DN6789  temp start 17:01:21 d0 161 m  matched 17:00 arrived yes garageLB no  closest in lookback none  src history
+
+# 3.GRAY GRAY (first stop a2Metro) by service-day month
+  month    drove   allow  runs  match  arriv garageLB  plateOK  reject rej-run
+  2025-09     23       5     0      5      5        0        5       0       0
+  2025-10     95      27     0     27     26        0       27       0       0
+  2025-11     83      26     0     26     26        0       26       0       0
+  2025-12     55      18     0     18     17        0       18       0       0
+  2026-01     33       5     0      5      5        0        5       0       0
+  2026-02     30       8     0      8      8        8        8       0       0
+  2026-03     28      12     0     12     11       12       12       0       0
+  2026-04     73      20     0     20     20       20       20       0       0
+  2026-05     42      11     0     11     10       11       11       0       0
+  2026-06     14       5     0      5      4        5        5       0       0
+  2026-07     16       1     0      1      1        1        1       0       0
+  2026-08     44       5     0      5      5        5        5       0       0
+  2026-09     18       3     0      3      3        3        3       0       0
+  total      554     146     0    146    141       65      146       0       0
+  columns: drove = trips that drove (default + temporary); allow = start only via the 350 m allowance;
+  runs = of allow, the ~17:00 positioning runs; match = matched a departure; arriv = arrived back;
+  garageLB = plate had a garage poll in the 15 min before start; plateOK = plate came within 150 m of the
+  first stop in that lookback (after the last garage poll); reject = would fail a 150 m rule; rej-run = of reject, runs
+
+# 3.KAH KAH (first stop a1Kapisi) by service-day month
+  month    drove   allow  runs  match  arriv garageLB  plateOK  reject rej-run
+  2025-10     81      29     0     29     29        1       29       0       0
+  2025-11     68      16     0     16     16        0       16       0       0
+  2025-12     83      21     0     21     21        1       21       0       0
+  2026-01     42       6     0      6      6        0        6       0       0
+  2026-02     42       9     0      9      9        1        9       0       0
+  2026-03     75      30     0     30     30        2       30       0       0
+  2026-04     97      33     0     33     33        4       33       0       0
+  2026-05     41      14     0     14     13        0       14       0       0
+  2026-06     97      36     0     36     35        2       36       0       0
+  total      626     194     0    194    192       11      194       0       0
+  columns: drove = trips that drove (default + temporary); allow = start only via the 350 m allowance;
+  runs = of allow, the ~17:00 positioning runs; match = matched a departure; arriv = arrived back;
+  garageLB = plate had a garage poll in the 15 min before start; plateOK = plate came within 150 m of the
+  first stop in that lookback (after the last garage poll); reject = would fail a 150 m rule; rej-run = of reject, runs
+
+# 3.MOR MOR (first stop a1Kapisi) by service-day month
+  month    drove   allow  runs  match  arriv garageLB  plateOK  reject rej-run
+  2025-09     18       8     0      8      7        0        7       1       0
+  2025-10     98      33     0     33     33        0       33       0       0
+  2025-11     58      21     0     21     19        0       21       0       0
+  2025-12     80      24     0     24     24        1       24       0       0
+  2026-01     39      10     0     10     10        0       10       0       0
+  2026-02     44      14     0     14     14        0       14       0       0
+  2026-03     60      23     0     23     23        0       23       0       0
+  2026-04     86      23     0     23     23        2       23       0       0
+  2026-05     54      17     0     17     16        1       17       0       0
+  2026-06     80      16     0     16     16        1       16       0       0
+  2026-07     48      20     0     20     20       10       20       0       0
+  2026-08     72      19     0     19     19       10       19       0       0
+  2026-09     35       9     0      9      9        3        9       0       0
+  total      772     237     0    237    233       28      236       1       0
+  columns: drove = trips that drove (default + temporary); allow = start only via the 350 m allowance;
+  runs = of allow, the ~17:00 positioning runs; match = matched a departure; arriv = arrived back;
+  garageLB = plate had a garage poll in the 15 min before start; plateOK = plate came within 150 m of the
+  first stop in that lookback (after the last garage poll); reject = would fail a 150 m rule; rej-run = of reject, runs
+
+# 3.LAC LAC (first stop doguYurtlar) by service-day month
+  month    drove   allow  runs  match  arriv garageLB  plateOK  reject rej-run
+  2025-09     10       4     0      4      3        0        4       0       0
+  2025-10     66      38     0     38     38        0       38       0       0
+  2025-11     65      35     0     35     34        0       35       0       0
+  2025-12     80      48     0     48     47        0       48       0       0
+  2026-01     14      11     0     11     11        0       11       0       0
+  2026-02     34      23     0     23     23        0       23       0       0
+  2026-03     67      41     0     41     41        1       41       0       0
+  2026-04     81      48     0     48     48        1       48       0       0
+  2026-05     47      29     0     29     29        1       29       0       0
+  2026-06     86      52     0     52     51        4       52       0       0
+  total      550     329     0    329    325        7      329       0       0
+  columns: drove = trips that drove (default + temporary); allow = start only via the 350 m allowance;
+  runs = of allow, the ~17:00 positioning runs; match = matched a departure; arriv = arrived back;
+  garageLB = plate had a garage poll in the 15 min before start; plateOK = plate came within 150 m of the
+  first stop in that lookback (after the last garage poll); reject = would fail a 150 m rule; rej-run = of reject, runs
+
+# 4. Other groups from 2026-02 on, allowance-only trips the plate check would reject
+  count: 0

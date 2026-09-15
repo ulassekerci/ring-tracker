@@ -1,9 +1,10 @@
 r"""For each driven legacy trip, what rows does its vehicle have before it leaves the first stop?
 
-Usage: python3 pre_departure.py rows.csv > out/pre_departure.txt
+Usage: python3 pre_departure.py rows.csv [restored.csv] > out/pre_departure.txt
 
 Read-only. rows.csv is an extract of both legacy tables (not committed), made with:
   psql "$LEGACY_DATABASE_URL" -c "\copy (select 'h' as src, id, trip_id, plate, extract(epoch from timestamp)::bigint as ts, lat, lng, color, state from ring_history union all select 'a', id, trip_id, plate, extract(epoch from timestamp)::bigint, lat, lng, color, state from ring_archive order by ts) to 'rows.csv' with csv header"
+restored.csv is the 2026-01-18 backup, made as in ../jan-18-backup/deleted_rows.py. Its rows whose id is in neither table are added as src 'd'.
 """
 import csv, json, math, sys
 from collections import defaultdict, Counter
@@ -32,14 +33,25 @@ def in_poly(lng, lat, poly):
             inside = not inside
     return inside
 
+def read_rows():
+    """rows.csv as is, then restored.csv's rows whose id is in neither table, as src 'd'."""
+    ids = set()
+    for r in csv.DictReader(open(sys.argv[1])):
+        ids.add(r['id'])
+        yield r
+    for path in sys.argv[2:3]:
+        for r in csv.DictReader(open(path)):
+            if r['id'] not in ids:
+                r['src'] = 'd'
+                yield r
+
 rows = []
-with open(sys.argv[1]) as f:
-    for r in csv.DictReader(f):
-        try:
-            lat, lng = float(r['lat']), float(r['lng'])
-        except ValueError:
-            continue
-        rows.append((int(r['ts']), r['src'], r['trip_id'], r['plate'], lat, lng, FAM.get(r['color'], '?')))
+for r in read_rows():
+    try:
+        lat, lng = float(r['lat']), float(r['lng'])
+    except ValueError:
+        continue
+    rows.append((int(r['ts']), r['src'], r['trip_id'], r['plate'], lat, lng, FAM.get(r['color'], '?')))
 rows.sort()
 
 by_trip = defaultdict(list)
@@ -107,6 +119,8 @@ for k, rs in by_trip.items():
     if frag: s['separate_fragment'] += 1
     if any(ok[0] == 'h' for ok in frag): s['fragment_in_history'] += 1
     if any(ok[0] == 'a' for ok in frag): s['fragment_in_archive'] += 1
+    if any(ok[0] == 'd' for ok in frag): s['fragment_in_backup'] += 1
+    if any(r[1] == 'd' for r in before): s['backup_rows_before_dep'] += 1
     if garage: s['garage_fix_before_dep'] += 1
     if before:
         wait_s[grp].append((dep_ts - before[0][0]) / 60)
@@ -115,12 +129,11 @@ for k, rs in by_trip.items():
     if len(examples[grp]) < 2 and not any_near:
         examples[grp].append((plate, t0.strftime('%Y-%m-%d %H:%M:%S'), round(ds[0])))
 
-cols = ['trips', 'back_to_back', 'pullout', 'no_rows_before_dep', 'any_fix_near_stop_before_dep', 'own_tripid_near_stop',
-        'separate_fragment', 'fragment_in_history', 'fragment_in_archive', 'garage_fix_before_dep']
 print('Driven ring_history trips (>=1500 m from first stop). Pull-out = no earlier driven trip by the plate in the 20 min before.')
 print('Percentages are of pull-outs. first_d = distance of the trip_id\'s first row from the first stop. pre_min = minutes from the first row in the lookback to departure.')
+print('fragD% = approach fragment only in the backup; bakB% = any backup-only row before departure (0 without restored.csv).')
 print()
-hdr = f"{'month stop':<16}{'trips':>6}{'b2b':>6}{'pull':>6}{'none%':>7}{'near%':>7}{'ownNr%':>7}{'frag%':>7}{'fragH%':>7}{'fragA%':>7}{'garg%':>7}{'first_d p50':>12}{'pre_min p50':>12}"
+hdr = f"{'month stop':<16}{'trips':>6}{'b2b':>6}{'pull':>6}{'none%':>7}{'near%':>7}{'ownNr%':>7}{'frag%':>7}{'fragH%':>7}{'fragA%':>7}{'fragD%':>7}{'bakB%':>7}{'garg%':>7}{'first_d p50':>12}{'pre_min p50':>12}"
 print(hdr)
 for grp in sorted(month_stats):
     s = month_stats[grp]
@@ -128,7 +141,7 @@ for grp in sorted(month_stats):
     pct = lambda c: f"{100 * s[c] / p:6.1f}%"
     fd = f"{median(first_d[grp]):.0f}" if first_d[grp] else '-'
     wm = f"{median(wait_s[grp]):.1f}" if wait_s[grp] else '-'
-    print(f"{grp:<16}{s['trips']:>6}{s['back_to_back']:>6}{s['pullout']:>6}{pct('no_rows_before_dep')}{pct('any_fix_near_stop_before_dep')}{pct('own_tripid_near_stop')}{pct('separate_fragment')}{pct('fragment_in_history')}{pct('fragment_in_archive')}{pct('garage_fix_before_dep')}{fd:>12}{wm:>12}")
+    print(f"{grp:<16}{s['trips']:>6}{s['back_to_back']:>6}{s['pullout']:>6}{pct('no_rows_before_dep')}{pct('any_fix_near_stop_before_dep')}{pct('own_tripid_near_stop')}{pct('separate_fragment')}{pct('fragment_in_history')}{pct('fragment_in_archive')}{pct('fragment_in_backup')}{pct('backup_rows_before_dep')}{pct('garage_fix_before_dep')}{fd:>12}{wm:>12}")
 print()
 for grp in sorted(examples):
     print(grp, examples[grp])

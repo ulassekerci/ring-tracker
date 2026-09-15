@@ -35,23 +35,25 @@ From [What should the new logger store?](05-logger-storage.md):
 From the user, after the research:
 
 - **The ~17:00 runs were a temporary extra service.**
-- **Before Feb 2026 the legacy cleaner deleted rows** caught by some of its rules. Since Feb 2026 it moves everything to `ring_archive`.
+- **Some legacy rows were deleted outright.** The user's 2026-01-28 script re-segmented the trips and deleted odd ones, and broken trips were at times deleted by hand. A 2026-01-18 backup still has the Sep 2025–Jan 2026 rows (`RESTORED_DATABASE_URL`).
 
-From drawing the runs as GeoJSON ([runs.geojson](../assets/winter-1700-runs/runs.geojson), [make_geojson.py](../assets/winter-1700-runs/make_geojson.py)):
+From drawing the runs in the legacy tables as GeoJSON ([runs.geojson](../assets/winter-1700-runs/runs.geojson), [make_geojson.py](../assets/winter-1700-runs/make_geojson.py)):
 
-- **There were 18 runs.** The research counted 17: the one on 2025-11-12 at 17:01:59 is only in `ring_archive`, and its first poll is 445 m from `a2Metro`, past the 350 m allowance.
-- **The runs are nearly identical and never leave campus.**
-  - Each follows the Sarı order from outside the garage to `jeoloji`, then skips `makine` to `iibf` and goes past Yüksel and İnşaat to a spot 74 m from `rektorluk`.
-  - They start at 16:58–17:02, come to rest there by 17:15–17:20, and their rows stop 0–3 min later.
-  - The plate has no rows after any run until the next morning.
-- **Sep 2025–Jan 2026 has no garage or off-campus rows** in either table, most likely deleted by the cleaner. From Feb there are 1,100–6,947 garage rows a month. So each path starts 69–91 m outside the garage.
+- **The tables hold 18 runs.** The research counted 17: the one on 2025-11-12 at 17:01:59 is only in `ring_archive`, and its first poll is 445 m from `a2Metro`, past the 350 m allowance.
+- **The runs are nearly identical.** Each follows the Sarı order from near the garage to `jeoloji`, then skips `makine` to `iibf` and goes past Yüksel and İnşaat to a spot 74 m from `rektorluk`. They start at 16:58–17:02 and come to rest there by 17:15–17:20.
+
+From adding the 2026-01-18 backup's rows ([ge5352_evenings.py](../assets/jan-18-backup/ge5352_evenings.py) → [output](../assets/jan-18-backup/out/ge5352_evenings.txt)):
+
+- **The service ran on 30 weekdays**, 2025-11-12 to 2026-01-13. 12 of those runs are only in the backup.
+- **Every run left campus afterwards.** It was off campus by 17:44–17:52, up to 10 km from `a2Metro`, and its rows end at 17:49 or 17:59.
+- **On 9 of the days its first row is in the garage at 16:52.** On 2026-01-12, 01-15 and 01-16 GE 5352 was off campus all evening.
 
 ## Answer
 
 No. The 17:05 never moved to 17:00. The ~17:00 starts were runs of a temporary extra service from Nov 2025 to Jan 2026, not Sarı-Kırmızı trips, though they carried Sarı-Kırmızı's color. Keep the default schedule and the matching window, and tighten the start rule. Findings, scripts and outputs: branch `research/winter-1705-ring` (commit `07e19f6`), `.scratch/ring-tracker-v1/research/sari-kirmizi-1705-winter.md`, which calls the service's runs "positioning runs".
 
-- **What the ~17:00 starts were**: 18 runs of the extra service, all by 06 GE 5352, on weekdays from 2025-11-12 to 2026-01-09.
-  - Each started just outside the garage at 16:58–17:02 and followed the Sarı road as far as `jeoloji`, then left the Sarı order past Yüksel and İnşaat. It stopped within 49 m of one spot near `rektorluk` (İnşaat Müh.), and its rows end at 17:18–17:22.
+- **What the ~17:00 starts were**: runs of the extra service, all by 06 GE 5352, on 30 weekdays from 2025-11-12 to 2026-01-13. The legacy tables hold 18 of them; the other 12 are only in the 2026-01-18 backup.
+  - Each started at 16:52–17:02, came to rest near `rektorluk` (İnşaat Müh.) by 17:21, and left campus by 17:44–17:52. The 18 in the tables followed the Sarı road as far as `jeoloji`, left the Sarı order past Yüksel and İnşaat, and stopped within 49 m of one spot.
   - None came within 150 m of `a2Metro`, turned red or arrived back. The 17:05s in the same weeks all came within 150 m (14 of 14).
 - **17:05 and 17:35 held all year.** Every month they started at 17:05–17:08 and 17:35–17:38. December's median lateness (+1.1 and +1.4 min) matches other months.
 - **The three explanations**:
@@ -61,10 +63,10 @@ No. The 17:05 never moved to 17:00. The ~17:00 starts were runs of a temporary e
 - **Vehicles**:
   - GE 5352 made the run on every weekday of that span it was seen after 15:00. The run was usually its first trip of the day and always its last. In October and spring it drove normal ring rotations.
   - In the same weeks the 17:05 was driven by GE 5354 (8) and 06 DF 8064 (6), and the 17:35 mostly by 06 DV 5326 (9 of 18).
-  - Which listing the run had can't be seen. The legacy logs have no garage rows before Feb 2026, most likely because the cleaner deleted them.
-- **Matching**: ticket 01's start rule let 17 of the runs in through its 350 m first-poll allowance. On 2025-12-12 one matched the 17:05 and hid that day's untracked 17:05.
+  - Which listing the run had isn't logged. On 9 of the 30 days its first row is in the garage at 16:52, when upstream lists a bus for its 17:00.
+- **Matching**: ticket 01's start rule let 17 of the tables' runs in through its 350 m first-poll allowance. On 2025-12-12 one matched the 17:05 and hid that day's untracked 17:05.
   - Requiring a fix within 150 m of the first stop rejects all of them. On Feb 2026 onward rows it rejects 4 of 2,352 real Sarı-Kırmızı trips and 0 of 1,411 on other lines.
-  - On Sep 2025–Jan 2026 rows it would reject 334 real trips, because rows from before the pull-out are missing then, most likely deleted with the garage rows by the cleaner.
+  - On Sep 2025–Jan 2026 it rejects 334 real trips in the legacy tables, whose rows from before those pull-outs were deleted. With the 2026-01-18 backup's rows it rejects 3 ([start_allowance.py](../assets/jan-18-backup/start_allowance.py) → [output](../assets/jan-18-backup/out/start_allowance.txt)).
 - **Winter 2026–27**: nothing to watch. The legacy logs and the user settle the question.
 - **What changes**:
   - Default schedule: nothing. No 17:00 and no temporary schedule; the extra service was never a Sarı-Kırmızı departure.

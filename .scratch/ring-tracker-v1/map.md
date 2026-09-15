@@ -32,7 +32,9 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
   - It moves into the monorepo when pnpm is set up.
 - **Upstream**: `docs/upstream.md`.
 - **Legacy logs**: read-only, never write. Connection string is in `.env` as `LEGACY_DATABASE_URL`.
-  - `ring_history` (about 845K rows, 2025-09-25 onward, still logging) holds trips. A daily cleaner moves unusual trips to `ring_archive` (about 95K rows); its rules are in [legacy-cleaner.ts](assets/legacy-cleaner.ts). Before Feb 2026 it deleted what some of its rules caught instead. Sep 2025–Jan 2026 has no garage or off-campus rows in either table because of that.
+  - `ring_history` (about 845K rows, 2025-09-25 onward, still logging) holds trips. A daily cleaner moves unusual trips to `ring_archive` (about 95K rows); its rules are in [legacy-cleaner.ts](assets/legacy-cleaner.ts).
+  - Some rows were deleted outright. On 2026-01-28 the user re-segmented the trips (the old trip detection was bad) and deleted odd ones with a script. Broken trips were also fixed or deleted by hand at times. Apart from that script, ids are missing only on 2025-09-25..26 and 2026-02-08..16 ([deleted_rows.py](assets/jan-18-backup/deleted_rows.py) → [output](assets/jan-18-backup/out/deleted_rows.txt)).
+  - A 2026-01-18 backup is restored at `RESTORED_DATABASE_URL`, also read-only: `ring_history` only, 2025-09-25 to 2026-01-17, with the old trip_ids. It has 57K rows the tables no longer do, including every garage and off-campus row of those months.
   - One `trip_id` is one trip by one vehicle. `service_time` is seconds since 06:00 Europe/Istanbul. `timestamp` is poll time in UTC. `fix_ts` exists only from 2026-08-03. `lat`/`lng` are strings.
   - Stale fixes aren't a concern: upstream drops a dead tracker within a few minutes.
 

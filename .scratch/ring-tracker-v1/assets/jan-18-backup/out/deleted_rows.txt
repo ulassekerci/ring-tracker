@@ -1,0 +1,25 @@
+== legacy tables (ring_history + ring_archive): missing ids, by service month of the row before the gap
+month       gaps  missing  days
+2025-09       73     4535  2025-09-25..2025-10-01
+2025-10     1537     4180  2025-10-01..2025-11-01
+2025-11    11687    21443  2025-11-01..2025-12-01
+2025-12    11932    22325  2025-12-01..2026-01-02
+2026-01     3745     9010  2026-01-02..2026-01-17
+2026-02      638     7323  2026-02-08..2026-02-16
+
+== backup: missing ids, by service month of the row before the gap
+month       gaps  missing  days
+2025-09        7     4010  2025-09-25..2025-09-26
+
+== backup rows by service month
+   in_tables: same id in ring_history or ring_archive; trip_id_changed: of those, under another trip_id now
+   garage, off_campus: of backup_only; trip_ids_gone: backup trip_ids with no row left in the tables
+month              backup       in_tables trip_id_changed     backup_only          garage      off_campus   trip_ids_gone
+2025-09              9471            8952               0             519               5              15              36
+2025-10             86832           82790               0            4042             190              34             289
+2025-11            166694          145122           32553           21572            1728             444             615
+2025-12            183548          161216           38742           22332            1490            1411             643
+2026-01             64544           55526           11908            9018             716            1118             273
+total              511089          453606           83203           57483            4129            3022            1856
+
+rows in the tables up to the backup's last row (2026-01-17) that the backup lacks: 0

@@ -13,15 +13,15 @@ Status: open
   - That rejects all 17 runs. On Feb 2026 onward rows it rejects 4 of 2,352 real Sarı-Kırmızı trips (first fix 161–323 m out) and 0 of 1,411 trips on other lines.
   - Those 4 trips would become ghost buses. Is that cost acceptable?
 - Is a softer rule better? Keeping the allowance only when the plate had no fix in the previous 15 min keeps 3 of the 4 trips, but it lets a run through if its vehicle isn't seen in the garage first.
-- The legacy import: on Sep 2025–Jan 2026 rows the strict rule would reject 334 real trips, because rows from before the pull-out are missing then, most likely deleted with the garage rows by the cleaner. Keep the allowance for those rows and exclude that service's runs another way (for example, by never nearing the first stop)? This feeds [How do the legacy logs get into the new schema?](08-legacy-import.md).
+- The legacy import: on Sep 2025–Jan 2026 the strict rule rejects 334 real trips in the legacy tables, whose rows from before those pull-outs were deleted. With the 2026-01-18 backup's rows added it rejects 3 ([start_allowance.py](../assets/jan-18-backup/start_allowance.py) → [output](../assets/jan-18-backup/out/start_allowance.txt)). Import those dates with the backup's rows and use the strict rule? This feeds [How do the legacy logs get into the new schema?](08-legacy-import.md).
 - Does the live side use the same rule to decide when a departure has started?
 
 ## Comments
 
-From checking what legacy rows hold before a trip leaves its first stop ([pre_departure.py](../assets/pre-departure-rows/pre_departure.py) → [output](../assets/pre-departure-rows/out/pre_departure.txt), [garage_and_fragments.py](../assets/pre-departure-rows/garage_and_fragments.py) → [output](../assets/pre-departure-rows/out/garage_and_fragments.txt)):
+From checking what legacy rows hold before a trip leaves its first stop, with the 2026-01-18 backup's rows added ([pre_departure.py](../assets/pre-departure-rows/pre_departure.py) → [output](../assets/pre-departure-rows/out/pre_departure.txt), [garage_and_fragments.py](../assets/pre-departure-rows/garage_and_fragments.py) → [output](../assets/pre-departure-rows/out/garage_and_fragments.txt)):
 
-- **Before Feb 2026 no vehicle is seen before its pull-out.** Counted over driven `ring_history` trips from `a2Metro` that don't follow another trip by the same vehicle within 20 min (915 in Sep 2025–Jan 2026):
-  - Neither table has a garage row in any of those months, and only 3 trips have an approach fragment before them. A trip's rows before leaving cover a median 0.5 min.
-  - 73% have a poll within 150 m of `a2Metro`, inside their own `trip_id`. The other 27% have no row before leaving.
-  - So on those rows the softer rule keeps the allowance for all but 3 of these trips: none has an earlier fix by its vehicle.
+- **Before Feb 2026 a vehicle is seen a few minutes before its pull-out, only in the backup.** Counted over driven `ring_history` trips from `a2Metro` that don't follow another trip by the same vehicle within 20 min (899 in Sep 2025–Jan 2026):
+  - 97–100% have an approach fragment before them, in the backup. Rows before leaving cover a median 2.5–3.8 min, and 8–18% of trips have a garage fix.
+  - 97–100% have a poll within 150 m of `a2Metro` before leaving, 61–84% in their own `trip_id`.
+  - So on those rows the softer rule drops the allowance for nearly all of these trips, and they pass the strict rule anyway.
 - **From 2026-02-08 the approach is logged, but in `ring_archive`.** About 99.5% of 1,667 such trips in Feb–Aug 2026 have an approach fragment before them, usually from the garage. 99–100% have a poll within 150 m of `a2Metro` before leaving, but only 67–79% have it in their own `trip_id`. A start rule has to look at all of a vehicle's rows across both tables.

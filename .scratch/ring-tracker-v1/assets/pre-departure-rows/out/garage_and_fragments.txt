@@ -1,57 +1,60 @@
-== garage-polygon rows per service month (history / archive) ==
-2025-09  history     0 of   8734   archive     0 of    218
-2025-10  history     0 of  81447   archive     0 of   1343
-2025-11  history     0 of 140244   archive     0 of   4878
-2025-12  history     0 of 155498   archive     0 of   5718
-2026-01  history     0 of  52421   archive     0 of   3105
-2026-02  history     1 of  40440   archive  4562 of  10772
-2026-03  history     7 of  68856   archive  5092 of  11369
-2026-04  history     5 of  83358   archive  6293 of  14685
-2026-05  history     3 of  54480   archive  4522 of   9752
-2026-06  history    12 of  77625   archive  6926 of  15336
-2026-07  history     2 of  27716   archive  2173 of   6304
-2026-08  history     4 of  40217   archive  3798 of   8759
-2026-09  history   239 of  14660   archive  1100 of   3503
+== garage-polygon rows per service month (history / archive / only in the backup) ==
+2025-09  history     0 of   8734   archive     0 of    218   backup     5 of    519
+2025-10  history     0 of  81447   archive     0 of   1343   backup   190 of   4042
+2025-11  history     0 of 140244   archive     0 of   4878   backup  1728 of  21572
+2025-12  history     0 of 155498   archive     0 of   5718   backup  1490 of  22332
+2026-01  history     0 of  52421   archive     0 of   3105   backup   716 of   9018
+2026-02  history     1 of  40440   archive  4562 of  10772   backup     0 of      0
+2026-03  history     7 of  68856   archive  5092 of  11369   backup     0 of      0
+2026-04  history     5 of  83358   archive  6293 of  14685   backup     0 of      0
+2026-05  history     3 of  54480   archive  4522 of   9752   backup     0 of      0
+2026-06  history    12 of  77625   archive  6926 of  15336   backup     0 of      0
+2026-07  history     2 of  27716   archive  2173 of   6304   backup     0 of      0
+2026-08  history     4 of  40217   archive  3798 of   8759   backup     0 of      0
+2026-09  history   239 of  14660   archive  1100 of   3503   backup     0 of      0
 
 == fragments (never >=1500 m from first stop, last row <=150 m from it) per month and first stop ==
-month   stop            n in hist  starts in garage  start dist p50 dur min p50
-2025-09 A2              1       0                 0             122         0.0
-2025-09 a1Kapisi        2       0                 0            1280         7.6
-2025-10 A2              2       0                 0            1230         9.7
-2025-10 a1Kapisi       19       0                 0            1231         7.7
-2025-10 doguYurtlar     4       0                 0            1171         8.4
-2025-11 A2              3       0                 0              52         0.0
-2025-11 a1Kapisi       13       0                 0            1317         8.2
-2025-11 doguYurtlar     4       0                 0             414         4.6
-2025-12 a1Kapisi       18       0                 0            1323         7.3
-2026-01 A2              3       0                 0              87         0.0
-2026-01 a1Kapisi       11       0                 0            1298         6.1
-2026-01 doguYurtlar     1       0                 0             544         9.1
-2026-02 A2            203       0               170             396         8.3
-2026-02 a1Kapisi       38       0                13             609         8.2
-2026-02 doguYurtlar     4       0                 0             810         8.4
-2026-03 A2            321       0               289             404         8.2
-2026-03 a1Kapisi       33       0                 5              23         8.3
-2026-03 doguYurtlar    12       0                 0             430         8.3
-2026-04 A2            383       0               360             399         8.2
-2026-04 a1Kapisi       46       0                15              78         8.3
-2026-04 doguYurtlar    10       0                 0             830         8.6
-2026-05 A2            273       0               250             399         8.3
-2026-05 a1Kapisi       22       0                 6              10         8.3
-2026-05 doguYurtlar     2       0                 0            1217        10.7
-2026-06 A2            371       0               328             401         8.2
-2026-06 a1Kapisi       43       0                14             235         8.3
-2026-06 doguYurtlar     8       0                 0              31         8.4
-2026-07 A2            126       0               106             405         8.2
-2026-07 a1Kapisi       48       0                24            1217         8.5
-2026-08 A2            164       0               157             402         8.3
-2026-08 a1Kapisi       71       0                33            1225         8.3
-2026-09 A2             65       5                60             407         8.3
-2026-09 a1Kapisi       35       0                19            1232         8.3
+month   stop            n in hist in backup  starts in garage  start dist p50 dur min p50
+2025-09 A2             39       0        38                 2             240         2.2
+2025-09 a1Kapisi        6       0         4                 0               7         8.2
+2025-09 doguYurtlar     2       0         2                 0             169         7.2
+2025-10 A2            274       0       272                37             239         2.3
+2025-10 a1Kapisi       35       0        16                 1            1049         8.1
+2025-10 doguYurtlar    12       0         8                 0             607         8.5
+2025-11 A2            513       0       510                17             157         3.9
+2025-11 a1Kapisi       48       0        35                 2               5         8.5
+2025-11 doguYurtlar    13       0         9                 0              17         4.0
+2025-12 A2            511       0       511                56             200         3.5
+2025-12 a1Kapisi       72       0        54                 2               5         8.4
+2025-12 doguYurtlar    14       0        14                 0              76         8.7
+2026-01 A2            190       0       187                13             186         2.5
+2026-01 a1Kapisi       53       0        42                 0               5         8.2
+2026-01 doguYurtlar     2       0         1                 0             276         8.8
+2026-02 A2            203       0         0               170             396         8.3
+2026-02 a1Kapisi       38       0         0                13             609         8.2
+2026-02 doguYurtlar     4       0         0                 0             810         8.4
+2026-03 A2            321       0         0               289             404         8.2
+2026-03 a1Kapisi       33       0         0                 5              23         8.3
+2026-03 doguYurtlar    12       0         0                 0             430         8.3
+2026-04 A2            383       0         0               360             399         8.2
+2026-04 a1Kapisi       46       0         0                15              78         8.3
+2026-04 doguYurtlar    10       0         0                 0             830         8.6
+2026-05 A2            273       0         0               250             399         8.3
+2026-05 a1Kapisi       22       0         0                 6              10         8.3
+2026-05 doguYurtlar     2       0         0                 0            1217        10.7
+2026-06 A2            371       0         0               328             401         8.2
+2026-06 a1Kapisi       43       0         0                14             235         8.3
+2026-06 doguYurtlar     8       0         0                 0              31         8.4
+2026-07 A2            126       0         0               106             405         8.2
+2026-07 a1Kapisi       48       0         0                24            1217         8.5
+2026-08 A2            164       0         0               157             402         8.3
+2026-08 a1Kapisi       71       0         0                33            1225         8.3
+2026-09 A2             65       5         0                60             407         8.3
+2026-09 a1Kapisi       35       0         0                19            1232         8.3
 
 == earliest service days of fragments ==
-('A2', 'garage') ['2026-02-08', '2026-02-12', '2026-02-14', '2026-02-15'] days: 178
-('A2', 'nogarage') ['2025-09-26', '2025-10-13', '2025-10-16', '2025-11-05'] days: 105
-('a1Kapisi', 'garage') ['2026-02-12', '2026-02-13', '2026-02-17', '2026-02-18'] days: 72
-('a1Kapisi', 'nogarage') ['2025-09-26', '2025-09-29', '2025-10-02', '2025-10-03'] days: 140
-('doguYurtlar', 'nogarage') ['2025-10-02', '2025-10-13', '2025-10-20', '2025-10-24'] days: 38
+('A2', 'garage') ['2025-09-29', '2025-10-01', '2025-10-02', '2025-10-03'] days: 242
+('A2', 'nogarage') ['2025-09-25', '2025-09-26', '2025-09-27', '2025-09-28'] days: 205
+('a1Kapisi', 'garage') ['2025-10-20', '2025-11-25', '2025-11-28', '2025-12-16'] days: 77
+('a1Kapisi', 'nogarage') ['2025-09-25', '2025-09-26', '2025-09-29', '2025-09-30'] days: 155
+('doguYurtlar', 'nogarage') ['2025-09-25', '2025-09-29', '2025-10-01', '2025-10-02'] days: 65

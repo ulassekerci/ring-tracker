@@ -8,7 +8,7 @@ Blocked by: 10, 13
 
 [Which ghost-bus predictor, and what accuracy is good enough?](06-ghost-bus-predictor.md) adopted the draft assigned-bus rules: a listing gets the departure due about 8 min later. It loses that departure only if the vehicle is still in the garage 3 min after departure time, or hasn't started by the end of the window.
 
-[Did the Sarı-Kırmızı 17:05 departure leave at 17:00 in winter?](09-sari-kirmizi-1705-winter.md) found a ring bus, 06 GE 5352, that ran a temporary extra service with its own route at about 17:00, on weekdays from 2025-11-12 to 2026-01-09. The runs carried Sarı-Kırmızı's color. Which listing it had is unknown, because the legacy logs have no garage rows before Feb 2026.
+[Did the Sarı-Kırmızı 17:05 departure leave at 17:00 in winter?](09-sari-kirmizi-1705-winter.md) found a ring bus, 06 GE 5352, that ran a temporary extra service with its own route at about 17:00, on 30 weekdays from 2025-11-12 to 2026-01-13. The runs carried Sarı-Kırmızı's color. Which listing it had isn't logged; on 9 of the days its first row is in the garage at 16:52.
 
 - If it was listed at ~16:57, it gets the 17:05. It isn't in the garage 3 min after departure time, so the garage check never fires, and the 17:05 becomes a ghost bus only when the window closes at 17:15. Should an assigned bus lose its departure sooner, for example once it's well away from the first stop without having come within 150 m?
 - If it was listed at ~16:52 (upstream's phantom 17:00), it gets nothing. Does anything else need to stop it counting as an expected vehicle?

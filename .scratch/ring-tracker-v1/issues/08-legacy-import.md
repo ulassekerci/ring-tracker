@@ -47,17 +47,15 @@ From [Which ghost-bus predictor, and what accuracy is good enough?](06-ghost-bus
 
 From [Did the Sarı-Kırmızı 17:05 departure leave at 17:00 in winter?](09-sari-kirmizi-1705-winter.md):
 
-- **Sep 2025–Jan 2026 rows need the start allowance.** Rows from before the pull-out are missing then, most likely deleted with the garage rows by the cleaner, so requiring a fix within 150 m of the first stop would reject 334 real trips.
-  - The allowance also lets in 17 runs of a temporary extra service, one of them matched to the 17:05 on 2025-12-12.
+- **Sep 2025–Jan 2026 starts.** Ticket 01's 350 m allowance lets in 17 of the extra service's runs, one of them matched to the 17:05 on 2025-12-12. Requiring a fix within 150 m of the first stop rejects them. It also rejects 334 real trips on the legacy tables' rows, but only 3 with the 2026-01-18 backup's rows added.
   - How the import handles that waits on [Should a trip's start require a fix within 150 m of the first stop?](13-trip-start-near-first-stop.md).
-- **Before Feb 2026 the cleaner deleted rows** caught by some of its rules instead of moving them to `ring_archive` (from the user). Those rows can't be imported: Sep 2025–Jan 2026 has no garage or off-campus rows in either table ([Did the Sarı-Kırmızı 17:05 departure leave at 17:00 in winter?](09-sari-kirmizi-1705-winter.md)).
+- **Rows deleted from the legacy tables are in the 2026-01-18 backup** (`RESTORED_DATABASE_URL`), including Sep 2025–Jan 2026's garage and off-campus rows and 12 more runs of the extra service. Its trip_ids are from before the 2026-01-28 re-segmentation.
 
-From checking what legacy rows hold before a trip leaves its first stop ([pre_departure.py](../assets/pre-departure-rows/pre_departure.py) → [output](../assets/pre-departure-rows/out/pre_departure.txt), [garage_and_fragments.py](../assets/pre-departure-rows/garage_and_fragments.py) → [output](../assets/pre-departure-rows/out/garage_and_fragments.txt)):
+From checking what legacy rows hold before a trip leaves its first stop, with the 2026-01-18 backup's rows added ([pre_departure.py](../assets/pre-departure-rows/pre_departure.py) → [output](../assets/pre-departure-rows/out/pre_departure.txt), [garage_and_fragments.py](../assets/pre-departure-rows/garage_and_fragments.py) → [output](../assets/pre-departure-rows/out/garage_and_fragments.txt)):
 
-- **Sep 2025–Jan 2026 trips start at the pull-out.** Counted over driven `ring_history` trips from `a2Metro` that don't follow another trip by the same vehicle within 20 min: 915 before Feb, 1,667 in Feb–Aug 2026.
-  - Before Feb, a trip's rows before leaving cover a median 0.5 min. Only 3 trips have an approach fragment before them, and neither table has a garage row in any month.
-  - 73% have a poll within 150 m of `a2Metro`, inside their own `trip_id`. The other 27% have no row before leaving.
-  - So before Feb the rows can't show when a listing opened: a vehicle's first row is its pull-out, not the listing about 8 min earlier.
-- **From 2026-02-08 the approach is logged.** About 99.5% of trips have an approach fragment before them, in `ring_archive`. It usually starts in the garage (84–96% of trips have a garage fix) and covers a median 9.0 min before leaving.
-  - The poll near `a2Metro` is often in that fragment, not the trip: 67–79% of trips have one in their own `trip_id`, 99–100% counting the fragment. Starts have to come from all of a vehicle's rows across both tables, not from one `trip_id`.
-- **`a1Kapisi` and `doguYurtlar` trips differ before Feb.** About half of the 130 such trips have an archived approach fragment before them. It has no garage row, and at `a1Kapisi` it starts 1.2–1.3 km from the stop and lasts a median 6–8 min.
+- **Before Feb 2026 the approach survives only in the backup.** Counted over driven `ring_history` trips from `a2Metro` that don't follow another trip by the same vehicle within 20 min: 899 in Sep 2025–Jan 2026, 1,667 in Feb–Aug 2026.
+  - Before Feb, 97–100% have an approach fragment before them, in the backup. It covers a median 2.5–3.8 min before leaving, and 8–18% of trips have a garage fix.
+  - 97–100% have a poll within 150 m of `a2Metro` before leaving, 61–84% in their own `trip_id`.
+- **From 2026-02-08 the approach stays in the tables.** About 99.5% of trips have an approach fragment before them, in `ring_archive`. It usually starts in the garage (84–96% of trips have a garage fix) and covers a median 9.0 min before leaving.
+  - The poll near `a2Metro` is often in that fragment, not the trip: 67–79% of trips have one in their own `trip_id`, 99–100% counting the fragment. Starts have to come from all of a vehicle's rows, not from one `trip_id`.
+- **`a1Kapisi` and `doguYurtlar` trips differ less.** Before Feb, nearly all of the 119 such trips have an approach fragment before them, in `ring_archive` or the backup, covering a median 7–9 min before leaving. 0–7% have a garage fix, against 24–56% from Feb.

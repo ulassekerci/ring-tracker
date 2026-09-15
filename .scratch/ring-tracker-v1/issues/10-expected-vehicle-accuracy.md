@@ -27,5 +27,5 @@ Nobody has measured how good that call is. Replay it on the legacy logs for spri
 From [Did the Sarı-Kırmızı 17:05 departure leave at 17:00 in winter?](09-sari-kirmizi-1705-winter.md):
 
 - **A case this replay can't see: an assigned bus that leaves for another service.** It keeps its departure until the window closes. In Nov 2025–Jan 2026, 06 GE 5352 ran a temporary extra service at about 17:00; whether upstream listed it is unknown.
-  - Spring and Summer School have no such runs, and fall 2025 has no garage rows to infer listings from.
+  - Spring and Summer School have no such runs, and fall 2025's garage rows are only in the 2026-01-18 backup.
   - It's handled in [What should the expected-vehicle rule do with a listed vehicle that doesn't drive a departure?](14-listed-vehicle-not-driving.md).
