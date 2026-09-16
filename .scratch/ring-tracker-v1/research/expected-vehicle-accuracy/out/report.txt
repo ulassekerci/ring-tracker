@@ -1,0 +1,355 @@
+# 0. Scope and inputs
+  spring (in semester): departures 3968 (holidays excluded), uncovered 193 (192 on days with no rows at all, 1 overlapping an outage), covered 3775
+  Summer School (out of semester): departures 1077 (holidays excluded, 2026-07-13..14 excluded: hourly service), uncovered 36 (36 on days with no rows at all, 0 overlapping an outage), covered 1041
+  Median trip duration (start -> arrival, min) used for return estimates, all tracked trips of each semester status
+  since 2025-09-25 (the replay itself uses only earlier service days):
+    yellow-red in n=2934 median 32.9 | out n=666 median 27.5
+    brown      in n=600 median 11.6 | out n=24 median 10.1
+    blue       in n=518 median 20.5 | out n=24 median 17.7
+    purple     in n=571 median 27.4 | out n=189 median 24.7
+    gray-day   in n=297 median 38.7 | out n=60 median 35.1
+    gray-night in n=128 median 36.1 | out n=12 median 40.4
+
+# 1. Baseline: garage wait 3 min, listing offset 8 +- 1 min, walk-forward medians
+  false = called a ghost bus, then a vehicle started it; missed = somebody expected, never started.
+  Durations: false = call -> start (and -> 60%% confirmation); missed = departure time -> call.
+  == spring (in semester): covered departures 3775, started 2744, ghost buses 1031 (27.3%)
+     false ghost buses: 148 = 3.9% of covered departures, 5.4% of started departures, 12.6% of ghost-bus calls
+       shown until the start (min): p50 1.0, p90 2.7, max 7.9; until the live 60% confirmation: p50 5.1, p90 6.7, max 12.6
+       share shown <= 1 min: 46.6%, <= 2 min: 86.5%, > 5 min: 2.0%
+     missed ghost buses: 96 = 2.5% of covered departures, 9.3% of ghost buses; noticed at the garage check 31, at window close 65
+       departure time -> noticed (min): p50 10.0, p90 10.0, max 15.0
+     without Mor 00:30 (never listed, always a correct ghost bus): covered 3695, false 4.0%, missed 2.6%
+  == Summer School (out of semester): covered departures 1041, started 772, ghost buses 269 (25.8%)
+     false ghost buses: 26 = 2.5% of covered departures, 3.4% of started departures, 8.8% of ghost-bus calls
+       shown until the start (min): p50 1.2, p90 3.2, max 4.5; until the live 60% confirmation: p50 4.8, p90 6.4, max 8.3
+       share shown <= 1 min: 34.6%, <= 2 min: 73.1%, > 5 min: 0.0%
+     missed ghost buses: 36 = 3.5% of covered departures, 13.4% of ghost buses; noticed at the garage check 8, at window close 28
+       departure time -> noticed (min): p50 10.0, p90 10.0, max 10.0
+     without Mor 00:30 (never listed, always a correct ghost bus): covered 1041, false 2.5%, missed 3.5%
+  == both: covered departures 4816, started 3516, ghost buses 1300 (27.0%)
+     false ghost buses: 174 = 3.6% of covered departures, 4.9% of started departures, 11.8% of ghost-bus calls
+       shown until the start (min): p50 1.1, p90 2.7, max 7.9; until the live 60% confirmation: p50 5.1, p90 6.6, max 12.6
+       share shown <= 1 min: 44.8%, <= 2 min: 84.5%, > 5 min: 1.7%
+     missed ghost buses: 132 = 2.7% of covered departures, 10.2% of ghost buses; noticed at the garage check 39, at window close 93
+       departure time -> noticed (min): p50 10.0, p90 10.0, max 15.0
+     without Mor 00:30 (never listed, always a correct ghost bus): covered 4736, false 3.7%, missed 2.8%
+
+# 2. By line
+  line                         cov ghost ghost% | false n (%)      false min p50/p90/max    | missed n (%)     missed min p50/p90  
+  spring Sarı-Kırmızı         2079   436  21.0% |   91 ( 4.4%)      1.0 / 1.8 / 5.6          |   71 ( 3.4%)      10.0 / 10.0         
+  spring Kahverengi            480   151  31.5% |   25 ( 5.2%)      1.1 / 3.4 / 4.8          |    2 ( 0.4%)      10.0 / 10.0         
+  spring Lacivert              400   107  26.8% |    9 ( 2.2%)      0.9 / 7.9 / 7.9          |    3 ( 0.8%)      15.0 / 15.0         
+  spring Mor                   560   259  46.2% |    9 ( 1.6%)      1.3 / 1.6 / 1.6          |   15 ( 2.7%)      3.0 / 15.0          
+  spring Gri Sabah             176    53  30.1% |    9 ( 5.1%)      1.0 / 2.4 / 2.4          |    5 ( 2.8%)      3.0 / 3.0           
+  spring Gri Akşam              80    25  31.2% |    5 ( 6.2%)      2.8 / 4.2 / 4.2          |    0 ( 0.0%)      -                   
+  summer Sarı-Kırmızı          714   175  24.5% |   11 ( 1.5%)      1.4 / 2.4 / 4.5          |   31 ( 4.3%)      10.0 / 10.0         
+  summer Mor                   210    55  26.2% |   11 ( 5.2%)      1.1 / 1.8 / 4.0          |    1 ( 0.5%)      3.0 / 3.0           
+  summer Gri Sabah              78    23  29.5% |    2 ( 2.6%)      2.0 / 2.0 / 2.0          |    1 ( 1.3%)      3.0 / 3.0           
+  summer Gri Akşam              39    16  41.0% |    2 ( 5.1%)      3.2 / 3.2 / 3.2          |    3 ( 7.7%)      3.0 / 3.0           
+
+# 3. By kind of expected vehicle at the departure time
+  kind: none = nobody expected (ghost bus from T); assigned; returning; both.
+  period   kind        deps   tracked   false   ghost  missed | share of that kind wrong
+  spring   none        1081       146     144     935       0 | 13.3%
+  spring   assigned    1338      1298       4      40      40 | 3.3%
+  spring   returning   1259      1208       0      51      51 | 4.1%
+  spring   both          97        92       0       5       5 | 5.2%
+  summer   none         260        27      26     233       0 | 10.0%
+  summer   assigned     421       412       0       9       9 | 2.1%
+  summer   returning    311       285       0      26      26 | 8.4%
+  summer   both          49        48       0       1       1 | 2.0%
+  (for kind none, 'wrong' is false ghost buses; for the others, missed ghost buses plus expected vehicles lost in the
+   garage before a vehicle started)
+
+# 4. Causes
+  == False ghost buses (why the vehicle that started it wasn't expected)
+    cause                                                                            spring summer  minutes shown wrong, both periods
+    listing offset under 7 min (listed late)                                             78     18  p50 1.1, p90 2.6, max 7.9
+    listed over 15 min before, no trip in between                                        19      4  p50 1.0, p90 1.5, max 2.4
+    back-to-back from another line (yellow-red -> brown)                                 19      0  p50 1.1, p90 3.6, max 4.8
+    vehicle listed after the departure time                                              11      3  p50 1.4, p90 2.4, max 3.2
+    listing offset over 9 min                                                            10      0  p50 0.9, p90 1.1, max 1.1
+    back-to-back from another line (blue -> purple)                                       4      0  p50 0.9, p90 1.6, max 1.6
+    expected vehicle still in the garage at +3 min, started later                         3      0  p50 4.2, p90 5.6, max 5.6
+    back-to-back: expected for an earlier departure                                       2      0  p50 1.1, p90 1.1, max 1.1
+    back-to-back from another line (brown -> purple)                                      1      0  p50 1.5, p90 1.5, max 1.5
+    back-to-back from another line (yellow-red -> purple)                                 0      1  p50 4.0, p90 4.0, max 4.0
+    back-to-back from another line (yellow-red -> blue)                                   1      0  p50 0.9, p90 0.9, max 0.9
+  == Missed ghost buses (what the expected vehicle did)
+    cause                                                                            spring summer  minutes shown wrong, both periods
+    returning vehicle unlisted before the window closed                                  41     25  p50 10.0, p90 10.0, max 15.0
+    assigned bus in the garage at +3 min, drove nothing in that listing                  26      8  p50 3.0, p90 3.0, max 3.0
+    assigned bus stayed listed, didn't start in the window                                7      1  p50 10.0, p90 15.0, max 15.0
+    assigned bus unlisted before the window closed                                        7      0  p50 10.0, p90 15.0, max 15.0
+    returning vehicle back after the window closed (estimate too early)                   5      2  p50 10.0, p90 10.0, max 10.0
+    returning vehicle in the garage at +3 min, drove nothing in that listing              4      0  p50 3.0, p90 3.0, max 3.0
+    returning vehicle stayed listed, didn't start in the window                           4      0  p50 10.0, p90 10.0, max 10.0
+    assigned bus drove another line                                                       1      0  p50 15.0, p90 15.0, max 15.0
+    assigned bus in the garage at +3 min, drove a later departure                         1      0  p50 3.0, p90 3.0, max 3.0
+
+# 5. What a rider sees, by minute after the departure time (baseline rule)
+  At T + k min + 30 s, over covered departures not started yet and inside their window:
+  ghost = shown as a ghost bus (wrong if a vehicle starts it later); expected = shown as waiting / due back
+  (wrong if it turns out a ghost bus).
+  == spring (in semester)
+      k   ghost   wrong  wrong% |  expected   wrong  wrong%
+      0    1075     140   13.0% |      2607      96    3.7%
+      1     966      31    3.2% |       463      96   20.7%
+      2     948      13    1.4% |       174      96   55.2%
+      3     975       9    0.9% |        90      65   72.2%
+      4     974       8    0.8% |        78      65   83.3%
+      5     970       4    0.4% |        75      65   86.7%
+      7     968       2    0.2% |        67      65   97.0%
+     10     438       0    0.0% |         6       6  100.0%
+     12     438       0    0.0% |         6       6  100.0%
+     15      78       0    0.0% |         0       0       -
+     19      78       0    0.0% |         0       0       -
+    ghost-bus minutes on the map (T -> median trip end): 27769, of which wrong (false ghost buses) 202 = 0.7%
+    waiting/due-back minutes after T: 3753, of which really a ghost bus 773 = 20.6%
+    share of service time (first departure -> last window close, 1505 h) with a false ghost bus somewhere on the map: 0.2%
+    share of service time (first departure -> last window close, 1505 h) with a missed ghost bus somewhere on the map: 0.9%
+    per service day with coverage (96 days): 1.54 false and 1.00 missed ghost buses
+  == Summer School (out of semester)
+      k   ghost   wrong  wrong% |  expected   wrong  wrong%
+      0     259      26   10.0% |       736      36    4.9%
+      1     243      10    4.1% |       227      36   15.9%
+      2     236       3    1.3% |        82      36   43.9%
+      3     243       2    0.8% |        47      28   59.6%
+      4     242       1    0.4% |        36      28   77.8%
+      5     241       0    0.0% |        30      28   93.3%
+      7     241       0    0.0% |        29      28   96.6%
+     10      94       0    0.0% |         0       0       -
+     12      94       0    0.0% |         0       0       -
+     15      39       0    0.0% |         0       0       -
+     19      39       0    0.0% |         0       0       -
+    ghost-bus minutes on the map (T -> median trip end): 7370, of which wrong (false ghost buses) 42 = 0.6%
+    waiting/due-back minutes after T: 1271, of which really a ghost bus 304 = 23.9%
+    share of service time (first departure -> last window close, 819 h) with a false ghost bus somewhere on the map: 0.1%
+    share of service time (first departure -> last window close, 819 h) with a missed ghost bus somewhere on the map: 0.6%
+    per service day with coverage (55 days): 0.47 false and 0.65 missed ghost buses
+
+# 6. Trade-offs (both periods: F false, M missed, total wrong minutes shown)
+## 6a. Garage wait (listing offset 8 +- 1)
+                                     spring: false n % p50 p90 | missed n % p50 p90 || summer: false n % p50 p90 | missed n % p50 p90 ||    F    M   F+M    F min   M min
+  wait 0 min                          220  5.8%  1.3  2.9 |   96  2.5% 10.0 10.0 ||   51  4.9%  1.9  3.5 |   36  3.5% 10.0 10.0 ||  271  132   403      481     955
+  wait 1 min                          167  4.4%  1.1  2.6 |   96  2.5% 10.0 10.0 ||   35  3.4%  1.4  3.2 |   36  3.5% 10.0 10.0 ||  202  132   334      300    1004
+  wait 2 min                          149  3.9%  1.0  2.7 |   96  2.5% 10.0 10.0 ||   29  2.8%  1.2  4.0 |   36  3.5% 10.0 10.0 ||  178  132   310      257    1064
+  wait 3 min                          148  3.9%  1.0  2.7 |   96  2.5% 10.0 10.0 ||   26  2.5%  1.2  3.2 |   36  3.5% 10.0 10.0 ||  174  132   306      244    1077
+  wait 4 min                          148  3.9%  1.0  2.6 |   96  2.5% 10.0 10.0 ||   26  2.5%  1.2  3.2 |   36  3.5% 10.0 10.0 ||  174  132   306      240    1110
+  wait 5 min                          146  3.9%  1.0  2.4 |   96  2.5% 10.0 10.0 ||   26  2.5%  1.2  3.2 |   36  3.5% 10.0 10.0 ||  172  132   304      235    1145
+  wait 7 min                          144  3.8%  1.0  2.4 |   96  2.5% 10.0 10.0 ||   26  2.5%  1.2  3.2 |   36  3.5% 10.0 10.0 ||  170  132   302      230    1227
+  wait 2, or back in garage later     149  3.9%  1.0  2.7 |   96  2.5% 10.0 10.0 ||   29  2.8%  1.2  4.0 |   36  3.5% 10.0 10.0 ||  178  132   310      257    1016
+  wait 3, or back in garage later     148  3.9%  1.0  2.7 |   96  2.5% 10.0 10.0 ||   26  2.5%  1.2  3.2 |   36  3.5% 10.0 10.0 ||  174  132   306      244    1054
+  wait 5, or back in garage later     146  3.9%  1.0  2.4 |   96  2.5% 10.0 10.0 ||   26  2.5%  1.2  3.2 |   36  3.5% 10.0 10.0 ||  172  132   304      235    1134
+## 6b. Listing offset window, minutes before the departure (garage wait 3)
+                                     spring: false n % p50 p90 | missed n % p50 p90 || summer: false n % p50 p90 | missed n % p50 p90 ||    F    M   F+M    F min   M min
+  offset 7..9  (8 +- 1)               148  3.9%  1.0  2.7 |   96  2.5% 10.0 10.0 ||   26  2.5%  1.2  3.2 |   36  3.5% 10.0 10.0 ||  174  132   306      244    1077
+  offset 6..10  (8 +- 2)              142  3.8%  1.0  2.7 |   97  2.6% 10.0 10.0 ||   24  2.3%  1.2  2.4 |   36  3.5% 10.0 10.0 ||  166  133   299      233    1080
+  offset 5..11  (8 +- 3)              133  3.5%  1.0  2.7 |   99  2.6% 10.0 10.0 ||   21  2.0%  1.2  2.4 |   36  3.5% 10.0 10.0 ||  154  135   289      217    1093
+  offset 0..9                          69  1.8%  1.0  2.9 |   99  2.6% 10.0 10.0 ||    8  0.8%  2.1  4.0 |   38  3.7% 10.0 10.0 ||   77  137   214      109    1113
+  offset 0..10                         69  1.8%  1.0  2.9 |  100  2.6% 10.0 10.0 ||    8  0.8%  2.1  4.0 |   38  3.7% 10.0 10.0 ||   77  138   215      109    1116
+  offset 7..13                        138  3.7%  1.1  2.7 |  102  2.7% 10.0 10.0 ||   26  2.5%  1.2  3.2 |   37  3.6% 10.0 10.0 ||  164  139   303      232    1124
+  offset 5..13                        126  3.3%  1.1  2.7 |  103  2.7% 10.0 10.0 ||   21  2.0%  1.2  2.4 |   37  3.6% 10.0 10.0 ||  147  140   287      209    1127
+  offset 0..13                         61  1.6%  1.1  2.9 |  104  2.8% 10.0 10.0 ||    8  0.8%  2.1  4.0 |   39  3.7% 10.0 10.0 ||   69  143   212      103    1157
+  offset 0..15                         57  1.5%  1.1  3.0 |  106  2.8% 10.0 10.0 ||    8  0.8%  2.1  4.0 |   39  3.7% 10.0 10.0 ||   65  145   210       99    1182
+## 6c. Grid: garage wait x offset window
+                                     spring: false n % p50 p90 | missed n % p50 p90 || summer: false n % p50 p90 | missed n % p50 p90 ||    F    M   F+M    F min   M min
+  wait 1, offset 7..9                 167  4.4%  1.1  2.6 |   96  2.5% 10.0 10.0 ||   35  3.4%  1.4  3.2 |   36  3.5% 10.0 10.0 ||  202  132   334      300    1004
+  wait 1, offset 6..10                160  4.2%  1.1  2.7 |   97  2.6% 10.0 10.0 ||   33  3.2%  1.4  3.1 |   36  3.5% 10.0 10.0 ||  193  133   326      288    1005
+  wait 1, offset 5..11                149  3.9%  1.1  2.7 |   99  2.6% 10.0 10.0 ||   30  2.9%  1.4  3.2 |   36  3.5% 10.0 10.0 ||  179  135   314      273    1016
+  wait 1, offset 0..9                  85  2.3%  1.1  2.6 |   99  2.6% 10.0 10.0 ||   14  1.3%  2.2  4.0 |   38  3.7% 10.0 10.0 ||   99  137   236      165    1027
+  wait 2, offset 7..9                 149  3.9%  1.0  2.7 |   96  2.5% 10.0 10.0 ||   29  2.8%  1.2  4.0 |   36  3.5% 10.0 10.0 ||  178  132   310      257    1064
+  wait 2, offset 6..10                143  3.8%  1.0  2.7 |   97  2.6% 10.0 10.0 ||   27  2.6%  1.2  3.2 |   36  3.5% 10.0 10.0 ||  170  133   303      245    1066
+  wait 2, offset 5..11                134  3.5%  1.0  2.8 |   99  2.6% 10.0 10.0 ||   24  2.3%  1.4  3.2 |   36  3.5% 10.0 10.0 ||  158  135   293      230    1078
+  wait 2, offset 0..9                  69  1.8%  1.0  3.0 |   99  2.6% 10.0 10.0 ||   10  1.0%  2.1  5.7 |   38  3.7% 10.0 10.0 ||   79  137   216      120    1098
+  wait 3, offset 7..9                 148  3.9%  1.0  2.7 |   96  2.5% 10.0 10.0 ||   26  2.5%  1.2  3.2 |   36  3.5% 10.0 10.0 ||  174  132   306      244    1077
+  wait 3, offset 6..10                142  3.8%  1.0  2.7 |   97  2.6% 10.0 10.0 ||   24  2.3%  1.2  2.4 |   36  3.5% 10.0 10.0 ||  166  133   299      233    1080
+  wait 3, offset 5..11                133  3.5%  1.0  2.7 |   99  2.6% 10.0 10.0 ||   21  2.0%  1.2  2.4 |   36  3.5% 10.0 10.0 ||  154  135   289      217    1093
+  wait 3, offset 0..9                  69  1.8%  1.0  2.9 |   99  2.6% 10.0 10.0 ||    8  0.8%  2.1  4.0 |   38  3.7% 10.0 10.0 ||   77  137   214      109    1113
+  wait 5, offset 7..9                 146  3.9%  1.0  2.4 |   96  2.5% 10.0 10.0 ||   26  2.5%  1.2  3.2 |   36  3.5% 10.0 10.0 ||  172  132   304      235    1145
+  wait 5, offset 6..10                140  3.7%  1.0  2.6 |   97  2.6% 10.0 10.0 ||   24  2.3%  1.2  2.4 |   36  3.5% 10.0 10.0 ||  164  133   297      224    1150
+  wait 5, offset 5..11                131  3.5%  1.0  2.6 |   99  2.6% 10.0 10.0 ||   21  2.0%  1.2  2.4 |   36  3.5% 10.0 10.0 ||  152  135   287      209    1165
+  wait 5, offset 0..9                  68  1.8%  1.0  2.2 |   99  2.6% 10.0 10.0 ||    8  0.8%  2.1  4.0 |   38  3.7% 10.0 10.0 ||   76  137   213      102    1185
+## 6d. Softer state: nothing is called a ghost bus before T + X min (then the rule's call stands)
+  F min and false durations count only minutes shown as a ghost bus; the delay of correct ghost-bus calls is below.
+                                     spring: false n % p50 p90 | missed n % p50 p90 || summer: false n % p50 p90 | missed n % p50 p90 ||    F    M   F+M    F min   M min
+  soft until +0 min                   148  3.9%  1.0  2.7 |   96  2.5% 10.0 10.0 ||   26  2.5%  1.2  3.2 |   36  3.5% 10.0 10.0 ||  174  132   306      244    1077
+  soft until +1 min                    79  2.1%  0.5  2.6 |   96  2.5% 10.0 10.0 ||   17  1.6%  0.8  3.0 |   36  3.5% 10.0 10.0 ||   96  132   228       92    1077
+  soft until +2 min                    21  0.6%  1.4  4.2 |   96  2.5% 10.0 10.0 ||    7  0.7%  0.4  2.5 |   36  3.5% 10.0 10.0 ||   28  132   160       46    1077
+  soft until +3 min                    12  0.3%  1.9  4.9 |   96  2.5% 10.0 10.0 ||    3  0.3%  1.0  1.6 |   36  3.5% 10.0 10.0 ||   15  132   147       30    1077
+  soft until +5 min                     5  0.1%  2.2  3.6 |   96  2.5% 10.0 10.0 ||    0  0.0%  nan  nan |   36  3.5% 10.0 10.0 ||    5  132   137       10    1155
+    soft +0: correct ghost buses 1168, shown from T + p50 0.0, p90 0.0, max 0.0
+    soft +1: correct ghost buses 1168, shown from T + p50 1.0, p90 1.0, max 1.0
+    soft +2: correct ghost buses 1168, shown from T + p50 2.0, p90 2.0, max 2.0
+    soft +3: correct ghost buses 1168, shown from T + p50 3.0, p90 3.0, max 3.0
+    soft +5: correct ghost buses 1168, shown from T + p50 5.0, p90 5.0, max 5.0
+  soft until the window closes: 0 false ghost buses, every ghost bus shown 10/15/20 min late (no call needed).
+
+# 7. Other readings of the rule and changes to it (garage wait 3, offset 8 +- 1 unless named)
+                                     spring: false n % p50 p90 | missed n % p50 p90 || summer: false n % p50 p90 | missed n % p50 p90 ||    F    M   F+M    F min   M min
+  baseline                            148  3.9%  1.0  2.7 |   96  2.5% 10.0 10.0 ||   26  2.5%  1.2  3.2 |   36  3.5% 10.0 10.0 ||  174  132   306      244    1077
+  arrival replaces estimate (check)   148  3.9%  1.0  2.7 |   96  2.5% 10.0 10.0 ||   26  2.5%  1.2  3.2 |   36  3.5% 10.0 10.0 ||  174  132   306      244    1077
+  arrival replaces estimate (check+pick)  177  4.7%  1.0  2.4 |   96  2.5% 10.0 10.0 ||   26  2.5%  1.2  3.2 |   36  3.5% 10.0 10.0 ||  203  132   335      275    1077
+  returning: not yet arrived at T    1270 33.6%  1.1  1.6 |   89  2.4% 10.0 10.0 ||  240 23.1%  1.1  1.9 |   34  3.3% 10.0 10.0 || 1510  123  1633     1702     996
+  returning: no one-departure limit   145  3.8%  1.0  2.7 |   99  2.6% 10.0 10.0 ||   26  2.5%  1.2  3.2 |   36  3.5% 10.0 10.0 ||  171  135   306      240    1107
+  returning: same first stop          148  3.9%  1.0  2.7 |   96  2.5% 10.0 10.0 ||   26  2.5%  1.2  3.2 |   36  3.5% 10.0 10.0 ||  174  132   306      244    1077
+  in-sample medians                   148  3.9%  1.0  2.7 |   97  2.6% 10.0 10.0 ||   26  2.5%  1.2  3.2 |   36  3.5% 10.0 10.0 ||  174  133   307      244    1087
+  loses when unlisted (any)           166  4.4%  1.1  2.7 |   96  2.5%  3.9 10.0 ||   32  3.1%  1.3  2.4 |   36  3.5%  2.4  5.0 ||  198  132   330      284     587
+  returning loses when unlisted, back  150  4.0%  1.0  2.7 |   96  2.5%  4.7 10.0 ||   27  2.6%  1.2  3.2 |   36  3.5%  2.5  5.3 ||  177  132   309      245     667
+  idle listed vehicle: first dep      122  3.2%  1.0  2.4 |  136  3.6% 10.0 10.0 ||   25  2.4%  1.2  2.4 |   36  3.5% 10.0 10.0 ||  147  172   319      201    1477
+  idle listed vehicle: color pick     123  3.3%  1.0  2.4 |   99  2.6% 10.0 10.0 ||   25  2.4%  1.2  2.4 |   36  3.5% 10.0 10.0 ||  148  135   283      203    1117
+  back in garage later loses          148  3.9%  1.0  2.7 |   96  2.5% 10.0 10.0 ||   26  2.5%  1.2  3.2 |   36  3.5% 10.0 10.0 ||  174  132   306      244    1054
+  start deadline +3 min               187  5.0%  1.0  2.8 |   96  2.5%  3.0  3.0 ||   59  5.7%  1.0  2.4 |   36  3.5%  3.0  3.0 ||  246  132   378      333     396
+  start deadline +5 min               161  4.3%  1.0  2.7 |   96  2.5%  5.0  5.0 ||   31  3.0%  1.2  2.7 |   36  3.5%  5.0  5.0 ||  192  132   324      264     582
+  over 1.5 km away at +3 loses        149  3.9%  1.0  2.7 |   96  2.5% 10.0 10.0 ||   26  2.5%  1.2  3.2 |   36  3.5% 10.0 10.0 ||  175  132   307      249     939
+  over 1 km away at +3 loses          149  3.9%  1.0  2.7 |   96  2.5%  3.0 10.0 ||   27  2.6%  1.2  4.0 |   36  3.5% 10.0 10.0 ||  176  132   308      254     817
+  C1 = 0..9+unlisted back+idle+garage   45  1.2%  1.0  1.8 |  102  2.7%  5.1 10.0 ||    7  0.7%  1.4  3.2 |   38  3.7%  3.0  5.3 ||   52  140   192       68     720
+  C1 + over 1.5 km away at +3          46  1.2%  1.0  2.4 |  102  2.7%  3.0 10.0 ||    7  0.7%  1.4  3.2 |   38  3.7%  3.0  5.0 ||   53  140   193       73     581
+  C1 + over 1 km away at +3            47  1.2%  1.0  2.9 |  102  2.7%  3.0  9.1 ||    8  0.8%  2.1  4.7 |   38  3.7%  3.0  5.0 ||   55  140   195       83     496
+  C1, wait 2                           45  1.2%  1.0  1.8 |  102  2.7%  5.1 10.0 ||    9  0.9%  2.1  5.7 |   38  3.7%  2.0  5.3 ||   54  140   194       79     680
+  C1, wait 5                           44  1.2%  1.0  1.7 |  102  2.7%  5.1 10.0 ||    7  0.7%  1.4  3.2 |   38  3.7%  3.1  5.3 ||   51  140   191       61     807
+  C1 + deadline 5                      60  1.6%  1.0  2.9 |  102  2.7%  5.0  5.0 ||   12  1.2%  1.2  2.7 |   38  3.7%  3.0  5.0 ||   72  140   212       91     495
+  C1 + deadline 7                      48  1.3%  1.0  2.3 |  102  2.7%  5.1  7.0 ||    8  0.8%  1.4  3.2 |   38  3.7%  3.0  5.3 ||   56  140   196       73     590
+  C1 + soft 2                           5  0.1%  2.9  5.6 |  102  2.7%  5.1 10.0 ||    3  0.3%  0.4  1.2 |   38  3.7%  3.0  5.3 ||    8  140   148       15     741
+  C1 + deadline 5 + soft 2             20  0.5%  0.8  4.3 |  102  2.7%  5.0  5.0 ||    8  0.8%  0.4  2.7 |   38  3.7%  3.0  5.0 ||   28  140   168       38     516
+  baseline + soft 2                    21  0.6%  1.4  4.2 |   96  2.5% 10.0 10.0 ||    7  0.7%  0.4  2.5 |   36  3.5% 10.0 10.0 ||   28  132   160       46    1077
+
+# 8. Facts for tickets 13 and 14
+  Departures started only through the 350 m allowance (a strict 150 m rule makes them ghost buses): 3
+    2026-04-07 yellow-red 11:00 06 DV 5326 -> false_ghost
+    2026-06-01 yellow-red 17:35 06 DN 6789 -> tracked_ok
+    2026-09-11 yellow-red 17:00 06 DN 6789 -> false_ghost
+  spring (in semester): listings 1758; that drove no trip 214 (12%); of those, assigned a departure 70 -> {'tracked_ok': 27, 'missed_ghost': 42, 'false_ghost': 1}
+    listings opened 16:51-16:53 on weekdays: 56 ({'06 DF 8063': 56}), drove nothing 30
+  Summer School (out of semester): listings 522; that drove no trip 32 (6%); of those, assigned a departure 16 -> {'missed_ghost': 10, 'tracked_ok': 6}
+    listings opened 16:51-16:53 on weekdays: 7 ({'06 DV 5326': 3, '06 DF 8064': 2, '06 FZ 9974': 2}), drove nothing 0
+  Sarı-Kırmızı 17:05, offset 7..13 vs 7..9: false 3 vs 10, missed 15 vs 12
+  Sarı-Kırmızı 17:05, offset 5..13 vs 7..9: false 2 vs 10, missed 15 vs 12
+  Sarı-Kırmızı 17:05, offset 0..13 vs 7..9: false 1 vs 10, missed 15 vs 12
+  Expected vehicles not in the garage and not started 3 min after the departure time, by distance from the first
+  stop then (latest row): how many went on to start the departure
+    assigned  <=150 m         26, started it   24 (92.3%)
+    assigned  150-500 m        7, started it    3 (42.9%)
+    assigned  500 m-1.5 km     6, started it    3 (50.0%)
+    assigned  1.5-3 km         6, started it    0 (0.0%)
+    assigned  > 3 km           2, started it    0 (0.0%)
+    returning <=150 m         56, started it   29 (51.8%)
+    returning 150-500 m       21, started it    8 (38.1%)
+    returning 500 m-1.5 km    30, started it    4 (13.3%)
+    returning 1.5-3 km        14, started it    0 (0.0%)
+    returning > 3 km           0, started it    0 (-)
+  (a strict 150 m start rule changes 3 departures; see the allowance list above)
+
+# 9. What a rider sees under C1 (offset 0..9, returning vehicle loses when unlisted after arriving, idle listed
+   vehicle expected with color pick, back in the garage later loses), and C1 with a 2-min soft state
+## C1
+  At T + k min + 30 s, over covered departures not started yet and inside their window:
+  ghost = shown as a ghost bus (wrong if a vehicle starts it later); expected = shown as waiting / due back
+  (wrong if it turns out a ghost bus).
+  == spring (in semester)
+      k   ghost   wrong  wrong% |  expected   wrong  wrong%
+      0     968      39    4.0% |      2714     102    3.8%
+      1     940       5    0.5% |       489      96   19.6%
+      2     940       0    0.0% |       182      91   50.0%
+      3     977       3    0.3% |        88      57   64.8%
+      4     981       3    0.3% |        71      53   74.6%
+      5     988       3    0.3% |        57      46   80.7%
+      7     998       1    0.1% |        37      34   91.9%
+     10     438       0    0.0% |         6       6  100.0%
+     12     438       0    0.0% |         6       6  100.0%
+     15      78       0    0.0% |         0       0       -
+     19      78       0    0.0% |         0       0       -
+    ghost-bus minutes on the map (T -> median trip end): 27788, of which wrong (false ghost buses) 56 = 0.2%
+    waiting/due-back minutes after T: 3734, of which really a ghost bus 608 = 16.3%
+    share of service time (first departure -> last window close, 1505 h) with a false ghost bus somewhere on the map: 0.1%
+    share of service time (first departure -> last window close, 1505 h) with a missed ghost bus somewhere on the map: 0.7%
+    per service day with coverage (96 days): 0.47 false and 1.06 missed ghost buses
+  == Summer School (out of semester)
+      k   ghost   wrong  wrong% |  expected   wrong  wrong%
+      0     238       7    2.9% |       757      38    5.0%
+      1     246       3    1.2% |       224      26   11.6%
+      2     251       1    0.4% |        67      19   28.4%
+      3     261       0    0.0% |        29       8   27.6%
+      4     263       0    0.0% |        15       6   40.0%
+      5     266       0    0.0% |         5       3   60.0%
+      7     266       0    0.0% |         4       3   75.0%
+     10      94       0    0.0% |         0       0       -
+     12      94       0    0.0% |         0       0       -
+     15      39       0    0.0% |         0       0       -
+     19      39       0    0.0% |         0       0       -
+    ghost-bus minutes on the map (T -> median trip end): 7531, of which wrong (false ghost buses) 12 = 0.2%
+    waiting/due-back minutes after T: 1109, of which really a ghost bus 112 = 10.1%
+    share of service time (first departure -> last window close, 819 h) with a false ghost bus somewhere on the map: 0.0%
+    share of service time (first departure -> last window close, 819 h) with a missed ghost bus somewhere on the map: 0.2%
+    per service day with coverage (55 days): 0.13 false and 0.69 missed ghost buses
+
+## C1 + soft 2
+  At T + k min + 30 s, over covered departures not started yet and inside their window:
+  ghost = shown as a ghost bus (wrong if a vehicle starts it later); expected = shown as waiting / due back
+  (wrong if it turns out a ghost bus).
+  == spring (in semester)
+      k   ghost   wrong  wrong% |  expected   wrong  wrong%
+      0       0       0       - |      2714     102    3.8%
+      1       0       0       - |       495     102   20.6%
+      2     940       0    0.0% |       182      91   50.0%
+      3     977       3    0.3% |        88      57   64.8%
+      4     981       3    0.3% |        71      53   74.6%
+      5     988       3    0.3% |        57      46   80.7%
+      7     998       1    0.1% |        37      34   91.9%
+     10     438       0    0.0% |         6       6  100.0%
+     12     438       0    0.0% |         6       6  100.0%
+     15      78       0    0.0% |         0       0       -
+     19      78       0    0.0% |         0       0       -
+    ghost-bus minutes on the map (T -> median trip end): 27745, of which wrong (false ghost buses) 13 = 0.0%
+    waiting/due-back minutes after T: 3734, of which really a ghost bus 615 = 16.5%
+    share of service time (first departure -> last window close, 1505 h) with a false ghost bus somewhere on the map: 0.0%
+    share of service time (first departure -> last window close, 1505 h) with a missed ghost bus somewhere on the map: 0.7%
+    per service day with coverage (96 days): 0.05 false and 1.06 missed ghost buses
+  == Summer School (out of semester)
+      k   ghost   wrong  wrong% |  expected   wrong  wrong%
+      0       0       0       - |       757      38    5.0%
+      1       0       0       - |       236      38   16.1%
+      2     251       1    0.4% |        67      19   28.4%
+      3     261       0    0.0% |        29       8   27.6%
+      4     263       0    0.0% |        15       6   40.0%
+      5     266       0    0.0% |         5       3   60.0%
+      7     266       0    0.0% |         4       3   75.0%
+     10      94       0    0.0% |         0       0       -
+     12      94       0    0.0% |         0       0       -
+     15      39       0    0.0% |         0       0       -
+     19      39       0    0.0% |         0       0       -
+    ghost-bus minutes on the map (T -> median trip end): 7521, of which wrong (false ghost buses) 2 = 0.0%
+    waiting/due-back minutes after T: 1109, of which really a ghost bus 125 = 11.3%
+    share of service time (first departure -> last window close, 819 h) with a false ghost bus somewhere on the map: 0.0%
+    share of service time (first departure -> last window close, 819 h) with a missed ghost bus somewhere on the map: 0.3%
+    per service day with coverage (55 days): 0.05 false and 0.69 missed ghost buses
+
+## C1 by line
+  spring Sarı-Kırmızı        cov 2079 | false  33 ( 1.6%) p50 1.0, p90 1.7, max 5.6 | missed  73 ( 3.5%) p50 5.4, p90 10.0, max 10.0
+  spring Kahverengi          cov  480 | false   5 ( 1.0%) p50 1.0, p90 1.6, max 1.6 | missed   3 ( 0.6%) p50 10.0, p90 10.0, max 10.0
+  spring Lacivert            cov  400 | false   4 ( 1.0%) p50 0.9, p90 0.9, max 0.9 | missed   6 ( 1.5%) p50 15.0, p90 15.0, max 15.0
+  spring Mor                 cov  560 | false   1 ( 0.2%) p50 1.5, p90 1.5, max 1.5 | missed  15 ( 2.7%) p50 3.0, p90 15.0, max 15.0
+  spring Gri Sabah           cov  176 | false   1 ( 0.6%) p50 2.4, p90 2.4, max 2.4 | missed   5 ( 2.8%) p50 3.0, p90 3.0, max 3.0
+  spring Gri Akşam           cov   80 | false   1 ( 1.2%) p50 4.2, p90 4.2, max 4.2 | missed   0 ( 0.0%) -
+  summer Sarı-Kırmızı        cov  714 | false   6 ( 0.8%) p50 1.4, p90 2.4, max 2.4 | missed  33 ( 4.6%) p50 2.2, p90 5.3, max 10.0
+  summer Mor                 cov  210 | false   0 ( 0.0%) - | missed   1 ( 0.5%) p50 3.0, p90 3.0, max 3.0
+  summer Gri Sabah           cov   78 | false   0 ( 0.0%) - | missed   1 ( 1.3%) p50 3.0, p90 3.0, max 3.0
+  summer Gri Akşam           cov   39 | false   1 ( 2.6%) p50 3.2, p90 3.2, max 3.2 | missed   3 ( 7.7%) p50 3.0, p90 3.0, max 3.0
+## C1 causes
+  false  listed over 15 min before, no trip in between                                    spring  18 summer   4
+  false  vehicle listed after the departure time                                          spring  12 summer   3
+  false  listing offset over 9 min                                                        spring  10 summer   0
+  false  expected vehicle still in the garage at +3 min, started later                    spring   3 summer   0
+  false  back-to-back from another line (brown -> purple)                                 spring   1 summer   0
+  false  back-to-back from another line (yellow-red -> blue)                              spring   1 summer   0
+  missed returning vehicle unlisted before the window closed                              spring  42 summer  25
+  missed assigned bus in the garage at +3 min, drove nothing in that listing              spring  29 summer  10
+  missed assigned bus unlisted before the window closed                                   spring   9 summer   1
+  missed returning vehicle in the garage at +3 min, drove nothing in that listing         spring   6 summer   0
+  missed returning vehicle back after the window closed (estimate too early)              spring   4 summer   2
+  missed assigned bus stayed listed, didn't start in the window                           spring   4 summer   0
+  missed returning vehicle stayed listed, didn't start in the window                      spring   4 summer   0
+  missed assigned bus in the garage at +3 min, drove a later departure                    spring   2 summer   0
+  missed assigned bus drove another line                                                  spring   1 summer   0
+  missed returning vehicle drove another line                                             spring   1 summer   0

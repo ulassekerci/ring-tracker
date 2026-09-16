@@ -1,0 +1,144 @@
+== estimate replaced by the arrival also when picking the departure (update=both)
+   tracked_ok -> false_ghost                                    30
+   false_ghost -> tracked_ok                                    1
+   new false_ghost: back-to-back: expected for an earlier departure: 30
+      2026-02-16 yellow-red 11:20 kind=none call +0.0 start +0.9 prev 10:40, est back -7.1 min vs window end +10, actual -10.1
+      2026-03-09 yellow-red 15:20 kind=none call +0.0 start +1.1 prev 14:40, est back -6.9 min vs window end +10, actual -10.1
+      2026-04-01 yellow-red 11:20 kind=none call +0.0 start +1.1 prev 10:40, est back -6.8 min vs window end +10, actual -10.1
+      2026-04-03 yellow-red 11:20 kind=none call +0.0 start +1.1 prev 10:40, est back -7.2 min vs window end +10, actual -10.1
+      2026-04-24 yellow-red 11:20 kind=none call +0.0 start +1.0 prev 10:40, est back -7.0 min vs window end +10, actual -10.5
+
+== estimate replaced by the arrival in the back-in-time check (update=True)
+
+== loses when unlisted (unlist=True)
+   missed_ghost -> missed_ghost, noticed at another time        77
+   tracked_ok -> false_ghost                                    24
+   new false_ghost: listing offset under 7 min (listed late): 15
+      2026-02-17 yellow-red 17:35 kind=returning call +1.8 start +2.3 listed 6.0 min before, started +2.3 min; expected returning 06 FZ 6305 (unlisted) lost it
+      2026-03-03 yellow-red 14:40 kind=assigned call +0.0 start +2.2 listed 4.8 min before, started +2.2 min; expected assigned 06 DF 8064 (unlisted) lost it
+      2026-04-08 purple     22:30 kind=assigned call +0.0 start +8.2 listed 0.8 min before, started +8.2 min; expected assigned 06 DF 8064 (unlisted) lost it
+      2026-04-15 yellow-red 10:40 kind=assigned call +0.0 start +0.5 listed 4.3 min before, started +0.5 min; expected assigned 06 DN 6789 (unlisted) lost it
+      2026-04-16 yellow-red 14:40 kind=assigned call +0.0 start +2.9 listed 1.3 min before, started +2.9 min; expected assigned 06 DF 8064 (unlisted) lost it
+   new false_ghost: expected vehicle unlisted, started later: 6
+      2026-03-26 purple     23:10 kind=assigned call +0.0 start +2.3 assigned 06 DV 5326, started +2.3 min
+      2026-04-24 blue       18:00 kind=assigned call +0.0 start +1.1 assigned 06 DF 8064, started +1.1 min
+      2026-05-12 yellow-red 14:00 kind=assigned call +0.0 start +0.9 assigned 06 DN 6789, started +0.9 min
+      2026-06-08 blue       18:00 kind=assigned call +0.0 start +1.3 assigned 06 DF 8064, started +1.3 min
+      2026-06-18 yellow-red 11:40 kind=assigned call +0.0 start +1.1 assigned 06 DF 8063, started +1.1 min
+   new false_ghost: vehicle listed after the departure time: 2
+      2026-06-01 yellow-red 17:35 kind=returning call +2.3 start +2.4 listed +2.4 min, started +2.4 min; expected returning 06 DF 8064 (unlisted) lost it
+      2026-07-30 yellow-red 13:30 kind=assigned call +0.0 start +1.1 listed +0.9 min, started +1.1 min; expected assigned 06 FZ 6305 (unlisted) lost it
+   new false_ghost: listing offset over 9 min: 1
+      2026-02-16 yellow-red 09:40 kind=assigned call +0.0 start +1.1 listed 9.3 min before, started +1.1 min; expected assigned 06 DF 8063 (unlisted) lost it
+
+== returning vehicle loses when unlisted after arriving (unlist=arrived)
+   missed_ghost -> missed_ghost, noticed at another time        65
+   tracked_ok -> false_ghost                                    3
+   new false_ghost: listing offset under 7 min (listed late): 2
+      2026-02-17 yellow-red 17:35 kind=returning call +1.8 start +2.3 listed 6.0 min before, started +2.3 min; expected returning 06 FZ 6305 (unlisted) lost it
+      2026-09-09 yellow-red 17:00 kind=returning call +1.2 start +1.6 listed 2.3 min before, started +1.6 min; expected returning 06 BR 2698 (unlisted) lost it
+   new false_ghost: vehicle listed after the departure time: 1
+      2026-06-01 yellow-red 17:35 kind=returning call +2.3 start +2.4 listed +2.4 min, started +2.4 min; expected returning 06 DF 8064 (unlisted) lost it
+
+== idle listed vehicle expected, first departure (idle=first)
+   ghost_ok -> missed_ghost                                     40
+   false_ghost -> tracked_ok                                    27
+   new missed_ghost: returning vehicle drove another line: 38
+      2026-02-27 brown      19:00 kind=returning call +10.0  06 GE 5352, next trip blue 19:00 at +1.4 min
+      2026-02-27 brown      20:00 kind=returning call +10.0  06 GE 5352, next trip blue 20:00 at +0.8 min
+      2026-03-12 brown      19:00 kind=returning call +10.0  06 DF 8064, next trip blue 19:00 at +1.2 min
+      2026-03-12 brown      19:20 kind=returning call +10.0  06 DF 8064, next trip blue 19:30 at +10.9 min
+      2026-03-12 brown      20:00 kind=returning call +10.0  06 DF 8064, next trip blue 20:00 at +1.1 min
+   new missed_ghost: returning vehicle unlisted before the window closed: 2
+      2026-02-19 brown      18:20 kind=returning call +10.0  06 BR 2698 unlisted +10.0 min, next trip blue 18:00 at +5741.4 min
+      2026-03-30 brown      19:20 kind=returning call +10.0  06 DV 5326 unlisted +4.6 min, next trip yellow-red 15:40 at +5541.1 min
+
+== idle listed vehicle expected, color picks among same-time departures (idle=color)
+   false_ghost -> tracked_ok                                    26
+   ghost_ok -> missed_ghost                                     3
+   new missed_ghost: returning vehicle unlisted before the window closed: 1
+      2026-02-19 brown      18:20 kind=returning call +10.0  06 BR 2698 unlisted +10.0 min, next trip blue 18:00 at +5741.4 min
+   new missed_ghost: returning vehicle stayed listed, didn't start in the window: 1
+      2026-05-13 blue       20:00 kind=returning call +15.0  06 DF 8063, next trip yellow-red 09:00 at +781.0 min
+   new missed_ghost: returning vehicle drove another line: 1
+      2026-06-01 blue       20:00 kind=returning call +15.0  06 FZ 9974, next trip purple 20:30 at +31.5 min
+
+== offset 0..9 (tol_lo=0, tol_hi=9)
+   false_ghost -> tracked_ok                                    97
+   ghost_ok -> missed_ghost                                     5
+   new missed_ghost: assigned bus unlisted before the window closed: 3
+      2026-02-16 yellow-red 13:00 kind=assigned call +10.0  06 FZ 9974 unlisted +1.6 min, next trip yellow-red 14:20 at +80.7 min
+      2026-04-21 yellow-red 17:05 kind=assigned call +10.0  06 FZ 9974 unlisted +9.1 min, next trip yellow-red 10:40 at +1055.5 min
+      2026-07-27 yellow-red 11:30 kind=assigned call +10.0  06 DF 8064 unlisted +1.6 min, next trip yellow-red 12:30 at +61.0 min
+   new missed_ghost: assigned bus in the garage at +3 min, drove a later departure: 1
+      2026-04-16 blue       18:00 kind=assigned call +3.0  06 DF 8064 listed 17:54:58, next trip brown 18:20 at +20.5 min
+   new missed_ghost: assigned bus in the garage at +3 min, drove nothing in that listing: 1
+      2026-08-17 yellow-red 12:30 kind=assigned call +3.0  06 GE 5351 listed 12:26:22, next trip yellow-red 15:00 at +151.0 min
+
+== offset 5..11 (tol_lo=5, tol_hi=11)
+   false_ghost -> tracked_ok                                    20
+   ghost_ok -> missed_ghost                                     3
+   new missed_ghost: assigned bus in the garage at +3 min, drove nothing in that listing: 1
+      2026-02-16 purple     23:10 kind=assigned call +3.0  06 DN 6789 listed 23:00:18, next trip yellow-red 16:00 at +3891.5 min
+   new missed_ghost: assigned bus in the garage at +3 min, drove a later departure: 1
+      2026-04-16 blue       18:00 kind=assigned call +3.0  06 DF 8064 listed 17:54:58, next trip brown 18:20 at +20.5 min
+   new missed_ghost: assigned bus unlisted before the window closed: 1
+      2026-06-19 yellow-red 12:40 kind=assigned call +10.0  06 DV 5326 unlisted -9.4 min, next trip yellow-red 13:40 at +62.3 min
+
+== offset 7..13 (tol_lo=7, tol_hi=13)
+   false_ghost -> tracked_ok                                    10
+   ghost_ok -> missed_ghost                                     7
+   new missed_ghost: assigned bus in the garage at +3 min, drove nothing in that listing: 4
+      2026-02-16 purple     23:10 kind=assigned call +3.0  06 DN 6789 listed 23:00:18, next trip yellow-red 16:00 at +3891.5 min
+      2026-02-24 yellow-red 17:05 kind=assigned call +3.0  06 DF 8063 listed 16:52:02, next trip yellow-red 17:05 at +12961.0 min
+      2026-04-21 yellow-red 17:05 kind=assigned call +3.0  06 DF 8063 listed 16:52:03, next trip yellow-red 09:00 at +955.9 min
+      2026-06-19 yellow-red 17:05 kind=assigned call +3.0  06 DF 8063 listed 16:52:03, next trip yellow-red 09:00 at +3836.0 min
+   new missed_ghost: assigned bus unlisted before the window closed: 3
+      2026-03-30 blue       20:00 kind=assigned call +15.0  06 DV 5326 unlisted -4.3 min, next trip yellow-red 15:40 at +5501.1 min
+      2026-06-19 yellow-red 12:40 kind=assigned call +10.0  06 DV 5326 unlisted -9.4 min, next trip yellow-red 13:40 at +62.3 min
+      2026-07-27 yellow-red 12:00 kind=assigned call +10.0  06 DF 8064 unlisted -10.4 min, next trip yellow-red 12:30 at +31.0 min
+
+== garage wait 1 (wait=1)
+   missed_ghost -> missed_ghost, noticed at another time        41
+   tracked_ok -> false_ghost                                    28
+   new false_ghost: expected vehicle still in the garage at +1 min, started later: 18
+      2026-02-27 yellow-red 14:40 kind=assigned call +1.0 start +3.3 assigned 06 DF 8064, started +3.3 min
+      2026-03-07 gray-day   09:30 kind=assigned call +1.0 start +2.6 assigned 06 BR 2698, started +2.6 min
+      2026-03-07 gray-day   13:30 kind=assigned call +1.0 start +2.9 assigned 06 DF 8063, started +2.9 min
+      2026-03-07 gray-day   14:30 kind=assigned call +1.0 start +2.9 assigned 06 DF 8063, started +2.9 min
+      2026-03-08 gray-day   09:30 kind=assigned call +1.0 start +3.4 assigned 06 DF 8063, started +3.4 min
+   new false_ghost: listing offset under 7 min (listed late): 8
+      2026-03-03 yellow-red 14:40 kind=assigned call +1.0 start +2.2 listed 4.8 min before, started +2.2 min; expected assigned 06 DF 8064 (still in the garage at +1 min) lost it
+      2026-06-06 gray-day   11:30 kind=assigned call +1.0 start +1.3 listed 3.0 min before, started +1.3 min; expected assigned 06 DF 8064 (still in the garage at +1 min) lost it
+      2026-06-10 yellow-red 09:00 kind=assigned call +1.0 start +1.2 listed 5.1 min before, started +1.2 min; expected assigned 06 DF 8063 (still in the garage at +1 min) lost it
+      2026-06-17 yellow-red 14:20 kind=assigned call +1.0 start +1.2 listed 2.4 min before, started +1.2 min; expected assigned 06 GE 5354 (still in the garage at +1 min) lost it
+      2026-06-19 yellow-red 09:00 kind=assigned call +1.0 start +1.1 listed 5.6 min before, started +1.1 min; expected assigned 06 DF 8063 (still in the garage at +1 min) lost it
+   new false_ghost: listing offset over 9 min: 1
+      2026-02-16 yellow-red 09:40 kind=assigned call +1.0 start +1.1 listed 9.3 min before, started +1.1 min; expected assigned 06 DF 8063 (still in the garage at +1 min) lost it
+   new false_ghost: vehicle listed after the departure time: 1
+      2026-07-30 yellow-red 13:30 kind=assigned call +1.0 start +1.1 listed +0.9 min, started +1.1 min; expected assigned 06 FZ 6305 (still in the garage at +1 min) lost it
+
+== start deadline 5 min (deadline=5)
+   missed_ghost -> missed_ghost, noticed at another time        93
+   tracked_ok -> false_ghost                                    18
+   new false_ghost: expected vehicle not started by +5 min, started later: 17
+      2026-02-25 yellow-red 17:35 kind=returning call +5.0 start +6.3 returning 06 DF 8064, started +6.3 min
+      2026-03-02 blue       18:00 kind=assigned call +5.0 start +6.2 assigned 06 GE 5352, started +6.2 min
+      2026-03-26 purple     21:50 kind=assigned call +5.0 start +5.8 assigned 06 DV 5326, started +5.8 min
+      2026-04-16 yellow-red 09:40 kind=returning call +5.0 start +5.7 returning 06 DF 8063, started +5.7 min
+      2026-04-16 yellow-red 15:00 kind=assigned call +5.0 start +5.2 assigned 06 DF 8064, started +5.2 min
+   new false_ghost: listing offset under 7 min (listed late): 1
+      2026-04-08 purple     22:30 kind=assigned call +5.0 start +8.2 listed 0.8 min before, started +8.2 min; expected assigned 06 DF 8064 (not started by +5 min) lost it
+
+== start deadline 3 min (deadline=3)
+   missed_ghost -> missed_ghost, noticed at another time        93
+   tracked_ok -> false_ghost                                    72
+   new false_ghost: expected vehicle not started by +3 min, started later: 71
+      2026-02-17 yellow-red 10:00 kind=returning call +3.0 start +4.3 returning 06 FZ 6305, started +4.3 min
+      2026-02-23 blue       18:30 kind=returning call +3.0 start +4.0 returning 06 BR 2698, started +4.0 min
+      2026-02-25 yellow-red 17:35 kind=returning call +3.0 start +6.3 returning 06 DF 8064, started +6.3 min
+      2026-02-27 yellow-red 14:40 kind=assigned call +3.0 start +3.3 assigned 06 DF 8064, started +3.3 min
+      2026-03-02 blue       18:00 kind=assigned call +3.0 start +6.2 assigned 06 GE 5352, started +6.2 min
+   new false_ghost: listing offset under 7 min (listed late): 1
+      2026-04-08 purple     22:30 kind=assigned call +3.0 start +8.2 listed 0.8 min before, started +8.2 min; expected assigned 06 DF 8064 (not started by +3 min) lost it
+
