@@ -16,6 +16,22 @@ rows with unparseable lat/lng skipped: 0
   spring: 1758 listings, 0 post-gap
   summer: 534 listings, 0 post-gap
 
+## Row gaps: seconds between a vehicle's consecutive rows, by month (listings split above 330 s)
+  month          0     1-31    32-60   61-270  271-299  300-309  310-330  331-360  361-600 601-1800    1801+
+  2025-09        0     8392      351       89        6        9        0        0        1       18       26
+  2025-10        5    79005     2528      713       68      179        3        6        4       85      244
+  2025-11       42   144227      148      102       11       14        9       11      113      136      232
+  2025-12      104   160359       63      104       11        3        3       10       78       94      377
+  2026-01       35    55276       24       36        2        0        2        3       26       74      135
+  2026-02       36    50796       33       52        2        3        2        1       21       46      219
+  2026-03        4    79561       79       80        9        4        1        6       20       73      291
+  2026-04       21    97422       85       99       10        2        3        2       38      106      351
+  2026-05        4    63727       57       82       12        1        1        2       18       56      237
+  2026-06        5    92174      101      159       17        8        8        7       39       49      391
+  2026-07        3    33818       33        7        1        0        0        0        1       32      163
+  2026-08        1    48685       17        5        0        0        0        0        0       28      240
+  2026-09        0    17305        7        3        0        0        0        1        0       13       96
+
 ## Starts
   dropped leave events that never drove: 145
   spring: starts 2747, matched 2744, allowance-only 2 (matched 2), arrived 2618, lost garage 47 / unlisted 79

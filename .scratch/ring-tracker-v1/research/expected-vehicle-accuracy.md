@@ -8,7 +8,7 @@ Data sources:
 
 Scripts and their saved outputs are in `research/expected-vehicle-accuracy/`, and paths below are relative to that folder. `R§n` means section n of `out/report.txt`.
 
-**Status (handoff).** Every question in the ticket has an answer below, from saved outputs. Two numbers come from one-off runs that weren't saved in `out/`, and they're marked where they appear: the strict 150 m start rule (172 false / 133 missed) and the 0–9 min offset plus "unlisted after arriving back" (78 / 137). What's left is polish and follow-ups, listed under "Next steps" at the end.
+**Status (handoff).** Every question in the ticket has an answer below, and every number comes from a saved output in `out/`. The rule changes it suggests don't need upstream colors. What's left is follow-ups, listed under "Next steps" at the end.
 
 ## Answers in brief
 
@@ -40,9 +40,13 @@ Scripts and their saved outputs are in `research/expected-vehicle-accuracy/`, an
   - **What works is accepting any listing opened 0–9 min before the departure**: −97 false ghost buses, +5 missed.
 - **Other changes the replay supports** (R§7, `out/changes.txt`), for tickets 14 and 06 to weigh:
   - A returning vehicle loses the departure when it is unlisted after arriving back: missed ghost buses noticed sooner (wrong minutes 1,077 → 667), +3 false.
-  - A listed vehicle back from a trip on any line is expected for the next departure, with its color breaking ties: −26 false, +3 missed.
+  - A listed vehicle back from a trip on any line is expected for the next departure, picked by its color: −26 false, +3 missed.
   - Together with the 0–9 min offset and "back in the garage later in the window loses" (call it C1): **52 false (1.1%) and 140 missed (2.9%)**, against 174 and 132.
     - Wrong minutes drop from 244 + 1,077 to 68 + 720.
+- **None of these changes needs upstream colors** (`out/tiebreak.txt`, R§7).
+  - Color never picked an assigned bus: no listing in scope had two departures in its offset window (0 of 4,816 covered departures, under 8 ± 1 and 0–9).
+  - For the listed vehicle back from a trip, "the first departure from the first stop it is nearest to at that departure's time" replaces color. Alone: −24 false, +0 missed.
+  - **C1 without color: 54 false (1.1%) and 137 missed (2.8%)**, wrong minutes 76 + 680. That is 2 more false and 3 fewer missed than C1 with color.
 - **Show ghost buses from the departure time; a soft state until the window closes isn't worth it** (R§5). The decision is the user's.
   - A wrong ghost bus lasts about a minute, near the first stop. Wrong minutes are 0.7% of the minutes ghost buses spend on the map (spring 202 of 27,769).
   - A soft state until the window closes would show all 1,168 correct ghost buses 10–20 min late to avoid them.
@@ -58,7 +62,10 @@ Scripts and their saved outputs are in `research/expected-vehicle-accuracy/`, an
 - **Rows.** All of a vehicle's rows across both tables, sorted by poll time. Repeated fixes are not merged: a repeat carries the same position, so it changes neither a start nor a garage check.
 - **Listing.** A vehicle's rows split where it has no row for over 330 s, as `presence.py` does (`build.py`).
   - Check against `presence.py`: on 2026-03-01..06-19 this gives 1,518 listings and 3,304 departures, against its 1,520 and 3,304. Its 2 extra are its splits at the 2026-06-15 coverage gap, which this replay treats as one listing. In Summer School both give 534.
-  - A listed vehicle has a row at least every ~31 s from Feb 2026, so 330 s is safe. This was checked with a per-month table of row gaps in an exploratory run; the table isn't saved in `out/`.
+  - 330 s is safe. The per-month table of gaps between a vehicle's consecutive rows is in `out/build.txt` ("Row gaps").
+    - Parked trackers reported about every 300 s in autumn 2025: 179 gaps of 300–309 s in Oct 2025. Gaps of 310–330 s are 0–9 a month, so 330 s sits just past that reporting.
+    - From Feb 2026, a listed vehicle has a row every 31 s or less almost always. Spring months have 50,796–97,422 such gaps and 92–293 gaps of 32–330 s. Summer School months have 10–41 gaps of 32–330 s.
+    - Gaps of 331–360 s are at most 7 a month from Jan 2026.
 - **Coverage gap.** Two kinds; departures they touch are uncovered and excluded.
   - A hole of 60–1,800 s with no row from any vehicle while at least 2 vehicles have rows in the 60 s before and after it. There are 7 in spring, 63–805 s long, and none in Summer School (`out/build.txt`).
   - A service day with no rows at all: 12 spring and 4 Summer School weekend days.
@@ -74,7 +81,7 @@ Scripts and their saved outputs are in `research/expected-vehicle-accuracy/`, an
   - The 350 m allowance is kept (ticket 13 undecided). It decides 3 in-scope departures (R§8).
 - **Arrival.** The first row within 200 m of the first stop after the confirmation, unless a garage row or the listing's end comes first (ticket 05).
 - **The rule, replayed at departure time T** (`rule.py`):
-  - **Assigned bus.** A listing opened at t0 gets the departure due at t0 + 8 min ± 1, on any line. If two are due, as at 19:00 and 20:00 on default weekdays (Kahverengi and Lacivert), the listing's color picks one.
+  - **Assigned bus.** A listing opened at t0 gets the departure due at t0 + 8 min ± 1, on any line. If two are due, as at 19:00 and 20:00 on default weekdays (Kahverengi and Lacivert), the listing's color picks one. No listing in scope had two due, so this never decided anything (`out/tiebreak.txt`).
   - **Returning vehicle.** A vehicle counts when all of these hold:
     - its latest trip before T is of the same line, for an earlier departure;
     - it is still listed at T (the listing that trip started in hasn't closed);
@@ -98,7 +105,7 @@ Scripts and their saved outputs are in `research/expected-vehicle-accuracy/`, an
 | strict 150 m start rule (ticket 13) | 172 | 133 |
 
 - The literal "on a trip" reading is unusable. Most vehicles driving back-to-back trips arrive before the next departure time, so it gives 1,510 false ghost buses, 43% of the 3,516 started departures.
-- The strict 150 m row was a one-off run (allowance-only starts dropped, then replayed), not saved in `out/`.
+- The strict 150 m row drops starts found only through the 350 m allowance and replays (`rule.strict_start`). Trip-duration medians keep those trips.
 - The other ambiguities move at most 29 departures.
 
 ## 1. False ghost buses
@@ -200,12 +207,15 @@ Both periods together. "Wrong min" is the minutes shown wrong: call → start fo
 |---|---|---|---|---|
 | returning vehicle loses when unlisted after arriving back | 177 | 132 | 245 | 667 |
 | … any expected vehicle loses when unlisted | 198 | 132 | 284 | 587 |
-| listed vehicle back from a trip of any line is expected for the next departure (color breaks ties) | 148 | 135 | 203 | 1,117 |
-| … without the color tie-break | 147 | 172 | 201 | 1,477 |
+| listed vehicle back from a trip of any line is expected for the next departure, picked by its color | 148 | 135 | 203 | 1,117 |
+| … the first departure from the first stop it is nearest to (no color) | 150 | 132 | 211 | 1,077 |
+| … the next departure in timetable order (no color) | 147 | 172 | 201 | 1,477 |
 | loses when back in the garage later in the window | 174 | 132 | 244 | 1,054 |
 | loses when over 1.5 km from the first stop at +3 min | 175 | 132 | 249 | 939 |
 | every expected vehicle loses at +5 min if not started | 192 | 132 | 264 | 582 |
+| offset 0–9 + returning vehicle loses when unlisted after arriving back | 78 | 137 | 109 | 703 |
 | **C1** = offset 0–9 + unlisted after arriving + idle listed vehicle (color) + back in garage later | **52** | **140** | **68** | **720** |
+| **C1 without color** (idle listed vehicle by nearest first stop) | **54** | **137** | **76** | **680** |
 | C1 + over 1.5 km at +3 min | 53 | 140 | 73 | 581 |
 | C1 + loses at +5 min if not started | 72 | 140 | 91 | 495 |
 | C1 + 2-min soft state | 8 | 140 | 15 | 741 |
@@ -213,10 +223,43 @@ Both periods together. "Wrong min" is the minutes shown wrong: call → start fo
 - **Unlisted after arriving back is the strongest single signal on the missed side.**
   - Losing on it moves 65 missed ghost buses earlier for 3 new false ones.
   - Losing on any unlisting instead adds 24 false ghost buses. In 15, an assigned bus's listing closed before the departure time and another vehicle, listed late, drove it. In 6, the assigned bus itself was listed again and drove it.
-  - With the 0–9 min offset as well (one-off run, not saved in `out/`): 78 false and 137 missed ghost buses, wrong minutes 109 + 703.
-- **The idle listed vehicle needs the color tie-break.** Without it, a Lacivert vehicle is expected for the Kahverengi departure at the same time (38 new missed ghost buses).
+  - With the 0–9 min offset as well: 78 false and 137 missed ghost buses, wrong minutes 109 + 703.
+- **The idle listed vehicle needs a way to pick its departure, but not color.**
+  - In timetable order, a Lacivert vehicle back before 19:00 or 20:00 is expected for the Kahverengi departure listed first at that time. That gives 172 missed ghost buses, against 135 with color.
+  - Picking by the nearest first stop does about as well as color. See "Tie-breaks without colors" below.
 - **Distance at +3 min separates vehicles cleanly** (R§8). Of expected vehicles neither in the garage nor started at +3 min, 22 were over 1.5 km from the first stop and none went on to start the departure. Of those within 150 m, 53 of 82 did.
 - **C1 by line** (R§9): Sarı-Kırmızı spring 33 false and 73 missed, Summer School 6 and 33. Mor spring 1 and 15. Every other line has at most 6 of each.
+
+**Tie-breaks without colors** (`out/tiebreak.txt`). Upstream colors are unreliable (map Notes): Gri trips carried Sarı-Kırmızı or Mor colors on summer weekends, and Mor trips carried Lacivert's on 2026-02-12. The rule as measured uses color in two places.
+
+- **(a) Which of two departures due together a listing is assigned.** Color decides nothing here.
+  - No listing in scope had two departures in its offset window: 0 of 1,911 listings under 8 ± 1, 0 of 2,073 under 0–9.
+  - Vehicles for the shared 19:00 and 20:00 departures are already listed from earlier trips. Only 2 listings in scope opened at 18:45–18:59 or 19:45–19:59, both at 19:47.
+  - So every tie-break gives the draft rule's 174 and 132, and C1's 52 and 140.
+- **(b) Which departure an idle listed vehicle is expected for.** Color picks the first departure within 60 min that matches the vehicle's color, else the first one.
+  - Over 278 idle vehicles (draft rule), 221 came back before a shared 19:00 or 20:00 (Kahverengi and Lacivert). Nearest first stop, the last trip's line and color each named the departure the vehicle drove in 221 of 221.
+    - Those ties change no call whichever way they're broken, even left unbroken as neither. In all 221 the vehicle drove its last trip's line again, so it is already expected there as a returning vehicle.
+    - They only hurt when the vehicle is expected for both, or for the one listed first.
+  - What color really decides is skipping a departure that is due next but starts elsewhere. In 26 of 28 cases, a Lacivert vehicle back at Doğu Yurtlar at 18:17–18:19 or 19:17–19:19 is not expected for Kahverengi at 18:20 or 19:20 from A1 Kapısı, 2 km away. That changes the expected vehicles of 30 covered departures.
+  - "The first departure from the first stop the vehicle is nearest to at that departure's time" does the same without color. It differs from color at 6 covered departures.
+    - It avoids 3 missed ghost buses, where the color pointed at a line the vehicle didn't drive. Twice a Kahverengi vehicle back at A1 Kapısı at 19:31–19:33 had Lacivert colors and was expected for Lacivert 20:00. Once a Sarı-Kırmızı vehicle back at A2 Metro at 18:19 had Kahverengi colors and was expected for Kahverengi 18:20.
+    - It adds 2 false ghost buses, 4 min each: a Sarı-Kırmızı vehicle back at A2 Metro at 17:27 or 18:19 drove 1.5 km to start Mor 17:30 or Kahverengi 18:20 at +4 min.
+
+| idle listed vehicle's departure picked by (both periods) | draft + idle: false | missed | wrong min | C1: false | missed | wrong min |
+|---|---|---|---|---|---|---|
+| color (as measured) | 148 | 135 | 203 + 1,117 | 52 | 140 | 68 + 720 |
+| **first departure from the nearest first stop** | **150** | **132** | **211 + 1,077** | **54** | **137** | **76 + 680** |
+| same-time tie: nearest first stop | 148 | 142 | 203 + 1,177 | 52 | 147 | 68 + 775 |
+| same-time tie: line of the last trip | 148 | 142 | 203 + 1,177 | 52 | 147 | 68 + 775 |
+| same-time tie: neither | 148 | 142 | 203 + 1,177 | 52 | 147 | 68 + 775 |
+| same-time tie: both | 146 | 195 | 200 + 1,822 | 50 | 200 | 65 + 1,388 |
+| timetable order | 147 | 172 | 201 + 1,477 | 51 | 177 | 66 + 1,075 |
+
+- **Recommendation: drop color from the rule.**
+  - (a) Break a tie by the first stop the vehicle is nearest to at the departure time. It costs nothing in these periods, and it named the right departure in all 221 same-time ties of (b).
+  - (b) Expect an idle listed vehicle for the first departure, within 60 min of arriving back, whose first stop is the one it is nearest to at that departure's time.
+  - Against color, on C1: +2 false ghost buses (+8 wrong min) and −3 missed (−40 wrong min).
+  - The same-time-only tie-breaks cost 7 missed ghost buses (+55 wrong min on C1), because they don't skip a departure due elsewhere.
 
 ## 4. What a rider sees: is the call good enough from the departure time?
 
@@ -273,19 +316,25 @@ Both periods together. "Wrong min" is the minutes shown wrong: call → start fo
     - over 1.5 km from the first stop at +3 min (−138 wrong minutes, +1 false; 06 DN 6789 parked 5.3 km away all day on 2026-04-29);
     - back in the garage later in the window (−23 wrong minutes, +0 false).
   - A winter-style extra service by an assigned bus would likely trip the distance check, but no such run is in these periods.
+  - If the idle listed vehicle is adopted, pick its departure by the nearest first stop, not color: on C1, 54 false and 137 missed against 52 and 140 ("Tie-breaks without colors").
 - **07 (map UX).** The minute-by-minute table above is what a soft-state decision needs. The waiting and due-back rows are the ones that go wrong for long.
-- **06 (draft rules).** The listing offset (0–9 min) and the loss conditions would change the draft rules if adopted.
+- **06 (draft rules).**
+  - The listing offset (0–9 min) and the loss conditions would change the draft rules if adopted.
+  - The draft rules can drop color: a tie between departures due together can go to the first stop the vehicle is nearest to, and no replayed call changes.
 
 ## Caveats
 
 - **Listings are inferred from legacy rows** (330 s split). The new logger closes a listing after 10 s without the vehicle, so a tracker that goes quiet for 1–5 min will open a new listing.
-  - The legacy logs have 36–330 s holes inside listings about 100–250 times a month.
+  - The legacy logs have 32–330 s gaps inside listings 92–293 times a month in spring and 10–41 times in Summer School (`out/build.txt`).
   - Live, those re-listings could open "late" (no assignment) or trigger unlisting losses that this replay doesn't see. A live rule may need to treat a re-listing within a few minutes as the same listing.
 - **Truth is "a tracked vehicle started it".** A missed ghost bus could also be a departure nobody drove, which the logs can't tell apart. A false ghost bus depends on the start rule: a start is the first row over 150 m out, 20–40 s after the real pull-out (ticket 01), so durations are slightly long.
 - **Matching is after the fact** (order-preserving over the whole service day). A live matcher deciding as starts happen could differ in rare cases.
 - **Starts before T.** A departure started before its departure time is counted as correctly never shown as a ghost bus.
 - **The replay assumes the live side knows instantly** when a listing opens or closes, when a vehicle starts, and where it is. Legacy rows are at most ~31 s apart.
-- **Colors.** Upstream colors decide two things: which of two departures due at the same time a listing gets (19:00 and 20:00 on default weekdays), and, in the idle-vehicle change, which departure a vehicle is expected for. Colors are unreliable (map Notes).
+- **Colors.** The rule as measured uses upstream colors, which are unreliable (map Notes).
+  - For assigned buses they never decided anything in these periods.
+  - In the idle-vehicle change they decide the expected vehicles of 30 covered departures; the nearest first stop does about as well ("Tie-breaks without colors").
+  - The start rule (truth) still reads color, to drop mid-route passes and to split Kahverengi from Mor at A1 Kapısı when the departure windows don't. The known bad colors fall outside it: 2026-02-12 is before spring's scope, and on Summer School weekends only Gri runs.
 - **Coverage.**
   - Days with no rows are excluded as uncovered (228 departures). Including them would add 228 correct ghost-bus calls.
   - Holes where only one vehicle was listed can't be told apart from a quiet tracker and are not treated as coverage gaps.
@@ -309,42 +358,41 @@ Both periods together. "Wrong min" is the minutes shown wrong: call → start fo
 - `q.sh`: read-only psql wrapper (`default_transaction_read_only=on`, SELECT only). The connection string is read from the main checkout's `.env` and never stored.
 - `extract.sh` → `extract/rows.csv`: both tables, every row before 2026-09-14 06:00 local. Not committed (gitignored).
 - `common.py`: static data, service days, timetables, semester status, garage polygon, distances.
-- `build.py` → `extract/state.pkl` and `out/build.txt`: listings, coverage gaps, starts, matching, arrivals. Includes the checks against `presence.py` and ticket 01.
-- `rule.py`: the expected-vehicle rule and every variant as parameters.
+- `build.py` → `extract/state.pkl` and `out/build.txt`: listings, coverage gaps, starts, matching, arrivals. Includes the checks against `presence.py` and ticket 01, and the per-month row-gap table behind the 330 s split.
+- `rule.py`: the expected-vehicle rule and every variant as parameters. `strict_start(S)` returns the state under a strict 150 m start rule.
 - `causes.py`: the cause of each wrong call.
 - `report.py` → `out/report.txt` (sections R§0–R§9) and `out/errors.txt` (one line per wrong call under the draft rule).
 - `changes.py` → `out/changes.txt`: departures each rule change moves, with the causes of new errors.
+- `tiebreak.py` → `out/tiebreak.txt`: how much upstream color decides, and the draft rule and C1 replayed with color-free tie-breaks.
 - `trace.py`: prints where a vehicle was around a departure, for spot checks.
 
-Run in order: `./extract.sh`, `python3 build.py > out/build.txt`, `python3 report.py > out/report.txt`, `python3 changes.py > out/changes.txt`.
+Run in order: `./extract.sh`, `python3 build.py > out/build.txt`, `python3 report.py > out/report.txt`, `python3 changes.py > out/changes.txt`, `python3 tiebreak.py > out/tiebreak.txt`.
 
-- **Timings.** `build.py` takes about 20 s, `report.py` about 2 min (it replays about 60 rule variants) and `changes.py` about 30 s.
+- **Timings.** `build.py` takes about 20 s, `report.py` about 10 s (it replays about 60 rule variants), `changes.py` about 2 s and `tiebreak.py` about 5 s.
 - **Reuse.** `extract/rows.csv` (940,700 rows, both tables) and `extract/state.pkl` can be reused as is. Both are gitignored, so a fresh checkout has to run `extract.sh` and `build.py` first.
 - **Rule parameters** (`rule.DEFAULTS`):
   - `wait`, `tol_lo`, `tol_hi`, `soft`, `deadline`, `far`;
   - `same` ("line" or "fs"), `on_trip`, `multi`, `insample`;
-  - `update` (False, True, "both"), `unlist` (False, True, "arrived"), `idle` (False, "first", "color");
+  - `update` (False, True, "both"), `unlist` (False, True, "arrived");
+  - `idle`: False, "color", "first" (timetable order), "near_next" (first departure from the nearest first stop), or a same-time tie-break: "all", "none", "near", "last";
+  - `tie`, for assigned buses: "color", or "all", "none", "near", "last";
   - `garage_any`.
-- **C1** is `dict(tol_lo=0, tol_hi=9, unlist="arrived", idle="color", garage_any=True)`.
+- **C1** is `dict(tol_lo=0, tol_hi=9, unlist="arrived", idle="color", garage_any=True)`. C1 without color adds `idle="near_next", tie="near"`.
 
 ## Next steps
 
 In priority order. None blocks the ticket's resolution.
 
-1. **Make the two one-off numbers reproducible.**
-   - Add `("offset 0..9 + unlisted after arriving", {"tol_lo": 0, "tol_hi": 9, "unlist": "arrived"})` to the readings list in `report.py` §7.
-   - Add a strict-start variant. The one-off run set `D["start"] = None` and `s["dep"] = None` for starts with `allow` true, then rebuilt `S["trips_by_plate"]` and `S["trip_ts"]` before replaying. It changed 420 starts over all history, of which 3 departures are in scope.
-   - Rerun `report.py` and check that the numbers match this file.
-2. **Save the per-month row-gap table** that justifies the 330 s split into `out/build.txt` (per-plate gaps between consecutive rows, bucketed by month).
-3. **Test a tie-break for the idle listed vehicle that doesn't use upstream colors**, for example the first stop the vehicle is nearest to at T. Without any tie-break, C1's idle rule adds 38 missed ghost buses (Kahverengi and Lacivert both depart at 19:00 and 20:00).
-4. **Rider view per stop**, not network-wide. R§5 shares are upper bounds for a rider at one stop.
-5. **After the new logger runs**, re-measure listings under its 10 s closure. Count how many "listed late" re-listings and unlisting losses appear that the 330 s inference hides. This mainly matters for `unlist`.
+1. **Re-measure C1's rider view without color** if ticket 14 adopts the idle listed vehicle. R§9 (rider view, by line, causes) and the C1 rows with `far`, `deadline` and `soft` still use color. Swap `C1` in `report.py` for `dict(C1, idle="near_next", tie="near")`.
+2. **Rider view per stop**, not network-wide. R§5 shares are upper bounds for a rider at one stop.
+3. **After the new logger runs**, re-measure listings under its 10 s closure. Count how many "listed late" re-listings and unlisting losses appear that the 330 s inference hides. This mainly matters for `unlist`.
 
 **Pitfalls and dead ends already tried:**
 - Rejected readings:
   - "On a trip" as "not yet arrived at T" (1,510 false ghost buses).
   - Letting the arrival pick the departure (`update="both"`, +29 false).
-  - Idle listed vehicles without a tie-break (+38 missed).
+  - Idle listed vehicles in timetable order (172 missed against color's 135).
+  - Same-time tie-breaks for idle listed vehicles (nearest first stop, last trip's line, neither): identical to each other, 7 more missed than color. The skip of a departure due elsewhere is what matters (`idle="near_next"`).
   - Losing on any unlisting (+24 false).
   - Symmetric offset tolerances (±2, ±3) barely help.
 - **Cause labels are heuristics** (`causes.py`).

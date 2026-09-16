@@ -4,7 +4,8 @@ For each covered departure D (line L, departure time T, window [T+lo, T+hi], fir
 
 1. Assigned buses. A listing that opens at t0 gets the departure due at t0 + 8 min +- tol (any line). If several
    are due, the one whose line group matches the listing's color family wins, then the one closest to +8 min;
-   an unresolved tie assigns all of them. A listing marked post_gap (first seen right after a coverage outage)
+   an unresolved tie assigns all of them. Variant `tie`: no color; among the ones closest to +8 min, a color-free
+   `break_tie` mode decides. A listing marked post_gap (first seen right after a coverage outage)
    assigns nothing. D's assigned buses are the listings that got D.
 2. Returning vehicles. Baseline reading, per plate P:
    - tau = P's latest trip (matched start) before T; tau's line is L (variant: same first stop), tau's departure
@@ -19,7 +20,8 @@ For each covered departure D (line L, departure time T, window [T+lo, T+hi], fir
    - estimate <= T + hi, and D is the first departure of L after tau's whose window closes at or after the
      estimate (one departure per returning vehicle; variant `multi` drops this).
    Variant `idle`: also a vehicle back from its latest trip of any line (arrived by T) and still listed at T, for
-   the first departure of any line due at or after its arrival.
+   the first departure of any line due at or after its arrival (idle="color", "first", "near_next" or a
+   `break_tie` mode say which one).
 3. Loss. An expected vehicle loses D at T + wait if its latest row at or before then is inside the garage polygon,
    otherwise at T + hi. Variant `unlist`: also when its listing closes (last row + 30 s), if that comes first;
    unlist="arrived" only for a returning vehicle whose trip has arrived back by then.
@@ -42,15 +44,13 @@ import pickle
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import EXTRACT, LINE_GROUP, PERIODS, WINDOW, departures, service_day, service_minute, stop_dist  # noqa: E402
+from common import EXTRACT, FIRST, FIRST_STOPS, LINE_GROUP, PERIODS, WINDOW, departures, service_day, service_minute, stop_dist  # noqa: E402
 
 OFF_DAYS = {dt.date(2026, 7, 13), dt.date(2026, 7, 14)}  # service didn't follow the timetable (ticket 01)
 ASSIGN_PRE = 8
 
 
-def load():
-    with open(os.path.join(EXTRACT, "state.pkl"), "rb") as f:
-        S = pickle.load(f)
+def index_trips(S):
     S["trips_by_plate"] = collections.defaultdict(list)
     for s in S["starts"]:
         if s["dep"]:
@@ -59,15 +59,21 @@ def load():
     for p in S["trips_by_plate"]:
         S["trips_by_plate"][p].sort(key=lambda s: s["ts"])
         S["trip_ts"][p] = [s["ts"] for s in S["trips_by_plate"][p]]
-    # trip durations for medians
-    hist = collections.defaultdict(list)  # (line, status) -> [(day, dep minute, duration min)]
-    for s in S["starts"]:
-        D = s["dep"]
-        if D and s["arrive"]:
-            hist[(D["line"], D["status"])].append((D["day"], service_minute(D["day"], D["T"]), (s["arrive"] - s["ts"]) / 60))
-    for k in hist:
-        hist[k].sort()
-    S["hist"] = hist
+
+
+def strict_start(S):
+    """Ticket 13's strict 150 m start rule, as a copy of the state: starts found only through the 350 m allowance
+    are dropped (their departures become unstarted and their trips are gone), without rematching. Trip-duration
+    medians keep every trip. Replay it with `replay(strict_start(S), ...)`."""
+    S2 = dict(S)
+    S2["starts"] = [dict(s, dep=None) if s["allow"] else s for s in S["starts"]]
+    S2["deps"] = [dict(D, start=None) if D["start"] and D["start"]["allow"] else D for D in S["deps"]]
+    index_trips(S2)
+    index_deps(S2)
+    return S2
+
+
+def index_deps(S):
     S["dep_by_line_day"] = collections.defaultdict(list)
     for D in S["deps"]:
         S["dep_by_line_day"][(D["day"], D["line"])].append(D)
@@ -77,6 +83,22 @@ def load():
     S["dep_by_fs_day"] = collections.defaultdict(list)
     for D in S["deps"]:
         S["dep_by_fs_day"][(D["day"], D["fs"])].append(D)
+
+
+def load():
+    with open(os.path.join(EXTRACT, "state.pkl"), "rb") as f:
+        S = pickle.load(f)
+    index_trips(S)
+    # trip durations for medians
+    hist = collections.defaultdict(list)  # (line, status) -> [(day, dep minute, duration min)]
+    for s in S["starts"]:
+        D = s["dep"]
+        if D and s["arrive"]:
+            hist[(D["line"], D["status"])].append((D["day"], service_minute(D["day"], D["T"]), (s["arrive"] - s["ts"]) / 60))
+    for k in hist:
+        hist[k].sort()
+    S["hist"] = hist
+    index_deps(S)
     return S
 
 
@@ -125,8 +147,44 @@ def median_duration(S, line, stat, day, minute, insample=False):
     return res
 
 
-def assign_listings(S, tol_lo, tol_hi):
-    """listing -> [departures]; offset window is T - t0 in [tol_lo, tol_hi] minutes."""
+def break_tie(S, plate, t, cands, line, how):
+    """Color-free tie-break among departures a vehicle could be expected for, decided at time t.
+    cands: tied items; line(item) -> line id. Returns the items kept.
+    - "all": keep all (no tie-break); "none": keep none;
+    - "near": the ones whose first stop is nearest the vehicle's latest row at or before t (all if one first stop);
+    - "last": the one on the line of the vehicle's latest trip started before t, else all."""
+    if len(cands) < 2 or how == "all":
+        return cands
+    if how == "none":
+        return []
+    if how == "last":
+        k = bisect.bisect_left(S["trip_ts"].get(plate, []), t) - 1
+        if k >= 0:
+            keep = [c for c in cands if line(c) == S["trips_by_plate"][plate][k]["dep"]["line"]]
+            if keep:
+                return keep
+        return cands
+    P = S["plates"][plate]
+    i = bisect.bisect_right(P["ts"], t) - 1
+    if i < 0:
+        return cands
+    d = [stop_dist(FIRST[line(c)], P["lat"][i], P["lng"][i]) for c in cands]
+    return [c for c, x in zip(cands, d) if x == min(d)]
+
+
+def nearest_first_stop(S, plate, t):
+    """The first stop (of any line) nearest the vehicle's latest row at or before t, or None."""
+    P = S["plates"][plate]
+    i = bisect.bisect_right(P["ts"], t) - 1
+    if i < 0:
+        return None
+    return min(FIRST_STOPS, key=lambda fs: stop_dist(fs, P["lat"][i], P["lng"][i]))
+
+
+def assign_listings(S, tol_lo, tol_hi, tie="color"):
+    """listing -> [departures]; offset window is T - t0 in [tol_lo, tol_hi] minutes.
+    tie="color": the listing's color family filters the candidates first; otherwise `break_tie` decides among the
+    candidates closest to +8 min, at the earliest of their departure times."""
     out = {}
     for p, Ls in S["listings"].items():
         for L in Ls:
@@ -140,11 +198,16 @@ def assign_listings(S, tol_lo, tol_hi):
                         cands.append((e, lid, day))
             if not cands:
                 continue
-            fam = [c for c in cands if LINE_GROUP[c[1]] == L["fam"]]
-            if fam:
-                cands = fam
+            if tie == "color":
+                fam = [c for c in cands if LINE_GROUP[c[1]] == L["fam"]]
+                if fam:
+                    cands = fam
             best = min(abs(c[0] - L["t0"] - ASSIGN_PRE * 60) for c in cands)
             cands = [c for c in cands if abs(c[0] - L["t0"] - ASSIGN_PRE * 60) == best]
+            if tie != "color":
+                cands = break_tie(S, p, min(c[0] for c in cands), cands, lambda c: c[1], tie)
+            if not cands:
+                continue
             out[(p, L["k"])] = cands
     by_dep = collections.defaultdict(list)
     for (p, k), cands in out.items():
@@ -212,7 +275,10 @@ def returning_candidates(S, D, params):
 def idle_candidates(S, D, how):
     """Variant `idle`: a vehicle back from its latest trip (arrived by T, any line) and still listed at T is expected
     for the first departure, of any line, due at or after its arrival. how="color": the first one within 60 min whose
-    line group matches the vehicle's color at T, else the first one."""
+    line group matches the vehicle's color at T, else the first one. how="first": the first in timetable order (at
+    a shared time, Kahverengi before Lacivert). how="near_next": the first departure, within 60 min, whose first stop
+    is the one nearest the vehicle at that departure's time. Any other `how` is a `break_tie` mode among the
+    departures due at the earliest time, decided at that time."""
     T = D["T"]
     out = []
     for p, trips in S["trips_by_plate"].items():
@@ -225,28 +291,44 @@ def idle_candidates(S, D, how):
         if S["listings"][p][tau["lid"]]["t1"] < T:
             continue
         nxt = [D2 for D2 in S["deps_by_day"][D["day"]] if D2["T"] >= tau["arrive"]]
-        first = nxt[0] if nxt else None
-        if how == "color" and nxt:
-            P = S["plates"][p]
-            i = bisect.bisect_right(P["ts"], T) - 1
-            fam = P["fam"][i]
-            same = [D2 for D2 in nxt if LINE_GROUP[D2["line"]] == fam and D2["T"] <= tau["arrive"] + 3600]
-            if same:
-                first = same[0]
-        if first is D:
+        if not nxt:
+            continue
+        if how in ("first", "color"):
+            first = nxt[0]
+            if how == "color":
+                P = S["plates"][p]
+                i = bisect.bisect_right(P["ts"], T) - 1
+                fam = P["fam"][i]
+                same = [D2 for D2 in nxt if LINE_GROUP[D2["line"]] == fam and D2["T"] <= tau["arrive"] + 3600]
+                if same:
+                    first = same[0]
+            picked = [first]
+        elif how == "near_next":
+            # the earliest departures, within 60 min of arriving back, whose first stop is the one nearest the
+            # vehicle at their departure time; decided at each departure time, so never past T
+            picked = []
+            for D2 in nxt:
+                if D2["T"] > min(T, tau["arrive"] + 3600) or (picked and D2["T"] > picked[0]["T"]):
+                    break
+                if FIRST[D2["line"]] == nearest_first_stop(S, p, D2["T"]):
+                    picked.append(D2)
+        else:
+            tied = [D2 for D2 in nxt if D2["T"] == nxt[0]["T"]]
+            picked = break_tie(S, p, nxt[0]["T"], tied, lambda D2: D2["line"], how)
+        if any(D2 is D for D2 in picked):
             out.append((p, tau, tau["arrive"]))
     return out
 
 
 DEFAULTS = dict(wait=3, tol_lo=7, tol_hi=9, same="line", on_trip=False, update=False, multi=False, insample=False,
-                soft=0, unlist=False, idle=False, deadline=None, garage_any=False, far=None)
+                soft=0, unlist=False, idle=False, deadline=None, garage_any=False, far=None, tie="color")
 UNLIST_DELAY = 30  # s: legacy rows of a listed plate are at most ~31 s apart
 
 
 def replay(S, **kw):
     params = dict(DEFAULTS)
     params.update(kw)
-    by_dep = assign_listings(S, params["tol_lo"], params["tol_hi"])
+    by_dep = assign_listings(S, params["tol_lo"], params["tol_hi"], params["tie"])
     results = []
     for D in S["deps"]:
         if not in_scope(D):

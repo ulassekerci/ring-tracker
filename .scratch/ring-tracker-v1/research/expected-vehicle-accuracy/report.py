@@ -318,8 +318,10 @@ def main():
         ("returning: no one-departure limit", {"multi": True}),
         ("returning: same first stop", {"same": "fs"}),
         ("in-sample medians", {"insample": True}),
+        ("strict 150 m start (no allowance)", {}, rule.strict_start(S)),
         ("loses when unlisted (any)", {"unlist": True}),
         ("returning loses when unlisted, back", {"unlist": "arrived"}),
+        ("offset 0..9 + unlisted back", {"tol_lo": 0, "tol_hi": 9, "unlist": "arrived"}),
         ("idle listed vehicle: first dep", {"idle": "first"}),
         ("idle listed vehicle: color pick", {"idle": "color"}),
         ("back in garage later loses", {"garage_any": True}),
@@ -328,6 +330,7 @@ def main():
         ("over 1.5 km away at +3 loses", {"far": 1500}),
         ("over 1 km away at +3 loses", {"far": 1000}),
         ("C1 = 0..9+unlisted back+idle+garage", C1),
+        ("C1, no color (nearest first stop)", dict(C1, idle="near_next", tie="near")),
         ("C1 + over 1.5 km away at +3", dict(C1, far=1500)),
         ("C1 + over 1 km away at +3", dict(C1, far=1000)),
         ("C1, wait 2", dict(C1, wait=2)),
@@ -338,8 +341,8 @@ def main():
         ("C1 + deadline 5 + soft 2", dict(C1, deadline=5, soft=2)),
         ("baseline + soft 2", {"soft": 2}),
     ]
-    for label, kw in readings:
-        row(label, rule.replay(S, **kw))
+    for label, kw, *state in readings:  # an optional third item replaces the state (strict start)
+        row(label, rule.replay(state[0] if state else S, **kw))
     print()
 
     # ---------------------------------------------------------------- 8

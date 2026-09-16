@@ -53,7 +53,7 @@
       2026-02-19 brown      18:20 kind=returning call +10.0  06 BR 2698 unlisted +10.0 min, next trip blue 18:00 at +5741.4 min
       2026-03-30 brown      19:20 kind=returning call +10.0  06 DV 5326 unlisted +4.6 min, next trip yellow-red 15:40 at +5541.1 min
 
-== idle listed vehicle expected, color picks among same-time departures (idle=color)
+== idle listed vehicle expected, color picks the departure (idle=color)
    false_ghost -> tracked_ok                                    26
    ghost_ok -> missed_ghost                                     3
    new missed_ghost: returning vehicle unlisted before the window closed: 1
@@ -62,6 +62,9 @@
       2026-05-13 blue       20:00 kind=returning call +15.0  06 DF 8063, next trip yellow-red 09:00 at +781.0 min
    new missed_ghost: returning vehicle drove another line: 1
       2026-06-01 blue       20:00 kind=returning call +15.0  06 FZ 9974, next trip purple 20:30 at +31.5 min
+
+== idle listed vehicle expected, first departure from the first stop it is nearest (idle=near_next)
+   false_ghost -> tracked_ok                                    24
 
 == offset 0..9 (tol_lo=0, tol_hi=9)
    false_ghost -> tracked_ok                                    97

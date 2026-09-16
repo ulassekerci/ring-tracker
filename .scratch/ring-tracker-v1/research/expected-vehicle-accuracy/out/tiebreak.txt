@@ -1,0 +1,62 @@
+# 1. How much color decides
+## (a) Assigned buses: listings in scope with several departures closest to +8 min (color-free)
+  offset 7..9: listings with a departure in the window 1911; with two or more 0; tied 0; color picks a farther-from-+8 departure 0
+    tied sets: {}
+    color (current)                  {}
+    nearest first stop               {}
+    line of last trip                {}
+    covered departures whose assigned buses change without color: 0 of 4816
+  offset 0..9: listings with a departure in the window 2073; with two or more 0; tied 0; color picks a farther-from-+8 departure 0
+    tied sets: {}
+    color (current)                  {}
+    nearest first stop               {}
+    line of last trip                {}
+    covered departures whose assigned buses change without color: 0 of 4816
+
+## (b) Idle listed vehicles (draft rule + idle): departures due at the earliest time after arriving back
+  idle vehicle instances 278; tied at the earliest time 221; color jumps past the earliest departure 28
+    tied sets: {'Kahverengi 19:00 / Lacivert 19:00': 113, 'Kahverengi 20:00 / Lacivert 20:00': 108}
+    color (current)                  {'right': 221}
+    nearest first stop               {'right': 221}
+    line of last trip                {'right': 221}
+    color jumps: {'back from Lacivert 19:00, skips Kahverengi 19:20 for Lacivert 19:30': 16, 'back from Lacivert 18:00, skips Kahverengi 18:20 for Lacivert 18:30': 10, 'back from Kahverengi 19:20, skips Lacivert 19:30 for Kahverengi 19:40': 2}
+    covered departures whose idle vehicles differ from color's, timetable order:             144
+    covered departures whose idle vehicles differ from color's, no tie-break: all tied:      251
+    covered departures whose idle vehicles differ from color's, neither when tied:           30
+    covered departures whose idle vehicles differ from color's, nearest first stop:          30
+    covered departures whose idle vehicles differ from color's, line of last trip:           30
+    covered departures whose idle vehicles differ from color's, first departure from the nearest first stop: 6
+
+# 2. Replays (both periods: F false, M missed ghost buses, wrong minutes shown)
+                                                                 F     M   F min   M min
+## Draft rule: (a) assignment tie-break
+  assign: color (current)                                      174   132     244    1077
+  assign: no tie-break: all tied                               174   132     244    1077
+  assign: neither when tied                                    174   132     244    1077
+  assign: nearest first stop                                   174   132     244    1077
+  assign: line of last trip                                    174   132     244    1077
+## Draft rule + idle listed vehicle: (b) idle tie-break (assignment by color)
+  idle: color (current)                                        148   135     203    1117
+  idle: timetable order                                        147   172     201    1477
+  idle: no tie-break: all tied                                 146   195     200    1822
+  idle: neither when tied                                      148   142     203    1177
+  idle: nearest first stop                                     148   142     203    1177
+  idle: line of last trip                                      148   142     203    1177
+  idle: first departure from the nearest first stop            150   132     211    1077
+## C1: (a) only, (b) only, both
+  C1 (color, color)                                             52   140      68     720
+  C1, assign: no tie-break: all tied                            52   140      68     720
+  C1, assign: neither when tied                                 52   140      68     720
+  C1, assign: nearest first stop                                52   140      68     720
+  C1, assign: line of last trip                                 52   140      68     720
+  C1, idle: timetable order                                     51   177      66    1075
+  C1, idle: no tie-break: all tied                              50   200      65    1388
+  C1, idle: neither when tied                                   52   147      68     775
+  C1, idle: nearest first stop                                  52   147      68     775
+  C1, idle: line of last trip                                   52   147      68     775
+  C1, idle: first departure from the nearest first stop         54   137      76     680
+  C1, both: no tie-break: all tied                              50   200      65    1388
+  C1, both: neither when tied                                   52   147      68     775
+  C1, both: nearest first stop                                  52   147      68     775
+  C1, both: line of last trip                                   52   147      68     775
+  C1, assign: nearest first stop, idle: first departure from the nearest first stop    54   137      76     680

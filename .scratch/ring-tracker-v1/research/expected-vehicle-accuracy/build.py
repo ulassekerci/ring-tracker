@@ -257,6 +257,26 @@ def match(starts, first_day, last_day, zero_days):
     return deps
 
 
+GAP_BUCKETS = [(0, 0), (1, 31), (32, 60), (61, 270), (271, 299), (300, 309), (310, 330), (331, 360), (361, 600),
+               (601, 1800), (1801, None)]
+
+
+def print_row_gaps(plates):
+    """Why listings split at GAP: gaps between a plate's consecutive rows, by month (local time of the later row)."""
+    by_month = collections.defaultdict(collections.Counter)
+    for P in plates.values():
+        T = P["ts"]
+        for a, b in zip(T, T[1:]):
+            g = b - a
+            k = next(k for k, (lo, hi) in enumerate(GAP_BUCKETS) if lo <= g and (hi is None or g <= hi))
+            by_month[local(b).strftime("%Y-%m")][k] += 1
+    labels = ["%d" % lo if lo == hi else "%d+" % lo if hi is None else "%d-%d" % (lo, hi) for lo, hi in GAP_BUCKETS]
+    print("\n## Row gaps: seconds between a vehicle's consecutive rows, by month (listings split above %d s)" % GAP)
+    print("  %-7s %s" % ("month", " ".join("%8s" % s for s in labels)))
+    for m in sorted(by_month):
+        print("  %-7s %s" % (m, " ".join("%8d" % by_month[m][k] for k in range(len(GAP_BUCKETS)))))
+
+
 def main():
     plates, bad = load_rows()
     outages, days_with_rows = find_outages(plates)
@@ -285,6 +305,8 @@ def main():
     for name, (lo, hi) in PERIODS.items():
         ls = [L for p in listings for L in listings[p] if lo <= service_day(L["t0"]) <= hi]
         print("  %s: %d listings, %d post-gap" % (name, len(ls), sum(L["post_gap"] for L in ls)))
+
+    print_row_gaps(plates)
 
     print("\n## Starts")
     print("  dropped leave events that never drove: %d" % dropped["no drive"])
