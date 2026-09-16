@@ -25,3 +25,11 @@ From checking what legacy rows hold before a trip leaves its first stop, with th
   - 97–100% have a poll within 150 m of `a2Metro` before leaving, 61–84% in their own `trip_id`.
   - So on those rows the softer rule drops the allowance for nearly all of these trips, and they pass the strict rule anyway.
 - **From 2026-02-08 the approach is logged, but in `ring_archive`.** About 99.5% of 1,667 such trips in Feb–Aug 2026 have an approach fragment before them, usually from the garage. 99–100% have a poll within 150 m of `a2Metro` before leaving, but only 67–79% have it in their own `trip_id`. A start rule has to look at all of a vehicle's rows across both tables.
+
+From [How often does the expected-vehicle rule get ghost buses wrong?](10-expected-vehicle-accuracy.md):
+
+- **What the strict rule costs live.** In Spring and Summer School 2026 it changes 3 of 4,816 covered departures.
+  - Two false ghost buses become correct calls: 2026-04-07 Sarı-Kırmızı 11:00 (06 DV 5326) and 2026-09-11 17:00 (06 DN 6789).
+  - One tracked departure becomes a missed ghost bus: 2026-06-01 Sarı-Kırmızı 17:35.
+- **When the live side counts a departure as started.** If the map switches when the vehicle leaves the 150 m radius, a false ghost bus shows p50 1.1 min, p90 2.7 min. If it waits for the 60%-of-farthest-distance check, that becomes p50 5.1 min, p90 6.6 min.
+- **The start rule reads upstream colors**, to drop mid-route passes and to tell Kahverengi from Mor at A1 Kapısı. The known bad-color days fall outside these periods, so the replay doesn't show what they cost.
