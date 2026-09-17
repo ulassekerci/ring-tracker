@@ -83,3 +83,9 @@ The logger writes three things as they happen and keeps them forever: observatio
   - Back-to-back trips share a listing: 1,020 of 2,277 matched spring trips ([presence.py](../assets/logger-storage/presence.py)).
 - **Upstream's timetable is wrong at 17:00.** On default weekdays it expects Sarı-Kırmızı at both 17:00 and 17:05, but only 17:05 is real. Across 47 spring weekdays, the bus it listed at about 16:52 never left `a2Metro` on 21, sometimes sitting listed in the garage for about 50 min. It drove the 17:05 on 18 days and the 17:35 on 8. In Summer School the 17:00 is real ([check_1700.py](../assets/logger-storage/check_1700.py)).
 - **Colors**: in Summer School, gray-day vehicles were listed in yellow (41) or purple (7), and gray-night in purple (19).
+
+From [Should a trip's start require a fix within 150 m of the first stop?](13-trip-start-near-first-stop.md):
+
+- **Start is amended.** A start needs a fix within 150 m of the line's first stop before the vehicle leaves. The 350 m first-poll allowance in ticket 01's rule is dropped. The garage polygon reaches within 220 m of `a2Metro`, so the allowance could not tell the first stop from the garage.
+- **Live and nightly split on confirmation only.** Live commits a start when the vehicle leaves the 150 m radius; the 60%-of-farthest-distance check runs nightly and can decline it afterwards.
+- **`clr` is still read somewhere.** This Answer says `clr`, `key` and `addr` never decide a line, but ticket 01's matching groups starts by color family and only `a2Metro` is geometrically clean. Resolving that is [How is a start's line decided without upstream colors?](18-start-line-without-colors.md).

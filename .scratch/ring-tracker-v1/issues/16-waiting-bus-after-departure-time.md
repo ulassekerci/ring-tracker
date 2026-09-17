@@ -28,3 +28,9 @@ Blocked by: 14, 15
 - The earlier prototype is on branch `prototype/ghost-bus-map-ux` and can be extended.
 
 Blocked by [What should the expected-vehicle rule do with a listed vehicle that doesn't drive a departure?](14-listed-vehicle-not-driving.md) and [What should the expected-vehicle rule do with a vehicle that drives a departure it wasn't expected for?](15-unexpected-vehicle-drives-departure.md): the rule they settle decides how often these states go wrong.
+
+## Comments
+
+From [Should a trip's start require a fix within 150 m of the first stop?](13-trip-start-near-first-stop.md):
+
+- **Two pins for one bus.** The 150 m start rule rejects 4 of 3,763 real trips from Feb 2026, whose tracker's first fix came 161–323 m out. Each is a listed, moving vehicle whose departure still shows as a ghost bus, so the map draws a ghost bus pin and a "?" pin for the same bus on the same line, minutes apart. v1 adds no suppression rule; how that reads is this ticket's to decide.

@@ -22,6 +22,10 @@ _Avoid_: slot, scheduled trip
 One vehicle driving one departure, from the line's first stop to its last.
 _Avoid_: run, ring, tour
 
+**Positioning run**:
+A vehicle driving out of the garage to park somewhere on campus, without serving a line. It is not a trip, even when it carries a line's color and ends on that line's route.
+_Avoid_: deadhead, empty run
+
 **Stop passage**:
 When a trip reached and left one stop on its line. A trip has one per stop in its line's order, so a stop the line visits twice gets two.
 _Avoid_: stop visit, stop event

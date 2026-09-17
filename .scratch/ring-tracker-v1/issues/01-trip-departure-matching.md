@@ -48,3 +48,5 @@ From [Did the Sarı-Kırmızı 17:05 departure leave at 17:00 in winter?](09-sar
 - **The ~17:00 Sarı-Kırmızı starts weren't Sarı-Kırmızı trips.** They were runs of a temporary extra service by 06 GE 5352, carrying Sarı-Kırmızı's color. None came within 150 m of `a2Metro`; the start rule's 350 m first-poll allowance let them in.
   - 16 of them are the unmatched trips above. The 17th, on 2025-12-12 at 17:02:19, was matched to the 17:05 and hid that day's untracked 17:05.
   - Whether starts should require a fix near the first stop: [Should a trip's start require a fix within 150 m of the first stop?](13-trip-start-near-first-stop.md).
+- **The 350 m first-poll allowance is dropped** ([Should a trip's start require a fix within 150 m of the first stop?](13-trip-start-near-first-stop.md)). A start now needs a fix within 150 m of the first stop. That removes 16 of the 21 unmatched starts above, taking the unmatched rate to about 0.09%.
+  - Step 3's color-family line grouping is still open: [How is a start's line decided without upstream colors?](18-start-line-without-colors.md).
