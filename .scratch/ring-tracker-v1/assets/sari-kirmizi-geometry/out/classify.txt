@@ -1,0 +1,5 @@
+dropped fixes classified: 14890
+
+    14395 ( 96.7%)  BEHIND the window (turnaround)
+      361 (  2.4%)  AHEAD of the window (projection lagging)
+      134 (  0.9%)  genuinely off-route (>80 m from the path)

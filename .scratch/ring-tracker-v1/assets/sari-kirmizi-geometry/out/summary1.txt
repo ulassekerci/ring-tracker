@@ -1,0 +1,49 @@
+trips projected: 6364   dropped fixes (d_window > 80 m): 14876
+
+d_window  p50 154  p90 277  max 2329
+d_true    p50 2  p90 6  max 1383
+
+Of the 14876 dropped fixes, 14742 (99.1%) are actually within 80 m
+of their line's path -- the projection window, not the geometry, dropped them.
+14689 (98.7%) are within 25 m of the path.
+
+== dropped fixes by nearest stop (top 15)
+stop                        n   share    d_true p50 d_true p90   within 80 m
+doguYurtlar              8069   54.2%             3          6    100.0%
+havacilik                5742   38.6%             2          5    100.0%
+a2Metro                   171    1.1%             3        110     73.7%
+a1Kapisi                  112    0.8%             3       1376     58.9%
+garajlar                   78    0.5%            75         88     75.6%
+isaOutbound                75    0.5%             3          5    100.0%
+insaatInbound              65    0.4%             1          4    100.0%
+insaat                     35    0.2%             1          4    100.0%
+rektorluk                  35    0.2%             9         14     97.1%
+yuksel                     33    0.2%             3          4    100.0%
+isBank                     33    0.2%             2          6    100.0%
+devrimKavsak               33    0.2%             2          4    100.0%
+ydyo                       32    0.2%             7        129     78.1%
+odtukentKavsak             32    0.2%             2          6    100.0%
+egitimInbound              27    0.2%             3          6     96.3%
+
+== dropped fixes by line
+  Sarı-Kırmızı Ring        9314 (62.6%)   d_true p50     3   within 80 m  98.8%
+  Mor Ring                 2817 (18.9%)   d_true p50     2   within 80 m  99.9%
+  Gri Ring Sabah           1325 ( 8.9%)   d_true p50     2   within 80 m  99.8%
+  Lacivert Ring             774 ( 5.2%)   d_true p50     2   within 80 m  99.1%
+  Gri Ring Akşam            612 ( 4.1%)   d_true p50     2   within 80 m  98.2%
+  Kahverengi Ring            34 ( 0.2%)   d_true p50     1   within 80 m 100.0%
+
+== isBank + havacilik only, by line
+
+  -- isBank: 33 dropped fixes
+     Mor Ring                  22   d_window p50   372   d_true p50     2   within 80 m 100.0%
+     Sarı-Kırmızı Ring          7   d_window p50   949   d_true p50     2   within 80 m 100.0%
+     Gri Ring Sabah             3   d_window p50   377   d_true p50     3   within 80 m 100.0%
+     Lacivert Ring              1   d_window p50   452   d_true p50     2   within 80 m 100.0%
+
+  -- havacilik: 5742 dropped fixes
+     Sarı-Kırmızı Ring       2980   d_window p50   187   d_true p50     2   within 80 m 100.0%
+     Mor Ring                1247   d_window p50   205   d_true p50     2   within 80 m 100.0%
+     Lacivert Ring            642   d_window p50   200   d_true p50     2   within 80 m 100.0%
+     Gri Ring Sabah           591   d_window p50   176   d_true p50     2   within 80 m 100.0%
+     Gri Ring Akşam           282   d_window p50   183   d_true p50     2   within 80 m 100.0%

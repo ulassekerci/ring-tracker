@@ -1,0 +1,25 @@
+trip zxllY17eNZajbz67ixXZC   day 2026-02-25   coverage 1.0
+
+ziraat=7361  isBank pass1=7456  doguYurtlar=7869  isBank pass2=8204   (spur runs 7456->7869->8204)
+
+   t+s           window   s kept   d_win   true s  true d  what
+  1074  [  7070,   8020]     7341       0     7341     0.2  
+  1076  [  7291,   7741]     7344       0     7344     0.1  
+  1094  [  7294,   7884]     7346       1     7346     1.0  
+  1125  [  7296,   8276]     7440       4     7440     3.7  
+  1156  [  7390,   8370]     8021       4     7616     4.4  
+  1170  [  7971,   8441]     8021      66     7725     0.9  
+  1180  [  7971,   8421]     8021     134     7818     2.4  DROPPED (good fix, 2 m from the path)
+  1190  [  7971,   8621]     8021      82     7878     1.4  DROPPED (good fix, 1 m from the path)
+  1191  [  7971,   8651]     8021      82     7878     2.3  DROPPED (good fix, 2 m from the path)
+  1195  [  7971,   8771]     8021      88     7871     2.9  DROPPED (good fix, 3 m from the path)
+  1198  [  7971,   8861]     8021      88     7871     2.4  DROPPED (good fix, 2 m from the path)
+  1200  [  7971,  11021]     8021      86     7874     1.0  DROPPED (good fix, 1 m from the path)
+  1202  [  7971,  11021]     8021      87     7873     0.3  DROPPED (good fix, 0 m from the path)
+  1203  [  7971,  11021]     8021      89     7871     1.0  DROPPED (good fix, 1 m from the path)
+  1205  [  7971,  11021]     8021      88     7872     1.5  DROPPED (good fix, 1 m from the path)
+  1207  [  7971,  11021]     8021      87     7873     2.6  DROPPED (good fix, 3 m from the path)
+  1213  [  7971,  11021]     8021      86     7874     3.5  DROPPED (good fix, 4 m from the path)
+  1232  [  7971,  11021]     8021       2     7975     1.6  
+  1259  [  7971,   8831]     8200       3     8200     2.6  
+  1272  [  8150,   8600]     8308       2     8308     2.1  

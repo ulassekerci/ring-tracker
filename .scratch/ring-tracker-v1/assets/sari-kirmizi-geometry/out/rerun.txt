@@ -1,0 +1,35 @@
+fixes (merged): 620411
+
+== TRUE off-route rate (distance to the whole path > 80 m)
+  134 of 620411 fixes = 0.022%
+  the window filter dropped 14,876 = 2.398%  -- 111x too many
+
+line                      fixes  off-route    share
+Sarı-Kırmızı Ring        419455        112   0.027%
+Gri Ring Akşam            17974         11   0.061%
+Lacivert Ring             40539          7   0.017%
+Mor Ring                  66049          2   0.003%
+Gri Ring Sabah            49237          2   0.004%
+Kahverengi Ring           27157          0   0.000%
+
+== gaps between consecutive KEPT fixes, in the four fix-gaps.md periods
+filter                            n     >30 s     >45 s     >60 s
+80 m window (fix-gaps.md)    566973    10.00%     1.89%     1.34%
+80 m from the path           580947     9.53%     1.18%     0.83%
+
+  gaps over 60 s fall by 38% once the turnaround fixes are kept
+  (7619 -> 4803)
+
+== the 134 genuinely off-route fixes, by nearest stop
+  a1Kapisi                 46   dist to path p50   1115 m   dist to that stop p50    664 m
+  a2Metro                  45   dist to path p50    109 m   dist to that stop p50    141 m
+  garajlar                 19   dist to path p50     83 m   dist to that stop p50    108 m
+  ydyo                      7   dist to path p50    130 m   dist to that stop p50    131 m
+  boteOutbound              5   dist to path p50    365 m   dist to that stop p50    345 m
+  kolej                     5   dist to path p50    449 m   dist to that stop p50    489 m
+  iibf                      2   dist to path p50    184 m   dist to that stop p50    126 m
+  egitimInbound             1   dist to path p50    161 m   dist to that stop p50    106 m
+  rektorluk                 1   dist to path p50    304 m   dist to that stop p50     66 m
+  kkmKavsak                 1   dist to path p50    138 m   dist to that stop p50    111 m
+  doguYurtlar               1   dist to path p50     96 m   dist to that stop p50    119 m
+  mimarlik                  1   dist to path p50     82 m   dist to that stop p50     95 m

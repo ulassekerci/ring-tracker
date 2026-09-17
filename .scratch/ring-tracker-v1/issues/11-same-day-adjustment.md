@@ -2,7 +2,7 @@
 
 Type: research
 Status: open
-Blocked by: 12
+Blocked by: 17
 
 ## Question
 
@@ -16,4 +16,4 @@ The v1 predictor from [Which ghost-bus predictor, and what accuracy is good enou
   - merge repeated rows first
   - drop a passage whose fix gap is over 60 s
   - take the last stop from the trip's arrival
-- Blocked by [Is Sarı-Kırmızı's route geometry wrong near isBank and havacilik?](12-sari-kirmizi-geometry.md), because a wrong path there skews stop passages on that stretch.
+- Blocked by [Should the projection follow a bus through a turnaround?](17-turnaround-projection.md): the path there is fine, but the projection drops good fixes at the doguYurtlar and havacilik turnarounds, which skews stop passages on that stretch.

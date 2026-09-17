@@ -1,0 +1,14 @@
+
+== isBank: path points within 250 m of the stop, distance to each other line's path
+  Sarı-Kırmızı Ring    (266 pts, 1064 m of path)  Lacivert: p50 0 max 0 | Mor: p50 0 max 0 | Gri Sabah: p50 0 max 0 | Gri Akşam: p50 0 max 0
+  Lacivert Ring        (266 pts, 1064 m of path)  Sarı-Kırmızı: p50 0 max 0 | Mor: p50 0 max 0 | Gri Sabah: p50 0 max 0 | Gri Akşam: p50 0 max 0
+  Mor Ring             (265 pts, 1060 m of path)  Sarı-Kırmızı: p50 0 max 0 | Lacivert: p50 0 max 0 | Gri Sabah: p50 0 max 0 | Gri Akşam: p50 0 max 0
+  Gri Ring Sabah       (266 pts, 1064 m of path)  Sarı-Kırmızı: p50 0 max 0 | Lacivert: p50 0 max 0 | Mor: p50 0 max 0 | Gri Akşam: p50 0 max 0
+  Gri Ring Akşam       (266 pts, 1064 m of path)  Sarı-Kırmızı: p50 0 max 0 | Lacivert: p50 0 max 0 | Mor: p50 0 max 0 | Gri Sabah: p50 0 max 0
+
+== havacilik: path points within 250 m of the stop, distance to each other line's path
+  Sarı-Kırmızı Ring    (201 pts, 804 m of path)  Lacivert: p50 0 max 0 | Mor: p50 0 max 0 | Gri Sabah: p50 0 max 0 | Gri Akşam: p50 0 max 0
+  Lacivert Ring        (200 pts, 800 m of path)  Sarı-Kırmızı: p50 0 max 0 | Mor: p50 0 max 0 | Gri Sabah: p50 0 max 0 | Gri Akşam: p50 0 max 0
+  Mor Ring             (200 pts, 800 m of path)  Sarı-Kırmızı: p50 0 max 0 | Lacivert: p50 0 max 0 | Gri Sabah: p50 0 max 0 | Gri Akşam: p50 0 max 0
+  Gri Ring Sabah       (401 pts, 1604 m of path)  Sarı-Kırmızı: p50 0 max 0 | Lacivert: p50 0 max 0 | Mor: p50 0 max 0 | Gri Akşam: p50 0 max 0
+  Gri Ring Akşam       (402 pts, 1608 m of path)  Sarı-Kırmızı: p50 0 max 0 | Lacivert: p50 0 max 0 | Mor: p50 0 max 0 | Gri Sabah: p50 0 max 0

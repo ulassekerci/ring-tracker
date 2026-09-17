@@ -1,0 +1,11 @@
+turnaround (nearest stop)    runs  trips hit  good fixes  blind span p50    p90    max
+havacilik                    2722       2606                        0 s     94    539
+doguYurtlar                  2111       2109                       52 s     82   1492
+a2Metro                        56         56                        0 s     86    437
+a1Kapisi                       47         47                        0 s      2    142
+rektorluk                      15         15                       12 s     81    151
+insaat                         13         13                      107 s    149    180
+insaatInbound                  12         12                       41 s    126    153
+garajlar                        8          8                      184 s   1611   4298
+
+total runs of thrown-away good fixes: 5038 across 6364 trips

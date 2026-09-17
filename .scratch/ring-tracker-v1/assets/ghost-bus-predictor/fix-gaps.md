@@ -128,7 +128,7 @@ Distance and time are from the last still fix to the first fix that moved. Every
   - Four Gri Ring Sabah trips each have a 171–199 s gap over the same stops, odtukentSporInbound to rektorluk (about 2.6 km).
 - **What is inside gaps over 60 s:**
   - 67% have no rows at all. In 173 of these, other vehicles were logging at the time, so the tracker was silent. In 292 no other trip was listed, so poller and tracker can't be told apart.
-  - 16% (spring+summer: 20%) come from the 80 m filter dropping off-route fixes, which sat p50 191 m off the route. These are mostly Sarı-Kırmızı around isBank and havacilik, so the route geometry may be wrong there.
+  - 16% (spring+summer: 20%) come from the 80 m filter dropping fixes it measured as off-route. Those fixes are good: they sit p50 2 m from the path, and the filter was measuring distance inside the projection's forward search window, which leapfrogs the isBank→doguYurtlar spur and the havacilik out-and-back. See [Is Sarı-Kırmızı's route geometry wrong near isBank and havacilik?](../../issues/12-sari-kirmizi-geometry.md). Keeping them drops gaps over 60 s by 38%, so the costs quoted below are overstated.
   - 17% contain only repeats of the fix before the gap.
 - **The last stop is different.** 16.8% of "reached last stop" passages have gaps over 60 s (Mor 205 and Lacivert 110 of 405). The fix before sits p50 112 m short of the end, apparently the bus waiting before the terminal. This, not the tracker, is most of why spring looks worse than summer.
 - **One vehicle stands out.** 06 DV 5326 accounts for 55 of the 142 spring+summer trips with a gap over 60 s at an intermediate stop.
