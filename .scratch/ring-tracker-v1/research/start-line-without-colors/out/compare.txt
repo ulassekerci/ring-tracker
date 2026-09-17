@@ -1,0 +1,201 @@
+# compare.py: the color-free rules against the color baseline, 2025-09-25..2026-09-13
+Source: extract/state.pkl (starts.py), which ran ticket 01's align()/match() once per rule.
+Baseline 'color' is build.py's own decision logic with ticket 13's strict 150 m rule.
+
+## 1. Per leave-event: what each rule decided, against the baseline
+  Over the 11622 leave-events on a service day with a timetable.
+  rule       same  changed     lost   gained both none
+  A          5890        0        5       91     5636
+  B          5888        0        7       14     5713
+  C          5889        0        6        9     5718
+  changed = both rules took it but as different line groups; lost = only the baseline took it;
+  gained = only this rule took it. 'both none' = neither accepted a start there.
+
+## 2. Rule C's disagreements with the baseline, in detail
+  timetable block        color     C         events
+  default                None      KAH            5
+  default                SK        None           4
+  default                None      LAC            3
+  default                KAH       None           1
+  default                MOR       None           1
+  default                None      MOR            1
+
+  Every one of them:
+  day         time      plate       fam   color  C      fits   why C decided that
+  2025-10-16  16:52:02  06 GE 5352  SK    SK     -      None   outside every departure window
+  2025-11-05  17:57:00  06 DN 6789  SK    -      LAC    None   START LAC (schedule: in window)
+  2025-11-21  18:00:08  06 DF 8064  SK    -      LAC    None   START LAC (schedule: in window)
+  2025-11-21  18:24:24  06 DF 8064  KAH   KAH    -      None   sequencing: LAC trip open since 18:00:08
+  2025-12-17  17:30:56  06 DF 8064  SK    SK     -      None   outside every departure window
+  2025-12-23  20:00:53  06 DF 8064  KAH   -      LAC    None   START LAC (schedule: in window)
+  2026-03-24  13:30:02  06 DF 8064  SK    SK     -      None   outside every departure window
+  2026-04-14  21:42:02  06 DF 8064  MOR   MOR    -      None   outside every departure window
+  2026-05-08  19:01:42  06 DN 6789  LAC   -      KAH    None   START KAH (schedule: in window)
+  2026-05-13  19:40:44  06 DF 8063  LAC   -      KAH    None   START KAH (schedule: in window)
+  2026-05-13  20:00:15  06 DF 8063  LAC   -      KAH    None   START KAH (schedule: in window)
+  2026-05-13  20:30:45  06 DF 8063  LAC   -      MOR    None   START MOR (schedule: in window)
+  2026-06-01  19:41:40  06 FZ 9974  LAC   -      KAH    None   START KAH (schedule: in window)
+  2026-06-01  20:01:06  06 FZ 9974  LAC   -      KAH    None   START KAH (schedule: in window)
+  2026-06-09  15:30:02  06 DF 8064  SK    SK     -      None   outside every departure window
+
+## 3. Starts that never matched a departure (the rule invented a trip)
+  rule     starts unmatched  unmatched by group
+  color      5895        5  {'MOR': 1, 'SK': 4}
+  A          5981       59  {'LAC': 59}
+  B          5902        5  {'LAC': 5}
+  C          5898        1  {'LAC': 1}
+
+  The baseline's unmatched starts, and what rule C did with the same leave-event:
+    2025-10-16 16:52:02 06 GE 5352 a2Metro baseline SK -> C - (outside every departure window)
+    2025-12-17 17:30:56 06 DF 8064 a2Metro baseline SK -> C - (outside every departure window)
+    2026-03-24 13:30:02 06 DF 8064 a2Metro baseline SK -> C - (outside every departure window)
+    2026-04-14 21:42:02 06 DF 8064 a1Kapisi baseline MOR -> C - (outside every departure window)
+    2026-06-09 15:30:02 06 DF 8064 a2Metro baseline SK -> C - (outside every departure window)
+
+  Rule C's unmatched starts:
+    2025-11-05 18:03:55 06 GE 5351 doguYurtlar C LAC, baseline LAC (START LAC (color: its own window))
+
+## 4. Departures tracked, per line, baseline vs each rule
+  line               deps    color        A        B        C   C vs baseline
+  Sarı-Kırmızı       5404     3532     3532     3532     3532   +0 -0  (net +0)
+  Kahverengi          996      618      623      621      622   +5 -1  (net +4)
+  Lacivert            830      533      559      536      535   +2 -0  (net +2)
+  Mor                1542      733      734      734      734   +1 -0  (net +1)
+  Gri Sabah           884      322      322      322      322   +0 -0  (net +0)
+  Gri Akşam           405      152      152      152      152   +0 -0  (net +0)
+  ALL               10061     5890     5922     5897     5897   +8 -1  (net +7)
+  (+gained = tracked by C and not by the baseline; -lost = the other way round.)
+
+## 5. The same, per timetable block
+  block                  line               deps    color        A        B        C
+  Semester Break 2026    Sarı-Kırmızı        340        0        0        0        0
+  Semester Break 2026    Mor                 160        4        4        4        4
+  Semester Break 2026    Gri Sabah            56        0        0        0        0
+  Semester Break 2026    Gri Akşam            24        1        1        1        1
+  Summer School 2026     Sarı-Kırmızı        748      549      549      549      549
+  Summer School 2026     Mor                 220      155      155      155      155
+  Summer School 2026     Gri Sabah           102       55       55       55       55
+  Summer School 2026     Gri Akşam            51       23       23       23       23
+  default                Sarı-Kırmızı       4316     2983     2983     2983     2983
+  default                Kahverengi          996      618      623      621      622
+  default                Lacivert            830      533      559      536      535
+  default                Mor                1162      574      575      575      575
+  default                Gri Sabah           726      267      267      267      267
+  default                Gri Akşam           330      128      128      128      128
+
+## 6. The weekends where a gray ring carried another line's color
+  A service day whose timetable has only the gray rings. Row colors are read straight from the
+  log and never used to decide a line; they are shown only to say where the baseline was misled.
+  day         block                    rows row colors                      deps  color     B     C  departures C tracked and color did not
+  2025-09-27  default                  1134 GRAY 100%                         16      8     8     8  -
+  2025-09-28  default                  1608 GRAY 100%                         16     10    10    10  -
+  2025-10-04  default                  1554 GRAY 100%                         16      8     8     8  -
+  2025-10-05  default                  1621 GRAY 100%                         16     10    10    10  -
+  2025-10-11  default                  1599 GRAY 100%                         16      8     8     8  -
+  2025-10-12  default                  1035 GRAY 100%                         16      7     7     7  -
+  2025-10-18  default                   555 GRAY 100%                         16      4     4     4  -
+  2025-10-19  default                  1570 GRAY 100%                         16     12    12    12  -
+  2025-10-25  default                  1791 GRAY 100%                         16     12    12    12  -
+  2025-10-26  default                  1541 GRAY 100%                         16      7     7     7  -
+  2025-11-01  default                   732 GRAY 100%                         16      2     2     2  -
+  2025-11-02  default                   837 GRAY 100%                         16      4     4     4  -
+  2025-11-08  default                   542 GRAY 100%                         16      2     2     2  -
+  2025-11-09  default                  1926 GRAY 100%                         16      6     6     6  -
+  2025-11-15  default                  4296 GRAY 100%                         16      7     7     7  -
+  2025-11-16  default                  3170 GRAY 100%                         16      8     8     8  -
+  2025-11-22  default                  1632 GRAY 100%                         16      4     4     4  -
+  2025-11-23  default                     0 -                                 16      0     0     0  -
+  2025-11-29  default                  3945 GRAY 100%                         16     11    11    11  -
+  2025-11-30  default                  3824 GRAY 100%                         16     13    13    13  -
+  2025-12-06  default                  3687 GRAY 100%                         16      9     9     9  -
+  2025-12-07  default                  3581 GRAY 100%                         16     11    11    11  -
+  2025-12-13  default                  3134 GRAY 100%                         16      7     7     7  -
+  2025-12-14  default                  2445 GRAY 100%                         16      5     5     5  -
+  2025-12-20  default                  1040 GRAY 100%                         16      3     3     3  -
+  2025-12-21  default                     0 -                                 16      0     0     0  -
+  2025-12-27  default                   784 GRAY 100%                         16      2     2     2  -
+  2025-12-28  default                     0 -                                 16      0     0     0  -
+  2026-01-03  default                  2536 GRAY 100%                         16      8     8     8  -
+  2026-01-04  default                   367 GRAY 100%                         16      2     2     2  -
+  2026-01-10  default                    35 GRAY 100%                         16      0     0     0  -
+  2026-01-11  default                  1376 GRAY 100%                         16      4     4     4  -
+  2026-01-17  default                  3922 GRAY 100%                         16     14    14    14  -
+  2026-01-18  default                     0 -                                 16      0     0     0  -
+  2026-01-24  Semester Break 2026         0 -                                 10      0     0     0  -
+  2026-01-25  Semester Break 2026         0 -                                 10      0     0     0  -
+  2026-01-31  Semester Break 2026         0 -                                 10      0     0     0  -
+  2026-02-01  Semester Break 2026         0 -                                 10      0     0     0  -
+  2026-02-07  Semester Break 2026         0 -                                 10      0     0     0  -
+  2026-02-08  Semester Break 2026       985 GRAY 100%                         10      1     1     1  -
+  2026-02-14  Semester Break 2026       135 GRAY 100%                         10      0     0     0  -
+  2026-02-15  Semester Break 2026       120 GRAY 100%                         10      0     0     0  -
+  2026-02-21  default                  2038 GRAY 100%                         16     14    14    14  -
+  2026-02-22  default                  2318 GRAY 100%                         16     16    16    16  -
+  2026-02-28  default                     0 -                                 16      0     0     0  -
+  2026-03-01  default                     0 -                                 16      0     0     0  -
+  2026-03-07  default                  2106 GRAY 100%                         16     14    14    14  -
+  2026-03-08  default                  2096 GRAY 100%                         16     14    14    14  -
+  2026-03-14  default                     0 -                                 16      0     0     0  -
+  2026-03-15  default                     0 -                                 16      0     0     0  -
+  2026-03-28  default                     0 -                                 16      0     0     0  -
+  2026-03-29  default                     0 -                                 16      0     0     0  -
+  2026-04-04  default                  2115 GRAY 100%                         16     16    16    16  -
+  2026-04-05  default                  2248 GRAY 100%                         16     15    15    15  -
+  2026-04-11  default                   462 GRAY 100%                         16      3     3     3  -
+  2026-04-12  default                     0 -                                 16      0     0     0  -
+  2026-04-18  default                  2262 GRAY 100%                         16     15    15    15  -
+  2026-04-19  default                  2452 GRAY 100%                         16     16    16    16  -
+  2026-04-25  default                   578 GRAY 100%                         16      4     4     4  -
+  2026-04-26  default                   621 GRAY 100%                         16      4     4     4  -
+  2026-05-02  default                     0 -                                 16      0     0     0  -
+  2026-05-03  default                     0 -                                 16      0     0     0  -
+  2026-05-09  default                     0 -                                 16      0     0     0  -
+  2026-05-10  default                  1825 GRAY 100%                         16     13    13    13  -
+  2026-05-16  default                  2344 GRAY 100%                         16     15    15    15  -
+  2026-05-17  default                  2199 GRAY 100%                         16     14    14    14  -
+  2026-06-06  default                   405 GRAY 100%                         16      3     3     3  -
+  2026-06-07  default                     0 -                                 16      0     0     0  -
+  2026-06-13  default                   240 GRAY 100%                         16      2     2     2  -
+  2026-06-14  default                     0 -                                 16      0     0     0  -
+  2026-06-20  default                     0 -                                 16      0     0     0  -
+  2026-06-21  default                     0 -                                 16      0     0     0  -
+  2026-06-27  default                   675 GRAY 100%                         16      5     5     5  -
+  2026-06-28  default                   514 GRAY 100%                         16      4     4     4  -
+  2026-07-18  Summer School 2026          0 -                                  9      0     0     0  -
+  2026-07-19  Summer School 2026        677 SK 100%                            9      4     4     4  -
+  2026-07-25  Summer School 2026        435 SK 67%, MOR 33%                    9      4     4     4  -
+  2026-07-26  Summer School 2026        907 SK 65%, MOR 35%                    9      8     8     8  -
+  2026-08-01  Summer School 2026       1054 SK 70%, MOR 30%                    9      9     9     9  -
+  2026-08-02  Summer School 2026        939 SK 76%, MOR 24%                    9      6     6     6  -
+  2026-08-08  Summer School 2026       1045 SK 68%, MOR 32%                    9      9     9     9  -
+  2026-08-09  Summer School 2026          0 -                                  9      0     0     0  -
+  2026-08-15  Summer School 2026        160 SK 100%                            9      1     1     1  -
+  2026-08-16  Summer School 2026          0 -                                  9      0     0     0  -
+  2026-08-22  Summer School 2026       1045 SK 70%, MOR 30%                    9      9     9     9  -
+  2026-08-23  Summer School 2026        129 SK 100%                            9      1     1     1  -
+  2026-08-29  Summer School 2026       1031 SK 71%, MOR 29%                    9      9     9     9  -
+  2026-09-05  Summer School 2026        128 SK 100%                            9      1     1     1  -
+  2026-09-06  Summer School 2026          0 -                                  9      0     0     0  -
+  2026-09-12  Summer School 2026        858 SK 68%, MOR 32%                    9      8     8     8  -
+  2026-09-13  Summer School 2026        960 SK 69%, MOR 31%                    9      9     9     9  -
+  ALL 91 days                                                               1289    474   474   474
+  of them, the 13 days whose majority row color is not gray: 117 departures, baseline 78, B 78, C 78
+
+## 7. Every service day where the row colors disagree with the timetable
+  Share of rows whose upstream color family belongs to no line running that day.
+  service days where over 10% of the rows carry a color no line running that day uses: 14
+  day         block                      rows     off  colors
+  2026-02-12  Semester Break 2026        1582     25%  SK 1090, LAC 397, MOR 95
+  2026-07-19  Summer School 2026          677    100%  SK 677
+  2026-07-25  Summer School 2026          435    100%  SK 291, MOR 144
+  2026-07-26  Summer School 2026          907    100%  SK 592, MOR 315
+  2026-08-01  Summer School 2026         1054    100%  SK 738, MOR 316
+  2026-08-02  Summer School 2026          939    100%  SK 717, MOR 222
+  2026-08-08  Summer School 2026         1045    100%  SK 713, MOR 332
+  2026-08-15  Summer School 2026          160    100%  SK 160
+  2026-08-22  Summer School 2026         1045    100%  SK 729, MOR 316
+  2026-08-23  Summer School 2026          129    100%  SK 129
+  2026-08-29  Summer School 2026         1031    100%  SK 730, MOR 301
+  2026-09-05  Summer School 2026          128    100%  SK 128
+  2026-09-12  Summer School 2026          858    100%  SK 587, MOR 271
+  2026-09-13  Summer School 2026          960    100%  SK 664, MOR 296

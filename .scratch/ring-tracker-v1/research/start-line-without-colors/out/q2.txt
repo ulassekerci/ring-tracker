@@ -1,0 +1,56 @@
+# q2.py: the cases where per-vehicle sequencing failed, traced back to their cause
+Source: extract/state.pkl (starts.py). A case is a doguYurtlar leave-event inside a Lacivert
+departure window, with no open trip, whose trajectory fits the Kırmızı section: a Sarı-Kırmızı bus
+passing through that rule B would take as a Lacivert start.
+cases: 5 over 2025-09-25..2026-09-13
+
+## 2025-10-08 18:01:38 06 DN 6789
+  last accepted start: SK 14:21:05, ended 14:54:29
+  rows between: 77 over 187 min; listing breaks 1; row gaps over 330 s: 9686 s at 17:35:55
+  fixes within 150 m of a2Metro in that span: 1 (last at 14:54:29)
+  after the last gap the vehicle reappears at 17:35:55, 186 m from a2Metro (the strict 150 m
+    rule needs a fix within 150 m first, so this reappearance cannot open a trip)
+  a2Metro leave-events in that span: 0
+  CAUSE: unlisted through its own Sarı-Kırmızı departure; its first fix back is already past a2Metro
+
+## 2025-12-10 17:58:20 06 DF 8064
+  last accepted start: SK 13:20:53, ended 13:59:04
+  rows between: 396 over 239 min; listing breaks 2; row gaps over 330 s: 2489 s at 14:40:33, 8468 s at 17:36:06
+  fixes within 150 m of a2Metro in that span: 1 (last at 15:14:58)
+  after the last gap the vehicle reappears at 17:36:06, 206 m from a2Metro (the strict 150 m
+    rule needs a fix within 150 m first, so this reappearance cannot open a trip)
+  a2Metro leave-events in that span: 0
+  CAUSE: unlisted through its own Sarı-Kırmızı departure; its first fix back is already past a2Metro
+
+## 2025-12-19 17:59:33 06 DN 6789
+  last accepted start: SK 16:40:50, ended 17:12:26
+  rows between: 162 over 47 min; listing breaks 1; row gaps over 330 s: 1450 s at 17:36:36
+  fixes within 150 m of a2Metro in that span: 1 (last at 17:12:26)
+  after the last gap the vehicle reappears at 17:36:36, 157 m from a2Metro (the strict 150 m
+    rule needs a fix within 150 m first, so this reappearance cannot open a trip)
+  a2Metro leave-events in that span: 0
+  CAUSE: unlisted through its own Sarı-Kırmızı departure; its first fix back is already past a2Metro
+
+## 2025-12-29 17:57:59 06 DV 5326
+  last accepted start: SK 16:20:50, ended 16:51:16
+  rows between: 160 over 67 min; listing breaks 1; row gaps over 330 s: 2654 s at 17:35:49
+  fixes within 150 m of a2Metro in that span: 1 (last at 16:51:35)
+  after the last gap the vehicle reappears at 17:35:49, 158 m from a2Metro (the strict 150 m
+    rule needs a fix within 150 m first, so this reappearance cannot open a trip)
+  a2Metro leave-events in that span: 0
+  CAUSE: unlisted through its own Sarı-Kırmızı departure; its first fix back is already past a2Metro
+
+## 2026-06-10 17:58:19 06 DN 6789
+  last accepted start: SK 16:40:49, ended 17:12:17
+  rows between: 77 over 46 min; listing breaks 1; row gaps over 330 s: 1481 s at 17:36:58
+  fixes within 150 m of a2Metro in that span: 1 (last at 17:12:17)
+  after the last gap the vehicle reappears at 17:36:58, 484 m from a2Metro (the strict 150 m
+    rule needs a fix within 150 m first, so this reappearance cannot open a trip)
+  a2Metro leave-events in that span: 0
+  CAUSE: unlisted through its own Sarı-Kırmızı departure; its first fix back is already past a2Metro
+
+## Causes, counted
+  unlisted through its own Sarı-Kırmızı departure; its first fix back is already past a2Metro  5
+
+  For the record: none of these fall in the two logger blanks (2026-01-18..02-07, 2026-07-06..12),
+  and none are on a service day with zero rows: they are gaps inside an otherwise healthy day.

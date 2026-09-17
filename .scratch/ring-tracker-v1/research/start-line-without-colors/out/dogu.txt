@@ -1,0 +1,179 @@
+# dogu.py: every leave-event at doguYurtlar, 2025-09-25..2026-09-13
+Source: extract/state.pkl (starts.py). Sequencing cap 40 min.
+Groups that cross doguYurtlar without starting there: GRAY, MOR, SK. Only Lacivert starts there.
+
+## 1. All 5650 leave-events at doguYurtlar on a service day with a timetable
+  timetable block          events LAC runs in window  fits SK
+  Semester Break 2026           6        0        0        1
+  Summer School 2026          775        0        0      527
+  default                    4869     4398      620     2806
+
+## 2. What the trajectory says each one is (color-free truth)
+  The fixes after the leave-event, against the continuation geometry of each running group.
+  Lacivert and Mor share their whole loop apart from the last two stops, so a genuine Lacivert
+  trip is 'undecided', not 'LAC': the geometry can only rule the Kırmızı section in or out.
+  Semester Break 2026    fits GRAY        2
+  Semester Break 2026    fits MOR         2
+  Semester Break 2026    fits None        1
+  Semester Break 2026    fits SK          1
+  Summer School 2026     fits GRAY       79
+  Summer School 2026     fits MOR       153
+  Summer School 2026     fits None       16
+  Summer School 2026     fits SK        527
+  default                fits GRAY      471
+  default                fits MOR       559
+  default                fits None     1033
+  default                fits SK       2806
+
+## 3. Question 1: does per-vehicle sequencing settle doguYurtlar?
+  Over the 4869 default-schedule events (the only block where Lacivert runs):
+    the vehicle already had an open trip: 3867 ({'SK': 2905, 'MOR': 574, 'GRAY': 388})
+    no open trip: 1002
+
+  Of the 620 that fall inside a Lacivert departure window (what rule A would take):
+    explained as an open trip's section switch or mid-route pass: 77  ({'SK': 77})
+      of those, the trajectory then fits: {'SK': 70, 'None': 7}
+    no open trip, so rule B takes them as Lacivert starts: 543
+      of those, the trajectory fits: {'None': 538, 'SK': 5}
+    Lacivert starts finally accepted: rule A 618, rule B 541, rule C 536 (color baseline 533)
+
+  Every Sarı-Kırmızı trip passes doguYurtlar. Does sequencing see it?
+    events whose trajectory fits the Kırmızı section: 2806
+      with an open SK trip at that moment: 2580
+      with an open trip of another group: 0
+      with no open trip at all: 226
+      ... and of those, inside a Lacivert window: 5
+    minutes from the open SK trip's start to the doguYurtlar pass: p10=19.1 p50=21.8 p90=25.5, min 14.6, max 37.2
+
+  How long must a trip stay open to cover these passes? Unconditional: for every doguYurtlar
+  event whose trajectory fits the Kırmızı section, the time since that vehicle's own last
+  accepted Sarı-Kırmızı start on the same service day, ignoring the cap entirely.
+    events measured: 2705 (101 had no accepted Sarı-Kırmızı start earlier that day)
+    minutes since that start: p50=21.9 p90=26.8 p99=182.6, min 14.6, max 340.8
+    the cap must exceed this maximum, or a genuine mid-route pass stops being covered.
+      cap 35 min would leave  127 of these 2705 passes uncovered
+      cap 40 min would leave  124 of these 2705 passes uncovered
+      cap 45 min would leave  124 of these 2705 passes uncovered
+      cap 50 min would leave  124 of these 2705 passes uncovered
+      cap 60 min would leave  114 of these 2705 passes uncovered
+      cap 75 min would leave   81 of these 2705 passes uncovered
+
+  Mor also crosses doguYurtlar. When?
+    events whose trajectory fits Mor: 559, clock time min 20:22, p50 22:36, max 00:00
+    of them inside a Lacivert departure window: 0
+    (Lacivert's last window closes at 20:15; Mor's first departure is 20:30 from a1Kapisi.)
+
+## 4. Question 2: when sequencing fails
+  A default-schedule event inside a Lacivert window, no open trip, and the trajectory fits the
+  Kırmızı section: rule B calls it a Lacivert start and it is not one.
+  cases: 5 over the logged year, on 5 service days
+    its SK trip (started 14:21:05) had already closed: arrived back at a2Metro at 14:54:29, 187.2 min before this pass    1
+    its SK trip (started 13:20:53) had already closed: arrived back at a2Metro at 13:59:04, 239.3 min before this pass    1
+    its SK trip (started 16:40:50) had already closed: arrived back at a2Metro at 17:12:26, 47.1 min before this pass    1
+    its SK trip (started 16:20:50) had already closed: arrived back at a2Metro at 16:51:16, 66.7 min before this pass    1
+    its SK trip (started 16:40:49) had already closed: arrived back at a2Metro at 17:12:17, 46.0 min before this pass    1
+
+  Every case:
+  day         time      plate       rule B claimed     cause
+  2025-10-08  18:01:38  06 DN 6789  LAC    -           its SK trip (started 14:21:05) had already closed: arrived back at a2Metro at 14:54:29, 187.2 min before this pass
+  2025-12-10  17:58:20  06 DF 8064  LAC    blue 18:00  its SK trip (started 13:20:53) had already closed: arrived back at a2Metro at 13:59:04, 239.3 min before this pass
+  2025-12-19  17:59:33  06 DN 6789  LAC    blue 18:00  its SK trip (started 16:40:50) had already closed: arrived back at a2Metro at 17:12:26, 47.1 min before this pass
+  2025-12-29  17:57:59  06 DV 5326  LAC    -           its SK trip (started 16:20:50) had already closed: arrived back at a2Metro at 16:51:16, 66.7 min before this pass
+  2026-06-10  17:58:19  06 DN 6789  LAC    -           its SK trip (started 16:40:49) had already closed: arrived back at a2Metro at 17:12:17, 46.0 min before this pass
+
+  Does it claim a Lacivert departure? 2 of 5 did (rule B): 2025-12-10 18:00, 2025-12-19 18:00
+  Rule C rejects 5 of them on geometry.
+
+  Blanks and coverage, for the record:
+    service days with a timetable and no rows at all: 44
+    the two logger blanks (2026-01-18..02-07, 2026-07-06..12) hold 0 doguYurtlar events
+    coverage outages found inside listings: 12
+
+## 5. The same question from the other side: Lacivert starts the rules disagree about
+  events where the four rules do not all agree: 85
+  day         time      plate       fam   color  A      B      C      fits   why (rule C)
+  2025-09-29  18:04:26  06 BR 2698  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:23
+  2025-09-30  18:03:26  06 DN 6789  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:10
+  2025-10-03  18:00:19  06 GE 5354  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:35:53
+  2025-10-08  18:01:38  06 DN 6789  SK    -      LAC    LAC    -      SK     geometry: the fixes after it fit SK
+  2025-10-14  18:07:34  06 DF 8064  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:01
+  2025-10-20  18:01:41  06 DF 8064  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:35:49
+  2025-10-21  18:04:05  06 DF 8064  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:35:55
+  2025-10-22  18:04:06  06 DN 6789  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:03
+  2025-10-23  18:03:36  06 GE 5354  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:11
+  2025-11-05  17:57:00  06 DN 6789  SK    -      LAC    LAC    LAC    None   START LAC (schedule: in window)
+  2025-11-06  17:59:40  06 DF 8064  SK    -      LAC    -      -      None   sequencing: SK trip open since 17:36:18
+  2025-11-07  17:58:13  06 FZ 9974  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:35:32
+  2025-11-10  17:57:52  06 DN 6789  SK    -      LAC    -      -      None   sequencing: SK trip open since 17:36:25
+  2025-11-13  18:02:16  06 DV 5326  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:35:56
+  2025-11-14  18:01:22  06 GE 5351  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:37:17
+  2025-11-18  18:06:26  06 BR 2698  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:15
+  2025-11-19  18:00:38  06 DV 5326  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:13
+  2025-11-21  18:00:08  06 DF 8064  SK    -      LAC    LAC    LAC    None   START LAC (schedule: in window)
+  2025-11-26  17:58:36  06 DV 5326  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:03
+  2025-11-28  18:01:02  06 DV 5326  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:20
+  2025-12-01  18:03:50  06 DV 5326  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:40:09
+  2025-12-03  18:00:57  06 DV 5326  SK    -      LAC    -      -      None   sequencing: SK trip open since 17:36:09
+  2025-12-04  18:01:33  06 DV 5326  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:27
+  2025-12-10  17:58:20  06 DF 8064  SK    -      LAC    LAC    -      SK     geometry: the fixes after it fit SK
+  2025-12-12  18:00:11  06 DF 8064  SK    -      LAC    -      -      None   sequencing: SK trip open since 17:36:25
+  2025-12-15  18:05:40  06 DF 8063  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:35
+  2025-12-19  17:59:33  06 DN 6789  SK    -      LAC    LAC    -      SK     geometry: the fixes after it fit SK
+  2025-12-22  18:00:45  06 DF 8064  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:14
+  2025-12-23  18:06:10  06 FZ 9974  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:17
+  2025-12-23  20:00:53  06 DF 8064  KAH   -      LAC    LAC    LAC    None   START LAC (schedule: in window)
+  2025-12-29  17:57:59  06 DV 5326  SK    -      LAC    LAC    -      SK     geometry: the fixes after it fit SK
+  2025-12-30  18:10:13  06 DV 5326  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:21
+  2026-01-12  17:57:36  06 DV 5326  SK    -      LAC    -      -      None   sequencing: SK trip open since 17:36:10
+  2026-01-16  17:59:10  06 DF 8064  SK    -      LAC    -      -      None   sequencing: SK trip open since 17:36:23
+  2026-02-16  18:00:41  06 BR 2698  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:39
+  2026-02-17  18:02:06  06 BR 2698  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:37:18
+  2026-02-18  18:03:14  06 GE 5352  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:06
+  2026-02-19  18:08:28  06 BR 2698  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:00
+  2026-02-20  18:00:20  06 GE 5352  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:52
+  2026-02-23  18:03:15  06 DF 8064  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:37:01
+  2026-02-24  18:01:34  06 FZ 6305  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:10
+  2026-02-25  18:00:40  06 DF 8064  SK    -      LAC    -      -      None   sequencing: SK trip open since 17:41:16
+  2026-02-26  18:05:55  06 BR 2698  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:04
+  2026-02-27  18:01:33  06 DF 8064  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:16
+  2026-03-02  18:05:34  06 DF 8064  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:34
+  2026-03-03  18:05:15  06 DN 6789  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:37
+  2026-03-04  18:07:44  06 DN 6789  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:45
+  2026-03-06  18:01:00  06 DF 8063  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:37
+  2026-03-10  18:01:31  06 DN 6789  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:38:15
+  2026-03-11  18:01:03  06 FZ 9974  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:32
+  2026-03-16  18:01:02  06 DF 8064  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:08
+  2026-03-17  17:59:48  06 DF 8064  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:20
+  2026-03-23  18:01:21  06 DF 8064  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:09
+  2026-03-26  17:57:59  06 DF 8063  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:35:55
+  2026-03-27  17:58:43  06 DF 8064  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:35:46
+  2026-03-31  17:59:23  06 DF 8063  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:35:41
+  2026-04-02  18:00:44  06 DF 8064  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:17
+  2026-04-03  18:00:55  06 DN 6789  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:37:33
+  2026-04-07  18:02:10  06 DN 6789  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:35
+  2026-04-09  17:57:30  06 DF 8064  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:35:59
+  2026-04-15  17:57:48  06 DV 5326  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:02
+  2026-04-17  18:02:50  06 DN 6789  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:35:56
+  2026-04-22  18:03:40  06 DF 8063  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:07
+  2026-04-27  17:59:14  06 DV 5326  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:06
+  2026-04-28  17:58:37  06 DF 8064  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:35:40
+  2026-04-29  18:01:56  06 DN 6789  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:25
+  2026-05-05  18:02:40  06 DF 8063  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:37:51
+  2026-05-07  18:06:10  06 DF 8064  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:31
+  2026-05-11  18:01:34  06 DV 5326  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:32
+  2026-05-12  18:00:52  06 DF 8063  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:07
+  2026-05-13  18:02:06  06 BR 2698  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:35:49
+  2026-05-15  17:57:49  06 DV 5326  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:12
+  2026-05-20  17:59:14  06 DV 5326  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:37:30
+  2026-05-21  18:05:54  06 DF 8063  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:04
+  2026-06-02  17:58:24  06 DV 5326  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:18
+  2026-06-04  18:00:00  06 DF 8064  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:37:07
+  2026-06-05  18:02:31  06 DF 8064  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:46
+  2026-06-09  18:00:15  06 BR 2698  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:13
+  2026-06-10  17:58:19  06 DN 6789  SK    -      LAC    LAC    -      SK     geometry: the fixes after it fit SK
+  2026-06-11  17:57:27  06 DV 5326  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:30
+  2026-06-12  17:59:34  06 DN 6789  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:42
+  2026-06-15  17:57:15  06 DN 6789  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:35:51
+  2026-06-17  17:58:04  06 DN 6789  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:37:43
+  2026-06-18  17:57:13  06 DN 6789  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:36:08
+  2026-06-19  17:57:25  06 DV 5326  SK    -      LAC    -      -      SK     sequencing: SK trip open since 17:37:15

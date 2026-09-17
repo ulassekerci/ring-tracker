@@ -1,0 +1,56 @@
+# a1kapisi.py: is a gray bus crossing a1Kapisi mid-trip covered?  2025-09-25..2026-09-13
+Source: data/schedule.json and extract/state.pkl (starts.py).
+Groups whose route crosses a1Kapisi without starting there: GRAY
+
+## 1. Do gray and Kahverengi/Mor ever have departures on the same service day?
+  timetable block        line groups running        days
+  July 2026              no timetable                 12
+  Semester Break 2026    GRAY                          8
+  Semester Break 2026    MOR,SK                       20
+  Summer School 2026     GRAY                         17
+  Summer School 2026     MOR,SK                       44
+  default                GRAY                         66
+  default                KAH,LAC,MOR,SK              166
+  holiday                no timetable                 21
+  service days whose timetable has gray together with Kahverengi or Mor: 0 
+
+## 2. Every first stop shared by two groups on one service day, and the gap between their windows
+  Ticket 05's loader guard rejects a timetable whose departure windows overlap for lines sharing a
+  first stop. Measured over every service day in range, per first stop.
+  block                  first stop     groups        gap (min)  tightest pair
+  default                a1Kapisi       KAH/MOR           17.0    2025-09-25 Kahverengi 20:00 vs Mor 20:30
+  (minutes: the separation between the two groups' windows; negative would mean they overlap.)
+  overlapping pairs anywhere in the year: 0
+
+## 3. The a1Kapisi leave-events the logs actually hold
+  block                    events  0 cands 1 in win  2 cands
+  Semester Break 2026          10        4        4        0
+  Summer School 2026          203       47      155        0
+  default                    1689      476     1206     1213
+  events where no group starts at a1Kapisi that day: 527
+    weekday of those events: {'Sat': 274, 'Sun': 253}
+    trajectory fit: {'GRAY': 527}
+    every one is dropped by the schedule alone ('no group starts here today'): 527
+    the color baseline drops them because: {'color: mid-route pass (GRAY starts at a2': 480, 'no group starts here today': 47}
+
+## 4. Did a gray bus ever run on a day whose timetable has Kahverengi or Mor?
+  Two tests, neither of which uses the upstream color to decide the line.
+  (a) rows tagged #737373 by upstream, by service day type:
+    July 2026              no timetable         1913 rows on   2 service days  2026-07-04 2026-07-05
+    Semester Break 2026    GRAY                 1240 rows on   3 service days  2026-02-08 2026-02-14 2026-02-15
+    default                GRAY                85317 rows on  48 service days
+    holiday                no timetable         8211 rows on   4 service days  2026-03-21 2026-03-22 2026-04-23 2026-05-31
+  (b) trips whose geometry fits a gray ring and NOT the group the schedule gave them.
+      Per fix: on a gray path if within 80 m of gray-day or gray-night; off its own group if
+      farther than 150 m from every section that group drives away from its first stop.
+      The gray rings share most of their tarmac with the other lines, so 'on a gray path'
+      alone means nothing; only fixes that are on gray and off the bus's own route count.
+    starts checked: every rule-C start on a day whose timetable has Kahverengi or Mor
+    starts where more than half the fixes are on gray and off their own route: 0
+    the highest such share reached by any of them: 41.3%
+
+## 5. Holidays and unknown temporary schedules
+  These have no timetable, so no departures and no matching: a gray bus on one cannot claim a
+  Kahverengi or Mor departure, because there are none to claim.
+  leave-events on such days: 329, at {'a2Metro': 124, 'doguYurtlar': 123, 'a1Kapisi': 82}
+  service days involved: 2025-10-28 2026-03-19 2026-03-21 2026-03-22 2026-04-23 2026-05-31 2026-07-01 2026-07-02 2026-07-03 2026-07-04 2026-07-05 2026-08-30

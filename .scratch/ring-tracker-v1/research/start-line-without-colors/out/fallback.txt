@@ -1,0 +1,39 @@
+# fallback.py: is a fallback for out-of-window leave-events worth having?
+Source: extract/state.pkl (starts.py). Scope 2025-09-25..2026-09-13.
+
+## 1. The raw material: leave-events rule C refuses because no window contains them
+  events: 3843
+  by first stop: {'doguYurtlar': 3778, 'a2Metro': 55, 'a1Kapisi': 10}
+  by block: {'default': 3836, 'Semester Break 2026': 3, 'Summer School 2026': 4}
+  how many have exactly one candidate group: 3836
+  ... and no rival group crossing that stop today: 58
+  what the color baseline did with them: {'dropped': 3838, 'SK': 4, 'MOR': 1}
+
+## 2. What the fallback changes (rule R against rule C)
+  starts the fallback adds: 31 {'SK': 30, 'MOR': 1}
+  starts it then costs, by suppressing later ones through sequencing: 48 {'KAH': 42, 'LAC': 2, 'MOR': 3, 'SK': 1}
+  reasons the suppressed ones were dropped: {'sequencing': 48}
+  rule C: 5898 starts, 1 matched no departure, 5897 departures tracked
+  rule R: 5881 starts, 32 matched no departure, 5849 departures tracked
+
+  Of the 31 starts the fallback adds, how many matched a departure: 0
+  A start outside every window can only match a departure the alignment had left empty, and the
+  alignment is order-preserving, so an extra start mostly displaces a real one.
+
+## 3. The first ten the fallback adds, for inspection
+  day         time      plate       first stop    R     nearest departure window
+  2025-10-07  18:14:59  06 DF 8064  a2Metro       SK    outside every departure window
+  2025-10-16  16:52:02  06 GE 5352  a2Metro       SK    outside every departure window
+  2025-10-23  18:17:21  06 GE 5354  a2Metro       SK    outside every departure window
+  2025-11-12  18:12:02  06 DV 5326  a2Metro       SK    outside every departure window
+  2025-12-17  17:30:56  06 DF 8064  a2Metro       SK    outside every departure window
+  2025-12-29  17:52:03  06 GE 5354  a2Metro       SK    outside every departure window
+  2026-02-16  22:41:08  06 DN 6789  a2Metro       SK    outside every departure window
+  2026-03-03  18:16:40  06 DN 6789  a2Metro       SK    outside every departure window
+  2026-03-04  18:20:37  06 DN 6789  a2Metro       SK    outside every departure window
+  2026-03-06  18:12:56  06 DF 8063  a2Metro       SK    outside every departure window
+
+## 4. Verdict
+  The fallback is not worth having: it trades 31 out-of-window starts for 48 real ones and leaves
+  the year with fewer tracked departures. Recommended rule: no fallback. A leave-event outside
+  every departure window is recorded as a positioning run, not a trip.

@@ -1,0 +1,88 @@
+# starts.py: leave-events at first stops, and the rule ladder
+Extract: ./extract   Scope: service days 2025-09-25..2026-09-13
+rows with unparseable lat/lng skipped: 0
+plates 12, listings 4230, coverage outages 12, zero-row service days with a timetable 44
+leave-events at a first stop (strict 150 m rule): 11951, of them on a day with a timetable: 11622
+
+## Leave-events by first stop and timetable block (days with a timetable)
+  a1Kapisi       Semester Break 2026        10
+  a1Kapisi       Summer School 2026        203
+  a1Kapisi       default                  1689
+  a2Metro        Semester Break 2026         4
+  a2Metro        Summer School 2026        632
+  a2Metro        default                  3434
+  doguYurtlar    Semester Break 2026         6
+  doguYurtlar    Summer School 2026        775
+  doguYurtlar    default                  4869
+
+## Candidates and windows: rule A's raw material
+  first stop     candidates  in window   events
+  a1Kapisi                0          0      527
+  a1Kapisi                1          0        3
+  a1Kapisi                1          1      159
+  a1Kapisi                2          0        7
+  a1Kapisi                2          1     1206
+  a2Metro                 1          0       55
+  a2Metro                 1          1     4015
+  doguYurtlar             0          0     1252
+  doguYurtlar             1          0     3778
+  doguYurtlar             1          1      620
+  events two groups' windows both contain (rule A ambiguous): 0
+
+## Trajectory fit, for the events where a rival group crosses this first stop that day
+  events with a rival crossing: 6177 ({'doguYurtlar': 5650, 'a1Kapisi': 527})
+  first stop      groups fits       events  minutes to decide p50/p90/max
+  a1Kapisi             1 GRAY          527  0.0 / 0.0 / 0.0
+  doguYurtlar          1 GRAY          552  0.0 / 0.0 / 0.0
+  doguYurtlar          2 MOR           155  7.3 / 8.2 / 9.3
+  doguYurtlar          2 None           17  -
+  doguYurtlar          2 SK            528  7.3 / 8.2 / 10.4
+  doguYurtlar          3 MOR           559  19.0 / 21.6 / 28.5
+  doguYurtlar          3 None         1033  -
+  doguYurtlar          3 SK           2806  8.7 / 10.4 / 16.7
+
+## How long a trip stays open: sensitivity of the sequencing cap (rule C)
+  Longest trip start -> arrival in the logs: 51.9 min. Without a cap a trip lost inside a listing
+  that never closes blocks every later start by that vehicle, for days.
+  Both the live rule (B) and the import rule (C) use it, so both are swept.
+   cap min | B starts  B unmat  B track | C starts  C unmat  C track  C starts by group
+        25 |     5927       28     5899 |     5898        1     5897  {'GRAY': 474, 'KAH': 622, 'LAC': 536, 'MOR': 734, 'SK': 3532}
+        30 |     5906        8     5898 |     5898        1     5897  {'GRAY': 474, 'KAH': 622, 'LAC': 536, 'MOR': 734, 'SK': 3532}
+        35 |     5902        5     5897 |     5898        1     5897  {'GRAY': 474, 'KAH': 622, 'LAC': 536, 'MOR': 734, 'SK': 3532}
+        40 |     5902        5     5897 |     5898        1     5897  {'GRAY': 474, 'KAH': 622, 'LAC': 536, 'MOR': 734, 'SK': 3532}
+        45 |     5900        5     5895 |     5897        1     5896  {'GRAY': 474, 'KAH': 621, 'LAC': 536, 'MOR': 734, 'SK': 3532}
+        55 |     5899        5     5894 |     5896        1     5895  {'GRAY': 474, 'KAH': 621, 'LAC': 535, 'MOR': 734, 'SK': 3532}
+        60 |     5899        5     5894 |     5896        1     5895  {'GRAY': 474, 'KAH': 621, 'LAC': 535, 'MOR': 734, 'SK': 3532}
+        75 |     5897        5     5892 |     5895        1     5894  {'GRAY': 474, 'KAH': 620, 'LAC': 535, 'MOR': 734, 'SK': 3532}
+        90 |     5894        5     5889 |     5893        1     5892  {'GRAY': 474, 'KAH': 619, 'LAC': 534, 'MOR': 734, 'SK': 3532}
+       120 |     5891        5     5886 |     5891        1     5890  {'GRAY': 474, 'KAH': 618, 'LAC': 533, 'MOR': 734, 'SK': 3532}
+       240 |     5888        5     5883 |     5889        1     5888  {'GRAY': 474, 'KAH': 617, 'LAC': 532, 'MOR': 734, 'SK': 3532}
+      none |     5888        5     5883 |     5889        1     5888  {'GRAY': 474, 'KAH': 617, 'LAC': 532, 'MOR': 734, 'SK': 3532}
+  chosen: 40 min
+
+## Rule color  ({'color': True})
+  starts 5895, matched 5890, unmatched 5 (0.08%)
+  starts by group: {'GRAY': 474, 'KAH': 618, 'LAC': 533, 'MOR': 734, 'SK': 3536}
+  departures 10061, tracked 5890 (41.5% untracked)
+
+## Rule A  ({'need_window': True})
+  starts 5981, matched 5922, unmatched 59 (0.99%)
+  starts by group: {'GRAY': 474, 'KAH': 623, 'LAC': 618, 'MOR': 734, 'SK': 3532}
+  departures 10061, tracked 5922 (41.1% untracked)
+
+## Rule B  ({'need_window': True, 'seq': True})
+  starts 5902, matched 5897, unmatched 5 (0.08%)
+  starts by group: {'GRAY': 474, 'KAH': 621, 'LAC': 541, 'MOR': 734, 'SK': 3532}
+  departures 10061, tracked 5897 (41.4% untracked)
+
+## Rule C  ({'need_window': True, 'seq': True, 'geom': True})
+  starts 5898, matched 5897, unmatched 1 (0.02%)
+  starts by group: {'GRAY': 474, 'KAH': 622, 'LAC': 536, 'MOR': 734, 'SK': 3532}
+  departures 10061, tracked 5897 (41.4% untracked)
+
+## Rule R  ({'need_window': True, 'seq': True, 'geom': True, 'fallback_single': True})
+  starts 5881, matched 5849, unmatched 32 (0.54%)
+  starts by group: {'GRAY': 474, 'KAH': 580, 'LAC': 534, 'MOR': 732, 'SK': 3561}
+  departures 10061, tracked 5849 (41.9% untracked)
+
+state written to ./extract/state.pkl

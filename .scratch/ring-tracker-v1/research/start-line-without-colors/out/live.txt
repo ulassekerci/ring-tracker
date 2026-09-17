@@ -1,0 +1,71 @@
+# live.py: when each layer's answer is available, against the 60% confirm point
+Source: extract/state.pkl (starts.py). Scope 2025-09-25..2026-09-13.
+
+## 1. How long a start takes to confirm at all (60% of the group's farthest stop)
+  group    starts   minutes from the leave-event to the confirm point p50/p90/max
+  GRAY        474   3.3 / 3.8 / 5.2
+  KAH         622   2.7 / 3.4 / 4.4
+  LAC         536   5.4 / 6.3 / 8.0
+  MOR         734   2.9 / 3.5 / 4.7
+  SK         3532   4.2 / 4.9 / 15.3
+  ALL        5898   3.9 / 5.1 / 15.3
+
+## 2. When the geometry layer has an answer, for the events that need it
+  'Needs it' = a group that does not start here has departures here today and its route passes
+  within 150 m of this first stop, so the schedule alone cannot tell a start from a pass.
+  events that need it: 5098, of which the geometry decides: 4048 (79.4%)
+  minutes from the leave-event to the geometric decision p50/p90/max: 8.7 / 17.9 / 28.5
+  metres of separation at the deciding fix p50/p90/max: 214 / 373 / 1156
+  fixes looked at before it decided p50/p90/max: 34 / 65 / 158
+
+## 3. The only case that needs the geometry to decide a start: doguYurtlar in a Lacivert window
+  Per event: when the 60% confirm point for Lacivert (860 m from doguYurtlar) is reached, and
+  when the geometry has its answer. If the geometry is first, the rule works live with no delay.
+  events: 620
+    reach the Lacivert confirm point at all: 618
+    the geometry decides: 75
+    both: 75, of which the geometry is first: 0 (0.0%)
+  minutes to the confirm point p50/p90/max: 5.4 / 6.3 / 8.0
+  minutes to the geometric answer p50/p90/max: 9.0 / 10.4 / 12.2
+  minutes the geometric answer arrives AFTER the confirm point p50/p90/max: 3.7 / 4.4 / 5.1
+  (positive means the line is still unknown when the start would otherwise be published.)
+  events where the geometry answers after the confirm point: 75
+    2025-09-29 18:04:26 06 BR 2698 confirm +6.9 min, geometry +11.7 min, fits SK
+    2025-09-30 18:03:26 06 DN 6789 confirm +5.8 min, geometry +9.7 min, fits SK
+    2025-10-03 18:00:19 06 GE 5354 confirm +6.3 min, geometry +9.2 min, fits SK
+    2025-10-08 18:01:38 06 DN 6789 confirm +7.1 min, geometry +11.8 min, fits SK
+    2025-10-14 18:07:34 06 DF 8064 confirm +5.0 min, geometry +8.7 min, fits SK
+    2025-10-20 18:01:41 06 DF 8064 confirm +5.8 min, geometry +10.4 min, fits SK
+    2025-10-21 18:04:05 06 DF 8064 confirm +5.7 min, geometry +9.4 min, fits SK
+    2025-10-22 18:04:06 06 DN 6789 confirm +5.7 min, geometry +10.3 min, fits SK
+    2025-10-23 18:03:36 06 GE 5354 confirm +6.3 min, geometry +10.4 min, fits SK
+    2025-11-07 17:58:13 06 FZ 9974 confirm +5.0 min, geometry +7.8 min, fits SK
+    2025-11-13 18:02:16 06 DV 5326 confirm +5.1 min, geometry +9.5 min, fits SK
+    2025-11-14 18:01:22 06 GE 5351 confirm +5.5 min, geometry +8.7 min, fits SK
+    2025-11-18 18:06:26 06 BR 2698 confirm +5.0 min, geometry +8.7 min, fits SK
+    2025-11-19 18:00:38 06 DV 5326 confirm +6.3 min, geometry +10.3 min, fits SK
+    2025-11-26 17:58:36 06 DV 5326 confirm +6.0 min, geometry +10.6 min, fits SK
+    2025-11-28 18:01:02 06 DV 5326 confirm +5.4 min, geometry +9.2 min, fits SK
+    2025-12-01 18:03:50 06 DV 5326 confirm +5.3 min, geometry +8.9 min, fits SK
+    2025-12-04 18:01:33 06 DV 5326 confirm +6.2 min, geometry +10.3 min, fits SK
+    2025-12-10 17:58:20 06 DF 8064 confirm +6.0 min, geometry +9.8 min, fits SK
+    2025-12-15 18:05:40 06 DF 8063 confirm +4.7 min, geometry +7.8 min, fits SK
+
+## 4. What a live logger would have shown in the meantime
+  Between the leave-event and the confirm point nothing is published: ticket 01's confirm check
+  is what makes a start public. The question is only whether the line is known by then.
+  events in a Lacivert window whose geometry never decided: 545
+    of them, sequencing already had an open trip: 7
+    of them, rule C accepted as a Lacivert start: 536
+  A Lacivert start that the geometry leaves undecided is accepted, not held: Lacivert and Mor
+  share their loop, so 'undecided' is what a genuine Lacivert trip looks like. The geometry is
+  only ever used to reject, never to choose between two candidates.
+
+## 5. Rule C's rejections, and how long each took to establish
+  decided by         events
+  accepted             5898
+  schedule             5622
+  sequencing             78
+  confirm check          19
+  geometry                5
+  the geometry rejections took p50/p90/max minutes: 9.8 / 11.8 / 11.8

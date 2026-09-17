@@ -1,0 +1,103 @@
+# geo.py: the static geography of the three first stops
+Source: data/lines.json, data/stops.json, data/geojson/, data/schedule.json.
+Distances are plain point-to-polyline (paths.py), never an along-route projection.
+
+## 1. First stops and the sections that come within 150 m of them
+  first stop     starts there                               sections within 150 m (distance)
+  a1Kapisi       Kahverengi, Mor                            Gri Sabah 1 m; Gri Akşam 1 m
+  a2Metro        Gri Akşam, Gri Sabah, Sarı-Kırmızı         Sarı-Kırmızı / Kırmızı 3 m
+  doguYurtlar    Lacivert                                   Sarı-Kırmızı / Sarı 5 m; Mor 5 m; Gri Sabah 5 m; Gri Akşam 5 m
+
+  Full matrix, metres from each first stop to each section's path:
+  section                      a1Kapisi        a2Metro    doguYurtlar
+  Sarı-Kırmızı / Sarı               689              3              5
+  Sarı-Kırmızı / Kırmızı            864              3              5
+  Kahverengi                          1           1495            544
+  Lacivert                          864           1229              5
+  Mor                                 1           1229              5
+  Gri Sabah                           1              3              5
+  Gri Akşam                           1              3              5
+
+## 2. The 60%-of-farthest-stop 'drove' threshold per line group
+  A leave-event only becomes a start once the vehicle gets this far from the first stop.
+  GRAY  first stop a2Metro        farthest stop   2891 m  ->  60% =   1735 m
+  KAH   first stop a1Kapisi       farthest stop   2202 m  ->  60% =   1321 m
+  LAC   first stop doguYurtlar    farthest stop   1433 m  ->  60% =    860 m
+  MOR   first stop a1Kapisi       farthest stop   2534 m  ->  60% =   1521 m
+  SK    first stop a2Metro        farthest stop   2891 m  ->  60% =   1735 m
+
+  Distance from doguYurtlar to the Kırmızı section's own stops (a Sarı-Kırmızı bus that
+  passes doguYurtlar mid-trip keeps driving; does it clear Lacivert's 60% threshold?):
+    doguYurtlar         0 m
+    isBank            306 m
+    kkm               630 m
+    insaat            552 m
+    yuksel            729 m
+    makine            793 m
+    endustri          882 m
+    yuva             1106 m
+    mimarlik         1292 m
+    egitimInbound    1715 m
+    boteInbound      2030 m
+    garajlar         2449 m
+    a2Metro          2891 m
+
+## 3. Where the Kırmızı section and Lacivert part
+  Shared stop prefix from doguYurtlar: 9 stops -> doguYurtlar isBank kkm insaat yuksel makine endustri yuva mimarlik
+  Then Kırmızı goes to egitimInbound and Lacivert to teknokent, 373 m apart.
+
+  Each stop's distance to the *other* line's path (how exclusive the stop really is):
+  stop             to Kırmızı to Lacivert
+  KdoguYurtlar              5          5
+  KisBank                   6          6
+  Kkkm                      5          5
+  Kinsaat                   6          6
+  Kyuksel                   6          6
+  Kmakine                   7          7
+  Kendustri                 6          6
+  Kyuva                     6          6
+  Kmimarlik                 7          7
+  KegitimInbound            0         55
+  KboteInbound              3        372
+  Kgarajlar                 0        786
+  Ka2Metro                  3       1229
+  --
+  Lteknokent              321          8
+  LodtukentSpor           319          3
+  LodtukentKavsak         331          4
+  LisaOutbound            314          3
+  Lhavacilik              422          5
+  LisaInbound             309          4
+  Lgida                   176          6
+  Ljeoloji                 83          2
+  LyukselInbound            3          3
+  LinsaatInbound            5          5
+  Lziraat                 103          7
+  LdoguYurtlar              5          5
+
+## 4. Which line groups run on the same service day (from data/schedule.json)
+  A first stop is only contested when two groups that start there, or a group that crosses it,
+  have departures on the same service day.
+  default                weekdays  groups KAH,LAC,MOR,SK         | a1Kapisi: Kahverengi+Mor  a2Metro: Sarı-Kırmızı  doguYurtlar: Lacivert
+  default                weekends  groups GRAY                   | a2Metro: Gri Sabah+Gri Akşam
+  Semester Break 2026    weekdays  groups MOR,SK                 | a1Kapisi: Mor  a2Metro: Sarı-Kırmızı
+  Semester Break 2026    weekends  groups GRAY                   | a2Metro: Gri Sabah+Gri Akşam
+  July 2026              -         unknown timetable: treated like a holiday, no departures
+  Summer School 2026     weekdays  groups MOR,SK                 | a1Kapisi: Mor  a2Metro: Sarı-Kırmızı
+  Summer School 2026     weekends  groups GRAY                   | a2Metro: Gri Sabah+Gri Akşam
+  September 2026         -         unknown timetable: treated like a holiday, no departures
+
+## 5. Departure windows per first stop, per timetable block
+  Ticket 05's loader guard rejects a timetable whose windows overlap for lines sharing a first stop.
+  default                weekdays  a1Kapisi       Kahverengi 18:20-3 .. 20:00+10; Mor 20:30-3 .. 00:30+15
+  default                weekends  a2Metro        Gri Sabah 08:30-3 .. 18:30+20; Gri Akşam 19:30-3 .. 23:30+20
+  Semester Break 2026    weekends  a2Metro        Gri Sabah 08:30-3 .. 18:30+20; Gri Akşam 20:30-3 .. 23:30+20
+  Summer School 2026     weekends  a2Metro        Gri Sabah 08:30-3 .. 18:30+20; Gri Akşam 20:30-3 .. 23:30+20
+
+## 6. Lacivert's departure windows on a default weekday, and what else is on the road
+  Lacivert 18:00 window 17:57 .. 18:15
+  Lacivert 18:30 window 18:27 .. 18:45
+  Lacivert 19:00 window 18:57 .. 19:15
+  Lacivert 19:30 window 19:27 .. 19:45
+  Lacivert 20:00 window 19:57 .. 20:15
+  Sarı-Kırmızı's last departure is 17:35; Mor's first is 20:30 from a1Kapisi.
