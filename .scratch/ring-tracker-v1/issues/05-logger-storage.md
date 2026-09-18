@@ -87,5 +87,10 @@ The logger writes three things as they happen and keeps them forever: observatio
 From [Should a trip's start require a fix within 150 m of the first stop?](13-trip-start-near-first-stop.md):
 
 - **Start is amended.** A start needs a fix within 150 m of the line's first stop before the vehicle leaves. The 350 m first-poll allowance in ticket 01's rule is dropped. The garage polygon reaches within 220 m of `a2Metro`, so the allowance could not tell the first stop from the garage.
-- **Live and nightly split on confirmation only.** Live commits a start when the vehicle leaves the 150 m radius; the 60%-of-farthest-distance check runs nightly and can decline it afterwards.
-- **`clr` is still read somewhere.** This Answer says `clr`, `key` and `addr` never decide a line, but ticket 01's matching groups starts by color family and only `a2Metro` is geometrically clean. Resolving that is [How is a start's line decided without upstream colors?](18-start-line-without-colors.md).
+- **Live and nightly split on confirmation.** Live commits a start when the vehicle leaves the 150 m radius; the 60%-of-farthest-distance check runs nightly and can decline it afterwards.
+
+From [How is a start's line decided without upstream colors?](18-start-line-without-colors.md):
+
+- **Nothing reads `clr` any more.** A start's line group is decided by the departure window, then by whether the vehicle already has an open trip, then — nightly and in the import only — by plain distance from the following fixes to each running group's continuation sections. Live runs the first two and the 60% confirm; the geometry answers about 4 min too late to help live, and they differ on 6 starts a year.
+- **An out-of-window leave-event is a positioning run**, never a trip. There is no fallback to "the only line that starts here".
+- **The loader guard needs one fix**: compare departure windows by *service* time, not by clock string. Mor runs 20:30 → 00:30, which string order renders as 00:30..23:50 and turns a 17-minute gap into a fake overlap. The guard is otherwise confirmed necessary and sufficient — 0 ambiguous starts in 354 days, tightest same-stop gap 17.0 min (Kahverengi 20:00 against Mor 20:30).
