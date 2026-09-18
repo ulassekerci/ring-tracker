@@ -54,7 +54,7 @@ Use plain distance-to-path, never the along-route projection: [Should the projec
 
 - **0 starts change line group** under any of the three. The whole disagreement with the baseline is **15 leave-events in a year**, all about whether to accept at all.
 - Departures gained and lost: **+8 −1**. Kahverengi +5 −1, Lacivert +2, Mor +1; Sarı-Kırmızı and both gray rings unchanged. Every difference is in the default block.
-- Schedule alone looks better on coverage and is not: it takes 618 Lacivert starts against 830 departures, 59 of which match nothing and 77 of which are Sarı-Kırmızı buses passing through. A rider would see a blue bus that is a red one.
+- Schedule alone looks better on departures tracked and is not: it takes 618 Lacivert starts against 830 departures, 59 of which match nothing and 77 of which are Sarı-Kırmızı buses passing through. A rider would see a blue bus that is a red one.
 
 ### `doguYurtlar`, the only hard stop
 

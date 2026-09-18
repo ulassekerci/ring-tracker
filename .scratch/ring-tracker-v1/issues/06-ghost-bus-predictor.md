@@ -22,8 +22,8 @@ From [What shape should the schedule file have?](04-schedule-file-shape.md):
 
 From [What should the new logger store?](05-logger-storage.md):
 
-- **What history looks like.** Trips are derived nightly, one per departure, with a status: tracked, ghost bus or uncovered.
-  - Uncovered departures overlapped a logger or upstream outage, so they aren't evidence of a ghost bus.
+- **What history looks like.** Trips are derived nightly, one per departure, with a status: tracked, ghost bus or blind.
+  - Blind departures overlapped a logger or upstream outage, so they aren't evidence of a ghost bus.
   - Tracked trips have `plate`, `started_at`, `finished_at` and an end (arrived or lost).
   - Stop passages give when each trip reached and left each stop, interpolated along the route. That's the stop timing this ticket needs.
   - Nothing derived exists for today until the nightly run.
@@ -32,7 +32,7 @@ From [What should the new logger store?](05-logger-storage.md):
   - A listing gets the departure due at `listed_at` + 8 min ± 1 in our timetable. Upstream's phantom Sarı-Kırmızı 17:00 listing, at about 16:52, gets nothing.
   - It loses the departure if the vehicle is still in the garage 3 min after departure time, or hasn't started by the end of the window.
   - The vehicle that starts a departure drives it, assigned or not. If two are assigned one departure, the first to start drives it.
-  - After a coverage gap, a plate listed before the gap keeps its assignment. A plate first seen after the gap gets none.
+  - After a blind spot, a plate listed before it keeps its assignment. A plate first seen after it gets none.
   - **Gap in the signal:** a vehicle driving back-to-back trips is never assigned its next departure, because upstream doesn't list it again. That was 1,020 of 2,277 matched spring trips. So a departure with no assigned bus isn't necessarily a ghost bus, and how strong that signal is hasn't been measured.
 
 From [Did the Sarı-Kırmızı 17:05 departure leave at 17:00 in winter?](09-sari-kirmizi-1705-winter.md):
@@ -65,7 +65,7 @@ v1 uses one predictor for tracked buses and ghost buses. It learns stop-to-stop 
 
 ### What it learns from
 
-- **Tracked trips only.** Ghost buses and uncovered departures teach it nothing.
+- **Tracked trips only.** Ghost buses and blind departures teach it nothing.
 - **No holidays or `unknown` days.** They have no trips, and no flag is kept.
 - **Lost trips** count up to the moment they were lost.
 - **Departure lateness is kept.** Profiles run from the departure time, not from when the bus actually left. An unstarted departure's estimate therefore includes the usual late start.

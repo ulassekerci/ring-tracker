@@ -43,15 +43,15 @@ The logger writes three things as they happen and keeps them forever: observatio
   - Numeric fields are stored as numbers. `ago` is kept instead of a fix time, and `stops` is dropped.
   - Upstream is polled every second, as the legacy logger did for a year.
 - **Listings**: one row per vehicle per listing, with `plate`, `listed_at` (the first poll showing it) and `unlisted_at` (the last poll showing it).
-  - A listing closes after 10 successful polls without the plate, or when a coverage gap starts. Vehicles still listed after a gap get new listings.
-  - Whether a listing's start or end was cut by a gap is read from coverage. Listings carry no flag.
-- **Coverage**: intervals of successful polls. An empty body counts as a success. A gap starts after 10 s without a successful poll and records why.
+  - A listing closes after 10 successful polls without the plate, or when a blind spot starts. Vehicles still listed after one get new listings.
+  - Whether a listing's start or end was cut by a blind spot is read from the blind-spot record. Listings carry no flag.
+- **Blind spots**: the stretches no successful poll covers. The logger records intervals of successful polls, an empty body counting as a success; a blind spot starts after 10 s without one, and records why.
 
 ### Derived nightly
 
 - **Trips**: one row per departure, for each service day with a known timetable. Every departure is driven, so departures and trips share one table.
   - Holidays and days an `unknown` temporary schedule covers get no rows. The derivation can add them later if the predictor wants them.
-  - **Status**: tracked, ghost bus or uncovered. Uncovered means no vehicle started the departure and the time from 8 min before it to the end of its window overlaps a coverage gap, so the logs can't speak for it. Mor Ring's 00:30 is a ghost bus every night.
+  - **Status**: tracked, ghost bus or blind. Blind means no vehicle started the departure and the time from 8 min before it to the end of its window overlaps a blind spot, so the logs can't speak for it. Mor Ring's 00:30 is a ghost bus every night.
   - Tracked trips store `plate`, `started_at`, `finished_at` and an end: arrived or lost. `finished_at` is empty for lost trips.
   - **Start**: the rule from [How reliably can a logged trip be matched to its departure?](01-trip-departure-matching.md). The vehicle that starts a departure drives it, whatever upstream expected.
   - **Arrived**: the first fix back within 200 m of the line's first stop, at all three first stops. At 100 m, 43% of spring trips back at `a2Metro` would count as lost, because upstream drops a vehicle heading to the garage 125–200 m before the stop ([arrival.py](../assets/logger-storage/arrival.py)).
@@ -64,7 +64,7 @@ The logger writes three things as they happen and keeps them forever: observatio
   - While driving, fixes are about 160 m and 19 s apart, and 9–15% of stop visits have no fix within 50 m ([passages.py](../assets/logger-storage/passages.py)).
 - **When it runs**: nightly after 06:00 for the service day that just ended, and by hand for any date range (after a `schedule.json` edit, a rule change or the legacy import).
   - A missed night isn't caught up automatically.
-  - A run replaces that range's trips and stop passages and never touches observations, listings or coverage.
+  - A run replaces that range's trips and stop passages and never touches observations, listings or blind spots.
   - Nothing derived is written during the day or when the logger starts.
 - **Loading `schedule.json`** rejects a timetable whose departure windows overlap for lines sharing a first stop. None do today.
 

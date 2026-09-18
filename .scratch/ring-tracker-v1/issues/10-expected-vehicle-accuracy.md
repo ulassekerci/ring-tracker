@@ -34,7 +34,7 @@ From [Did the Sarı-Kırmızı 17:05 departure leave at 17:00 in winter?](09-sar
 
 The draft rule gets about 1 in 16 departures wrong, split evenly between false and missed ghost buses. False ghost buses last about a minute and are fine to show from the departure time. Missed ones mislead for the whole window, so the rule's weak spot is a bus shown waiting or due back that never comes. Findings, scripts and outputs: branch `research/expected-vehicle-accuracy` (commit `e5b27cb`), `.scratch/ring-tracker-v1/research/expected-vehicle-accuracy.md`.
 
-- **What was replayed**: 4,816 departures with log coverage, 3,775 in Spring 2026 and 1,041 in Summer School 2026. Holidays, days with no rows and 2026-07-13..14 (hourly service) are excluded.
+- **What was replayed**: 4,816 departures the logs cover, 3,775 in Spring 2026 and 1,041 in Summer School 2026. Holidays, days with no rows and 2026-07-13..14 (hourly service) are excluded.
   - Listings are inferred as `presence.py` did (1,518 against its 1,520). Starts use the rule from [How reliably can a logged trip be matched to its departure?](01-trip-departure-matching.md), on each vehicle's rows from both tables.
   - A returning vehicle is one still listed at the departure time. It's expected only for the first departure its return fits before the window closes. Its return is its start plus the line's median trip duration from earlier days. The literal reading, "still on its trip", gives 1,510 false ghost buses.
 - **False ghost buses: 174 (3.6%)**, spring 148 (3.9%) and Summer School 26 (2.5%).

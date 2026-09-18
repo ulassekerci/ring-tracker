@@ -86,6 +86,20 @@ _Avoid_: likely bus
 A trip upstream never lists, usually because its vehicle's tracker is dead. Some departures are ghost buses every time: Mor Ring's 00:30 runs but upstream never lists it. Usually we can't tell which vehicle it is.
 _Avoid_: outage, dead bus, missing bus
 
+### The record
+
+**Fix**:
+A single position reading a tracker produced, with its own moment. Upstream serves the same fix over and over until the tracker produces a new one, so one fix is seen many times.
+_Avoid_: ping, sample, position (when a fix is meant)
+
+**Observation**:
+Our record of one vehicle at one fix, in the fields upstream gave it. One per fix, not one per time upstream served that fix. Observations are never rewritten or removed, and everything else — trips, stop passages — is derived from them.
+_Avoid_: row, poll, ping, log entry
+
+**Blind spot**:
+A stretch of time the logs can't speak for, because nothing was polling it or because its observations are gone. Outside a blind spot the record is trusted to be complete: had a vehicle been listed, we would hold it. A departure no trip was seen on, whose window overlaps a blind spot, is itself blind — unlike a ghost bus, it is no evidence that a tracker was dead.
+_Avoid_: coverage, outage, downtime, gap (unqualified)
+
 ### Estimates
 
 **Arrival estimate**:
