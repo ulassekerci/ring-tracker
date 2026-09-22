@@ -1,0 +1,8 @@
+draft  no new loss                false 174 missed 132  wrong min  244 +  1077
+draft  unlisted after arriving    false 177 missed 132  wrong min  245 +   667
+draft    + back in garage later   false 177 missed 132  wrong min  245 +   644
+draft    + >1.5 km at +3          false 178 missed 132  wrong min  250 +   505
++15    no new loss                false  53 missed 137  wrong min   76 +  1113
++15    unlisted after arriving    false  54 missed 137  wrong min   76 +   703
++15      + back in garage later   false  54 missed 137  wrong min   76 +   680
++15      + >1.5 km at +3          false  55 missed 137  wrong min   82 +   541

@@ -31,6 +31,12 @@ From [Did the Sarı-Kırmızı 17:05 departure leave at 17:00 in winter?](09-sar
   - Reopened as [Should a trip's start require a fix within 150 m of the first stop?](13-trip-start-near-first-stop.md).
 - **"Only 17:05 is real"** still holds on default weekdays. The winter ~17:00 wasn't a Sarı-Kırmızı departure either.
 
+From [What should the expected-vehicle rule do with a listed vehicle that doesn't drive a departure?](14-listed-vehicle-not-driving.md):
+
+- **"Enters the garage" means a stay of at least 2 min.** A vehicle is in the garage from the first fix of a stay of at least 2 min inside the garage polygon. That is what ends a trip as **lost**, and the same definition applies everywhere else the polygon is used.
+  - Without the dwell, 51 of the 60 trips that ended as lost in the garage in Spring and Summer School were stray fixes. They were Sarı-Kırmızı buses on the last stretch toward `a2Metro`, where the road runs 4 m from the polygon. Each had 1–3 fixes at most 4 m past the edge and was out again within 55 s. That turned 1.8% of Sarı-Kırmızı trips from arrived to lost about a minute early, and the predictor lost their last-stop times.
+  - The other 9 were real stays, lasting 11 min to over 2 h and reaching 40–99 m past the edge.
+
 ## Answer
 
 The logger writes three things as they happen and keeps them forever: observations, listings and coverage. Trips and stop passages are derived from them by a nightly run, which can also rebuild any date range. Facts, scripts and outputs: [`assets/logger-storage/`](../assets/logger-storage/).

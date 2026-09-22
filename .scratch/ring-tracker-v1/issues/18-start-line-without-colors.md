@@ -109,3 +109,11 @@ These are exactly the cases the dropped 350 m allowance used to cover: ticket 13
 - Whether a geometrically undecided start may open a sequencing trip. Forbidding it would have saved the one lost Kahverengi start on 2025-11-21, at an unmeasured cost elsewhere. It only matters if [How do the legacy logs get into the new schema?](08-legacy-import.md) sees the same cascade.
 - Whether the sequencing cap should be per line group — Lacivert's loop is far shorter than gray's — and what the cap becomes under the new logger's real listings.
 - Every conclusion is conditional on today's five line groups and three first stops. A new line starting at `doguYurtlar`, or a Lacivert timetable extended past 20:30, would put two groups in one window and the rule would have to refuse. The loader guard is the only thing standing there.
+
+## Comments
+
+From [What should the expected-vehicle rule do with a listed vehicle that doesn't drive a departure?](14-listed-vehicle-not-driving.md):
+
+- **"Enters the garage" means a stay of at least 2 min.** A vehicle is in the garage from the first fix of a stay of at least 2 min inside the garage polygon. That definition closes an open trip in step 3.
+  - Without it, a stray fix by the road near `garajlar` and `kolej`, which runs 4 m from the polygon, closes a Sarı-Kırmızı trip about a minute before it gets back to `a2Metro`. 51 of the 60 garage endings in Spring and Summer School were such strays.
+  - The dwell changed no start in the expected-vehicle replay. This ticket's cascade wasn't rerun with it. A stray closes a trip at most about a minute before arrival would have closed it anyway.

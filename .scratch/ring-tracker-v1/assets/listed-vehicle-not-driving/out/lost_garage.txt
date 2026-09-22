@@ -1,0 +1,36 @@
+31 stray fix, then at first stop
+    2026-02-23 yellow-red 11:00 06 DV 5326: first garage row 11:32:07 near kolej (216 m), 1 rows / 0.0 min inside, first stop 0.6 min later
+    2026-03-04 yellow-red 09:20 06 DF 8064: first garage row 09:56:59 near kolej (208 m), 1 rows / 0.0 min inside, first stop 0.3 min later
+    2026-03-04 yellow-red 11:00 06 DV 5326: first garage row 11:29:40 near kolej (206 m), 1 rows / 0.0 min inside, first stop 0.5 min later
+    2026-03-10 yellow-red 11:00 06 FZ 6305: first garage row 11:31:31 near kolej (212 m), 1 rows / 0.0 min inside, first stop 0.3 min later
+    2026-03-16 yellow-red 15:00 06 DF 8063: first garage row 15:32:30 near kolej (208 m), 1 rows / 0.0 min inside, first stop 0.5 min later
+    2026-03-18 yellow-red 15:20 06 DF 8064: first garage row 15:53:11 near kolej (116 m), 1 rows / 0.0 min inside, first stop 0.5 min later
+    2026-03-23 yellow-red 14:40 06 DF 8064: first garage row 15:11:31 near kolej (182 m), 1 rows / 0.0 min inside, first stop 0.4 min later
+    2026-03-27 yellow-red 09:00 06 DF 8063: first garage row 09:33:12 near kolej (122 m), 1 rows / 0.0 min inside, first stop 0.5 min later
+    2026-04-02 yellow-red 13:20 06 DF 8064: first garage row 13:57:23 near kolej (216 m), 1 rows / 0.0 min inside, first stop 0.4 min later
+    2026-04-06 yellow-red 17:05 06 DV 5326: first garage row 17:34:38 near garajlar (18 m), 1 rows / 0.0 min inside, first stop 0.5 min later
+    2026-04-08 yellow-red 09:20 06 DF 8064: first garage row 09:56:45 near a2Metro (223 m), 1 rows / 0.0 min inside, first stop 0.3 min later
+    2026-04-10 yellow-red 09:20 06 DF 8064: first garage row 09:52:54 near kolej (214 m), 1 rows / 0.0 min inside, first stop 0.5 min later
+20 short stay
+    2026-02-16 yellow-red 11:00 06 FZ 6305: first garage row 11:32:44 near kolej (213 m), 2 rows / 0.1 min inside, first stop 0.4 min later
+    2026-02-25 yellow-red 09:20 06 DF 8064: first garage row 09:56:57 near kolej (217 m), 2 rows / 0.2 min inside, first stop 0.7 min later
+    2026-02-26 yellow-red 11:00 06 DV 5326: first garage row 11:28:57 near kolej (218 m), 2 rows / 0.1 min inside, first stop 0.5 min later
+    2026-03-12 yellow-red 09:20 06 DF 8064: first garage row 09:53:56 near garajlar (22 m), 3 rows / 0.5 min inside, first stop 0.9 min later
+    2026-03-23 yellow-red 09:20 06 DF 8064: first garage row 09:53:29 near kolej (221 m), 2 rows / 0.1 min inside, first stop 0.6 min later
+    2026-03-24 yellow-red 09:20 06 DF 8064: first garage row 09:54:39 near kolej (140 m), 3 rows / 0.3 min inside, first stop 0.7 min later
+    2026-04-02 yellow-red 09:20 06 DF 8064: first garage row 09:55:18 near kolej (136 m), 2 rows / 0.0 min inside, first stop 0.5 min later
+    2026-04-03 yellow-red 09:20 06 DF 8064: first garage row 09:52:41 near kolej (210 m), 3 rows / 0.2 min inside, first stop 0.6 min later
+    2026-04-03 yellow-red 11:00 06 GE 5352: first garage row 11:29:04 near kolej (223 m), 2 rows / 0.2 min inside, first stop 0.7 min later
+    2026-04-28 yellow-red 15:00 06 DF 8063: first garage row 15:33:32 near kolej (200 m), 2 rows / 0.0 min inside, first stop 0.5 min later
+    2026-05-11 yellow-red 11:20 06 DN 6789: first garage row 11:56:38 near kolej (214 m), 3 rows / 0.2 min inside, first stop 0.6 min later
+    2026-05-12 yellow-red 14:20 06 DF 8063: first garage row 14:52:28 near kolej (207 m), 2 rows / 0.0 min inside, first stop 0.3 min later
+9 really in garage (>=3 min or >=5 rows)
+    2026-03-04 yellow-red 10:00 06 DF 8064: first garage row 10:31:15 near garajlar (148 m), 34 rows / 84.5 min inside, first stop not within 5 min
+    2026-03-06 yellow-red 12:20 06 DV 5326: first garage row 12:53:45 near garajlar (190 m), 53 rows / 43.6 min inside, first stop not within 5 min
+    2026-04-03 yellow-red 09:40 06 FZ 9974: first garage row 10:14:52 near garajlar (146 m), 46 rows / 82.2 min inside, first stop not within 5 min
+    2026-04-22 yellow-red 09:40 06 DF 8063: first garage row 10:10:19 near garajlar (74 m), 44 rows / 87.3 min inside, first stop not within 5 min
+    2026-04-28 yellow-red 12:20 06 DV 5326: first garage row 12:53:05 near garajlar (130 m), 61 rows / 43.7 min inside, first stop not within 5 min
+    2026-05-06 yellow-red 17:35 06 DF 8063: first garage row 18:05:31 near kolej (144 m), 11 rows / 4.4 min inside, first stop not within 5 min
+    2026-06-09 yellow-red 09:40 06 GE 5354: first garage row 10:09:18 near garajlar (149 m), 56 rows / 87.9 min inside, first stop not within 5 min
+    2026-09-07 purple 22:30 06 DF 8063: first garage row 22:53:30 near kolej (145 m), 21 rows / 31.0 min inside, first stop not within 5 min
+    2026-09-11 yellow-red 10:30 06 GE 5352: first garage row 10:56:48 near kolej (149 m), 25 rows / 11.3 min inside, first stop not within 5 min

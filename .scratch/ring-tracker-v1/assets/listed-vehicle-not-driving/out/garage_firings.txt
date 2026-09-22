@@ -1,0 +1,18 @@
+== draft + 3 conditions
+  @+3                never started            41
+  @+3                started before           19
+  @+3                then started by other    1
+  @+3                then started by same     3
+  @+3 on trip        never started            2
+  @+3 on trip        started before           5
+  later              never started            4
+  later on trip      never started            1
+== +15 + 3 conditions
+  @+3                never started            43
+  @+3                started before           25
+  @+3                then started by other    1
+  @+3                then started by same     4
+  @+3 on trip        never started            2
+  @+3 on trip        started before           5
+  later              never started            4
+  later on trip      never started            1

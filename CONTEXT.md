@@ -78,9 +78,17 @@ _Avoid_: presence, session, sighting
 The vehicle upstream expects to drive a departure, because its listing opened about 8 minutes before that departure. A listing assigns nothing if no departure is due then. It's only upstream's guess: an assigned bus that doesn't leave in time loses the departure, and a vehicle can drive a departure it wasn't assigned.
 _Avoid_: claim, claimed vehicle
 
+**Continuing bus**:
+A vehicle expected to drive a departure because it is on, or just back from, a trip of the same line, and upstream still lists it. It is expected for the first departure it can be back at the first stop in time for, and stays a continuing bus while it waits there.
+_Avoid_: due-back bus, returning bus, returning vehicle
+
 **Expected vehicle**:
-A vehicle expected to drive a departure before it leaves: its assigned bus, or a vehicle on a trip of the same line due back at the first stop in time. A departure nobody is expected to drive is taken as a ghost bus from its departure time.
+A vehicle expected to drive a departure before it leaves: its assigned bus or a continuing bus. One that shows it won't drive the departure loses it for good, and the departure is then a ghost bus unless a vehicle starts it. A departure nobody is expected to drive is taken as a ghost bus from its departure time.
 _Avoid_: likely bus
+
+**Unmatched vehicle**:
+A listed vehicle that is neither driving a departure nor expected for one, such as a vehicle on a positioning run, on another service, or one that lost its departure. It gets no arrival estimate and belongs to no line.
+_Avoid_: unidentified trip, stray
 
 **Ghost bus**:
 A trip upstream never lists, usually because its vehicle's tracker is dead. Some departures are ghost buses every time: Mor Ring's 00:30 runs but upstream never lists it. Usually we can't tell which vehicle it is.

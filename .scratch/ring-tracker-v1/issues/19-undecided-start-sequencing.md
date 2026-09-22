@@ -20,3 +20,9 @@ That is how a wrong start costs a right one. Of the 3 Lacivert starts the geomet
 **Adopt only if** it cuts invented trips or raises departures tracked without worsening the other.
 
 Not in scope: whether the 40-min sequencing cap should be per line group, and what it becomes under the new logger's real listings. Ticket 18 raised both, and they need the new logger's listings rather than inferred ones.
+
+## Comments
+
+From [What should the expected-vehicle rule do with a listed vehicle that doesn't drive a departure?](14-listed-vehicle-not-driving.md):
+
+- **In the garage now means a stay of at least 2 min** inside the garage polygon, from the first fix of that stay. Step 3's "enters the garage" close uses it, so measure the cascade with that definition.

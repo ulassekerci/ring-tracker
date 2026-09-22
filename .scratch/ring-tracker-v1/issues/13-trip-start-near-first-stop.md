@@ -59,7 +59,7 @@ Yes. A start needs a fix within 150 m of the line's first stop before the vehicl
 
 ### The trips it rejects
 
-A rejected trip is a real vehicle, listed and moving, so the map shows two pins for one bus: a ghost bus at the departure's predicted spot, and the vehicle itself as a "?" once it moves. No suppression rule in v1 — the ghost bus is the honest call, since we genuinely do not know that vehicle is driving that departure, and 4 in 3,763 is rarer than the expected-vehicle rule's own errors. The double pin goes to [How should the map show a waiting or due-back bus once its departure time has passed?](16-waiting-bus-after-departure-time.md).
+A rejected trip is a real vehicle, listed and moving, so the map shows two pins for one bus: a ghost bus at the departure's predicted spot, and the vehicle itself as an unmatched vehicle's "?". No suppression rule in v1 — the ghost bus is the honest call, since we genuinely do not know that vehicle is driving that departure, and 4 in 3,763 is rarer than the expected-vehicle rule's own errors. The double pin goes to [How should the map show a waiting or continuing bus once its departure time has passed?](16-waiting-bus-after-departure-time.md).
 
 ### What it does not settle
 

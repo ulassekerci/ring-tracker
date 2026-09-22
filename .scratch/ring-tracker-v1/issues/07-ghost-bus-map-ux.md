@@ -25,7 +25,7 @@ From [Which ghost-bus predictor, and what accuracy is good enough?](06-ghost-bus
 - **Every estimate has a range and a trip count.** The predictor hands over an estimate, its p10–p90 range and how many past trips it's based on. For a ghost bus's position the range is a stretch of route. For an arrival it's a time range.
 - **Departures that haven't started get estimates too**, counted from their departure time.
 - **When a departure becomes a ghost bus.**
-  - From its departure time, unless a vehicle is expected to drive it: its assigned bus, or a same-line vehicle due back at the first stop in time.
+  - From its departure time, unless a vehicle is expected to drive it: its assigned bus, or a continuing bus back at the first stop in time.
   - If that vehicle loses the departure, it becomes a ghost bus then.
   - How often this is wrong: [How often does the expected-vehicle rule get ghost buses wrong?](10-expected-vehicle-accuracy.md).
 - **Some estimates are hidden, per line and semester status, when the replay says they miss the bar:**
@@ -35,7 +35,7 @@ From [Which ghost-bus predictor, and what accuracy is good enough?](06-ghost-bus
 
 ### 2026-09-15 · prototype ready to react to
 
-Three radically different phone UIs for the same live state, on real route geometry: [`assets/ghost-bus-map-ux/`](../assets/ghost-bus-map-ux/README.md) (`prototype.html`, built by `build.py`), published at https://claude.ai/artifact/MQnHM8LthAANHiS1qTHjd1. Switch with the yellow bar or `?variant=A|B|C`; the same bar picks one of six scenarios (ghost + tracked, bus waiting in garage, estimates hidden, bus due back, nothing running, the never-tracked Mor 00:30).
+Three radically different phone UIs for the same live state, on real route geometry: [`assets/ghost-bus-map-ux/`](../assets/ghost-bus-map-ux/README.md) (`prototype.html`, built by `build.py`), published at https://claude.ai/artifact/MQnHM8LthAANHiS1qTHjd1. Switch with the yellow bar or `?variant=A|B|C`; the same bar picks one of six scenarios (ghost + tracked, bus waiting in garage, estimates hidden, continuing bus, nothing running, the never-tracked Mor 00:30).
 
 - **A · Map + stop sheet**: ghost = dashed pin at the likely spot plus a translucent smear over the p10–p90 stretch of route. Uncertainty is geographic.
 - **B · Arrivals board**: the stop is the unit; the time *range* is the headline, status is a plain sentence, a strip of the line sits under each row, the map is a peek panel. Uncertainty is a time range.
@@ -126,7 +126,7 @@ A full-screen map that stays quiet until touched: stop dots and vehicle pins, no
 ### The map
 
 - **Stop dots** for every stop. Should be easy to click and easy to understand which one is the selected stop.
-- **Vehicle pins, no labels.** A tracked bus: a pin in its section colour (Kırmızı, Sarı, Mor) with a heading notch. A ghost bus: pin in its section colour at its most likely spot; the ghost icon keeps it from reading as a known position. An assigned bus waiting at the garage: a ⏱ pin at the garage. A listed vehicle moving on no departure: a "?" pin where it is. A listed vehicle still in the garage on no departure isn't shown. A ghost bus whose line fails the replay bar gets no pin.
+- **Vehicle pins, no labels.** A tracked bus: a pin in its section colour (Kırmızı, Sarı, Mor) with a heading notch. A ghost bus: pin in its section colour at its most likely spot; the ghost icon keeps it from reading as a known position. An assigned bus waiting at the garage: a ⏱ pin at the garage. An unmatched vehicle: a neutral grey "?" pin where it is, while it is outside the garage and inside campus. It names no line and carries no upstream colour ([What should the expected-vehicle rule do with a listed vehicle that doesn't drive a departure?](14-listed-vehicle-not-driving.md)). A ghost bus whose line fails the replay bar gets no pin.
 - **Nothing else.** Rejected on the way: a translucent smear over the p10–p90 stretch of route, whole route lines (with or without side-by-side lanes on shared roads), a short arrow from each pin to its next stop, labels under pins, a top bar of line chips, campus and garage polygons, a clock. Each made the map busier without telling a rider more.
 - **The stop finder**: a pill at the bottom of the map when the sheet is closed; typed search, Turkish-insensitive.
 
@@ -137,8 +137,8 @@ Tap a stop dot or find it by name. One row per arrival, in time order, named by 
 - **Tracked**: one number, "2 min", with "usually 2–3 min" under it, and "2 stops away · departed 16:40". Beyond the horizon the replay allows: "N stops away" and "Minutes aren't shown this far ahead on Mor Ring."
 - **Ghost bus**: the range leads, "10–13 min", with "most likely 12 min" under it, and "Departure 17:05, no signal. Probably between BÖTE Karşısı and ODTÜKENT Spor Salonu." Where the replay hides ghost estimates: "running · position unknown" and "Estimates for Mor Ring aren't reliable enough to show."
 - **Waiting at the garage**: minutes to the stop with "departs 20:30", and "Bus is at the garage, departs A1 Kapısı at 20:30."
-- **Not departed yet**: every remaining departure of the service day, under a "Not departed yet" heading: minutes when within an hour, "~22:05" when later. When a same-line bus is due back to drive it: "The 14:30 bus should be back by 15:22 to drive it."
-- **A listed vehicle on no departure** gets one line: it is moving on the line without a departure to match and gets no arrival estimate.
+- **Not departed yet**: every remaining departure of the service day, under a "Not departed yet" heading: minutes when within an hour, "~22:05" when later. When a continuing bus is expected to drive it: "The 14:30 bus should be back by 15:22 to drive it."
+- **Unmatched vehicles** appear in no stop sheet: they belong to no line and get no arrival estimate.
 - **Lines finished for today**: "Mor Ring finished for today · first tomorrow 18:00".
 
 Words, not percentiles: "usually", "most likely", "probably between", "no signal". No "p10–p90" in rows, no "9 times in 10", no trip counts. "Departed" and "departs", never "left" or "leaves".
@@ -149,6 +149,6 @@ Tap a pin; the pin gets a ring and the map draws what is left of that bus's rout
 
 - **Tracked or waiting**: Departure, Plate, Bus (make and model from `data/vehicles.json`), Doors; a waiting bus adds Listed at.
 - **Ghost bus**: Departure, Probably between, Confidence as "p10–p90 ±1.4 min". No trip count, no standard deviation, no good/fair/low word.
-- **Unidentified trip**: Departure "none matched", Plate, Bus, Doors, and "No arrival estimate: it isn't on a departure."
+- **Unmatched vehicle**: titled "Unknown Ring" with the "?" icon; Departure "Unknown", Plate, Bus, Doors, Listed at, and "No arrival estimate."
 - **No "at your stop" line**: the stop sheet already says that.
 - × returns to the stop sheet, or to the closed map if the pin was tapped from there.

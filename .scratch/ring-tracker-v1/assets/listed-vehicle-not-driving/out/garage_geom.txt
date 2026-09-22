@@ -1,0 +1,15 @@
+Stops nearest the garage polygon:
+       6 m  garajlar  Garajlar
+      22 m  kolej  Kolej
+     220 m  a2Metro  A2 Metro Çıkışı
+     247 m  boteInbound  BÖTE
+     251 m  boteOutbound  BÖTE Karşısı
+     542 m  egitimInbound  Eğitim Fakültesi
+Section paths vs garage polygon:
+  blue-ring.geojson            min   588 m, inside    0 m
+  brown-ring.geojson           min   821 m, inside    0 m
+  gray-day-ring.geojson        min     4 m, inside    0 m
+  gray-night-ring.geojson      min     4 m, inside    0 m
+  purple-ring.geojson          min   588 m, inside    0 m
+  red-ring.geojson             min     4 m, inside    0 m
+  yellow-ring.geojson          min    12 m, inside    0 m

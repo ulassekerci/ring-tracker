@@ -1,0 +1,9 @@
+stray (1-3 rows) 51
+  first inside -> first outside (s): min 4  max 55
+  deepest fix inside (m): min 0  max 4
+  first fix depth (m): max 4
+real 9
+  first inside -> first outside (s): min 679  max 8191
+  deepest fix inside (m): min 40  max 99
+  first fix depth (m): max 55
+garage losses at +3: 80; inside for <60 s by then: 2, <120 s: 2; p10 428 s

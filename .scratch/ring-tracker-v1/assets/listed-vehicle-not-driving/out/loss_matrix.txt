@@ -1,0 +1,22 @@
+draft                  no new loss                                n=4816 false 174 missed 132  wrong min  244 +  1077 =  1321
+draft                  unlisted after arriving                    n=4816 false 177 missed 132  wrong min  245 +   667 =   912
+draft                    + back in garage later                   n=4816 false 177 missed 132  wrong min  245 +   644 =   889
+draft                    + >1.5 km at +3 (as measured)            n=4816 false 178 missed 132  wrong min  250 +   505 =   756
+draft                    + >1.5 km any time from +3, free only    n=4816 false 178 missed 132  wrong min  250 +   567 =   818
+draft                    + >1 km any time from +3, free only      n=4816 false 179 missed 132  wrong min  255 +   550 =   805
+draft                    + >1.5 km any time from T, free only     n=4816 false 181 missed 132  wrong min  258 +   552 =   810
+draft                    + >1.5 km +3 + assigned unlisted         n=4816 false 198 missed 132  wrong min  284 +   519 =   804
+draft                    + >1.5 km +3 + free 5 min deadline       n=4816 false 185 missed 132  wrong min  261 +   520 =   781
+draft                    + >1.5 km +3 + free 7 min deadline       n=4816 false 180 missed 132  wrong min  253 +   538 =   791
+draft                    + deadline 5, crude (as measured)        n=4816 false 195 missed 132  wrong min  267 +   418 =   685
++15 (0-9, idle near)   no new loss                                n=4816 false  53 missed 137  wrong min   76 +  1113 =  1189
++15 (0-9, idle near)   unlisted after arriving                    n=4816 false  54 missed 137  wrong min   76 +   703 =   780
++15 (0-9, idle near)     + back in garage later                   n=4816 false  54 missed 137  wrong min   76 +   680 =   756
++15 (0-9, idle near)     + >1.5 km at +3 (as measured)            n=4816 false  55 missed 137  wrong min   82 +   541 =   623
++15 (0-9, idle near)     + >1.5 km any time from +3, free only    n=4816 false  55 missed 137  wrong min   82 +   603 =   685
++15 (0-9, idle near)     + >1 km any time from +3, free only      n=4816 false  57 missed 137  wrong min   91 +   586 =   678
++15 (0-9, idle near)     + >1.5 km any time from T, free only     n=4816 false  58 missed 137  wrong min   92 +   585 =   677
++15 (0-9, idle near)     + >1.5 km +3 + assigned unlisted         n=4816 false  58 missed 137  wrong min   84 +   535 =   619
++15 (0-9, idle near)     + >1.5 km +3 + free 5 min deadline       n=4816 false  64 missed 137  wrong min   95 +   541 =   636
++15 (0-9, idle near)     + >1.5 km +3 + free 7 min deadline       n=4816 false  58 missed 137  wrong min   86 +   565 =   650
++15 (0-9, idle near)     + deadline 5, crude (as measured)        n=4816 false  74 missed 137  wrong min  102 +   439 =   541

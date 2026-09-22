@@ -26,3 +26,27 @@ Which of these should the rule expect?
   - If this is adopted, rerun the replay's rider view (R§9) with `dict(C1, idle="near_next", tie="near")`. It still uses color.
 
 Findings: branch `research/expected-vehicle-accuracy`, `.scratch/ring-tracker-v1/research/expected-vehicle-accuracy.md`.
+
+## Comments
+
+From [What should the expected-vehicle rule do with a listed vehicle that doesn't drive a departure?](14-listed-vehicle-not-driving.md):
+
+- **The loss conditions are settled.** An expected vehicle that hasn't started loses its departure for good at the first of these:
+  - +3 min, if it is in the garage (a stay of at least 2 min) or over 1.5 km from the first stop
+  - back in the garage later in the window
+  - a continuing bus that upstream unlists after it arrived back
+  - the window closes
+
+  A start always wins, and there is no regain.
+- **Combined numbers**, no upstream color, 2-min garage dwell, 4,816 covered departures:
+
+  | rule | false ghost buses | missed | wrong minutes (false + missed) |
+  |---|---|---|---|
+  | draft | 174 | 132 | 244 + 1,101 |
+  | adopted loss conditions | 178 | 132 | 250 + 520 |
+  | adopted + 0–9 min offset + idle vehicle (`tol_lo=0, tol_hi=9, idle="near_next"`) | **55** | **137** | **82 + 556** |
+
+  The 54 / 137 and 76 + 680 in the question had only the first two conditions, without the dwell. The far check at +3 adds one false ghost bus and saves 139 minutes.
+- **"Returning vehicle" is now Continuing bus** in `CONTEXT.md`: a vehicle on, or just back from, a trip of the *same* line that upstream still lists. Expecting a listed vehicle back from a trip on *any* line would widen that entry or need a term of its own. Deciding that is this ticket's job.
+- **The rider view is rerun without color**, with and without this ticket's changes. It's on [How should the map show a waiting or continuing bus once its departure time has passed?](16-waiting-bus-after-departure-time.md). With the changes, a ghost bus shown at +0:30 is wrong 4.1% (spring) and 3.3% (Summer School) of the time, against 13.0% and 10.0% without them.
+- Scripts: [assets/listed-vehicle-not-driving/](../assets/listed-vehicle-not-driving/README.md) (`matrix2.py`, `rider16.py`).

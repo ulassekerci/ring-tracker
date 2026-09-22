@@ -1,0 +1,4 @@
+stops outside campus polygon: [] of 36
+06 DN 6789 on 2026-04-29: 1732 rows, 1527 inside campus
+06 GE 5352 on 2025-12-03 first row outside campus at None last row 17:21
+06 GE 5352 on 2025-12-17 first row outside campus at None last row 17:20
