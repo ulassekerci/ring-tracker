@@ -1,0 +1,173 @@
+# judge.py: the chosen pace and simpler ones, scored exactly on all estimates
+  applies to 98.7% of test-week estimates: chosen
+  applies to 94.6% of test-week estimates: no earlier days
+  applies to 68.8% of test-week estimates: trip only
+  applies to 82.5% of test-week estimates: earlier trips only
+
+## Test weeks: arrival p90 (min) and cut against the baseline, per line, status and horizon
+  line         st  horizon    trips |  base | chosen              | no earlier days     | trip only           | earlier trips only 
+  Sarı-Kırmızı in  <= 10 min   1449 |  1.28 |  1.05  17.4%      |  1.08  15.6%      |  1.09  14.7%      |  1.18   7.3%     
+  Sarı-Kırmızı in  > 10 min    1441 |  3.50 |  2.83  19.2%      |  2.98  14.9%      |  3.22   7.9%      |  3.11  11.1%     
+  Sarı-Kırmızı out <= 10 min    330 |  0.90 |  0.81   9.5%      |  0.81  10.2%      |  0.83   7.1%      |  0.85   5.4%     
+  Sarı-Kırmızı out > 10 min     327 |  2.02 |  1.83   9.2%      |  1.82  10.0%      |  1.93   4.7%      |  1.89   6.4%     
+  Kahverengi   in  <= 10 min    276 |  0.94 |  0.85   9.0%      |  0.85   9.0%      |  0.93   0.6%      |  0.89   4.7%     
+  Kahverengi   in  > 10 min     274 |  1.85 |  1.73   6.1%      |  1.71   7.6%      |  1.85   0.0%      |  1.78   3.4%     
+  Kahverengi   out <= 10 min      6 |  1.38 |  0.88  36.4%      |  1.11  19.8%      |  1.37   0.8%      |  1.23  11.0%     
+  Kahverengi   out > 10 min       6 |  1.86 |  1.44  22.7%      |  1.77   4.9%      |  1.86   0.0%      |  1.84   1.1%     
+  Lacivert     in  <= 10 min    225 |  1.15 |  0.93  19.4%      |  0.92  20.2%      |  1.00  13.7%      |  1.03  10.5%     
+  Lacivert     in  > 10 min     225 |  2.57 |  2.07  19.6%      |  2.03  20.9%      |  2.48   3.5%      |  2.22  13.4%     
+  Lacivert     out <= 10 min     12 |  0.91 |  0.81  10.6%      |  0.75  17.5%      |  0.91  -0.3%      |  0.77  15.3%     
+  Lacivert     out > 10 min      12 |  1.58 |  1.35  14.9%      |  1.14  28.1%      |  1.57   0.8%      |  1.12  29.2%     
+  Mor          in  <= 10 min    269 |  1.16 |  0.96  16.9%      |  0.95  17.6%      |  0.98  14.9%      |  1.09   5.8%     
+  Mor          in  > 10 min     267 |  2.86 |  2.42  15.4%      |  2.35  17.8%      |  2.63   8.1%      |  2.59   9.5%     
+  Mor          out <= 10 min     79 |  0.98 |  0.79  19.2%      |  0.80  18.2%      |  0.86  12.7%      |  0.84  14.8%     
+  Mor          out > 10 min      78 |  2.33 |  1.80  22.8%      |  1.80  22.8%      |  2.15   7.6%      |  1.87  19.6%     
+  Gri Sabah    in  <= 10 min    199 |  1.17 |  1.01  13.6%      |  1.01  14.0%      |  1.02  13.0%      |  1.12   4.0%     
+  Gri Sabah    in  > 10 min     197 |  3.34 |  2.80  16.1%      |  2.80  16.1%      |  3.07   8.1%      |  3.01   9.9%     
+  Gri Sabah    out <= 10 min     25 |  1.91 |  1.36  28.5%      |  1.42  25.3%      |  1.49  22.1%      |  1.69  11.5%     
+  Gri Sabah    out > 10 min      25 |  6.40 |  5.10  20.3%      |  5.25  18.1%      |  5.77   9.8%      |  5.77   9.9%     
+  Gri Akşam    in  <= 10 min     97 |  1.09 |  0.93  14.8%      |  0.92  15.8%      |  0.95  12.7%      |  0.96  11.6%     
+  Gri Akşam    in  > 10 min      97 |  3.30 |  2.57  22.0%      |  2.56  22.3%      |  2.93  11.3%      |  2.62  20.4%     
+  Gri Akşam    out <= 10 min     17 |  2.57 |  1.32  48.8%      |  1.32  48.8%      |  1.58  38.8%      |  1.65  36.0%     
+  Gri Akşam    out > 10 min      17 | 10.70 |  5.97  44.2%      |  5.97  44.2%      |  9.80   8.4%      |  8.14  23.9%     
+  all          in  <= 10 min   2515 |  1.23 |  1.02  16.9%      |  1.03  15.8%      |  1.05  14.1%      |  1.14   7.2%     
+  all          in  > 10 min    2501 |  3.39 |  2.76  18.7%      |  2.85  16.0%      |  3.12   8.1%      |  3.00  11.6%     
+  all          out <= 10 min    469 |  0.99 |  0.84  14.9%      |  0.84  15.0%      |  0.88  10.9%      |  0.89  10.0%     
+  all          out > 10 min     465 |  2.78 |  2.18  21.4%      |  2.23  20.0%      |  2.42  13.1%      |  2.30  17.3%     
+  all          all <= 10 min   2984 |  1.19 |  0.99  16.9%      |  1.00  15.9%      |  1.02  14.0%      |  1.10   7.7%     
+  all          all > 10 min    2966 |  3.34 |  2.69  19.3%      |  2.78  16.8%      |  3.05   8.8%      |  2.93  12.2%     
+
+## The chosen pace per line, status and horizon: cut on tuning weeks next to test weeks (is a short cell
+## short on both?)
+  line         st  horizon   | tuning: trips base pace cut | test: trips base pace cut 
+  Sarı-Kırmızı in  <= 10 min |  1667  1.24  1.01  19.0%    |  1449  1.28  1.05  17.4%   
+  Sarı-Kırmızı in  > 10 min  |  1656  3.45  2.66  23.1%    |  1441  3.50  2.83  19.2%   
+  Sarı-Kırmızı out <= 10 min |   352  0.92  0.83   9.3%    |   330  0.90  0.81   9.5%   
+  Sarı-Kırmızı out > 10 min  |   343  2.07  1.82  11.9%    |   327  2.02  1.83   9.2%   
+  Kahverengi   in  <= 10 min |   323  1.10  0.88  20.3%    |   276  0.94  0.85   9.0%   
+  Kahverengi   in  > 10 min  |   318  2.28  1.80  21.1%    |   274  1.85  1.73   6.1%   
+  Kahverengi   out <= 10 min |    12  0.71  0.69   3.8%    |     6  1.38  0.88  36.4%   
+  Kahverengi   out > 10 min  |     3  1.00  1.02  -1.9%    |     6  1.86  1.44  22.7%   
+  Lacivert     in  <= 10 min |   293  1.17  0.91  22.3%    |   225  1.15  0.93  19.4%   
+  Lacivert     in  > 10 min  |   291  2.61  2.04  21.7%    |   225  2.57  2.07  19.6%   
+  Lacivert     out <= 10 min |     5  1.08  0.69  35.6%    |    12  0.91  0.81  10.6%   
+  Lacivert     out > 10 min  |     5  2.71  1.87  30.9%    |    12  1.58  1.35  14.9%   
+  Mor          in  <= 10 min |   312  1.23  1.05  14.8%    |   269  1.16  0.96  16.9%   
+  Mor          in  > 10 min  |   311  2.99  2.58  13.9%    |   267  2.86  2.42  15.4%   
+  Mor          out <= 10 min |   104  0.92  0.75  19.0%    |    79  0.98  0.79  19.2%   
+  Mor          out > 10 min  |   102  2.15  1.65  23.0%    |    78  2.33  1.80  22.8%   
+  Gri Sabah    in  <= 10 min |   113  1.29  1.06  17.7%    |   199  1.17  1.01  13.6%   
+  Gri Sabah    in  > 10 min  |   113  3.91  3.02  22.7%    |   197  3.34  2.80  16.1%   
+  Gri Sabah    out <= 10 min |    34  1.61  1.30  19.0%    |    25  1.91  1.36  28.5%   
+  Gri Sabah    out > 10 min  |    34  4.73  3.89  17.8%    |    25  6.40  5.10  20.3%   
+  Gri Akşam    in  <= 10 min |    44  1.12  0.94  16.1%    |    97  1.09  0.93  14.8%   
+  Gri Akşam    in  > 10 min  |    44  3.13  2.48  20.7%    |    97  3.30  2.57  22.0%   
+  Gri Akşam    out <= 10 min |    12  0.90  0.75  17.3%    |    17  2.57  1.32  48.8%   
+  Gri Akşam    out > 10 min  |    12  2.70  2.19  19.0%    |    17 10.70  5.97  44.2%   
+  all          in  <= 10 min |  2752  1.23  1.00  18.7%    |  2515  1.23  1.02  16.9%   
+  all          in  > 10 min  |  2733  3.43  2.66  22.5%    |  2501  3.39  2.76  18.7%   
+  all          out <= 10 min |   519  0.96  0.85  12.1%    |   469  0.99  0.84  14.9%   
+  all          out > 10 min  |   499  2.47  2.04  17.6%    |   465  2.78  2.18  21.4%   
+  all          all <= 10 min |  3271  1.19  0.97  18.1%    |  2984  1.19  0.99  16.9%   
+  all          all > 10 min  |  3232  3.32  2.58  22.5%    |  2966  3.34  2.69  19.3%   
+
+## Pooled cut on test weeks, with a 90% interval from resampling test-week service days (1,000 draws)
+  <= 10 min (134 test days)
+    chosen                         16.9%  [ 15.4%,  18.2%]
+    no earlier days                15.9%  [ 14.5%,  17.1%]
+    trip only                      13.9%  [ 12.7%,  15.1%]
+    earlier trips only              7.6%  [  6.3%,   9.1%]
+    earlier days on S-K only       17.0%  [ 15.5%,  18.3%]
+    chosen - earlier days on S-K only   -0.1%  [ -0.3%,   0.0%]
+    chosen - no earlier days        1.0%  [  0.6%,   1.3%]
+    no earlier days - trip only     1.9%  [  1.3%,   2.5%]
+  > 10 min (134 test days)
+    chosen                         19.3%  [ 16.8%,  21.8%]
+    no earlier days                16.7%  [ 14.3%,  19.4%]
+    trip only                       8.7%  [  7.2%,  10.4%]
+    earlier trips only             12.2%  [  9.1%,  15.3%]
+    earlier days on S-K only       19.4%  [ 16.9%,  22.0%]
+    chosen - earlier days on S-K only   -0.1%  [ -0.3%,   0.1%]
+    chosen - no earlier days        2.5%  [  1.7%,   3.4%]
+    no earlier days - trip only     8.0%  [  6.4%,   9.6%]
+  Sarı-Kırmızı in semester only: does the earlier-days prior add to the same-day pace?
+    <= 10 min gain in cut   1.8 points  [  1.3,   2.3]
+    > 10 min  gain in cut   4.2 points  [  3.0,   5.3]
+
+## Test weeks, horizon from each predictor's own estimate (what the map would bucket by): p90 (min)
+  line         st  horizon   |  base | chosen             | no earlier days    | trip only          | earlier trips only
+  Sarı-Kırmızı in  <= 10 min |  1.28 |  1.04    18%      |  1.07    16%      |  1.08    15%      |  1.18     8%     
+  Sarı-Kırmızı in  > 10 min  |  3.50 |  2.85    19%      |  2.99    14%      |  3.24     8%      |  3.12    11%     
+  Sarı-Kırmızı out <= 10 min |  0.90 |  0.81    10%      |  0.80    11%      |  0.83     8%      |  0.85     6%     
+  Sarı-Kırmızı out > 10 min  |  2.02 |  1.83    10%      |  1.81    10%      |  1.92     5%      |  1.89     7%     
+  Kahverengi   in  <= 10 min |  0.94 |  0.85     9%      |  0.85     9%      |  0.93     1%      |  0.89     5%     
+  Kahverengi   in  > 10 min  |  1.85 |  1.82     1%      |  1.75     5%      |  1.85    -0%      |  1.81     2%     
+  Kahverengi   out <= 10 min |  1.38 |  0.88    36%      |  1.11    20%      |  1.37     1%      |  1.23    11%     
+  Kahverengi   out > 10 min  |  1.86 |  1.33    28%      |  1.90    -2%      |  1.86     0%      |  1.92    -3%     
+  Lacivert     in  <= 10 min |  1.15 |  0.94    19%      |  0.93    19%      |  1.00    13%      |  1.04    10%     
+  Lacivert     in  > 10 min  |  2.57 |  2.11    18%      |  2.07    19%      |  2.51     2%      |  2.26    12%     
+  Lacivert     out <= 10 min |  0.91 |  0.81    11%      |  0.75    18%      |  0.92    -1%      |  0.77    16%     
+  Lacivert     out > 10 min  |  1.58 |  1.35    15%      |  1.14    28%      |  1.57     1%      |  1.12    29%     
+  Mor          in  <= 10 min |  1.16 |  0.97    16%      |  0.95    18%      |  0.99    15%      |  1.10     5%     
+  Mor          in  > 10 min  |  2.86 |  2.43    15%      |  2.36    17%      |  2.63     8%      |  2.61     9%     
+  Mor          out <= 10 min |  0.98 |  0.80    19%      |  0.81    17%      |  0.86    12%      |  0.84    14%     
+  Mor          out > 10 min  |  2.33 |  1.81    22%      |  1.83    21%      |  2.17     7%      |  1.88    19%     
+  Gri Sabah    in  <= 10 min |  1.17 |  1.01    14%      |  1.01    14%      |  1.01    13%      |  1.13     3%     
+  Gri Sabah    in  > 10 min  |  3.34 |  2.81    16%      |  2.81    16%      |  3.07     8%      |  3.02    10%     
+  Gri Sabah    out <= 10 min |  1.91 |  1.42    26%      |  1.48    22%      |  1.51    21%      |  1.73     9%     
+  Gri Sabah    out > 10 min  |  6.40 |  5.19    19%      |  5.36    16%      |  5.87     8%      |  5.88     8%     
+  Gri Akşam    in  <= 10 min |  1.09 |  0.94    13%      |  0.93    15%      |  0.95    12%      |  0.98    10%     
+  Gri Akşam    in  > 10 min  |  3.30 |  2.58    22%      |  2.57    22%      |  2.94    11%      |  2.63    20%     
+  Gri Akşam    out <= 10 min |  2.57 |  1.51    41%      |  1.51    41%      |  1.74    33%      |  1.70    34%     
+  Gri Akşam    out > 10 min  | 10.70 |  6.41    40%      |  6.40    40%      | 10.05     6%      |  8.60    20%     
+  all          in  <= 10 min |  1.23 |  1.01    17%      |  1.03    16%      |  1.05    14%      |  1.14     7%     
+  all          in  > 10 min  |  3.39 |  2.78    18%      |  2.86    16%      |  3.13     8%      |  3.01    11%     
+  all          out <= 10 min |  0.99 |  0.85    14%      |  0.85    14%      |  0.89    10%      |  0.90     9%     
+  all          out > 10 min  |  2.78 |  2.18    22%      |  2.22    20%      |  2.41    13%      |  2.30    17%     
+  all          all <= 10 min |  1.19 |  0.99    17%      |  1.00    16%      |  1.02    14%      |  1.10     8%     
+  all          all > 10 min  |  3.34 |  2.71    19%      |  2.79    16%      |  3.06     8%      |  2.94    12%     
+
+## Test weeks, by minutes since the leave-event (all lines): p90 (min) and cut
+   0-2  min <= 10 min    54270 estimates  base  1.06 | chosen  0.96    9% | no earlier days  0.97    9% | trip only  1.06   -0% | earlier trips only  0.97    8%
+   0-2  min > 10 min    104533 estimates  base  3.58 | chosen  3.03   15% | no earlier days  3.15   12% | trip only  3.58   -0% | earlier trips only  3.11   13%
+   2-5  min <= 10 min    81705 estimates  base  1.15 | chosen  1.00   13% | no earlier days  1.02   11% | trip only  1.13    1% | earlier trips only  1.05    8%
+   2-5  min > 10 min    134395 estimates  base  3.53 | chosen  2.90   18% | no earlier days  3.05   14% | trip only  3.49    1% | earlier trips only  3.09   13%
+   5-10 min <= 10 min   132345 estimates  base  1.23 | chosen  1.04   15% | no earlier days  1.04   15% | trip only  1.03   16% | earlier trips only  1.14    7%
+   5-10 min > 10 min    172555 estimates  base  3.35 | chosen  2.65   21% | no earlier days  2.72   19% | trip only  2.84   15% | earlier trips only  2.95   12%
+  10-20 min <= 10 min   221923 estimates  base  1.17 | chosen  0.95   19% | no earlier days  0.96   18% | trip only  0.97   17% | earlier trips only  1.08    8%
+  10-20 min > 10 min    184594 estimates  base  3.06 | chosen  2.37   22% | no earlier days  2.40   21% | trip only  2.55   17% | earlier trips only  2.70   12%
+  20-99 min <= 10 min   184196 estimates  base  1.25 | chosen  1.00   20% | no earlier days  1.02   19% | trip only  1.02   19% | earlier trips only  1.15    8%
+  20-99 min > 10 min     30302 estimates  base  3.07 | chosen  2.44   21% | no earlier days  2.48   19% | trip only  2.54   17% | earlier trips only  2.70   12%
+
+## All weeks (walk-forward, every scored trip): ticket 06's bar for the baseline and the chosen pace
+  line         st  horizon    trips |  base bar            |  pace bar           
+  Sarı-Kırmızı in  <= 10 min   3116 |  1.26 passes         |  1.03 passes        
+  Sarı-Kırmızı in  > 10 min    3097 |  3.48 passes         |  2.74 passes        
+  Sarı-Kırmızı out <= 10 min    682 |  0.91 passes         |  0.82 passes        
+  Sarı-Kırmızı out > 10 min     670 |  2.04 passes         |  1.83 passes        
+  Kahverengi   in  <= 10 min    599 |  1.03 passes         |  0.87 passes        
+  Kahverengi   in  > 10 min     592 |  2.09 passes         |  1.78 passes        
+  Kahverengi   out <= 10 min     18 |  1.03 under 30 trips |  0.75 under 30 trips
+  Kahverengi   out > 10 min       9 |  1.86 under 30 trips |  1.36 under 30 trips
+  Lacivert     in  <= 10 min    518 |  1.16 passes         |  0.92 passes        
+  Lacivert     in  > 10 min     516 |  2.59 passes         |  2.06 passes        
+  Lacivert     out <= 10 min     17 |  0.95 under 30 trips |  0.79 under 30 trips
+  Lacivert     out > 10 min      17 |  1.83 under 30 trips |  1.46 under 30 trips
+  Mor          in  <= 10 min    581 |  1.20 passes         |  1.01 passes        
+  Mor          in  > 10 min     578 |  2.93 passes         |  2.50 passes        
+  Mor          out <= 10 min    183 |  0.95 passes         |  0.77 passes        
+  Mor          out > 10 min     180 |  2.22 passes         |  1.72 passes        
+  Gri Sabah    in  <= 10 min    312 |  1.22 passes         |  1.03 passes        
+  Gri Sabah    in  > 10 min     310 |  3.59 passes         |  2.88 passes        
+  Gri Sabah    out <= 10 min     59 |  1.75 passes         |  1.33 passes        
+  Gri Sabah    out > 10 min      59 |  5.71 FAILS          |  4.36 FAILS         
+  Gri Akşam    in  <= 10 min    141 |  1.10 passes         |  0.93 passes        
+  Gri Akşam    in  > 10 min     141 |  3.24 passes         |  2.55 passes        
+  Gri Akşam    out <= 10 min     29 |  2.23 under 30 trips |  1.11 under 30 trips
+  Gri Akşam    out > 10 min      29 | 10.47 under 30 trips |  5.82 under 30 trips
+  all          in  <= 10 min   5267 |  1.23 passes         |  1.01 passes        
+  all          in  > 10 min    5234 |  3.41 passes         |  2.71 passes        
+  all          out <= 10 min    988 |  0.98 passes         |  0.85 passes        
+  all          out > 10 min     964 |  2.61 passes         |  2.10 passes        
+  all          all <= 10 min   6255 |  1.19 passes         |  0.98 passes        
+  all          all > 10 min    6198 |  3.33 passes         |  2.64 passes        

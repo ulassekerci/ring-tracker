@@ -1,0 +1,41 @@
+# coverage.py: where the vehicle's own pace can apply (scored tracked trips, all weeks)
+
+## At the leave-event, per line and semester status
+  line         st   trips | >=1 earl median any on   min. | day >=5m 120m>=5m minutes | 7d+-60
+                          |     trip  count  other  other |                   median |   >=5m
+  Sarı-Kırmızı in    3116 |      79%      3     0%     0% |      79%      73%     99 |    88%
+  Sarı-Kırmızı out    682 |      72%      2     0%     0% |      72%      59%     55 |    87%
+  Kahverengi   in     599 |      97%      7    88%    74% |      97%      95%    211 |    46%
+  Kahverengi   out     18 |      94%      7    71%    60% |      94%      94%    166 |    33%
+  Lacivert     in     518 |      98%      7    92%    75% |      98%      92%    229 |    50%
+  Lacivert     out     17 |     100%      8   100%    85% |     100%      94%    211 |    59%
+  Mor          in     581 |      99%     10    98%    77% |      99%      87%    271 |    58%
+  Mor          out    183 |      86%      4    57%    38% |      86%      78%    100 |    56%
+  Gri Sabah    in     312 |      82%      4     0%     0% |      82%      80%    157 |    37%
+  Gri Sabah    out     59 |      73%      2     0%     0% |      73%      73%     85 |    20%
+  Gri Akşam    in     141 |      96%     10    90%    72% |      96%      91%    397 |    32%
+  Gri Akşam    out     29 |      93%      6    85%    78% |      93%      90%    200 |     7%
+  all          in    5267 |      86%      4    37%    30% |      86%      80%    134 |    72%
+  all          out    988 |      76%      3    19%    14% |      76%      66%     77 |    73%
+  all          all   6255 |      84%      4    34%    28% |      84%      78%    129 |    72%
+
+## Over all estimates, per line and semester status: share where each part has at least 5 min to read
+  line         st   estimates |   this trip earlier trips  any part
+  Sarı-Kırmızı in     1649391 |         71%           80%     98.9%
+  Sarı-Kırmızı out     303264 |         65%           72%     98.0%
+  Kahverengi   in       41262 |         31%           97%     98.5%
+  Kahverengi   out       1053 |         25%           94%     95.3%
+  Lacivert     in      108441 |         59%           97%     99.4%
+  Lacivert     out       2784 |         52%          100%    100.0%
+  Mor          in      196985 |         64%           99%     99.9%
+  Mor          out      54437 |         61%           86%     97.8%
+  Gri Sabah    in      195264 |         76%           83%     96.7%
+  Gri Sabah    out      30378 |         72%           71%     93.7%
+  Gri Akşam    in       78499 |         72%           96%     99.5%
+  Gri Akşam    out       5324 |         55%           85%     95.4%
+  all          in     2269842 |         69%           84%     98.9%
+  all          out     397240 |         64%           74%     97.6%
+  all          all    2667082 |         68%           82%     98.7%
+
+## Vehicle-days (all tracked trips)
+  1002 vehicle-days, 12 vehicles; 324 (32%) drove more than one line; tracked trips per vehicle-day: median 6, p90 12

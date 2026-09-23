@@ -1,0 +1,83 @@
+# own_pace_signal.py: the vehicle's own pace against the rest of a tracked trip (all weeks)
+checkpoints with at least 5 min of profile time still ahead: leave 6250, half 6025
+
+## Checkpoint: the leave-event. Per signal: share of checkpoints it covers (at least 5 min of profile time), and the
+## correlation of its log pace with the log remaining pace where it covers. sd = sd of log remaining pace.
+  line         st      n    sd | earlier trips today | earlier 7 days      | earlier 28 days     | earlier 7 days, +-6 | earlier 28 days, +-
+  Sarı-Kırmızı in   3115 0.099 |  79%  corr  0.58    |  94%  corr  0.54    |  98%  corr  0.50    |  88%  corr  0.58    |  95%  corr  0.54   
+  Sarı-Kırmızı out   682 0.068 |  72%  corr  0.43    |  91%  corr  0.36    |  97%  corr  0.24    |  87%  corr  0.37    |  95%  corr  0.23   
+  Kahverengi   in    599 0.109 |  97%  corr  0.27    |  46%  corr  0.14    |  76%  corr  0.06    |  46%  corr  0.12    |  76%  corr  0.06   
+  Lacivert     in    518 0.104 |  98%  corr  0.24    |  51%  corr  0.10    |  82%  corr  0.15    |  50%  corr  0.10    |  82%  corr  0.14   
+  Mor          in    579 0.105 |  99%  corr  0.30    |  65%  corr  0.11    |  91%  corr  0.13    |  58%  corr  0.04    |  86%  corr  0.10   
+  Mor          out   182 0.087 |  86%  corr  0.61    |  59%  corr  0.43    |  88%  corr -0.13    |  57%  corr  0.32    |  84%  corr  0.06   
+  Gri Sabah    in    311 0.091 |  82%  corr  0.42    |  50%  corr  0.07    |  72%  corr  0.06    |  37%  corr  0.21    |  57%  corr  0.21   
+  Gri Sabah    out    59 0.111 |  73%  corr  0.28    |  27%              - |  54%  corr -0.19    |  20%              - |  47%  corr -0.11   
+  Gri Akşam    in    141 0.080 |  96%  corr  0.53    |  38%  corr -0.36    |  57%  corr -0.19    |  32%  corr -0.23    |  54%  corr -0.16   
+  Gri Akşam    out    29 0.137 |  93%  corr  0.76    |  10%              - |  48%              - |   7%              - |  45%              -
+  all          in   5263 0.101 |  86%  corr  0.46    |  77%  corr  0.39    |  91%  corr  0.38    |  72%  corr  0.42    |  87%  corr  0.40   
+  all          out   987 0.088 |  76%  corr  0.57    |  77%  corr  0.43    |  92%  corr  0.31    |  73%  corr  0.41    |  89%  corr  0.30   
+  Where both cover: correlation with the remaining pace of today's signal alone, and of the best linear mix
+  of today's and the earlier 7 days' (in-sample, an upper bound for any mix)
+    Sarı-Kırmızı  2794  day alone  0.57   with earlier days  0.61
+    Kahverengi     281  day alone  0.25   with earlier days  0.32
+    Lacivert       270  day alone  0.21   with earlier days  0.22
+    Mor            467  day alone  0.38   with earlier days  0.39
+    Gri Sabah      143  day alone  0.34   with earlier days  0.34
+    Gri Akşam       54  day alone  0.63   with earlier days  0.64
+    all           4009  day alone  0.49   with earlier days  0.52
+
+## Checkpoint: half the profile time to the last stop gone. Per signal: share of checkpoints it covers (at least 5 min of profile time), and the
+## correlation of its log pace with the log remaining pace where it covers. sd = sd of log remaining pace.
+  line         st      n    sd | this trip so far    | earlier trips today | earlier 7 days      | earlier 28 days     | earlier 7 days, +-6 | earlier 28 days, +-
+  Sarı-Kırmızı in   3085 0.118 | 100%  corr  0.54    |  79%  corr  0.52    |  94%  corr  0.49    |  98%  corr  0.45    |  88%  corr  0.54    |  95%  corr  0.51   
+  Sarı-Kırmızı out   667 0.082 | 100%  corr  0.44    |  72%  corr  0.33    |  91%  corr  0.28    |  97%  corr  0.20    |  87%  corr  0.30    |  95%  corr  0.19   
+  Kahverengi   in    447 0.135 | 100%  corr  0.53    |  97%  corr  0.19    |  47%  corr  0.20    |  76%  corr  0.14    |  47%  corr  0.15    |  76%  corr  0.13   
+  Lacivert     in    515 0.126 | 100%  corr  0.55    |  98%  corr  0.18    |  51%  corr  0.01    |  82%  corr  0.07    |  50%  corr  0.03    |  82%  corr  0.07   
+  Mor          in    574 0.096 | 100%  corr  0.54    |  99%  corr  0.20    |  65%  corr  0.11    |  91%  corr  0.13    |  58%  corr  0.03    |  86%  corr  0.09   
+  Mor          out   180 0.095 | 100%  corr  0.67    |  86%  corr  0.53    |  59%  corr  0.37    |  88%  corr -0.04    |  57%  corr  0.27    |  84%  corr  0.10   
+  Gri Sabah    in    310 0.102 | 100%  corr  0.64    |  82%  corr  0.43    |  50%  corr  0.10    |  72%  corr  0.13    |  37%  corr  0.24    |  57%  corr  0.24   
+  Gri Sabah    out    58 0.118 | 100%  corr  0.54    |  72%  corr  0.32    |  28%              - |  53%  corr  0.14    |  21%              - |  47%  corr  0.19   
+  Gri Akşam    in    141 0.106 | 100%  corr  0.59    |  96%  corr  0.38    |  38%  corr -0.34    |  57%  corr -0.17    |  32%  corr -0.22    |  54%  corr -0.16   
+  Gri Akşam    out    28 0.148 | 100%  corr  0.79    |  93%  corr  0.64    |  11%              - |  50%              - |   7%              - |  46%              -
+  all          in   5072 0.117 | 100%  corr  0.54    |  86%  corr  0.41    |  78%  corr  0.35    |  91%  corr  0.35    |  73%  corr  0.40    |  88%  corr  0.39   
+  all          out   953 0.101 | 100%  corr  0.60    |  76%  corr  0.52    |  78%  corr  0.36    |  92%  corr  0.30    |  74%  corr  0.35    |  89%  corr  0.30   
+  Where both cover: correlation with the remaining pace of today's signal alone, and of the best linear mix
+  of today's and the earlier 7 days' (in-sample, an upper bound for any mix)
+    Sarı-Kırmızı  3504  trip alone  0.53   with earlier days  0.59
+    Kahverengi     212  trip alone  0.61   with earlier days  0.63
+    Lacivert       273  trip alone  0.49   with earlier days  0.49
+    Mor            479  trip alone  0.67   with earlier days  0.67
+    Gri Sabah      172  trip alone  0.58   with earlier days  0.59
+    Gri Akşam       56  trip alone  0.53   with earlier days  0.53
+    all           4696  trip alone  0.55   with earlier days  0.57
+
+## Upper bound: arrival p90 (min) with every estimate stretched by the trip's true remaining pace
+  line         st  horizon   estimates    base  oracle    cut
+  Sarı-Kırmızı in  <= 10 min    814698    1.26    0.72    43%
+  Sarı-Kırmızı in  > 10 min     834693    3.48    0.99    72%
+  Sarı-Kırmızı out <= 10 min    177769    0.91    0.55    40%
+  Sarı-Kırmızı out > 10 min     125495    2.04    0.68    67%
+  Kahverengi   in  <= 10 min     39886    1.03    0.44    58%
+  Kahverengi   in  > 10 min       1376    2.09    0.21    90%
+  Kahverengi   out <= 10 min      1037    1.03    0.41    60%
+  Lacivert     in  <= 10 min     74569    1.16    0.55    53%
+  Lacivert     in  > 10 min      33872    2.59    0.63    76%
+  Lacivert     out <= 10 min      2219    0.95    0.58    39%
+  Mor          in  <= 10 min    116144    1.20    0.63    47%
+  Mor          in  > 10 min      80841    2.93    0.79    73%
+  Mor          out <= 10 min     35035    0.95    0.50    47%
+  Mor          out > 10 min      19402    2.22    0.62    72%
+  Gri Sabah    in  <= 10 min     81146    1.22    0.68    44%
+  Gri Sabah    in  > 10 min     114118    3.59    0.84    77%
+  Gri Sabah    out <= 10 min     13265    1.75    0.84    52%
+  Gri Sabah    out > 10 min      17113    5.71    1.09    81%
+  Gri Akşam    in  <= 10 min     35201    1.10    0.65    41%
+  Gri Akşam    in  > 10 min      43298    3.24    0.80    75%
+  Gri Akşam    out <= 10 min      3424    2.23    0.56    75%
+  Gri Akşam    out > 10 min       1900   10.47    0.93    91%
+  all          in  <= 10 min   1161644    1.23    0.68    44%
+  all          in  > 10 min    1108198    3.41    0.94    72%
+  all          out <= 10 min    232749    0.98    0.55    43%
+  all          out > 10 min     164491    2.61    0.72    72%
+  all          all <= 10 min   1394393    1.19    0.66    45%
+  all          all > 10 min    1272689    3.33    0.91    73%
