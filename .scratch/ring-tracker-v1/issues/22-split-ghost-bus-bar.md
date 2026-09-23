@@ -1,7 +1,7 @@
 # Should a ghost bus that passes the arrival bar but fails the position bar show its arrival estimates?
 
 Type: grilling
-Status: open
+Status: resolved
 
 ## Question
 
@@ -17,3 +17,53 @@ Should the two halves decide separately?
 - **Arrival passes, position fails.** Does the stop sheet show the ghost bus's row with its range ("10–13 min", "most likely 12 min")? What does the pin do: no pin, or a pin without a spot? What does the ghost bus's own sheet say in place of "Probably between A and B"?
 - **Position passes, arrival fails.** Is a ghost pin without arrival estimates worth showing, or does this case get the same answer as a failed bar?
 - **Does the choice change the bar itself?** For example, should a looser position bar apply when only the pin depends on it?
+
+## Answer
+
+**No split: one ghost-bus bar, arrival p90 ≤ 4 min.** It decides the pin, the stop-sheet rows and the ghost sheet together. Position p90 is still reported by the replay but decides nothing. **Every line and semester status also needs at least 30 scored trips.** One with fewer shows no estimates, ghost or tracked. Script and output: [`assets/split-ghost-bus-bar/`](../assets/split-ghost-bus-bar/) (`gri_length.py` → `out.txt`).
+
+### The bar
+
+- **Arrival p90 ≤ 4 min**, per line and semester status, from the walk-forward replay of [Which ghost-bus predictor, and what accuracy is good enough?](06-ghost-bus-predictor.md).
+  - **Passes:** ghost pins, arrival rows and the ghost sheet, "Probably between A and B" included.
+  - **Fails:** none of them. The row reads "running · position unknown" and "Estimates for Gri Sabah Ring aren't reliable enough to show", as in [How should ghost buses and arrival estimates look on the map?](07-ghost-bus-map-ux.md).
+- **Position p90 decides nothing.** How unsure a ghost pin's position is shows in its position range, "Probably between A and B", which is built to hold about 80% of true positions. For Gri Sabah out of semester it holds 73%, with a median width of 1.7 km. The other cells with at least 30 trips hold 68–82%.
+- **So the ticket's three cases go away.** There is no state with rows but no pin, or a pin but no rows, and no looser bar for the pin alone.
+
+### At least 30 scored trips
+
+- The count is every trip the walk-forward replay scores, over all weeks. The odd/even week split is only for choosing settings. Gri Sabah out of semester has 59 scored trips, 25 of them in even weeks.
+- A line and semester status with fewer shows no ghost-bus estimates **and no tracked-bus arrival estimates**. It reads exactly like a failed bar: "running · position unknown" for ghost buses, "N stops away" for tracked buses. Live pins always stay.
+- Today that is Kahverengi out of semester (18 trips), Lacivert out of semester (17) and Gri Akşam out of semester (29, ghost-bus arrival p90 8.7 min). Every other cell has 59 or more.
+- The thin cells are also where the ranges are least honest. Lacivert out of semester's ghost position range holds 33% of true positions, and Gri Akşam out's holds 54%, against 68–82% elsewhere ([What window, trip minimum and range should the predictor's profile use?](21-profile-tuning.md), `range.txt`).
+
+### What changes
+
+- **Gri Sabah out of semester shows ghost buses**: arrival p90 3.7 min, on the profile from [What window, trip minimum and range should the predictor's profile use?](21-profile-tuning.md).
+- **Gri Sabah in semester can no longer be switched off by its position**, which passed by 24 m. Its arrival still sits near the bar: 3.7 min over all weeks, 4.2 min on tuning weeks.
+- **Kahverengi, Lacivert and Gri Akşam out of semester lose their estimates** until they reach 30 scored trips.
+
+### Why position is not a bar
+
+All weeks, on the 182-day profile (`out.txt`):
+
+| line and status | length | trip time p50 | arrival p90 | position p90 | m per min | in-sample bound |
+|---|---|---|---|---|---|---|
+| Kahverengi in | 4.8 km | 12.8 min | 1.7 min (13% of trip) | 639 m (13% of route) | 377 | 1.7 min / 654 m |
+| Lacivert in | 8.2 km | 21.9 min | 2.9 min (13%) | 973 m (12%) | 341 | 3.0 / 1,035 |
+| Mor in | 11.5 km | 28.5 min | 3.2 min (11%) | 1,243 m (11%) | 394 | 3.1 / 1,234 |
+| Sarı-Kırmızı in | 12.6 km | 34.0 min | 3.7 min (11%) | 1,250 m (10%) | 341 | 3.5 / 1,254 |
+| Gri Sabah in | 16.6 km | 40.2 min | 3.7 min (9%) | 1,476 m (9%) | 395 | 3.4 / 1,402 |
+| Gri Sabah out | 16.6 km | 35.9 min | 3.7 min (10%) | 1,632 m (10%) | 439 | 3.6 / 1,612 |
+
+- **Position error is arrival error times speed.** A ghost bus's position and its arrivals come from the same curve, so one miss shows up twice. Position p90 per minute of arrival p90 is 327–439 m across the lines and statuses. The old bar's own ratio was 375 m/min: fast cells (out of semester, the gray lines) hit the position half first, slow ones (Sarı-Kırmızı and Lacivert in semester) the arrival half.
+- **For its size, Gri Sabah is predicted like any other line.** Every line misses by about a tenth of its trip, 8–13% of its trip time and its route length. Kahverengi is the worst of them, but on a 4.8 km route that is 639 m.
+- **Gri Sabah fails in metres because it is long.** 15% of its out-of-semester minutes and 25% of its in-semester ones come after minute 30, a stretch shorter lines never drive. Up to minute 30 its position p90 is 1,466 m out of semester and 1,220 m in. After minute 30 it is 2,568 m and 2,015 m.
+- **The arrival bar stays in minutes.** A 4-minute bar is also stricter on a long line (10% of Gri Sabah's trip, 31% of Kahverengi's). But riders catch or miss a bus by minutes, whatever the line's length.
+
+### Why more history would not help
+
+- **The replay already reaches the limit.** The in-sample bound builds each profile from every trip of the cell within ±30 min, later ones and the trip itself included. For Gri Sabah out of semester it reaches 3.6 min and 1,612 m, against the live rule's 3.7 min and 1,632 m. The other cells with at least 30 trips are within 9% of their bound on position and 15% on arrival.
+- **Its error follows how fast the trips run, not how many there are.** The trips got faster through Summer School 2026: a median of 39.8 min in July, 36.3 in August, 34.3 in September. August's profiles held a median of 10.5 trips and reached 1,078 m. September's held 10 and reached 1,730 m, because they leaned on slower earlier trips.
+- **The rest is variation between trips.** Gri Sabah out of semester trips take 31–40 min (p10–p90), and nothing tells a ghost bus whether its trip is a slow one.
+- **Only recency helps**, and ticket 21 already weighed it: counting only the last 28 days just passes the old position half, at 1,498 m, but makes other cells 8–16% worse.
