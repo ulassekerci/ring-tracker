@@ -1,0 +1,2 @@
+# tune.py: 272 variants over 6256 scored trips (tuning weeks 3271, test weeks 2985)
+written extract/tune.pkl; report.py prints the results

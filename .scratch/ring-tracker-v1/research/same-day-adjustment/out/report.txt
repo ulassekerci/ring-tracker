@@ -1,0 +1,201 @@
+# report.py: same-day adjustment, chosen on tuning weeks, judged on test weeks
+scored trips: tuning weeks 3271, test weeks 2985
+
+## Baseline on every scored trip, all weeks (should match baseline.py): arrival p90 at T (min), position
+## p90 (m)
+  Sarı-Kırmızı in  trips  3116  arrival p90  3.7  position p90  1249
+  Sarı-Kırmızı out trips   682  arrival p90  2.4  position p90  1068
+  Kahverengi   in  trips   599  arrival p90  1.7  position p90   635
+  Kahverengi   out trips    18  arrival p90  1.6  position p90   619
+  Lacivert     in  trips   518  arrival p90  2.9  position p90  1000
+  Lacivert     out trips    17  arrival p90  1.9  position p90   745
+  Mor          in  trips   581  arrival p90  3.1  position p90  1239
+  Mor          out trips   183  arrival p90  2.5  position p90  1037
+  Gri Sabah    in  trips   313  arrival p90  3.8  position p90  1489
+  Gri Sabah    out trips    59  arrival p90  5.5  position p90  2080
+  Gri Akşam    in  trips   141  arrival p90  3.2  position p90  1210
+  Gri Akşam    out trips    29  arrival p90  8.8  position p90  2851
+  all          in  trips  5268  arrival p90  3.5  position p90  1226
+  all          out trips   988  arrival p90  2.6  position p90  1147
+
+## Scope line: tuning weeks, pooled over all lines. Top 8 and bottom 3 variants by arrival-at-T cut
+  variant                                    applies    arrT    live     pos
+  line    W 120 h 15   K 30 clip 3       1871/3271 57%   -0.2%   -1.6%   -1.1%
+  line    W day h 15   K 30 clip 3       1923/3271 59%   -0.3%   -1.5%   -0.8%
+  line    W 60  h 15   K 30 clip 3       1759/3271 54%   -0.3%   -1.8%   -1.4%
+  line    W 60  h 30   K 30 clip 3       1759/3271 54%   -0.5%   -2.7%   -2.2%
+  line    W day h 30   K 30 clip 3       1923/3271 59%   -0.5%   -2.3%   -1.1%
+  line    W 120 h 15   K 30 clip none    1871/3271 57%   -0.6%   -1.6%   -1.3%
+  line    W day h 15   K 30 clip none    1923/3271 59%   -0.6%   -1.5%   -1.0%
+  line    W 120 h 30   K 30 clip 3       1871/3271 57%   -0.6%   -2.4%   -1.7%
+  line    W 30  h 60   K 0  clip none    1588/3271 49%  -27.3%  -32.6%  -30.4%
+  line    W 30  h 30   K 0  clip none    1588/3271 49%  -27.5%  -33.1%  -30.4%
+  line    W 30  h 15   K 0  clip none    1588/3271 49%  -27.6%  -34.5%  -30.6%
+
+## Scope all: tuning weeks, pooled over all lines. Top 8 and bottom 3 variants by arrival-at-T cut
+  variant                                    applies    arrT    live     pos
+  all     W 120 h 15   K 30 clip 3       2648/3271 81%    0.1%   -1.4%   -0.7%
+  all     W day h 15   K 30 clip 3       2944/3271 90%    0.1%   -1.2%   -0.6%
+  all     W 60  h 15   K 30 clip 3       2393/3271 73%    0.1%   -1.6%   -0.9%
+  all     W 60  h 30   K 30 clip 3       2393/3271 73%   -0.2%   -2.4%   -1.4%
+  all     W day h 15   K 30 clip none    2944/3271 90%   -0.2%   -1.3%   -0.7%
+  all     W 120 h 15   K 30 clip none    2648/3271 81%   -0.2%   -1.4%   -0.7%
+  all     W 120 h 30   K 30 clip 3       2648/3271 81%   -0.3%   -2.2%   -1.1%
+  all     W 60  h 15   K 30 clip none    2393/3271 73%   -0.3%   -1.6%   -0.9%
+  all     W 30  h 60   K 0  clip none    2137/3271 65%  -25.7%  -31.9%  -27.7%
+  all     W 30  h 30   K 0  clip none    2137/3271 65%  -25.9%  -32.3%  -27.6%
+  all     W 30  h 15   K 0  clip none    2137/3271 65%  -26.7%  -33.8%  -28.1%
+
+## Scope vehicle: tuning weeks, pooled over all lines. Top 8 and bottom 3 variants by arrival-at-T cut
+  variant                                    applies    arrT    live     pos
+  vehicle W 120 h none K 15 clip none    2527/3271 77%   17.9%   16.8%   15.7%
+  vehicle W 120 h none K 30 clip none    2527/3271 77%   17.8%   17.2%   14.6%
+  vehicle W day h none K 15 clip none    2754/3271 84%   17.1%   16.1%   13.5%
+  vehicle W day h none K 30 clip none    2754/3271 84%   16.8%   16.8%   13.4%
+  vehicle W 60  h none K 15 clip none    2209/3271 68%   16.7%   16.8%   14.8%
+  vehicle W day h none K 5  clip none    2754/3271 84%   16.5%   15.2%   12.7%
+  vehicle W 30  h none K 15 clip none    1751/3271 54%   16.4%   13.9%    9.4%
+  vehicle W 120 h none K 5  clip none    2527/3271 77%   15.9%   14.5%   14.0%
+  vehicle W 120 h none K 0  clip none    2527/3271 77%   13.2%   10.5%   10.2%
+  vehicle W 60  h none K 0  clip none    2209/3271 68%   10.0%    8.1%    8.6%
+  vehicle W 30  h none K 0  clip none    1751/3271 54%    8.3%   -4.3%   -3.6%
+
+## Scope line, chosen by pooled arrival-at-T cut on tuning weeks (-0.2%): line    W 120 h 15   K 30 clip 3
+## Test weeks. applies = scored trips the adjustment applies to at T; arrival p90 in min, position
+## p90 in m, each on the issue times where it applies
+  line         st      applies |  arrT   adj   cut |  live   adj   cut |    pos    adj   cut
+  Sarı-Kırmızı in  1346/1449 93% |   3.7   3.9   -4% |   4.5   4.7   -6% |   1261   1302   -3%
+  Sarı-Kırmızı out  258/330  78% |   2.4   2.4   -0% |   3.0   2.9    3% |   1041   1043   -0%
+  Kahverengi   in     0/276   0% |   nan   nan  nan% |   nan   nan  nan% |    nan    nan  nan% (under 30)
+  Kahverengi   out    0/6     0% |   nan   nan  nan% |   nan   nan  nan% |    nan    nan  nan% (under 30)
+  Lacivert     in     5/225   2% |   4.1   3.8    8% |   4.0   3.8    6% |   1372   1348    2% (under 30)
+  Lacivert     out    0/12    0% |   nan   nan  nan% |   nan   nan  nan% |    nan    nan  nan% (under 30)
+  Mor          in    18/269   7% |   3.1   2.7   13% |   3.2   3.0    6% |   1111   1072    3% (under 30)
+  Mor          out    3/79    4% |   2.2   2.2    0% |   2.8   2.7    1% |    632    632    0% (under 30)
+  Gri Sabah    in    12/200   6% |   2.4   2.3    4% |   2.7   2.7    2% |    909    906    0% (under 30)
+  Gri Sabah    out    0/25    0% |   nan   nan  nan% |   nan   nan  nan% |    nan    nan  nan% (under 30)
+  Gri Akşam    in     3/97    3% |   1.0   1.0    7% |   1.7   1.7    4% |    356    341    4% (under 30)
+  Gri Akşam    out    0/17    0% |   nan   nan  nan% |   nan   nan  nan% |    nan    nan  nan% (under 30)
+  all          in  1384/2516 55% |   3.7   3.9   -4% |   4.5   4.7   -5% |   1257   1295   -3%
+  all          out  261/469  56% |   2.4   2.4   -0% |   3.0   2.9    3% |   1039   1041   -0%
+  all          all 1645/2985 55% |   3.5   3.7   -4% |   4.3   4.5   -5% |   1239   1268   -2%
+
+## Scope line, chosen by pooled live arrival cut on tuning weeks (-1.5%): line    W day h 15   K 30 clip 3
+## Test weeks. applies = scored trips the adjustment applies to at T; arrival p90 in min, position
+## p90 in m, each on the issue times where it applies
+  line         st      applies |  arrT   adj   cut |  live   adj   cut |    pos    adj   cut
+  Sarı-Kırmızı in  1356/1449 94% |   3.7   3.9   -4% |   4.5   4.7   -5% |   1263   1303   -3%
+  Sarı-Kırmızı out  276/330  84% |   2.5   2.5   -0% |   3.2   3.1    2% |   1098   1104   -0%
+  Kahverengi   in     0/276   0% |   nan   nan  nan% |   nan   nan  nan% |    nan    nan  nan% (under 30)
+  Kahverengi   out    0/6     0% |   nan   nan  nan% |   nan   nan  nan% |    nan    nan  nan% (under 30)
+  Lacivert     in     5/225   2% |   4.1   3.8    8% |   4.0   3.8    6% |   1372   1348    2% (under 30)
+  Lacivert     out    0/12    0% |   nan   nan  nan% |   nan   nan  nan% |    nan    nan  nan% (under 30)
+  Mor          in    25/269   9% |   3.2   2.9    8% |   3.5   3.3    5% |   1233   1178    4% (under 30)
+  Mor          out    7/79    9% |   1.8   1.8    0% |   2.3   2.3    0% |    658    658    0% (under 30)
+  Gri Sabah    in    36/200  18% |   2.7   2.7    0% |   3.1   3.1    0% |   1077   1074    0%
+  Gri Sabah    out    0/25    0% |   nan   nan  nan% |   nan   nan  nan% |    nan    nan  nan% (under 30)
+  Gri Akşam    in     4/97    4% |   2.1   2.1    2% |   2.5   2.5    0% |    758    758    0% (under 30)
+  Gri Akşam    out    0/17    0% |   nan   nan  nan% |   nan   nan  nan% |    nan    nan  nan% (under 30)
+  all          in  1426/2516 57% |   3.7   3.8   -4% |   4.4   4.7   -5% |   1256   1293   -3%
+  all          out  283/469  60% |   2.5   2.5   -0% |   3.2   3.1    2% |   1090   1094   -0%
+  all          all 1709/2985 57% |   3.5   3.6   -4% |   4.3   4.5   -5% |   1242   1270   -2%
+
+## Scope all, chosen by pooled arrival-at-T cut on tuning weeks (0.1%): all     W 120 h 15   K 30 clip 3
+## Test weeks. applies = scored trips the adjustment applies to at T; arrival p90 in min, position
+## p90 in m, each on the issue times where it applies
+  line         st      applies |  arrT   adj   cut |  live   adj   cut |    pos    adj   cut
+  Sarı-Kırmızı in  1346/1449 93% |   3.7   3.9   -4% |   4.5   4.7   -6% |   1261   1302   -3%
+  Sarı-Kırmızı out  258/330  78% |   2.4   2.4   -0% |   3.0   2.9    3% |   1041   1043   -0%
+  Kahverengi   in   256/276  93% |   1.6   1.5    5% |   1.8   1.8    2% |    587    570    3%
+  Kahverengi   out    6/6   100% |   1.9   1.4   22% |   2.0   1.5   23% |    697    554   21% (under 30)
+  Lacivert     in   211/225  94% |   2.9   2.8    2% |   3.4   3.3    1% |    963    946    2%
+  Lacivert     out    6/12   50% |   1.5   1.5    0% |   1.6   1.6    0% |    698    698    0% (under 30)
+  Mor          in   107/269  40% |   3.0   3.1   -1% |   3.3   3.4   -2% |   1113   1123   -1%
+  Mor          out   34/79   43% |   2.5   2.5   -3% |   2.9   2.9    1% |   1017   1038   -2%
+  Gri Sabah    in    12/200   6% |   2.4   2.3    4% |   2.7   2.7    2% |    909    906    0% (under 30)
+  Gri Sabah    out    0/25    0% |   nan   nan  nan% |   nan   nan  nan% |    nan    nan  nan% (under 30)
+  Gri Akşam    in     7/97    7% |   1.7   1.5   12% |   2.1   2.0    3% |    611    594    3% (under 30)
+  Gri Akşam    out    0/17    0% |   nan   nan  nan% |   nan   nan  nan% |    nan    nan  nan% (under 30)
+  all          in  1939/2516 77% |   3.5   3.6   -4% |   4.3   4.5   -5% |   1208   1239   -3%
+  all          out  304/469  65% |   2.4   2.4   -0% |   3.0   2.9    2% |   1028   1033   -0%
+  all          all 2243/2985 75% |   3.4   3.5   -4% |   4.2   4.3   -4% |   1191   1217   -2%
+
+## Scope all, chosen by pooled live arrival cut on tuning weeks (-1.2%): all     W day h 15   K 30 clip 3
+## Test weeks. applies = scored trips the adjustment applies to at T; arrival p90 in min, position
+## p90 in m, each on the issue times where it applies
+  line         st      applies |  arrT   adj   cut |  live   adj   cut |    pos    adj   cut
+  Sarı-Kırmızı in  1356/1449 94% |   3.7   3.9   -4% |   4.5   4.7   -5% |   1263   1303   -3%
+  Sarı-Kırmızı out  276/330  84% |   2.5   2.5   -0% |   3.2   3.1    2% |   1098   1104   -0%
+  Kahverengi   in   276/276 100% |   1.6   1.5    4% |   1.8   1.8    2% |    588    573    3%
+  Kahverengi   out    6/6   100% |   1.9   1.4   22% |   2.0   1.5   23% |    697    554   21% (under 30)
+  Lacivert     in   225/225 100% |   2.9   2.8    2% |   3.3   3.3    1% |    966    948    2%
+  Lacivert     out   12/12  100% |   1.9   1.9    0% |   2.0   2.0    0% |    748    750   -0% (under 30)
+  Mor          in   269/269 100% |   3.1   3.1   -0% |   3.5   3.6   -1% |   1213   1215   -0%
+  Mor          out   79/79  100% |   2.7   2.7   -1% |   3.0   3.0    0% |   1102   1102    0%
+  Gri Sabah    in    36/200  18% |   2.7   2.7    0% |   3.1   3.1    0% |   1077   1074    0%
+  Gri Sabah    out    0/25    0% |   nan   nan  nan% |   nan   nan  nan% |    nan    nan  nan% (under 30)
+  Gri Akşam    in    34/97   35% |   2.6   2.6    0% |   3.4   3.4    0% |   1011   1010    0%
+  Gri Akşam    out    0/17    0% |   nan   nan  nan% |   nan   nan  nan% |    nan    nan  nan% (under 30)
+  all          in  2196/2516 87% |   3.4   3.6   -4% |   4.2   4.4   -4% |   1207   1233   -2%
+  all          out  373/469  80% |   2.5   2.5   -0% |   3.1   3.1    2% |   1084   1086   -0%
+  all          all 2569/2985 86% |   3.3   3.4   -3% |   4.1   4.3   -3% |   1195   1217   -2%
+
+## Scope vehicle, chosen by pooled arrival-at-T cut on tuning weeks (17.9%): vehicle W 120 h none K 15 clip none
+## Test weeks. applies = scored trips the adjustment applies to at T; arrival p90 in min, position
+## p90 in m, each on the issue times where it applies
+  line         st      applies |  arrT   adj   cut |  live   adj   cut |    pos    adj   cut
+  Sarı-Kırmızı in  1050/1449 72% |   3.7   3.2   15% |   4.5   3.7   16% |   1241   1060   15%
+  Sarı-Kırmızı out  200/330  61% |   2.6   2.3   12% |   3.3   2.7   16% |   1129    993   12%
+  Kahverengi   in   264/276  96% |   1.5   1.5    2% |   1.8   1.8   -3% |    578    585   -1%
+  Kahverengi   out    6/6   100% |   1.9   2.0  -10% |   2.0   2.3  -16% |    697    574   18% (under 30)
+  Lacivert     in   209/225  93% |   2.8   2.3   19% |   3.3   2.7   19% |    960    818   15%
+  Lacivert     out   12/12  100% |   1.9   1.5   20% |   2.0   1.6   18% |    748    656   12% (under 30)
+  Mor          in   234/269  87% |   2.9   2.6    9% |   3.4   3.1    9% |   1149   1053    8%
+  Mor          out   61/79   77% |   2.9   2.1   26% |   3.4   2.5   24% |   1192    935   22%
+  Gri Sabah    in   166/200  83% |   3.5   3.4    4% |   4.2   4.1    3% |   1374   1285    6%
+  Gri Sabah    out   18/25   72% |   6.0   4.7   21% |   6.6   5.1   24% |   1810   1680    7% (under 30)
+  Gri Akşam    in    91/97   94% |   3.4   2.9   13% |   4.0   3.3   16% |   1270   1104   13%
+  Gri Akşam    out   14/17   82% |  10.5   1.9   81% |  13.1   3.1   76% |   3175    995   69% (under 30)
+  all          in  2014/2516 80% |   3.4   3.0   13% |   4.2   3.6   14% |   1206   1052   13%
+  all          out  311/469  66% |   2.9   2.4   16% |   3.7   2.9   21% |   1205   1021   15%
+  all          all 2325/2985 78% |   3.4   2.9   13% |   4.2   3.6   15% |   1206   1048   13%
+
+## Scope vehicle, chosen by pooled live arrival cut on tuning weeks (17.2%): vehicle W 120 h none K 30 clip none
+## Test weeks. applies = scored trips the adjustment applies to at T; arrival p90 in min, position
+## p90 in m, each on the issue times where it applies
+  line         st      applies |  arrT   adj   cut |  live   adj   cut |    pos    adj   cut
+  Sarı-Kırmızı in  1050/1449 72% |   3.7   3.1   16% |   4.5   3.8   16% |   1241   1054   15%
+  Sarı-Kırmızı out  200/330  61% |   2.6   2.4    9% |   3.3   2.8   13% |   1129   1018   10%
+  Kahverengi   in   264/276  96% |   1.5   1.5    4% |   1.8   1.8   -1% |    578    570    1%
+  Kahverengi   out    6/6   100% |   1.9   2.0   -9% |   2.0   2.2  -11% |    697    594   15% (under 30)
+  Lacivert     in   209/225  93% |   2.8   2.3   18% |   3.3   2.7   19% |    960    825   14%
+  Lacivert     out   12/12  100% |   1.9   1.5   21% |   2.0   1.6   19% |    748    643   14% (under 30)
+  Mor          in   234/269  87% |   2.9   2.7    8% |   3.4   3.1    9% |   1149   1036   10%
+  Mor          out   61/79   77% |   2.9   2.2   25% |   3.4   2.4   27% |   1192    945   21%
+  Gri Sabah    in   166/200  83% |   3.5   3.3    6% |   4.2   4.0    6% |   1374   1256    9%
+  Gri Sabah    out   18/25   72% |   6.0   3.9   35% |   6.6   5.1   23% |   1810   1505   17% (under 30)
+  Gri Akşam    in    91/97   94% |   3.4   2.9   16% |   4.0   3.3   17% |   1270   1111   12%
+  Gri Akşam    out   14/17   82% |  10.5   2.7   74% |  13.1   4.7   64% |   3175   1450   54% (under 30)
+  all          in  2014/2516 80% |   3.4   3.0   14% |   4.2   3.6   14% |   1206   1044   13%
+  all          out  311/469  66% |   2.9   2.4   17% |   3.7   3.0   19% |   1205   1030   14%
+  all          all 2325/2985 78% |   3.4   2.9   14% |   4.2   3.5   15% |   1206   1042   14%
+
+## Per-cell choice: best variant on that cell's tuning weeks, judged on its test weeks (arrival at T)
+  line         st  scope    variant                                 tuning | test trips  base   adj    cut
+  Sarı-Kırmızı in  line     line    W 60  h 15   K 30 clip 3         -0.2% | 1312/1449   3.7   3.8  -4.6%
+  Sarı-Kırmızı in  all      all     W 60  h 15   K 30 clip 3         -0.2% | 1312/1449   3.7   3.8  -4.6%
+  Sarı-Kırmızı in  vehicle  vehicle W day h none K 15 clip none      21.5% | 1146/1449   3.8   3.1  18.6%
+  Sarı-Kırmızı out line     line    W day h none K 30 clip 3          8.7% |  276/330    2.5   2.7  -7.8%
+  Sarı-Kırmızı out all      all     W day h none K 30 clip 3          8.7% |  276/330    2.5   2.7  -7.8%
+  Sarı-Kırmızı out vehicle  vehicle W 30  h none K 5  clip none      19.2% |  157/330    2.8   2.4  16.9%
+  Kahverengi   in  all      all     W day h 60   K 30 clip 3          6.9% |  276/276    1.6   1.6   0.8%
+  Kahverengi   in  vehicle  vehicle W 60  h none K 5  clip none      21.7% |  251/276    1.5   1.4   5.3%
+  Lacivert     in  all      all     W 30  h none K 15 clip none       8.0% |  173/225    2.9   3.0  -1.8%
+  Lacivert     in  vehicle  vehicle W 30  h none K 5  clip none      21.8% |  192/225    2.8   2.1  23.1%
+  Mor          in  line     line    W day h none K 30 clip 3          0.0% |   25/269    3.2   3.5  -8.7% (under 30)
+  Mor          in  all      all     W day h 15   K 30 clip 3         -0.7% |  269/269    3.1   3.1  -0.4%
+  Mor          in  vehicle  vehicle W 60  h none K 15 clip none      13.3% |  232/269    2.9   2.6  10.9%
+  Mor          out all      all     W 120 h 15   K 5  clip none       9.0% |   34/79     2.5   2.6  -5.1%
+  Mor          out vehicle  vehicle W 60  h none K 15 clip none      33.1% |   37/79     3.1   2.5  21.4%
+  Gri Sabah    in  vehicle  vehicle W 120 h none K 30 clip none      18.1% |  166/200    3.5   3.3   6.0%
+  Gri Akşam    in  vehicle  vehicle W 60  h none K 15 clip none      16.7% |   90/97     3.4   2.8  18.6%

@@ -1,0 +1,27 @@
+# trips.py
+rows by source (h ring_history, a ring_archive, r backup only): {'r': 57483, 'h': 844958, 'a': 95742}; unparseable skipped 0
+rule C starts 6387, matched 6387; departures 10061, tracked 6387
+  (ticket 18 without the backup: 5,898 starts, 5,897 of 10,061 departures tracked)
+tracked trips 6387: {'arrived': 6134, 'unlisted': 240, 'garage': 13}
+  Lacivert      555 trips  arrived  547  lost: listing ended   8, garage  0 (1.4%)
+  Kahverengi    636 trips  arrived  630  lost: listing ended   5, garage  1 (0.9%)
+  Gri Sabah     386 trips  arrived  363  lost: listing ended  21, garage  2 (6.0%)
+  Gri Akşam     184 trips  arrived  143  lost: listing ended  41, garage  0 (22.3%)
+  Mor           781 trips  arrived  765  lost: listing ended  15, garage  1 (2.0%)
+  Sarı-Kırmızı 3845 trips  arrived 3686  lost: listing ended 150, garage  9 (4.1%)
+
+## Departures by line and semester status (not blind / blind), tracked share of the not-blind ones
+  Lacivert     in   departures   777  blind    8  tracked   525 (67.6%)
+  Lacivert     out  departures    35  blind   10  tracked    22 (62.9%)
+  Kahverengi   in   departures   932  blind   10  tracked   602 (64.6%)
+  Kahverengi   out  departures    42  blind   12  tracked    24 (57.1%)
+  Gri Sabah    in   departures   495  blind  154  tracked   313 (63.2%)
+  Gri Sabah    out  departures   122  blind  113  tracked    73 (59.8%)
+  Gri Akşam    in   departures   225  blind   70  tracked   145 (64.4%)
+  Gri Akşam    out  departures    59  blind   51  tracked    38 (64.4%)
+  Mor          in   departures  1092  blind    7  tracked   584 (53.5%)
+  Mor          out  departures   269  blind  174  tracked   179 (66.5%)
+  Sarı-Kırmızı in   departures  4052  blind   30  tracked  3115 (76.9%)
+  Sarı-Kırmızı out  departures   930  blind  392  tracked   706 (75.9%)
+
+written extract/trips.pkl

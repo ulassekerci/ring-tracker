@@ -1,0 +1,19 @@
+# passages.py
+trips 6387, rows 799452, fixes after merging repeated rows 608658, kept by the projection 607057
+
+## Passages by line: ok / dropped over 60 s (gap) / missing; first stop: leave-event; last stop: arrival
+## or lost
+  blue         keys 40  path   8202 m  {'arrival': 547, 'gap': 81, 'leave': 555, 'lost': 8, 'missing': 133, 'ok': 20876}
+               trips 555, arrived 547, lost 8; passages most often not ok on arrived trips: [('ziraat reached', 6), ('isaOutbound reached', 4), ('isaOutbound departed', 4)]
+  brown        keys 22  path   4835 m  {'arrival': 630, 'gap': 51, 'leave': 636, 'lost': 6, 'missing': 50, 'ok': 12619}
+               trips 636, arrived 630, lost 6; passages most often not ok on arrived trips: [('iibf reached', 5), ('iibf departed', 5), ('makine departed', 3)]
+  gray-day     keys 66  path  16608 m  {'arrival': 363, 'gap': 208, 'leave': 386, 'lost': 23, 'missing': 625, 'ok': 23871}
+               trips 386, arrived 363, lost 23; passages most often not ok on arrived trips: [('ydyo reached', 12), ('ydyo departed', 10), ('rektorluk reached', 9)]
+  gray-night   keys 64  path  15507 m  {'arrival': 143, 'gap': 23, 'leave': 184, 'lost': 41, 'missing': 778, 'ok': 10607}
+               trips 184, arrived 143, lost 41; passages most often not ok on arrived trips: [('garajlar reached', 2), ('garajlar departed', 2), ('havacilik reached', 1)]
+  purple       keys 48  path  11455 m  {'arrival': 765, 'gap': 162, 'leave': 781, 'lost': 16, 'missing': 405, 'ok': 35359}
+               trips 781, arrived 765, lost 16; passages most often not ok on arrived trips: [('odtukentKavsak departed', 6), ('isaOutbound reached', 6), ('makine reached', 6)]
+  yellow-red   keys 64  path  12579 m  {'arrival': 3686, 'gap': 800, 'leave': 3845, 'lost': 159, 'missing': 4638, 'ok': 232952}
+               trips 3845, arrived 3686, lost 159; passages most often not ok on arrived trips: [('garajlar departed', 52), ('garajlar reached', 41), ('ziraat reached', 28)]
+
+written extract/passages.pkl
