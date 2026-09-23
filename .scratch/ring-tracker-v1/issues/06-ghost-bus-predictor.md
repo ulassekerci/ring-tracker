@@ -61,7 +61,8 @@ v1 uses one predictor for tracked buses and ghost buses. It learns stop-to-stop 
   - The replay tunes the 30 min and the 8 trips.
   - Mor Ring's 00:30 is never tracked, so it always falls back.
 - **All history counts**, with no age cut-off or weighting.
-- **No same-day adjustment in v1**, unless [Do today's tracked trips improve ghost-bus estimates?](11-same-day-adjustment.md) shows it cuts ghost-bus arrival p90 by at least 15% on the lines it applies to.
+- **No same-day adjustment from other vehicles' trips** ([Do today's tracked trips improve ghost-bus estimates?](11-same-day-adjustment.md)).
+- **A tracked bus's remaining profile is stretched by its vehicle's own pace**: this trip so far and the vehicle's earlier trips that service day, shrunk towards its pace over the 7 service days before ([Does a tracked bus's own pace improve its arrival estimates?](20-own-vehicle-pace.md)).
 
 ### What it learns from
 
