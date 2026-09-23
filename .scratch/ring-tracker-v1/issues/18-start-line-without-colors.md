@@ -117,3 +117,15 @@ From [What should the expected-vehicle rule do with a listed vehicle that doesn'
 - **"Enters the garage" means a stay of at least 2 min.** A vehicle is in the garage from the first fix of a stay of at least 2 min inside the garage polygon. That definition closes an open trip in step 3.
   - Without it, a stray fix by the road near `garajlar` and `kolej`, which runs 4 m from the polygon, closes a Sarı-Kırmızı trip about a minute before it gets back to `a2Metro`. 51 of the 60 garage endings in Spring and Summer School were such strays.
   - The dwell changed no start in the expected-vehicle replay. This ticket's cascade wasn't rerun with it. A stray closes a trip at most about a minute before arrival would have closed it anyway.
+
+From [Can a geometrically undecided start open a sequencing trip?](19-undecided-start-sequencing.md):
+
+- **A Lacivert start opens no sequencing trip**, live and nightly. It is the only kind of start the geometry can't confirm, because Lacivert's path lies on Mor's. This answers the first item under "What it does not settle".
+- **On the import the same rules give different counts.** The import adds the 2026-01-18 backup and keeps one observation per fix. The rules themselves don't change:
+  - Nightly: 6,387 starts, 0 invented trips, 6,387 of 10,061 departures tracked. Live: 6,387, 1, 6,386, and 6,388, 1, 6,387 once a Lacivert start opens no trip.
+  - Open Sarı-Kırmızı trips refuse 87 leave-events at `doguYurtlar` a year. 86 are section switches, and the geometry also rejects them on its own. One is a real Lacivert trip driven straight after a Sarı section, on 2026-02-25.
+  - Live sequencing fails once a year, on 2026-06-10. On 2025-10-08, 12-10, 12-19 and 12-29 the backup holds the vehicle's 17:35 start.
+  - None of the three doubtful Lacivert starts is wrong. 2025-11-05 and 2025-11-21 are section switches that sequencing refuses. 2025-12-23 is a real Lacivert start that carried the wrong color.
+  - Live and nightly differ on 2 leave-events a year, not 6. With a Lacivert start opening no trip, they differ on 1.
+- **Step 4 has to read observations, not rows.** On rows, 497 of 6,177 scans stop at the leave-event's own fix served again, because it counts as coming back within 200 m.
+- The comparison against the color rule wasn't rerun on the import.
