@@ -93,9 +93,12 @@ v1 uses one predictor for tracked buses and ghost buses. It learns stop-to-stop 
 - **Replay.**
   - The replay walks forward through the logs, predicting each test day from earlier days only.
   - Tracked trips are scored as if their tracker died at departure, on two errors: along-route position error each minute, and arrival error at each stop.
-- **Judged per line and semester status.** Only cells with at least 30 test trips are held to the bar. Thinner cells ship without one.
-- **Ghost-bus bar: arrival p90 ≤ 4 min and position p90 ≤ 1.5 km.**
-  - A cell that misses it shows no ghost-bus pins and no ghost-bus arrival estimates. The map says the departure is running, position unknown.
+- **Judged per line and semester status, on at least 30 scored trips** ([Should a ghost bus that passes the arrival bar but fails the position bar show its arrival estimates?](22-split-ghost-bus-bar.md)).
+  - The count is every trip the replay scores, over all weeks.
+  - A cell with fewer shows no estimates, ghost or tracked, and reads as if it had failed both bars.
+- **Ghost-bus bar: arrival p90 ≤ 4 min** ([Should a ghost bus that passes the arrival bar but fails the position bar show its arrival estimates?](22-split-ghost-bus-bar.md)).
+  - It decides ghost-bus pins, arrival estimates and the ghost sheet together. A cell that misses it shows none of them. The map says the departure is running, position unknown.
+  - Position p90 is reported, but decides nothing. The position range shows riders how unsure a ghost bus's position is.
   - Tracked buses on that line are unaffected.
 - **Tracked-bus bar: arrival p90 ≤ 2 min for stops up to 10 min ahead, and ≤ 4 min beyond that.**
   - A cell that misses it hides only the part that fails: estimates up to 10 min ahead, beyond 10 min, or both.
