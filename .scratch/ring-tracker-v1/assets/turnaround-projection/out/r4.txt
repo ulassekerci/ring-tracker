@@ -1,0 +1,197 @@
+== 1. ambiguous fixes (>= 2 separate passes within 15 m in the window; non-poor-fit trips): how often a heading
+   exists (move >= D from the previous [kept] fix), how often no pass survived it (R1(15)'s pick kept), how often
+   it changed the pick from the earliest pass, and of those changes how many R2(25) agrees with (within 50 m)
+   rule    where         ambiguous  heading none surv.  changed  R2 agrees   move on ambiguous fixes p10/p50/p90 m
+   R4A_15  havacilik          7886     6209          0       51         51   2/200/235
+   R4A_15  doguYurtlar        6673     6572          0        1          1   134/194/216
+   R4A_15  a1Kapisi            121      109          0       24         18   16/275/315
+   R4A_15  elsewhere             3        1          0        0          0   3/3/893
+   R4A_15  path end             32       16          0        8          0   1/15/240
+   R4A_15  all               14715    12907          0       84         70   3/196/229
+   R4A_30  havacilik          7887     6186          0       42         42   2/200/235
+   R4A_30  doguYurtlar        6673     6564          0        1          1   134/194/216
+   R4A_30  a1Kapisi            140       86          0        1          1   2/259/312
+   R4A_30  elsewhere             3        1          0        0          0   3/3/893
+   R4A_30  path end             41        6          0        0          0   1/2/120
+   R4A_30  all               14744    12843          0       44         44   3/196/229
+   R4B_15  havacilik          7886     6209          0       51         51   2/200/235
+   R4B_15  doguYurtlar        6673     6572          0        1          1   134/194/216
+   R4B_15  a1Kapisi            121      109          0       24         18   16/275/315
+   R4B_15  elsewhere             3        1          0        0          0   3/3/893
+   R4B_15  path end             32       16          0        8          0   1/15/240
+   R4B_15  all               14715    12907          0       84         70   3/196/229
+   R4B_30  havacilik          7887     6186          0       42         42   2/200/235
+   R4B_30  doguYurtlar        6673     6564          0        1          1   134/194/216
+   R4B_30  a1Kapisi            140       86          0        1          1   2/259/312
+   R4B_30  elsewhere             3        1          0        0          0   3/3/893
+   R4B_30  path end             41        6          0        0          0   1/2/120
+   R4B_30  all               14744    12843          0       44         44   3/196/229
+
+== 2. good fixes dropped (within 80 m of the whole path, not kept); all trips
+   rule        all  havacilik  doguYurtlar  a1Kapisi  elsewhere
+   R1_15       929         53          205         1        670
+   R4A_15      929         53          205         1        670
+   R4A_30      929         53          205         1        670
+   R4B_15      929         53          205         1        670
+   R4B_30      929         53          205         1        670
+   R1_25       889         52          205         1        631
+   R2_15       926         53          205         1        667
+   R2_25       891         54          205         1        631
+
+== 3. fixes both rules keep, more than 50 m from R2_25 (every fix; non-poor-fit); size = |s - s_R2_25| m
+   rule    where          fixes     p50/p90/max  R2 later  R2 earlier
+   R1_15   havacilik        166     119/232/700       159           7
+   R1_15   doguYurtlar        9     275/286/286         9           0
+   R1_15   a1Kapisi         214        71/81/94        43         171
+   R1_15   elsewhere          0           -/-/-         0           0
+   R1_15   path end        2607       72/77/125         0        2607
+   R1_15   all             2996       72/79/700       211        2785
+   R4A_15  havacilik        104     106/160/531        97           7
+   R4A_15  doguYurtlar        4     285/286/286         4           0
+   R4A_15  a1Kapisi         184        72/82/94         7         177
+   R4A_15  elsewhere          0           -/-/-         0           0
+   R4A_15  path end        2624       72/77/125         0        2624
+   R4A_15  all             2916       72/78/531       108        2808
+   R4A_30  havacilik        114     109/173/531       107           7
+   R4A_30  doguYurtlar        4     285/286/286         4           0
+   R4A_30  a1Kapisi         212        71/81/94        41         171
+   R4A_30  elsewhere          0           -/-/-         0           0
+   R4A_30  path end        2607       72/77/125         0        2607
+   R4A_30  all             2937       72/78/531       152        2785
+   R4B_15  havacilik        104     106/160/531        97           7
+   R4B_15  doguYurtlar        4     285/286/286         4           0
+   R4B_15  a1Kapisi         184        72/82/94         7         177
+   R4B_15  elsewhere          0           -/-/-         0           0
+   R4B_15  path end        2624       72/77/125         0        2624
+   R4B_15  all             2916       72/78/531       108        2808
+   R4B_30  havacilik        114     109/173/531       107           7
+   R4B_30  doguYurtlar        4     285/286/286         4           0
+   R4B_30  a1Kapisi         212        71/81/94        41         171
+   R4B_30  elsewhere          0           -/-/-         0           0
+   R4B_30  path end        2607       72/77/125         0        2607
+   R4B_30  all             2937       72/78/531       152        2785
+
+== 3. fixes both rules keep, more than 50 m from R2_15 (every fix; non-poor-fit); size = |s - s_R2_15| m
+   rule    where          fixes     p50/p90/max  R2 later  R2 earlier
+   R1_15   havacilik        122     135/241/700       122           0
+   R1_15   doguYurtlar        8     275/286/286         8           0
+   R1_15   a1Kapisi          36        69/77/81        36           0
+   R1_15   elsewhere          0           -/-/-         0           0
+   R1_15   path end           0           -/-/-         0           0
+   R1_15   all              166     124/265/700       166           0
+   R4A_15  havacilik         60     123/167/283        60           0
+   R4A_15  doguYurtlar        3     286/286/286         3           0
+   R4A_15  a1Kapisi          16        69/77/86         5          11
+   R4A_15  elsewhere          0           -/-/-         0           0
+   R4A_15  path end          17        66/72/75         0          17
+   R4A_15  all               96     110/164/286        68          28
+   R4A_30  havacilik         70     126/189/283        70           0
+   R4A_30  doguYurtlar        3     286/286/286         3           0
+   R4A_30  a1Kapisi          34        69/76/81        34           0
+   R4A_30  elsewhere          0           -/-/-         0           0
+   R4A_30  path end           0           -/-/-         0           0
+   R4A_30  all              107     112/182/286       107           0
+   R4B_15  havacilik         60     123/167/283        60           0
+   R4B_15  doguYurtlar        3     286/286/286         3           0
+   R4B_15  a1Kapisi          16        69/77/86         5          11
+   R4B_15  elsewhere          0           -/-/-         0           0
+   R4B_15  path end          17        66/72/75         0          17
+   R4B_15  all               96     110/164/286        68          28
+   R4B_30  havacilik         70     126/189/283        70           0
+   R4B_30  doguYurtlar        3     286/286/286         3           0
+   R4B_30  a1Kapisi          34        69/76/81        34           0
+   R4B_30  elsewhere          0           -/-/-         0           0
+   R4B_30  path end           0           -/-/-         0           0
+   R4B_30  all              107     112/182/286       107           0
+
+== 4. stop passage times against R2_25 (non-poor-fit; first/last stops left out; Gri's two havacilik visits
+   pooled): p99/max |rule - R2| s, and trips more than 30 s off (later/earlier)
+   stop kind                            R1_15              R4A_15              R4A_30              R4B_15              R4B_30
+   havacilik reached              5/63 4(4/0)         4/63 1(1/0)         5/63 1(1/0)         4/63 1(1/0)         5/63 1(1/0)
+   havacilik departed            0/150 1(1/0)        0/150 1(1/0)        0/150 1(1/0)        0/150 1(1/0)        0/150 1(1/0)
+   isaInbound reached              0/0 0(0/0)          0/0 0(0/0)          0/0 0(0/0)          0/0 0(0/0)          0/0 0(0/0)
+   isaInbound departed             0/0 0(0/0)          0/0 0(0/0)          0/0 0(0/0)          0/0 0(0/0)          0/0 0(0/0)
+   doguYurtlar reached             0/3 0(0/0)          0/3 0(0/0)          0/3 0(0/0)          0/3 0(0/0)          0/3 0(0/0)
+   doguYurtlar departed            0/0 0(0/0)          0/0 0(0/0)          0/0 0(0/0)          0/0 0(0/0)          0/0 0(0/0)
+   isBank reached                  0/0 0(0/0)          0/0 0(0/0)          0/0 0(0/0)          0/0 0(0/0)          0/0 0(0/0)
+   a1Kapisi reached           46/80 28(12/16)      32/53 16(0/16)     46/80 27(11/16)      32/53 16(0/16)     46/80 27(11/16)
+
+== 4. stop passage times against R2_15 (non-poor-fit; first/last stops left out; Gri's two havacilik visits
+   pooled): p99/max |rule - R2| s, and trips more than 30 s off (later/earlier)
+   stop kind                            R1_15              R4A_15              R4A_30              R4B_15              R4B_30
+   havacilik reached              5/52 3(3/0)         0/10 0(0/0)         4/10 0(0/0)         0/10 0(0/0)         4/10 0(0/0)
+   havacilik departed             0/29 0(0/0)          0/6 0(0/0)          0/6 0(0/0)          0/6 0(0/0)          0/6 0(0/0)
+   isaInbound reached              0/0 0(0/0)          0/0 0(0/0)          0/0 0(0/0)          0/0 0(0/0)          0/0 0(0/0)
+   isaInbound departed             0/0 0(0/0)          0/0 0(0/0)          0/0 0(0/0)          0/0 0(0/0)          0/0 0(0/0)
+   doguYurtlar reached            0/41 1(1/0)          0/0 0(0/0)          0/0 0(0/0)          0/0 0(0/0)          0/0 0(0/0)
+   doguYurtlar departed           0/32 1(1/0)          0/0 0(0/0)          0/0 0(0/0)          0/0 0(0/0)          0/0 0(0/0)
+   isBank reached                  0/0 0(0/0)          0/0 0(0/0)          0/0 0(0/0)          0/0 0(0/0)          0/0 0(0/0)
+   a1Kapisi reached            38/80 10(10/0)        15/22 0(0/0)        36/80 9(9/0)        15/22 0(0/0)        36/80 9(9/0)
+
+== 5. stationary clusters (>= 20 s, within 60 m of the stop): pass by time order (before / containing / after the
+   visit's tip-most fix) and the pass each rule put them on. Cells: wrong/dropped; at tip: outward o / return r / dropped d
+   stop        pass          n           R0        R1_15        R1_25       R4A_15       R4A_30       R4B_15       R4B_30        R2_15        R2_25
+   havacilik   outward     437       107/50          0/0          0/0          0/0          0/0          0/0          0/0          0/0          0/0
+   havacilik   at tip        1       0o1r0d       1o0r0d       1o0r0d       1o0r0d       1o0r0d       1o0r0d       1o0r0d       1o0r0d       1o0r0d
+   havacilik   return     3642        1/637          2/0          2/0          0/0          0/0          0/0          0/0          0/0          0/0
+   doguYurtlar outward      47         3/19          0/0          0/0          0/0          0/0          0/0          0/0          0/0          0/0
+   doguYurtlar at tip      262  49o106r107d    88o174r0d    88o174r0d    88o174r0d    88o174r0d    88o174r0d    88o174r0d    88o174r0d    87o175r0d
+   doguYurtlar return     3979       1/1541          1/0          1/0          1/0          1/0          1/0          1/0          1/0          1/0
+   a1Kapisi    outward       4          0/0          0/0          0/0          0/0          0/0          0/0          0/0          0/0          0/0
+   a1Kapisi    at tip       68     14o54r0d     14o54r0d      60o8r0d     13o55r0d     14o54r0d     13o55r0d     14o54r0d     14o54r0d     47o21r0d
+   a1Kapisi    return      473          6/1         18/0        414/0          1/0         17/0          1/0         17/0          9/0        101/0
+
+== 6. Sarı-Kırmızı havacilik straddles (as in traces.py: no fix within 60 m of the tip at s 3178, by R2_25's
+   placement). First way-back fix: where each rule put it (s), and the move behind the heading (A / B), m
+   trip                    gap s  R2_25  R1_15  R4A_15  R4A_30  R4B_15  R4B_30  move A  move B
+   4ccwL7XWGjvqyHdYkBxhR      31   3240    3107     3107    3107    3107    3107    32.6    32.6
+   4fCy3v5YX30hQ9sbTNv4B      42   3310    3037     3037    3037    3037    3037    65.6    65.6
+   9THboyxVSQjW7mY3mWy9R      51   3315    3032     3032    3032    3032    3032   126.4   126.4
+   B5fvt7DW8I8BAsH0d67ya      31   3240    3105     3105    3105    3105    3105   109.3   109.3
+   KjerF2SbGT8vPCZ9J2nSD      29   3256    3090     3090    3090    3090    3090   104.3   104.3
+   LIdswcs8WRWtWwhZTND2g      30   3262    3084     3084    3084    3084    3084    13.9    13.9
+   QuZ3GFo8LGaEIPTNvmIcc      31   3272    3074     3272    3272    3272    3272    36.8    36.8
+   SXXYod45Yt4vuBcuQfs5d      30   3244    3103     3103    3103    3103    3103     6.8     6.8
+   SqcOYyPNbzFtENnF3Le3m      29   3238    3106     3106    3106    3106    3106   102.9   102.9
+   TvPwp1jzmTDA595WNhsyZ      30   3277    3070     3277    3070    3277    3070    16.1    16.1
+   WY3s8id6Rp0EFebi8UTdN      26   3300    3061     3300    3300    3300    3300    62.0    62.0
+   WlwRvsdtZbmxcZKc1eyqq      31   3253    3094     3094    3094    3094    3094    13.5    13.5
+   Xv5d1RVUMSQdXjjGAH4RP      28   3296    3051     3296    3051    3296    3051    25.1    25.1
+   YBT9gSTvUHvmEXULIPH3K      29   3273    3073     3073    3073    3073    3073    48.2    48.2
+   ZLUGpbxYKpu4ciXpyaB9I      32   3311    3311     3311    3311    3311    3311     nan     nan
+   bKtilMDfpfKZPIoDW6vVe      31   3439    2908     2908    2908    2908    2908   163.5   163.5
+   cnt8aQzHv7L23pol3MLHk      28   3278    3068     3278    3278    3278    3278    38.2    38.2
+   nzv7LN7aQMsTsAlRHvbPX      31   3320    3041     3320    3320    3320    3320    64.5    64.5
+   vCEO0kpisT0Z5szCky7BI      30   3275    3071     3275    3275    3275    3275    31.2    31.2
+   wrHdhYZoqJ1mgUajNsnNn      30   3250    3096     3096    3096    3096    3096    56.4    56.4
+   first way-back fix placed on the return pass: R1_15 1/20, R4A_15 8/20, R4A_30 6/20, R4B_15 8/20, R4B_30 6/20
+
+== 7. where the heading changed the pick and R2(25) disagrees by more than 50 m (non-poor-fit), and what follows
+   near tip = the fix is within 60 m of the out-and-back's tip; curve = elsewhere; dropped after = good fixes the rule
+   dropped among the next 5; examples list trip, t+s, move, the passes (s:d) and the picks
+
+   R4A_15: 14 fixes
+      a1Kapisi    near tip     R4 later       6   dropped after 0
+      path end    -            R4 later       8   dropped after 0
+      XQcEQl7PH1PlhstKpxFGA t+1281 move 25 passes 9574:13, 9648:9 -> R4A_15 9648, R1_15 9574, R2_25 9574
+      YQl6FLtmVXarylhssbPe2 t+1136 move 17 passes 9573:10, 9648:12 -> R4A_15 9648, R1_15 9573, R2_25 9573
+      klEpB4cC4W08DoLxcAyVR t+1162 move 27 passes 9568:12, 9654:9 -> R4A_15 9654, R1_15 9568, R2_25 9568
+      Ii7UWynyEVTTJRPy9cT11 t+1157 move 22 passes 8471:11, 8549:10 -> R4A_15 8549, R1_15 8471, R2_25 8471
+      bbmylVKc28ABIYAPKKcvm t+1078 move 22 passes 9573:12, 9649:9 -> R4A_15 9649, R1_15 9573, R2_25 9573
+      wekLAKolRDlqrpaKQ8Jid t+1053 move 25 passes 8472:15, 8548:7 -> R4A_15 8548, R1_15 8472, R2_25 8472
+
+   R4A_30: 0 fixes
+
+
+   R4B_15: 14 fixes
+      a1Kapisi    near tip     R4 later       6   dropped after 0
+      path end    -            R4 later       8   dropped after 0
+      XQcEQl7PH1PlhstKpxFGA t+1281 move 25 passes 9574:13, 9648:9 -> R4B_15 9648, R1_15 9574, R2_25 9574
+      YQl6FLtmVXarylhssbPe2 t+1136 move 17 passes 9573:10, 9648:12 -> R4B_15 9648, R1_15 9573, R2_25 9573
+      klEpB4cC4W08DoLxcAyVR t+1162 move 27 passes 9568:12, 9654:9 -> R4B_15 9654, R1_15 9568, R2_25 9568
+      Ii7UWynyEVTTJRPy9cT11 t+1157 move 22 passes 8471:11, 8549:10 -> R4B_15 8549, R1_15 8471, R2_25 8471
+      bbmylVKc28ABIYAPKKcvm t+1078 move 22 passes 9573:12, 9649:9 -> R4B_15 9649, R1_15 9573, R2_25 9573
+      wekLAKolRDlqrpaKQ8Jid t+1053 move 25 passes 8472:15, 8548:7 -> R4B_15 8548, R1_15 8472, R2_25 8472
+
+   R4B_30: 0 fixes
+

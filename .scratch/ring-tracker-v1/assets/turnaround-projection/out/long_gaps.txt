@@ -1,0 +1,40 @@
+typical speed (median trip average, m/s): Gri Ring Akşam 7.01, Gri Ring Sabah 7.11, Kahverengi Ring 3.99, Lacivert Ring 4.55, Mor Ring 6.64, Sarı-Kırmızı Ring 6.12
+
+== T = 15 m: fixes after a gap over 120 s (from the last kept fix under R1_15): 3808; with >= 2 passes within T in the window: 21
+                                        havacilik  doguYurtlar     a1Kapisi        other     path end          all
+  >= 2 passes                                   4            1            1            2           13           21
+  earliest > 300 m from speed pick              4            0            0            0            0            4
+    of which R2 = earliest                      4            0            0            0            0            4
+    of which R2 = speed-nearest                 0            0            0            0            0            0
+    of which R2 = neither                       0            0            0            0            0            0
+  Sarı-Kırmızı makine..mimarlik (s 4854..5748 and 9852..10746) both in the window: both makine..mimarlik passes in window 2, R1 took the first (4854..5748) 2
+    9d4xNTTyXFhVaYAj6oeeF Gri Ring Sab t+2032 after 194 s, s_prev 13309, passes [13309, 13623], speed pick near 14688, R2 13309
+    bKtilMDfpfKZPIoDW6vVe Sarı-Kırmızı t+661 after 183 s, s_prev 2744, passes [2744, 3602], speed pick near 3864, R2 2744
+    Uuwkh9e33k6Py5jzsSZiw Sarı-Kırmızı t+469 after 138 s, s_prev 2747, passes [2747, 3599], speed pick near 3591, R2 2747
+    sBW6saYywi7bdLLQabeRy Lacivert Rin t+1078 after 212 s, s_prev 4776, passes [4778, 5666], speed pick near 5741, R2 4778
+
+== T = 25 m: fixes after a gap over 120 s (from the last kept fix under R1_25): 3808; with >= 2 passes within T in the window: 1327
+                                        havacilik  doguYurtlar     a1Kapisi        other     path end          all
+  >= 2 passes                                   4            2            1            2         1318         1327
+  earliest > 300 m from speed pick              4            0            0            0            0            4
+    of which R2 = earliest                      4            0            0            0            0            4
+    of which R2 = speed-nearest                 0            0            0            0            0            0
+    of which R2 = neither                       0            0            0            0            0            0
+  Sarı-Kırmızı makine..mimarlik (s 4854..5748 and 9852..10746) both in the window: both makine..mimarlik passes in window 2, R1 took the first (4854..5748) 2
+    9d4xNTTyXFhVaYAj6oeeF Gri Ring Sab t+2032 after 194 s, s_prev 13309, passes [13309, 13623], speed pick near 14688, R2 13309
+    bKtilMDfpfKZPIoDW6vVe Sarı-Kırmızı t+661 after 183 s, s_prev 2744, passes [2744, 3602], speed pick near 3864, R2 2744
+    Uuwkh9e33k6Py5jzsSZiw Sarı-Kırmızı t+469 after 138 s, s_prev 2747, passes [2747, 3599], speed pick near 3591, R2 2747
+    sBW6saYywi7bdLLQabeRy Lacivert Rin t+1078 after 212 s, s_prev 4776, passes [4778, 5666], speed pick near 5741, R2 4778
+
+== T = 40 m: fixes after a gap over 120 s (from the last kept fix under R1_40): 3808; with >= 2 passes within T in the window: 1989
+                                        havacilik  doguYurtlar     a1Kapisi        other     path end          all
+  >= 2 passes                                   4           12            1            2         1970         1989
+  earliest > 300 m from speed pick              4            0            0            0            0            4
+    of which R2 = earliest                      4            0            0            0            0            4
+    of which R2 = speed-nearest                 0            0            0            0            0            0
+    of which R2 = neither                       0            0            0            0            0            0
+  Sarı-Kırmızı makine..mimarlik (s 4854..5748 and 9852..10746) both in the window: both makine..mimarlik passes in window 2, R1 took the first (4854..5748) 2
+    9d4xNTTyXFhVaYAj6oeeF Gri Ring Sab t+2032 after 194 s, s_prev 13309, passes [13309, 13623], speed pick near 14688, R2 13309
+    bKtilMDfpfKZPIoDW6vVe Sarı-Kırmızı t+661 after 183 s, s_prev 2744, passes [2744, 3602], speed pick near 3864, R2 2744
+    Uuwkh9e33k6Py5jzsSZiw Sarı-Kırmızı t+469 after 138 s, s_prev 2747, passes [2747, 3599], speed pick near 3591, R2 2747
+    sBW6saYywi7bdLLQabeRy Lacivert Rin t+1078 after 212 s, s_prev 4776, passes [4778, 5666], speed pick near 5741, R2 4778

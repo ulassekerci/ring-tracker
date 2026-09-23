@@ -1,0 +1,131 @@
+
+==================== T = 15 m  (R1 = R1_15, R2 = R2_15; R0 is the same in every block)
+== by stop and kind, all lines pooled (Gri's second havacilik visit pooled with the first)
+  stop / kind                            n  R0 ok  R1 ok  R2 ok   |R1-R2| s p50/p90/p99/max >30s/R1 later   |R0-R2| p50/p90/p99/max   R0 not ok, R1 ok    R1 not ok, R0 ok   R0 >5 s before R2 (median s)
+  odtukentKavsak reached              5731   5725   5726   5726            0/0/0/0           0/0             0/0/0/38       1 (1 gap, 0 missing)     0        3 (-15)
+  odtukentKavsak departed             5731   5718   5719   5719            0/0/0/0           0/0             0/0/0/61       1 (1 gap, 0 missing)     0       24 (-13)
+  isaOutbound reached                 6303   6281   6282   6282            0/0/0/0           0/0             0/0/0/91       2 (2 gap, 0 missing)     1       26 (-32)
+  isaOutbound departed                6303   6249   6282   6282            0/0/0/0           0/0          0/34/54/162      34 (34 gap, 0 missing)     1      796 (-39)
+  havacilik reached                   6303   6255   6292   6292           0/0/5/52           3/3         0/83/105/262      40 (40 gap, 0 missing)     3     2784 (-52)
+  havacilik departed                  6303   6251   6287   6287           0/0/0/29           0/0        0/117/158/342      40 (40 gap, 0 missing)     4     2368 (-87)
+  isaInbound reached                  6303   6260   6292   6292            0/0/0/0           0/0        0/124/181/367      32 (32 gap, 0 missing)     0     720 (-152)
+  isaInbound departed                 6303   6289   6292   6292            0/0/0/0           0/0            0/0/5/374       3 (3 gap, 0 missing)     0        74 (-6)
+  doguYurtlar reached                 5173   5163   5169   5168           0/0/0/41           1/1          0/49/69/254       6 (6 gap, 0 missing)     0     2108 (-44)
+  doguYurtlar departed                5173   5162   5167   5166           0/0/0/32           1/1        0/101/143/293       6 (6 gap, 0 missing)     1     2107 (-87)
+  isBank reached                      5731   5614   5654   5654            0/0/0/0           0/0             0/3/5/13      40 (40 gap, 0 missing)     0        82 (-6)
+  isBank departed                     5731   5724   5726   5726            0/0/0/0           0/0              0/0/1/5       2 (2 gap, 0 missing)     0              0
+  a1Kapisi reached                     572    571    572    571          0/0/38/80         10/10            0/0/24/80       1 (1 gap, 0 missing)     0        7 (-15)
+  a1Kapisi departed                    572    570    571    571            0/0/5/6           0/0              0/0/4/5       1 (1 gap, 0 missing)     0              0
+
+==================== T = 25 m  (R1 = R1_25, R2 = R2_25; R0 is the same in every block)
+== by stop and kind, all lines pooled (Gri's second havacilik visit pooled with the first)
+  stop / kind                            n  R0 ok  R1 ok  R2 ok   |R1-R2| s p50/p90/p99/max >30s/R1 later   |R0-R2| p50/p90/p99/max   R0 not ok, R1 ok    R1 not ok, R0 ok   R0 >5 s before R2 (median s)
+  odtukentKavsak reached              5731   5725   5726   5726            0/0/0/0           0/0             0/0/0/38       1 (1 gap, 0 missing)     0        3 (-15)
+  odtukentKavsak departed             5731   5718   5719   5719            0/0/0/0           0/0             0/0/0/61       1 (1 gap, 0 missing)     0       24 (-13)
+  isaOutbound reached                 6303   6281   6282   6282            0/0/0/0           0/0             0/0/0/91       2 (2 gap, 0 missing)     1       26 (-32)
+  isaOutbound departed                6303   6249   6282   6282            0/0/0/3           0/0          0/34/54/162      34 (34 gap, 0 missing)     1      796 (-39)
+  havacilik reached                   6303   6255   6293   6293           0/0/6/63           4/4         0/83/106/262      40 (40 gap, 0 missing)     2     2786 (-52)
+  havacilik departed                  6303   6251   6288   6288          0/0/0/150           1/1        0/117/158/342      40 (40 gap, 0 missing)     3     2369 (-87)
+  isaInbound reached                  6303   6260   6292   6292            0/0/0/0           0/0        0/124/181/367      32 (32 gap, 0 missing)     0     720 (-152)
+  isaInbound departed                 6303   6289   6292   6292            0/0/0/0           0/0            0/0/5/374       3 (3 gap, 0 missing)     0        74 (-6)
+  doguYurtlar reached                 5173   5163   5169   5167           0/0/0/27           0/0          0/49/69/254       6 (6 gap, 0 missing)     0     2108 (-44)
+  doguYurtlar departed                5173   5162   5167   5165            0/0/0/9           0/0        0/101/143/293       6 (6 gap, 0 missing)     1     2107 (-87)
+  isBank reached                      5731   5614   5654   5654            0/0/0/0           0/0             0/3/5/13      40 (40 gap, 0 missing)     0        82 (-6)
+  isBank departed                     5731   5724   5726   5726            0/0/0/0           0/0              0/0/1/5       2 (2 gap, 0 missing)     0              0
+  a1Kapisi reached                     572    571    569    549         0/45/77/90       174/174           0/22/37/80       1 (1 gap, 0 missing)     3      139 (-20)
+  a1Kapisi departed                    572    570    571    571           4/6/8/18           0/0              0/0/4/5       1 (1 gap, 0 missing)     0              0
+
+== per line and visit (T = 25)
+  stop / kind                            n  R0 ok  R1 ok  R2 ok   |R1-R2| s p50/p90/p99/max >30s/R1 later   |R0-R2| p50/p90/p99/max   R0 not ok, R1 ok    R1 not ok, R0 ok   R0 >5 s before R2 (median s)
+  Gri Ring A odtukentKavsak#1 reac     164    164    164    164            0/0/0/0           0/0              0/0/0/0       0 (0 gap, 0 missing)     0              0
+  Gri Ring A odtukentKavsak#1 depa     164    164    164    164            0/0/0/0           0/0              0/0/0/0       0 (0 gap, 0 missing)     0              0
+  Gri Ring A isaOutbound#1 reac        164    164    164    164            0/0/0/0           0/0              0/0/0/0       0 (0 gap, 0 missing)     0              0
+  Gri Ring A isaOutbound#1 depa        164    164    164    164            0/0/0/0           0/0            0/5/44/49       0 (0 gap, 0 missing)     0       17 (-37)
+  Gri Ring A havacilik#1 reac          164    164    163    163           0/0/4/10           0/0           0/67/94/98       0 (0 gap, 0 missing)     1       68 (-54)
+  Gri Ring A havacilik#1 depa          164    164    163    163            0/0/0/6           0/0         0/98/132/146       0 (0 gap, 0 missing)     1       60 (-83)
+  Gri Ring A isaInbound#1 reac         164    163    163    163            0/0/0/0           0/0          0/0/160/169       0 (0 gap, 0 missing)     0      14 (-148)
+  Gri Ring A isaInbound#1 depa         164    163    163    163            0/0/0/0           0/0              0/0/1/4       0 (0 gap, 0 missing)     0              0
+  Gri Ring A doguYurtlar#1 reac        164    164    164    164            0/0/0/0           0/0           0/52/67/73       0 (0 gap, 0 missing)     0       75 (-46)
+  Gri Ring A doguYurtlar#1 depa        164    164    164    164            0/0/0/0           0/0        0/103/140/150       0 (0 gap, 0 missing)     0       75 (-94)
+  Gri Ring A isBank#1 reac             164    163    164    164            0/0/0/0           0/0             0/3/7/12       1 (1 gap, 0 missing)     0        3 (-10)
+  Gri Ring A isBank#1 depa             164    164    164    164            0/0/0/0           0/0              0/0/1/1       0 (0 gap, 0 missing)     0              0
+  Gri Ring A a1Kapisi#1 reac           164    164    163    157         0/48/72/80         50/50           0/20/35/49       0 (0 gap, 0 missing)     1       39 (-20)
+  Gri Ring A a1Kapisi#1 depa           164    164    164    164           4/7/8/11           0/0              0/0/0/0       0 (0 gap, 0 missing)     0              0
+  Gri Ring A isaOutbound#2 reac        164    162    162    162            0/0/0/0           0/0              0/0/0/0       0 (0 gap, 0 missing)     0              0
+  Gri Ring A isaOutbound#2 depa        164    161    163    163            0/0/0/0           0/0           1/34/46/53       2 (2 gap, 0 missing)     0       23 (-36)
+  Gri Ring A havacilik#2 reac          164    161    163    163            0/0/7/9           0/0        42/79/102/145       2 (2 gap, 0 missing)     0       90 (-52)
+  Gri Ring A havacilik#2 depa          164    161    163    163            0/0/0/0           0/0        0/108/139/148       2 (2 gap, 0 missing)     0       78 (-84)
+  Gri Ring A isaInbound#2 reac         164    161    163    163            0/0/0/0           0/0         0/10/162/169       2 (2 gap, 0 missing)     0      17 (-147)
+  Gri Ring A isaInbound#2 depa         164    163    163    163            0/0/0/0           0/0              0/0/6/6       0 (0 gap, 0 missing)     0         4 (-6)
+  Gri Ring S odtukentKavsak#1 reac     408    407    408    408            0/0/0/0           0/0              0/0/0/0       1 (1 gap, 0 missing)     0              0
+  Gri Ring S odtukentKavsak#1 depa     408    405    406    406            0/0/0/0           0/0             0/0/0/51       1 (1 gap, 0 missing)     0        4 (-10)
+  Gri Ring S isaOutbound#1 reac        408    405    406    406            0/0/0/0           0/0             0/0/0/67       1 (1 gap, 0 missing)     0        4 (-31)
+  Gri Ring S isaOutbound#1 depa        408    403    405    405            0/0/0/0           0/0          0/35/54/149       2 (2 gap, 0 missing)     0       55 (-40)
+  Gri Ring S havacilik#1 reac          408    403    407    407           0/0/6/52           1/1         0/83/112/207       4 (4 gap, 0 missing)     0      164 (-53)
+  Gri Ring S havacilik#1 depa          408    403    407    407           0/0/0/16           0/0        0/118/164/290       4 (4 gap, 0 missing)     0      143 (-91)
+  Gri Ring S isaInbound#1 reac         408    405    408    408            0/0/0/0           0/0          0/8/187/317       3 (3 gap, 0 missing)     0      48 (-149)
+  Gri Ring S isaInbound#1 depa         408    406    407    407            0/0/0/0           0/0            0/0/5/324       1 (1 gap, 0 missing)     0         3 (-6)
+  Gri Ring S doguYurtlar#1 reac        408    408    408    408           0/0/0/27           0/0           0/49/58/65       0 (0 gap, 0 missing)     0      161 (-45)
+  Gri Ring S doguYurtlar#1 depa        408    408    408    408            0/0/0/9           0/0         0/95/114/131       0 (0 gap, 0 missing)     0      161 (-84)
+  Gri Ring S isBank#1 reac             408    405    408    408            0/0/0/0           0/0              0/3/5/8       3 (3 gap, 0 missing)     0         6 (-5)
+  Gri Ring S isBank#1 depa             408    408    408    408            0/0/0/0           0/0              0/0/1/2       0 (0 gap, 0 missing)     0              0
+  Gri Ring S a1Kapisi#1 reac           408    407    406    392        10/44/75/90       124/124           0/22/38/80       1 (1 gap, 0 missing)     2      100 (-20)
+  Gri Ring S a1Kapisi#1 depa           408    406    407    407           4/6/8/18           0/0              0/0/4/5       1 (1 gap, 0 missing)     0              0
+  Gri Ring S isaOutbound#2 reac        408    402    402    402            0/0/0/0           0/0              0/0/0/0       0 (0 gap, 0 missing)     0              0
+  Gri Ring S isaOutbound#2 depa        408    402    403    403            0/0/0/0           0/0            0/3/36/48       1 (1 gap, 0 missing)     0       10 (-36)
+  Gri Ring S havacilik#2 reac          408    402    405    405           0/0/6/29           0/0          0/52/99/262       3 (3 gap, 0 missing)     0      184 (-46)
+  Gri Ring S havacilik#2 depa          408    402    404    404           0/0/0/29           0/0         0/79/126/270       3 (3 gap, 0 missing)     1      150 (-71)
+  Gri Ring S isaInbound#2 reac         408    404    404    404            0/0/0/0           0/0          0/0/153/174       0 (0 gap, 0 missing)     0      11 (-146)
+  Gri Ring S isaInbound#2 depa         408    404    404    404            0/0/0/0           0/0              0/0/4/7       0 (0 gap, 0 missing)     0         3 (-6)
+  Lacivert R isBank#1 reac             558    485    485    485            0/0/0/0           0/0              0/0/0/0       0 (0 gap, 0 missing)     0              0
+  Lacivert R isBank#1 depa             558    558    558    558            0/0/0/0           0/0              0/0/0/0       0 (0 gap, 0 missing)     0              0
+  Lacivert R odtukentKavsak#1 reac     558    558    558    558            0/0/0/0           0/0              0/0/0/7       0 (0 gap, 0 missing)     0         1 (-7)
+  Lacivert R odtukentKavsak#1 depa     558    557    557    557            0/0/0/0           0/0             0/0/0/51       0 (0 gap, 0 missing)     0        3 (-22)
+  Lacivert R isaOutbound#1 reac        558    557    556    556            0/0/0/0           0/0             0/0/0/65       0 (0 gap, 0 missing)     1        2 (-43)
+  Lacivert R isaOutbound#1 depa        558    556    556    556            0/0/0/0           0/0          0/38/59/100       1 (1 gap, 0 missing)     1      102 (-39)
+  Lacivert R havacilik#1 reac          558    557    558    558           0/0/8/11           0/0         6/90/112/156       1 (1 gap, 0 missing)     0      280 (-55)
+  Lacivert R havacilik#1 depa          558    557    558    558            0/0/0/0           0/0        0/125/154/189       1 (1 gap, 0 missing)     0      239 (-92)
+  Lacivert R isaInbound#1 reac         558    557    558    558            0/0/0/0           0/0        0/149/178/218       1 (1 gap, 0 missing)     0      89 (-154)
+  Lacivert R isaInbound#1 depa         558    557    558    558            0/0/0/0           0/0            0/0/4/216       1 (1 gap, 0 missing)     0         4 (-6)
+  Mor Ring doguYurtlar#1 reac          781    777    778    777            0/0/0/0           0/0           0/52/63/82       1 (1 gap, 0 missing)     0      357 (-47)
+  Mor Ring doguYurtlar#1 depa          781    777    778    777            0/0/0/0           0/0        0/112/142/178       1 (1 gap, 0 missing)     0      357 (-97)
+  Mor Ring isBank#1 reac               781    777    778    778            0/0/0/0           0/0              0/4/6/9       1 (1 gap, 0 missing)     0        18 (-6)
+  Mor Ring isBank#1 depa               781    778    778    778            0/0/0/0           0/0              0/0/1/3       0 (0 gap, 0 missing)     0              0
+  Mor Ring odtukentKavsak#1 reac       781    778    778    778            0/0/0/0           0/0             0/0/0/15       0 (0 gap, 0 missing)     0        1 (-15)
+  Mor Ring odtukentKavsak#1 depa       781    777    777    777            0/0/0/0           0/0             0/0/0/53       0 (0 gap, 0 missing)     0        4 (-36)
+  Mor Ring isaOutbound#1 reac          781    777    777    777            0/0/0/0           0/0             0/0/0/65       0 (0 gap, 0 missing)     0        4 (-46)
+  Mor Ring isaOutbound#1 depa          781    768    777    777            0/0/0/0           0/0          3/42/57/140       9 (9 gap, 0 missing)     0      214 (-40)
+  Mor Ring havacilik#1 reac            781    770    778    778           0/0/8/13           0/0        47/93/110/197       9 (9 gap, 0 missing)     1      463 (-60)
+  Mor Ring havacilik#1 depa            781    770    778    778            0/0/0/0           0/0       66/128/153/239       9 (9 gap, 0 missing)     1      439 (-96)
+  Mor Ring isaInbound#1 reac           781    768    778    778            0/0/0/0           0/0        0/153/176/266      10 (10 gap, 0 missing)     0     194 (-148)
+  Mor Ring isaInbound#1 depa           781    778    778    778            0/0/0/0           0/0            0/0/6/292       0 (0 gap, 0 missing)     0        20 (-6)
+  Sarı-Kırmı odtukentKavsak#1 reac    3820   3818   3818   3818            0/0/0/0           0/0             0/0/0/38       0 (0 gap, 0 missing)     0        1 (-38)
+  Sarı-Kırmı odtukentKavsak#1 depa    3820   3815   3815   3815            0/0/0/0           0/0             0/0/0/61       0 (0 gap, 0 missing)     0       13 (-13)
+  Sarı-Kırmı isaOutbound#1 reac       3820   3814   3815   3815            0/0/0/0           0/0             0/0/0/91       1 (1 gap, 0 missing)     0       16 (-32)
+  Sarı-Kırmı isaOutbound#1 depa       3820   3795   3814   3814            0/0/0/3           0/0           0/5/53/162      19 (19 gap, 0 missing)     0      375 (-38)
+  Sarı-Kırmı havacilik#1 reac         3820   3798   3819   3819           0/0/5/63           3/3         0/66/102/223      21 (21 gap, 0 missing)     0     1537 (-50)
+  Sarı-Kırmı havacilik#1 depa         3820   3794   3815   3815          0/0/0/150           1/1        0/108/162/342      21 (21 gap, 0 missing)     0     1260 (-86)
+  Sarı-Kırmı isaInbound#1 reac        3820   3802   3818   3818            0/0/0/0           0/0          0/0/185/367      16 (16 gap, 0 missing)     0     347 (-156)
+  Sarı-Kırmı isaInbound#1 depa        3820   3818   3819   3819            0/0/0/0           0/0            0/0/5/374       1 (1 gap, 0 missing)     0        40 (-6)
+  Sarı-Kırmı doguYurtlar#1 reac       3820   3814   3819   3818            0/0/0/8           0/0          0/48/72/254       5 (5 gap, 0 missing)     0     1515 (-43)
+  Sarı-Kırmı doguYurtlar#1 depa       3820   3813   3817   3816            0/0/0/1           0/0         0/99/145/293       5 (5 gap, 0 missing)     1     1514 (-85)
+  Sarı-Kırmı isBank#1 reac            3820   3784   3819   3819            0/0/0/0           0/0             0/3/5/13      35 (35 gap, 0 missing)     0        55 (-6)
+  Sarı-Kırmı isBank#1 depa            3820   3816   3818   3818            0/0/0/0           0/0              0/0/1/5       2 (2 gap, 0 missing)     0              0
+
+==================== T = 40 m  (R1 = R1_40, R2 = R2_40; R0 is the same in every block)
+== by stop and kind, all lines pooled (Gri's second havacilik visit pooled with the first)
+  stop / kind                            n  R0 ok  R1 ok  R2 ok   |R1-R2| s p50/p90/p99/max >30s/R1 later   |R0-R2| p50/p90/p99/max   R0 not ok, R1 ok    R1 not ok, R0 ok   R0 >5 s before R2 (median s)
+  odtukentKavsak reached              5731   5725   5726   5726            0/0/0/0           0/0             0/0/0/38       1 (1 gap, 0 missing)     0        3 (-15)
+  odtukentKavsak departed             5731   5718   5719   5719            0/0/0/0           0/0             0/0/0/61       1 (1 gap, 0 missing)     0       24 (-13)
+  isaOutbound reached                 6303   6281   6282   6282            0/0/0/1           0/0             0/0/0/91       2 (2 gap, 0 missing)     1       26 (-32)
+  isaOutbound departed                6303   6249   6282   6282            0/0/0/3           0/0          0/34/54/162      34 (34 gap, 0 missing)     1      796 (-39)
+  havacilik reached                   6303   6255   6293   6293           0/0/7/63           6/6         0/83/106/262      40 (40 gap, 0 missing)     2     2786 (-52)
+  havacilik departed                  6303   6251   6288   6288          0/0/0/150           1/1        0/117/158/342      40 (40 gap, 0 missing)     3     2369 (-87)
+  isaInbound reached                  6303   6260   6292   6292            0/0/0/0           0/0        0/124/181/367      32 (32 gap, 0 missing)     0     720 (-152)
+  isaInbound departed                 6303   6289   6292   6292            0/0/0/0           0/0            0/0/5/374       3 (3 gap, 0 missing)     0        74 (-6)
+  doguYurtlar reached                 5173   5163   5157   5049       32/58/82/174     2733/2733          0/51/90/254       6 (6 gap, 0 missing)    12     2403 (-44)
+  doguYurtlar departed                5173   5162   5167   5165         7/11/23/48         17/17        0/101/143/293       6 (6 gap, 0 missing)     1     2109 (-87)
+  isBank reached                      5731   5614   5654   5654            0/0/0/4           0/0             0/3/5/13      40 (40 gap, 0 missing)     0        82 (-6)
+  isBank departed                     5731   5724   5726   5726            0/0/0/0           0/0              0/0/1/5       2 (2 gap, 0 missing)     0              0
+  a1Kapisi reached                     572    571    570    549         0/43/77/84       174/174           0/22/36/80       1 (1 gap, 0 missing)     2      147 (-20)
+  a1Kapisi departed                    572    570    571    571           4/7/8/20           0/0              0/0/4/5       1 (1 gap, 0 missing)     0              0

@@ -1,0 +1,370 @@
+== 1. good fixes dropped (within 80 m of the whole path of the trip's line, not kept); all trips
+   trips 6450, merged fixes 628192
+   rule        all  havacilik  doguYurtlar  a1Kapisi   other  >80 m kept
+   R0        14793       5889         8187         8     709           0
+   R1_15       929         53          205         1     670           0
+   R1_25       889         52          205         1     631           0
+   R3_2       1002         61          263         8     670           0
+   R3_3        973         52          243         8     670           0
+   R3_5        937         52          207         8     670           0
+   R2_15       926         53          205         1     667           0
+   R2_25       891         54          205         1     631           0
+
+== R3's choices (non-poor-fit trips). Fixes with >= 2 separate passes within 80 m in the window; of those, ties
+   (>= 2 candidates within d_min + M, earliest taken), and fixes where R3 took a later pass than the earliest
+   although the earliest was within 25 m (where R1(25) takes the earliest), with how much nearer the pass taken was
+   rule   where         >=2 passes     tie  later, earliest <= 25 m   nearer by p50/p90/max m
+   R3_2   havacilik          12511    7525                      153   14/22/24
+   R3_2   doguYurtlar        13313    5107                       73   4/7/20
+   R3_2   a1Kapisi             989      16                      481   20/22/24
+   R3_2   other                278       3                        0   -/-/-
+   R3_2   path end            2533      30                      806   18/21/23
+   R3_3   havacilik          12513    7567                      149   15/22/24
+   R3_3   doguYurtlar        13340    5257                       47   4/7/20
+   R3_3   a1Kapisi             991      26                      476   20/22/24
+   R3_3   other                278       4                        0   -/-/-
+   R3_3   path end            2533      49                      803   18/21/23
+   R3_5   havacilik          12518    7647                      142   15/22/24
+   R3_5   doguYurtlar        13382    5589                       14   7/16/20
+   R3_5   a1Kapisi             994      44                      470   20/22/24
+   R3_5   other                278       4                        0   -/-/-
+   R3_5   path end            2533      63                      801   18/21/23
+
+== 2. fixes both rules keep, placed more than 50 m from R2_25 (non-poor-fit trips; every fix, not only
+   ambiguous ones); where = turnaround of the two picks; size = |s_rule - s_R2_25|, m
+   rule   where          fixes     p50/p90/max  R2 later  R2 earlier
+   R0     havacilik       3393    453/878/1789        24        3369
+   R0     doguYurtlar     2970     500/549/675         1        2969
+   R0     a1Kapisi         196      72/82/1114        19         177
+   R0     other             12  4998/4998/4998         0          12
+   R0     path end        2633       72/77/125         0        2633
+   R0     all             9204    396/715/4998        44        9160
+   R1_15  havacilik        166     119/232/700       159           7
+   R1_15  doguYurtlar        9     275/286/286         9           0
+   R1_15  a1Kapisi         214        71/81/94        43         171
+   R1_15  other              0           -/-/-         0           0
+   R1_15  path end        2607       72/77/125         0        2607
+   R1_15  all             2996       72/79/700       211        2785
+   R1_25  havacilik        290      98/204/700       290           0
+   R1_25  doguYurtlar       16     275/340/353        16           0
+   R1_25  a1Kapisi         963       72/82/156       963           0
+   R1_25  other              0           -/-/-         0           0
+   R1_25  path end          45        61/76/77        45           0
+   R1_25  all             1314      73/111/700      1314           0
+   R3_2   havacilik        113    128/238/1288        95          18
+   R3_2   doguYurtlar      162     219/375/675         7         155
+   R3_2   a1Kapisi         202      72/82/1114        26         176
+   R3_2   other              0           -/-/-         0           0
+   R3_2   path end        2631       72/77/125         1        2630
+   R3_2   all             3108      72/80/1288       129        2979
+   R3_3   havacilik        115     124/210/700        98          17
+   R3_3   doguYurtlar      102     224/372/673         7          95
+   R3_3   a1Kapisi         207      72/82/1114        32         175
+   R3_3   other              1        75/75/75         1           0
+   R3_3   path end        2628       72/77/125         1        2627
+   R3_3   all             3053      72/79/1114       139        2914
+   R3_5   havacilik        121     124/227/700       106          15
+   R3_5   doguYurtlar       34     226/286/365         9          25
+   R3_5   a1Kapisi         211      72/82/1114        38         173
+   R3_5   other              1        75/75/75         1           0
+   R3_5   path end        2623       72/77/125         1        2622
+   R3_5   all             2990      72/78/1114       155        2835
+   R2_15  havacilik         44       71/98/531        37           7
+   R2_15  doguYurtlar        1     183/183/183         1           0
+   R2_15  a1Kapisi         178        72/82/94         7         171
+   R2_15  other              0           -/-/-         0           0
+   R2_15  path end        2607       72/77/125         0        2607
+   R2_15  all             2830       72/77/531        45        2785
+
+== 2. fixes both rules keep, placed more than 50 m from R2_15 (non-poor-fit trips; every fix, not only
+   ambiguous ones); where = turnaround of the two picks; size = |s_rule - s_R2_15|, m
+   rule   where          fixes     p50/p90/max  R2 later  R2 earlier
+   R0     havacilik       3381    453/878/1789        12        3369
+   R0     doguYurtlar     2969     500/549/675         0        2969
+   R0     a1Kapisi          24      71/79/1114        15           9
+   R0     other             12  4998/4998/4998         0          12
+   R0     path end          26        63/76/77         0          26
+   R0     all             6412    479/864/4998        27        6385
+   R1_15  havacilik        122     135/241/700       122           0
+   R1_15  doguYurtlar        8     275/286/286         8           0
+   R1_15  a1Kapisi          36        69/77/81        36           0
+   R1_15  other              0           -/-/-         0           0
+   R1_15  path end           0           -/-/-         0           0
+   R1_15  all              166     124/265/700       166           0
+   R1_25  havacilik        260     104/207/700       260           0
+   R1_25  doguYurtlar       15     275/342/353        15           0
+   R1_25  a1Kapisi        1127       72/82/156      1127           0
+   R1_25  other              0           -/-/-         0           0
+   R1_25  path end        2653       72/77/125      2653           0
+   R1_25  all             4055       72/81/700      4055           0
+   R3_2   havacilik         71    158/351/1288        59          12
+   R3_2   doguYurtlar      161     222/375/675         6         155
+   R3_2   a1Kapisi          28      71/77/1114        21           7
+   R3_2   other              0           -/-/-         0           0
+   R3_2   path end          24        63/76/77         1          23
+   R3_2   all              284    124/369/1288        87         197
+   R3_3   havacilik         73     153/281/700        62          11
+   R3_3   doguYurtlar      101     225/372/673         6          95
+   R3_3   a1Kapisi          33      71/76/1114        27           6
+   R3_3   other              1        75/75/75         1           0
+   R3_3   path end          21        66/76/77         1          20
+   R3_3   all              229    124/360/1114        97         132
+   R3_5   havacilik         79     153/297/700        70           9
+   R3_5   doguYurtlar       33     228/286/365         8          25
+   R3_5   a1Kapisi          35      71/78/1114        32           3
+   R3_5   other              1        75/75/75         1           0
+   R3_5   path end          22        66/83/87         4          18
+   R3_5   all              170    122/275/1114       115          55
+   R2_25  havacilik         44       71/98/531         7          37
+   R2_25  doguYurtlar        1     183/183/183         0           1
+   R2_25  a1Kapisi         178        72/82/94       171           7
+   R2_25  other              0           -/-/-         0           0
+   R2_25  path end        2607       72/77/125      2607           0
+   R2_25  all             2830       72/77/531      2785          45
+
+== 3. stop passage times against R2 (non-poor-fit, all service days, a line's first and last stop left out,
+   Gri's two havacilik visits pooled); |rule - R2| s p50/p90/p99/max; >30 s = trips more than 30 s off R2
+   (later / earlier); ok = passages kept by the 60 s rule; R2 ok, rule not = passages R2 keeps and the rule does not
+
+   R0 against R2_25
+   stop kind                      n     ok     p50/p90/p99/max   >30 s (later/earlier)  R2 ok, rule not
+   odtukentKavsak reached      5731   5725            0/0/0/38                 1 (0/1)                1
+   odtukentKavsak departed     5731   5718            0/0/0/61                 9 (0/9)                1
+   isaOutbound reached         6303   6281            0/0/0/91               14 (0/14)                2
+   isaOutbound departed        6303   6249         0/34/54/162             733 (0/733)               34
+   havacilik reached           6303   6255        0/83/106/262           2719 (1/2718)               40
+   havacilik departed          6303   6251       0/117/158/342           2360 (0/2360)               40
+   isaInbound reached          6303   6260       0/124/181/367             661 (0/661)               32
+   isaInbound departed         6303   6289           0/0/5/374                 9 (0/9)                3
+   doguYurtlar reached         5173   5163         0/49/69/254           2006 (0/2006)                6
+   doguYurtlar departed        5173   5162       0/101/143/293           2107 (0/2107)                6
+   isBank reached              5731   5614            0/3/5/13                 0 (0/0)               40
+   isBank departed             5731   5724             0/0/1/5                 0 (0/0)                2
+   a1Kapisi reached             572    571          0/22/37/80               22 (6/16)                1
+   a1Kapisi departed            572    570             0/0/4/5                 0 (0/0)                1
+
+   R1_15 against R2_25
+   stop kind                      n     ok     p50/p90/p99/max   >30 s (later/earlier)  R2 ok, rule not
+   odtukentKavsak reached      5731   5726             0/0/0/0                 0 (0/0)                0
+   odtukentKavsak departed     5731   5719             0/0/0/0                 0 (0/0)                0
+   isaOutbound reached         6303   6282             0/0/0/0                 0 (0/0)                0
+   isaOutbound departed        6303   6282             0/0/0/3                 0 (0/0)                0
+   havacilik reached           6303   6292            0/0/5/63                 4 (4/0)                1
+   havacilik departed          6303   6287           0/0/0/150                 1 (1/0)                1
+   isaInbound reached          6303   6292             0/0/0/0                 0 (0/0)                0
+   isaInbound departed         6303   6292             0/0/0/0                 0 (0/0)                0
+   doguYurtlar reached         5173   5169             0/0/0/3                 0 (0/0)                0
+   doguYurtlar departed        5173   5167             0/0/0/0                 0 (0/0)                0
+   isBank reached              5731   5654             0/0/0/0                 0 (0/0)                0
+   isBank departed             5731   5726             0/0/0/0                 0 (0/0)                0
+   a1Kapisi reached             572    572          0/23/46/80              28 (12/16)                0
+   a1Kapisi departed            572    571             0/0/5/6                 0 (0/0)                0
+
+   R1_15 against R2_15
+   stop kind                      n     ok     p50/p90/p99/max   >30 s (later/earlier)  R2 ok, rule not
+   odtukentKavsak reached      5731   5726             0/0/0/0                 0 (0/0)                0
+   odtukentKavsak departed     5731   5719             0/0/0/0                 0 (0/0)                0
+   isaOutbound reached         6303   6282             0/0/0/0                 0 (0/0)                0
+   isaOutbound departed        6303   6282             0/0/0/0                 0 (0/0)                0
+   havacilik reached           6303   6292            0/0/5/52                 3 (3/0)                0
+   havacilik departed          6303   6287            0/0/0/29                 0 (0/0)                0
+   isaInbound reached          6303   6292             0/0/0/0                 0 (0/0)                0
+   isaInbound departed         6303   6292             0/0/0/0                 0 (0/0)                0
+   doguYurtlar reached         5173   5169            0/0/0/41                 1 (1/0)                0
+   doguYurtlar departed        5173   5167            0/0/0/32                 1 (1/0)                0
+   isBank reached              5731   5654             0/0/0/0                 0 (0/0)                0
+   isBank departed             5731   5726             0/0/0/0                 0 (0/0)                0
+   a1Kapisi reached             572    572           0/0/38/80               10 (10/0)                0
+   a1Kapisi departed            572    571             0/0/5/6                 0 (0/0)                0
+
+   R1_25 against R2_25
+   stop kind                      n     ok     p50/p90/p99/max   >30 s (later/earlier)  R2 ok, rule not
+   odtukentKavsak reached      5731   5726             0/0/0/0                 0 (0/0)                0
+   odtukentKavsak departed     5731   5719             0/0/0/0                 0 (0/0)                0
+   isaOutbound reached         6303   6282             0/0/0/0                 0 (0/0)                0
+   isaOutbound departed        6303   6282             0/0/0/3                 0 (0/0)                0
+   havacilik reached           6303   6293            0/0/6/63                 4 (4/0)                0
+   havacilik departed          6303   6288           0/0/0/150                 1 (1/0)                0
+   isaInbound reached          6303   6292             0/0/0/0                 0 (0/0)                0
+   isaInbound departed         6303   6292             0/0/0/0                 0 (0/0)                0
+   doguYurtlar reached         5173   5169            0/0/0/27                 0 (0/0)                0
+   doguYurtlar departed        5173   5167             0/0/0/9                 0 (0/0)                0
+   isBank reached              5731   5654             0/0/0/0                 0 (0/0)                0
+   isBank departed             5731   5726             0/0/0/0                 0 (0/0)                0
+   a1Kapisi reached             572    569          0/45/77/90             174 (174/0)                2
+   a1Kapisi departed            572    571            4/6/8/18                 0 (0/0)                0
+
+   R3_2 against R2_25
+   stop kind                      n     ok     p50/p90/p99/max   >30 s (later/earlier)  R2 ok, rule not
+   odtukentKavsak reached      5731   5726             0/0/0/0                 0 (0/0)                0
+   odtukentKavsak departed     5731   5719            0/0/0/51                 1 (0/1)                0
+   isaOutbound reached         6303   6282            0/0/0/65                 1 (0/1)                0
+   isaOutbound departed        6303   6282           0/0/0/100                 1 (0/1)                0
+   havacilik reached           6303   6293           0/0/4/156                 5 (4/1)                0
+   havacilik departed          6303   6288           0/0/0/187                 2 (1/1)                0
+   isaInbound reached          6303   6292           0/0/0/211                 1 (0/1)                0
+   isaInbound departed         6303   6292           0/0/0/216                 1 (0/1)                0
+   doguYurtlar reached         5173   5168           0/0/21/92               23 (0/23)                1
+   doguYurtlar departed        5173   5166          0/0/55/168               69 (0/69)                1
+   isBank reached              5731   5649            0/0/0/11                 0 (0/0)                5
+   isBank departed             5731   5726             0/0/0/1                 0 (0/0)                0
+   a1Kapisi reached             572    571          0/22/39/80               23 (7/16)                1
+   a1Kapisi departed            572    570             0/0/4/5                 0 (0/0)                1
+
+   R3_3 against R2_25
+   stop kind                      n     ok     p50/p90/p99/max   >30 s (later/earlier)  R2 ok, rule not
+   odtukentKavsak reached      5731   5726             0/0/0/0                 0 (0/0)                0
+   odtukentKavsak departed     5731   5719             0/0/0/0                 0 (0/0)                0
+   isaOutbound reached         6303   6282             0/0/0/0                 0 (0/0)                0
+   isaOutbound departed        6303   6282             0/0/0/3                 0 (0/0)                0
+   havacilik reached           6303   6293            0/0/5/63                 4 (4/0)                0
+   havacilik departed          6303   6288           0/0/0/150                 1 (1/0)                0
+   isaInbound reached          6303   6292             0/0/0/0                 0 (0/0)                0
+   isaInbound departed         6303   6292             0/0/0/0                 0 (0/0)                0
+   doguYurtlar reached         5173   5168            0/0/0/92               14 (0/14)                1
+   doguYurtlar departed        5173   5166           0/0/0/168               43 (0/43)                1
+   isBank reached              5731   5650            0/0/0/11                 0 (0/0)                4
+   isBank departed             5731   5726             0/0/0/1                 0 (0/0)                0
+   a1Kapisi reached             572    571          0/22/39/80               23 (7/16)                1
+   a1Kapisi departed            572    570             0/0/4/5                 0 (0/0)                1
+
+   R3_5 against R2_25
+   stop kind                      n     ok     p50/p90/p99/max   >30 s (later/earlier)  R2 ok, rule not
+   odtukentKavsak reached      5731   5726             0/0/0/0                 0 (0/0)                0
+   odtukentKavsak departed     5731   5719             0/0/0/0                 0 (0/0)                0
+   isaOutbound reached         6303   6282             0/0/0/0                 0 (0/0)                0
+   isaOutbound departed        6303   6282             0/0/0/3                 0 (0/0)                0
+   havacilik reached           6303   6293            0/0/5/63                 4 (4/0)                0
+   havacilik departed          6303   6288           0/0/0/150                 1 (1/0)                0
+   isaInbound reached          6303   6292             0/0/0/0                 0 (0/0)                0
+   isaInbound departed         6303   6292             0/0/0/0                 0 (0/0)                0
+   doguYurtlar reached         5173   5169            0/0/0/38                 2 (0/2)                0
+   doguYurtlar departed        5173   5167           0/0/0/168               12 (0/12)                0
+   isBank reached              5731   5654             0/0/0/1                 0 (0/0)                0
+   isBank departed             5731   5726             0/0/0/0                 0 (0/0)                0
+   a1Kapisi reached             572    571          0/22/44/80               25 (9/16)                1
+   a1Kapisi departed            572    570             0/0/4/6                 0 (0/0)                1
+
+   R3_2 against R2_15
+   stop kind                      n     ok     p50/p90/p99/max   >30 s (later/earlier)  R2 ok, rule not
+   odtukentKavsak reached      5731   5726             0/0/0/0                 0 (0/0)                0
+   odtukentKavsak departed     5731   5719            0/0/0/51                 1 (0/1)                0
+   isaOutbound reached         6303   6282            0/0/0/65                 1 (0/1)                0
+   isaOutbound departed        6303   6282           0/0/0/100                 1 (0/1)                0
+   havacilik reached           6303   6293           0/0/0/156                 4 (3/1)                0
+   havacilik departed          6303   6288           0/0/0/187                 1 (0/1)                0
+   isaInbound reached          6303   6292           0/0/0/211                 1 (0/1)                0
+   isaInbound departed         6303   6292           0/0/0/216                 1 (0/1)                0
+   doguYurtlar reached         5173   5168           0/0/21/92               24 (1/23)                1
+   doguYurtlar departed        5173   5166          0/0/55/168               70 (1/69)                1
+   isBank reached              5731   5649            0/0/0/11                 0 (0/0)                5
+   isBank departed             5731   5726             0/0/0/1                 0 (0/0)                0
+   a1Kapisi reached             572    571           0/0/24/80                 5 (5/0)                1
+   a1Kapisi departed            572    570             0/0/4/5                 0 (0/0)                1
+
+   R3_3 against R2_15
+   stop kind                      n     ok     p50/p90/p99/max   >30 s (later/earlier)  R2 ok, rule not
+   odtukentKavsak reached      5731   5726             0/0/0/0                 0 (0/0)                0
+   odtukentKavsak departed     5731   5719             0/0/0/0                 0 (0/0)                0
+   isaOutbound reached         6303   6282             0/0/0/0                 0 (0/0)                0
+   isaOutbound departed        6303   6282             0/0/0/0                 0 (0/0)                0
+   havacilik reached           6303   6293            0/0/0/44                 3 (3/0)                0
+   havacilik departed          6303   6288            0/0/0/29                 0 (0/0)                0
+   isaInbound reached          6303   6292             0/0/0/0                 0 (0/0)                0
+   isaInbound departed         6303   6292             0/0/0/0                 0 (0/0)                0
+   doguYurtlar reached         5173   5168            0/0/0/92               15 (1/14)                1
+   doguYurtlar departed        5173   5166           0/0/0/168               44 (1/43)                1
+   isBank reached              5731   5650            0/0/0/11                 0 (0/0)                4
+   isBank departed             5731   5726             0/0/0/1                 0 (0/0)                0
+   a1Kapisi reached             572    571           0/0/26/80                 5 (5/0)                1
+   a1Kapisi departed            572    570             0/0/4/5                 0 (0/0)                1
+
+   R3_5 against R2_15
+   stop kind                      n     ok     p50/p90/p99/max   >30 s (later/earlier)  R2 ok, rule not
+   odtukentKavsak reached      5731   5726             0/0/0/0                 0 (0/0)                0
+   odtukentKavsak departed     5731   5719             0/0/0/0                 0 (0/0)                0
+   isaOutbound reached         6303   6282             0/0/0/0                 0 (0/0)                0
+   isaOutbound departed        6303   6282             0/0/0/0                 0 (0/0)                0
+   havacilik reached           6303   6293            0/0/0/52                 3 (3/0)                0
+   havacilik departed          6303   6288            0/0/0/29                 0 (0/0)                0
+   isaInbound reached          6303   6292             0/0/0/0                 0 (0/0)                0
+   isaInbound departed         6303   6292             0/0/0/0                 0 (0/0)                0
+   doguYurtlar reached         5173   5169            0/0/0/41                 3 (1/2)                0
+   doguYurtlar departed        5173   5167           0/0/0/168               13 (1/12)                0
+   isBank reached              5731   5654             0/0/0/1                 0 (0/0)                0
+   isBank departed             5731   5726             0/0/0/0                 0 (0/0)                0
+   a1Kapisi reached             572    571           0/0/34/80                 7 (7/0)                1
+   a1Kapisi departed            572    570             0/0/4/6                 0 (0/0)                1
+
+   R2_15 against R2_25
+   stop kind                      n     ok     p50/p90/p99/max   >30 s (later/earlier)  R2 ok, rule not
+   odtukentKavsak reached      5731   5726             0/0/0/0                 0 (0/0)                0
+   odtukentKavsak departed     5731   5719             0/0/0/0                 0 (0/0)                0
+   isaOutbound reached         6303   6282             0/0/0/0                 0 (0/0)                0
+   isaOutbound departed        6303   6282             0/0/0/3                 0 (0/0)                0
+   havacilik reached           6303   6292            0/0/0/63                 1 (1/0)                1
+   havacilik departed          6303   6287           0/0/0/150                 1 (1/0)                1
+   isaInbound reached          6303   6292             0/0/0/0                 0 (0/0)                0
+   isaInbound departed         6303   6292             0/0/0/0                 0 (0/0)                0
+   doguYurtlar reached         5173   5168             0/0/0/3                 0 (0/0)                0
+   doguYurtlar departed        5173   5166             0/0/0/0                 0 (0/0)                0
+   isBank reached              5731   5654             0/0/0/0                 0 (0/0)                0
+   isBank departed             5731   5726             0/0/0/0                 0 (0/0)                0
+   a1Kapisi reached             572    571          0/21/33/53               16 (0/16)                1
+   a1Kapisi departed            572    571             0/0/0/0                 0 (0/0)                0
+
+== 4. stationary clusters (>= 20 s, within 60 m of the stop) and the pass each rule put them on
+   pass by time order (before / containing / after the visit's tip-most fix); wrong = the other pass; kept fixes only
+   stop         pass          n     R0 wrong/drop  R1_15 wrong/drop  R1_25 wrong/drop  R2_25 wrong/drop   R3_2 wrong/drop   R3_3 wrong/drop   R3_5 wrong/drop
+   havacilik    outward     437            107/50               0/0               0/0               0/0               0/0               0/0               0/0
+   havacilik    at tip        1          0o/1r/0d          1o/0r/0d          1o/0r/0d          1o/0r/0d          1o/0r/0d          1o/0r/0d          1o/0r/0d
+   havacilik    return     3642             1/637               2/0               2/0               0/0               2/0               2/0               2/0
+   doguYurtlar  outward      47              3/19               0/0               0/0               0/0               1/0               1/0               0/0
+   doguYurtlar  at tip      262     49o/106r/107d       88o/174r/0d       88o/174r/0d       87o/175r/0d       86o/173r/3d       87o/172r/3d       88o/174r/0d
+   doguYurtlar  return     3979            1/1541               1/0               1/0               1/0               1/5               1/3               1/0
+   a1Kapisi     outward       4               0/0               0/0               0/0               0/0               0/0               0/0               0/0
+   a1Kapisi     at tip       68        14o/54r/0d        14o/54r/0d         60o/8r/0d        47o/21r/0d        14o/54r/0d        14o/54r/0d        14o/54r/0d
+   a1Kapisi     return      473               6/1              18/0             414/0             101/0               9/1              13/1              16/1
+
+== 5. fix-gap tables, fix-gaps.md's scope (5828 trips); % of passages with a gap over 30/45/60 s,
+   and % of trips with at least one such passage (> 45 / > 60 s)
+
+   intermediate stops, spring+summer
+   rule    passages   >30 s   >45 s   >60 s  trips >45  trips >60
+   R0        181022  12.40%   0.49%   0.25%       7.3%       3.4%
+   R1_15     181021  11.38%   0.33%   0.20%       5.0%       2.4%
+   R1_25     181021  11.39%   0.33%   0.20%       5.1%       2.4%
+   R2_25     181021  11.40%   0.33%   0.20%       5.4%       2.6%
+   R3_2      181021  11.38%   0.33%   0.20%       5.1%       2.5%
+   R3_3      181021  11.38%   0.33%   0.20%       5.1%       2.5%
+   R3_5      181021  11.38%   0.33%   0.20%       5.0%       2.4%
+
+   intermediate stops, all four periods
+   rule    passages   >30 s   >45 s   >60 s  trips >45  trips >60
+   R0        312425  12.83%   0.51%   0.25%       8.7%       3.9%
+   R1_15     312422  11.71%   0.31%   0.18%       6.1%       2.8%
+   R1_25     312422  11.73%   0.31%   0.18%       6.2%       2.8%
+   R2_25     312422  11.75%   0.32%   0.19%       6.9%       3.1%
+   R3_2      312422  11.72%   0.31%   0.18%       6.2%       2.9%
+   R3_3      312422  11.72%   0.31%   0.18%       6.2%       2.9%
+   R3_5      312422  11.71%   0.31%   0.18%       6.1%       2.8%
+
+   intermediate stops inside a turnaround, spring+summer
+   rule    passages   >30 s   >45 s   >60 s  trips >45  trips >60
+   R0         34685  22.47%   1.20%   0.40%       3.5%       1.2%
+   R1_15      34684  17.19%   0.43%   0.22%       1.8%       0.7%
+   R1_25      34684  17.26%   0.43%   0.22%       1.8%       0.7%
+   R2_25      34684  17.32%   0.47%   0.24%       2.2%       0.9%
+   R3_2       34684  17.22%   0.44%   0.23%       1.8%       0.7%
+   R3_3       34684  17.21%   0.44%   0.23%       1.8%       0.7%
+   R3_5       34684  17.20%   0.43%   0.22%       1.8%       0.7%
+
+   intermediate stops inside a turnaround, all four periods
+   rule    passages   >30 s   >45 s   >60 s  trips >45  trips >60
+   R0         61660  23.31%   1.29%   0.45%       3.9%       1.4%
+   R1_15      61657  17.68%   0.36%   0.20%       1.7%       0.7%
+   R1_25      61657  17.77%   0.36%   0.20%       1.8%       0.7%
+   R2_25      61657  17.88%   0.45%   0.23%       2.6%       1.0%
+   R3_2       61657  17.71%   0.36%   0.20%       1.7%       0.7%
+   R3_3       61657  17.70%   0.36%   0.20%       1.7%       0.7%
+   R3_5       61657  17.70%   0.36%   0.20%       1.7%       0.7%

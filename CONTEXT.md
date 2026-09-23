@@ -14,6 +14,14 @@ _Avoid_: ring (in code and specs), route
 One colored part of a line's path, with its own ordered stops. Most lines have one section; Sarı-Kırmızı has two (Sarı, Kırmızı).
 _Avoid_: leg, segment
 
+**Stop**:
+A place where a line picks up and drops off riders, on one side of the road, served only by buses driving on that side. Serving both directions of a road takes two stops, such as İsa Demiray and İsa Demiray Karşısı.
+_Avoid_: station
+
+**Out-and-back**:
+A stretch where a line drives down a road, turns at its end and drives back up the same road, passing the same spots twice in opposite directions. Havacılık, the road down to Doğu Yurtları and Gri's run to A1 Kapısı are out-and-backs.
+_Avoid_: turnaround, spur, leg
+
 **Departure**:
 A timetable entry: a line leaving its first stop at a set time. Every departure is driven; service never cancels one.
 _Avoid_: slot, scheduled trip

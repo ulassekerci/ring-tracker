@@ -1,0 +1,32 @@
+Sarı-Kırmızı havacilik: tip at s 3178, havacilik stop on the return pass at 3324 (its outward twin ~3023),
+isaOutbound 2728, isaInbound 3641. The legs are drawn on top of each other up to s ~3105 / ~3241.
+Straddle = the trip's fixes around the tip (R2_25's placement) are both more than 60 m (along s) from the tip.
+
+Columns: t+s = seconds since the trip's first fix; rows = logger rows merged into the fix;
+path s / path d = nearest point on the whole path (between legs drawn on top of each other this is
+an arbitrary one of them); R0 / R1 / R2 s = where each rule placed the fix (drop = not kept);
+R2 ref = the time-interpolated reference, shown when R2 had >= 2 passes to choose from.
+
+  visits: 3820
+  straddles (no fix within 60 m of the tip): 20
+  of which R1 keeps the first return fix on the outward pass: 20
+
+-- R1 lags one fix: last outward fix at 3102, first return fix at 3275, 30 s apart
+trip vCEO0kpisT0Z5szCky7BI   Sarı-Kırmızı Ring   day 2025-12-11
+  odtukentKavsak 2546, isaOutbound 2728, (havacilik twin ~3023), tip 3178, havacilik 3324, isaInbound 3641
+     t+s rows        R1 window  path s path d    R0 s    R1 s    R2 s  R2 ref  passes within 25 m in R1's window (s:d)
+     364    1  [  2290,  3180]    3816    0.1   2531   2531   2531          
+     374    3  [  2481,  2931]    3815    1.6   2532   2532   2532          
+     403    1  [  2482,  3402]    3614    0.9   2732   2732   2732          
+     406    3  [  2682,  3132]    2734    0.3   2734   2734   2734          
+     434    3  [  2684,  3574]    2736    0.4   2736   2736   2736          
+     464    3  [  2686,  3636]    2948    0.2   3399   2948   2948    2902  2948:0, 3399:0
+     494    3  [  2898,  3848]    3244    0.4   drop   3102   3102    3069  3102:0, 3244:0
+     524    2  [  3052,  4002]    3071    0.7   3349   3071   3275    3236  3071:1, 3275:1
+     546    3  [  3052,  3762]    2989    2.3   3358   3358   3358          
+     579    3  [  3308,  4348]    3359    1.2   3359   3359   3359          
+     609    2  [  3309,  4259]    2791    2.0   3555   3555   3555          
+     623    1  [  3505,  3975]    3632   11.2   3632   3632   3632          
+     634    3  [  3582,  4032]    3633   10.8   3633   3633   3633          
+     665    3  [  3583,  4563]    2525    0.7   3821   3821   3821          
+

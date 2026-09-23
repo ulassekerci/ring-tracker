@@ -1,0 +1,39 @@
+== stop-to-stop times (s), reached A -> reached B; paired = trips where every rule has both passages
+  pair                                line              n R0  n R1  n R2 paired      R0 p50/p90   R1_25 p50/p90   R2_25 p50/p90  |R0-R2| p90  |R1-R2| p90
+  isaOutbound -> isaInbound           Sarı-Kırmızı Ri   3797  3813  3813   3797         162/199         167/209         167/209            0            0
+  isaOutbound -> isaInbound           Lacivert Ring      557   556   556    556         167/199         175/210         175/210          147            0
+  isaOutbound -> isaInbound           Mor Ring           768   776   776    768         167/203         182/214         182/214          153            0
+  isaOutbound -> isaInbound           Gri Ring Akşam     163   163   163    163         166/189         169/194         169/194            0            0
+  isaOutbound -> isaInbound           Gri Ring Sabah     403   406   406    403         169/209         173/218         173/218            8            0
+  odtukentKavsak -> gida              Sarı-Kırmızı Ri   3812  3812  3812   3812         295/355         295/355         295/355            0            0
+  odtukentKavsak -> gida              Lacivert Ring      558   558   558    558         303/357         303/357         303/357            0            0
+  odtukentKavsak -> gida              Mor Ring           777   777   777    777         307/355         307/355         307/355            0            0
+  odtukentKavsak -> gida              Gri Ring Akşam     164   164   164    164         286/325         286/325         286/325            0            0
+  odtukentKavsak -> odtukentSporInboundGri Ring Sabah     398   399   399    398         300/369         300/369         300/369            0            0
+  isaOutbound#2 -> isaInbound#2       Gri Ring Akşam     161   162   162    161         168/200         173/201         173/201           10            0
+  gidaGray -> odtukentSporInbound#2   Gri Ring Akşam     162   162   162    162         332/387         332/387         332/387            0            0
+  isaOutbound#2 -> isaInbound#2       Gri Ring Sabah     401   401   401    401         150/176         152/178         152/178            0            0
+  gidaGray -> odtukentSporInbound#2   Gri Ring Sabah     403   403   403    403         308/355         308/355         308/355            0            0
+  ziraat -> isBank                    Sarı-Kırmızı Ri   3768  3803  3803   3768         170/211         171/212         171/212            3            0
+  doguYurtlar -> isBank               Sarı-Kırmızı Ri   3779  3818  3817   3778          99/146          85/113          85/113           46            0
+  ziraat -> isBank                    Mor Ring           776   777   777    776         179/223         180/224         180/224            4            0
+  doguYurtlar -> isBank               Mor Ring           776   778   777    775         113/160          93/121          93/121           50            0
+  ziraat -> isBank                    Gri Ring Akşam     163   164   164    163         178/210         179/210         179/210            3            0
+  doguYurtlar -> isBank               Gri Ring Akşam     163   164   164    163         106/148          92/110          92/110           50            0
+  ziraat -> isBank                    Gri Ring Sabah     404   407   407    404         170/206         171/207         171/207            3            0
+  doguYurtlar -> isBank               Gri Ring Sabah     405   408   408    405          96/143          84/105          84/105           46            0
+  kkm -> iibf (after a1Kapisi)        Gri Ring Akşam     163   163   163    163         339/397         339/397         339/397            0            0
+  kkm -> iibf (after a1Kapisi)        Gri Ring Sabah     406   406   406    406         333/405         333/405         333/405            0            0
+
+== project.py's fit checks (coverage = last s / length >= 0.9; <= 10% of fixes dropped) on the trip's own line
+  trips 6450: pass both 6286, R0 rejects but R1 keeps 57, R1 rejects but R0 keeps 0, both reject 107
+  what R0 failed on, for the trips R1 keeps: dropped share 56, coverage+dropped share 1
+    Gri Ring Akşam       R0 rejects, R1 keeps    2   R1 rejects, R0 keeps   0   both reject   2
+    Gri Ring Sabah       R0 rejects, R1 keeps    6   R1 rejects, R0 keeps   0   both reject   6
+    Kahverengi Ring      R0 rejects, R1 keeps    0   R1 rejects, R0 keeps   0   both reject   3
+    Lacivert Ring        R0 rejects, R1 keeps    4   R1 rejects, R0 keeps   0   both reject   5
+    Mor Ring             R0 rejects, R1 keeps   34   R1 rejects, R0 keeps   0   both reject  18
+    Sarı-Kırmızı Ring    R0 rejects, R1 keeps   11   R1 rejects, R0 keeps   0   both reject  73
+
+== the full line choice (colour line if it passes, else the passing line with fewest dropped fixes)
+  poor-fit under R0 164, under R1_25 107; poor-fit under R0 only 57, under R1 only 0; same line chosen 6449 of 6450

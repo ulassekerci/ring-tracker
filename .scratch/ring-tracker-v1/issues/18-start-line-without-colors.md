@@ -41,7 +41,7 @@ At a leave-event — a fix over 150 m from a first stop whose previous fix in th
 4. **Trajectory geometry**, only where another running group's route comes within 150 m of this first stop: plain point-to-polyline distance from the following fixes to each running group's **continuation** sections at that stop — the sections it drives away from the stop, so Sarı does not count at `doguYurtlar` but Kırmızı does. The first fix within 80 m of exactly one group and over 150 m from every other decides. It may only **reject**; it never picks between two candidates, because Lacivert and Mor share their loop bar the last two stops. Stop scanning when the vehicle comes back within 200 m.
 5. **Confirm**: ticket 01's unchanged 60%-of-farthest-stop check within 25 min.
 
-Use plain distance-to-path, never the along-route projection: [Should the projection follow a bus through a turnaround?](17-turnaround-projection.md) is still open, and nothing here depends on it.
+Use plain distance-to-path, never the along-route projection of [Should the projection follow a bus through an out-and-back?](17-turnaround-projection.md): nothing here depends on it.
 
 ### Measured over 2025-09-25..2026-09-13, against the color rule
 

@@ -14,6 +14,7 @@ The v1 predictor from [Which ghost-bus predictor, and what accuracy is good enou
 - **Where it applies**: how often a ghost bus has enough same-day tracked trips to adjust from, per line and semester status. Ghost buses cluster by vehicle and day, so some lines may have little to go on.
 - Use that ticket's stop passage rules:
   - merge repeated rows first
+  - project fixes and place stops as [Should the projection follow a bus through an out-and-back?](17-turnaround-projection.md) settles
   - drop a passage whose fix gap is over 60 s
   - take the last stop from the trip's arrival
-- Blocked by [Should the projection follow a bus through a turnaround?](17-turnaround-projection.md): the path there is fine, but the projection drops good fixes at the doguYurtlar and havacilik turnarounds, which skews stop passages on that stretch.
+- Blocked by [Should the projection follow a bus through an out-and-back?](17-turnaround-projection.md): the path there is fine, but the old projection dropped good fixes at the doguYurtlar and havacilik out-and-backs and timed stop passages there early.

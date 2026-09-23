@@ -1,0 +1,61 @@
+trips 6374, merged fixes 624150
+
+==================== T = 15 m
+== fixes ambiguous under R1 (>= 2 separate passes within T inside the window), by turnaround of those passes
+  turnaround     fixes  % of all  trips  R1 vs R2 >50 m   p50   p90   max   R2 later / earlier
+  havacilik       7897     1.27%   5372             122   135   241   700   122 / 0
+  doguYurtlar     6677     1.07%   5030               8   275   286   286   8 / 0
+  a1Kapisi         141     0.02%    111              36    69    77    81   36 / 0
+  other              3     0.00%      3               0     -     -     -   0 / 0
+  path end          41     0.01%     19               0     -     -     -   0 / 0
+  all            14759     2.36%   5691             166   124   265   700   166 / 0
+== R2's ambiguous fixes and doubt flags (a fix can carry several)
+                                             havacilik doguYurtlar    a1Kapisi       other    path end         all
+  ambiguous                                       7881        6671         130           3          41       14726
+  no anchor on one side (R1 used)                    0           0           0           0          38          38
+  margin < 50 m                                     22           2          27           0           2          53
+  anchor bracket > 120 s                           256          36           1           2           0         295
+  dwell >= 20 s in bracket                        5797        3114          72           3           3        8989
+  distance reference picks another pass             53          19          10           0           2          84
+  R2 changed between iterations                      4           0          10           0           0          14
+  any flag                                        5810        3122          75           3           3        9013
+
+==================== T = 25 m
+== fixes ambiguous under R1 (>= 2 separate passes within T inside the window), by turnaround of those passes
+  turnaround     fixes  % of all  trips  R1 vs R2 >50 m   p50   p90   max   R2 later / earlier
+  havacilik       8402     1.35%   5420             290    98   204   700   290 / 0
+  doguYurtlar     7347     1.18%   5071              16   275   340   353   16 / 0
+  a1Kapisi        1543     0.25%    555             963    72    82   156   963 / 0
+  other              6     0.00%      6               0     -     -     -   0 / 0
+  path end        2824     0.45%    868              45    61    76    77   45 / 0
+  all            20122     3.22%   6189            1314    73   111   700   1314 / 0
+== R2's ambiguous fixes and doubt flags (a fix can carry several)
+                                             havacilik doguYurtlar    a1Kapisi       other    path end         all
+  ambiguous                                       8373        7335        1211           6        2811       19736
+  no anchor on one side (R1 used)                    0           0           0           0        2554        2554
+  margin < 50 m                                    119           4         481           2          63         669
+  anchor bracket > 120 s                           442          50          80           2         216         790
+  dwell >= 20 s in bracket                        6152        3466         896           4         233       10751
+  distance reference picks another pass            149         126         188           0          49         512
+  R2 changed between iterations                      4           1         102           0           1         108
+  any flag                                        6203        3509         930           6         235       10883
+
+==================== T = 40 m
+== fixes ambiguous under R1 (>= 2 separate passes within T inside the window), by turnaround of those passes
+  turnaround     fixes  % of all  trips  R1 vs R2 >50 m   p50   p90   max   R2 later / earlier
+  havacilik       8668     1.39%   5523             308   113   212   752   308 / 0
+  doguYurtlar    17532     2.81%   5161            8516   134   148   353   8516 / 0
+  a1Kapisi        1539     0.25%    557             913    73    83   210   913 / 0
+  other             20     0.00%     18              13    62    63    65   13 / 0
+  path end        4578     0.73%   1373             107   112   124   132   107 / 0
+  all            32337     5.18%   6239            9857   133   148   752   9857 / 0
+== R2's ambiguous fixes and doubt flags (a fix can carry several)
+                                             havacilik doguYurtlar    a1Kapisi       other    path end         all
+  ambiguous                                       8627       12973        1148          19        4515       27282
+  no anchor on one side (R1 used)                    1           0           0           0        3629        3630
+  margin < 50 m                                     82        2851         441           4         126        3504
+  anchor bracket > 120 s                           435        1584          74           2         722        2817
+  dwell >= 20 s in bracket                        6278        7945         806           8         784       15821
+  distance reference picks another pass            133        1122         183           1          65        1504
+  R2 changed between iterations                      7         156         112           1           1         277
+  any flag                                        6313        8478         842          11         791       16435

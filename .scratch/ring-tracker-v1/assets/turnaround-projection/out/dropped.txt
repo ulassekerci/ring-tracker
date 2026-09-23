@@ -1,0 +1,65 @@
+trips replayed: 6450 (>= 5 merged fixes), merged fixes: 628192, service days 2025-09-25..2026-09-23
+trips to 2026-09-13: 6254
+
+== line of each trip
+  Gri Ring Akşam       colour      164
+  Gri Ring Sabah       colour      359
+  Gri Ring Sabah       geometry     49
+  Gri Ring Sabah       poor-fit      2
+  Kahverengi Ring      colour      643
+  Kahverengi Ring      poor-fit      5
+  Lacivert Ring        colour      558
+  Lacivert Ring        poor-fit      7
+  Mor Ring             colour      781
+  Mor Ring             poor-fit      7
+  Sarı-Kırmızı Ring    colour     3820
+  Sarı-Kırmızı Ring    poor-fit     55
+  same line as project.py's choice (R0 fits): 6449 of 6450
+    project.py Sarı-Kırmızı Ring (poor-fit) -> here Gri Ring Sabah (geometry): 1
+  poor-fit: project.py 164, here 76, both 57
+
+== good fixes dropped (all trips); good = within 80 m of the whole path of the trip's line
+  fixes by where they sit: havacilik 98868, doguYurtlar 47517, a1Kapisi 14641, other 467091, off-route (>80 m) 75
+  rule        all  havacilik  doguYurtlar  a1Kapisi   other   >80 m fixes kept
+  R0        14793       5889         8187         8     709                  0
+  R1_15       929         53          205         1     670                  0
+  R1_25       889         52          205         1     631                  0
+  R1_40       854         52          171         1     630                  0
+  R2_15       926         53          205         1     667                  0
+  R2_25       891         54          205         1     631                  0
+  R2_40       856         54          171         1     630                  0
+
+== good fixes dropped (trips to 2026-09-13); good = within 80 m of the whole path of the trip's line
+  fixes by where they sit: havacilik 96774, doguYurtlar 46323, a1Kapisi 14641, other 455193, off-route (>80 m) 56
+  rule        all  havacilik  doguYurtlar  a1Kapisi   other   >80 m fixes kept
+  R0        14423       5811         8027         8     577                  0
+  R1_15       794         52          203         1     538                  0
+  R1_25       756         51          203         1     501                  0
+  R1_40       723         51          171         1     500                  0
+  R2_15       791         52          203         1     535                  0
+  R2_25       758         53          203         1     501                  0
+  R2_40       725         53          171         1     500                  0
+
+== R0 with project.py's own line choice (what ticket 12 measured: 14,742 good fixes dropped of 14,876)
+  all trips: dropped 14909, of which good 14827
+  trips to 2026-09-13: dropped 14520, of which good 14457
+
+== good fixes dropped per line (all trips)
+  line                   fixes      R0   R1_15   R1_25   R1_40   R2_15   R2_25   R2_40
+  Sarı-Kırmızı Ring     425781    9233     415     415     415     412     414     414
+  Mor Ring               66703    2828     244     227     226     244     227     226
+  Gri Ring Sabah         49368    1337     117     117     117     117     117     117
+  Lacivert Ring          40813     759     110     109      75     110     109      75
+  Kahverengi Ring        27556      35      35      13      13      35      16      16
+  Gri Ring Akşam         17971     601       8       8       8       8       8       8
+
+== the good fixes R1_25 still drops, by where the fix's whole-path passes sit relative to its window
+  ahead of the window 358, behind the window 531   by turnaround: other 631, doguYurtlar 205, havacilik 52, a1Kapisi 1
+
+== kinds of good fixes dropped (all trips)
+  end wrap = the trip had already reached within 200 m of its path's end (fix back at the first stop);
+  stuck = part of a run of >= 5 consecutive good fixes dropped; single/short = the rest
+  rule     end wrap  stuck fixes  stuck trips  single/short  single/short by turnaround
+  R0            231         5347          833          9215  havacilik 3805, doguYurtlar 5297, a1Kapisi 0, other 113
+  R1_25         192          579           39           118  havacilik 4, doguYurtlar 1, a1Kapisi 0, other 113
+  R2_25         195          579           39           117  havacilik 6, doguYurtlar 1, a1Kapisi 0, other 110
