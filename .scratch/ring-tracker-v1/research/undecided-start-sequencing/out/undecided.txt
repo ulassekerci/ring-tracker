@@ -1,0 +1,483 @@
+# undecided.py: can a geometrically undecided start open a sequencing trip?
+Scope: service days 2025-09-25..2026-09-13. Sequencing cap 40 min. Code: ticket 18's starts.py, unchanged.
+decide() reproduces ticket 18's decide() for rules B and C on every variant: yes (asserted)
+
+## 1. The baseline, and whether the union changes it
+  Rule B is the live rule (schedule + sequencing), rule C the nightly and import rule (+ geometry).
+  variant         rows       obs listings 0-days | rule         starts  invented  tracked
+  t18           940700    940700    4230     44 | B/all          5902         5     5897 of 10061
+                                                 | C/all          5898         1     5897 of 10061
+  t18+dwell     940700    940700    4230     44 | B/all          5902         5     5897 of 10061
+                                                 | C/all          5898         1     5897 of 10061
+  t18 merged    940700    673809    4230     44 | B/all          5902         5     5897 of 10061
+                                                 | C/all          5897         0     5897 of 10061
+  union         998183    998183    4016     43 | B/all          6387         1     6386 of 10061
+                                                 | C/all          6387         0     6387 of 10061
+  import        998183    691586    4016     43 | B/all          6387         1     6386 of 10061
+                                                 | C/all          6387         0     6387 of 10061
+  Rule C starts by geometry class (never ran / undecided / confirmed), per variant:
+    t18         5362 /  536 / 0
+    t18+dwell   5362 /  536 / 0
+    t18 merged  5363 /  534 / 0
+    union       5832 /  555 / 0
+    import      5832 /  555 / 0
+  obs = what the rules read: rows, or observations after the merge to one per fix.
+  0-days = service days with a timetable and no row at all.
+  t18+dwell: garage stays of >= 2 min 1762, shorter runs inside the polygon ignored 276
+  t18 merged: garage stays of >= 2 min 1762, shorter runs inside the polygon ignored 276
+  union: garage stays of >= 2 min 1890, shorter runs inside the polygon ignored 325
+  import: garage stays of >= 2 min 1890, shorter runs inside the polygon ignored 325
+
+  Geometry scans cut at the very next row. starts.trajectory_fit stops at the first later fix within
+  200 m of the first stop. A leave-event fix lies over 150 m out; if it is 150-200 m out and the next row
+  serves the same fix again, the scan stops there after one fix and the start stays undecided.
+    t18        leave-events with a rival  6177; scan stopped at the next row:  513 (a new fix 16, the leave-event's fix served again 497)
+    t18+dwell  leave-events with a rival  6177; scan stopped at the next row:  513 (a new fix 16, the leave-event's fix served again 497)
+    t18 merged leave-events with a rival  6177; scan stopped at the next row:   17 (a new fix 16, the leave-event's fix served again 1)
+    union      leave-events with a rival  6268; scan stopped at the next row:  528 (a new fix 16, the leave-event's fix served again 512)
+    import     leave-events with a rival  6268; scan stopped at the next row:   17 (a new fix 16, the leave-event's fix served again 1)
+
+  What the merge and the backup change against ticket 18's extract. 'gained' = departures only the
+  second variant tracks; '~' = a departure both track, by different starts; '-' = only the first tracks.
+
+  t18 -> t18 merged (rule C):
+    departures tracked only on t18 merged: 1; only on t18: 1
+      gained, by month and line: month         brown  total
+                           2025-11          1      1
+      ~ 2025-11-05 blue 18:00 tracked by another start: 06 DN 6789 17:57:00 -> 06 GE 5351 18:03:55
+      - 2025-11-21 blue 18:00 by 06 DF 8064 at 18:00:08 (leave-event at 18:00:08: geometry: the fixes after it fit SK)
+      invented on t18 only: 2025-11-05 06 GE 5351 LAC doguYurtlar at 18:03:55
+
+  t18 merged -> import (rule C):
+    departures tracked only on import: 490; only on t18 merged: 0
+      gained, by month and line: month          blue      brown   gray-day gray-night     purple yellow-red  total
+                           2025-09          1          0          2          4          3          2     12
+                           2025-10          7          7         22         12          7         53    108
+                           2025-11          4          0         19         12         11        110    156
+                           2025-12          8          5         17          3         16         90    139
+                           2026-01          1          1          4          1         10         58     75
+
+  t18 -> import (rule C):
+    departures tracked only on import: 491; only on t18: 1
+      gained, by month and line: month          blue      brown   gray-day gray-night     purple yellow-red  total
+                           2025-09          1          0          2          4          3          2     12
+                           2025-10          7          7         22         12          7         53    108
+                           2025-11          4          1         19         12         11        110    157
+                           2025-12          8          5         17          3         16         90    139
+                           2026-01          1          1          4          1         10         58     75
+      ~ 2025-11-05 blue 18:00 tracked by another start: 06 DN 6789 17:57:00 -> 06 GE 5351 18:03:55
+      - 2025-11-21 blue 18:00 by 06 DF 8064 at 18:00:08 (leave-event at 18:00:08: sequencing: SK trip open since 17:35:45)
+      invented on t18 only: 2025-11-05 06 GE 5351 LAC doguYurtlar at 18:03:55
+
+## 2. How many starts are geometrically undecided (rule C, import)
+  group  first stop     starts  never ran  undecided  confirmed
+  SK     a2Metro          3845       3845          0          0
+  GRAY   a2Metro           570        570          0          0
+  KAH    a1Kapisi          636        636          0          0
+  MOR    a1Kapisi          781        781          0          0
+  LAC    doguYurtlar       555          0        555          0
+  ALL                     6387       5832        555          0
+
+  By timetable block:
+    Semester Break 2026    GRAY  never ran       1
+    Semester Break 2026    MOR   never ran       4
+    Summer School 2026     GRAY  never ran      78
+    Summer School 2026     MOR   never ran     155
+    Summer School 2026     SK    never ran     549
+    default                GRAY  never ran     491
+    default                KAH   never ran     636
+    default                LAC   undecided     555
+    default                MOR   never ran     622
+    default                SK    never ran    3296
+
+  Why 'never ran': the groups running that day whose route comes within 150 m of the first stop
+    a1Kapisi     crossing groups running: none         1417
+    a2Metro      crossing groups running: none         4415
+    (starts.CROSSING: a2Metro none; a1Kapisi GRAY, which never runs on a day KAH or MOR does;
+     doguYurtlar GRAY, MOR, SK, of which MOR and SK run on every Lacivert day.)
+
+  The 555 undecided starts, by the crossing groups running that day:
+    doguYurtlar  crossing groups running: MOR,SK        555
+
+  How the scan ended for the 555 undecided starts
+    back within 200 m of doguYurtlar   547   minutes scanned p50 20.5, max 39.6
+    listing ended                        8   minutes scanned p50 11.9, max 16.2
+    groups most fixes were within 80 m of: {'LAC+MOR+SK': 550, 'LAC+MOR': 5}
+
+  Which rivals the scan did separate the start from: some scanned fix within 80 m of the start's own
+  route and over 150 m from that rival's (the geometry decides only when one fix does this for every rival
+  at once): {'SK': 553, 'none': 2}
+  back within 200 m of the first stop / separated from at least one rival:
+    back True  separated True    547
+    back False separated True      6
+    back False separated False     2
+
+## 3a. What each start's open trip suppresses (rule C, import)
+  A leave-event is suppressed by sequencing when it is inside a window but its vehicle has an open
+  trip. 'Matches once freed' = the same leave-event, re-decided under the policy that stops that kind
+  of start from opening a trip, is a start that matching gives a departure.
+  blocker            starts  suppressed  by N starts   matches once freed
+  never ran            5832          87           87   1 (under confirmed)
+  undecided             555           0            0   0 (under alt)
+  confirmed               0           0            0   - (no policy frees it)
+  Leave-events refused as 'already started here on this trip' (the same-stop rule, not sequencing;
+  no policy here changes it): {}
+
+  Every suppression, by blocker group -> suppressed group at its first stop, and what it becomes once freed:
+    never ran         SK    -> LAC   at doguYurtlar     86  refused: geometry
+    never ran         SK    -> LAC   at doguYurtlar      1  start, matched
+
+  Every suppressed leave-event that becomes a start once freed, with how its own geometry scan ended:
+    2026-02-25 06 DF 8064 SK start a2Metro at 17:41:16 (never ran) -> LAC at doguYurtlar 18:00:40, matches blue 18:00; scan: back within 200 m of doguYurtlar after 19.8 min, separated from SK
+
+  Every suppression by a start that is undecided:
+    none
+
+## 3b. What each start's open trip suppresses (rule B, import)
+  Live there is no geometry: a start where a running rival's route crosses the first stop is undecided
+  when it is made. live-alt stops such a start from opening a trip.
+  blocker            starts  suppressed  by N starts   matches once freed
+  no rival crosses     5831          87           87   - (no policy frees it)
+  a rival crosses       556           1            1   1 (under live-alt)
+  Leave-events refused as 'already started here on this trip' (the same-stop rule, not sequencing;
+  no policy here changes it): {}
+
+  Every suppression, by blocker group -> suppressed group at its first stop, and what it becomes once freed:
+    no rival crosses  SK    -> LAC   at doguYurtlar     87  -
+    a rival crosses   LAC   -> KAH   at a1Kapisi         1  start, matched
+
+  Every suppressed leave-event that becomes a start once freed, with how its own geometry scan ended:
+    2026-06-10 06 DN 6789 LAC start doguYurtlar at 17:58:19 (a rival crosses) -> KAH at a1Kapisi 18:20:51, matches brown 18:20; scan: none, no rival crosses a1Kapisi
+
+  Every suppression by a start that is a rival crosses:
+    2026-06-10 06 DN 6789 LAC start doguYurtlar at 17:58:19 -> suppressed KAH at a1Kapisi 18:20:51, 23 min later; under live-alt: start, matches brown 18:20
+
+## 4. Every undecided start that shows a sign of not being its line (import)
+  Signs: matches no departure; never back at its first stop; a leave-event at another first stop within
+  60 min; upstream color not Lacivert (printed for diagnosis only, no rule reads it).
+    2025-09-25 18:00:07 06 DV 5326 LAC -> blue 18:00  scan: listing ended after 11.9 min  | never back at doguYurtlar (unlisted)
+    2025-09-26 18:00:58 06 DF 8064 LAC -> blue 18:00  scan: listing ended after 10.9 min  | never back at doguYurtlar (unlisted)
+    2025-10-02 19:32:14 06 FZ 9974 LAC -> blue 19:30  scan: back within 200 m of doguYurtlar after 22.9 min  | leave-events at a1Kapisi 58 min later
+    2025-10-02 20:01:08 06 FZ 9974 LAC -> blue 20:00  scan: back within 200 m of doguYurtlar after 20.3 min  | leave-events at a1Kapisi 29 min later
+    2025-10-08 19:30:59 06 GE 5354 LAC -> blue 19:30  scan: back within 200 m of doguYurtlar after 19.4 min  | leave-events at a1Kapisi 59 min later
+    2025-10-08 20:01:23 06 GE 5354 LAC -> blue 20:00  scan: back within 200 m of doguYurtlar after 20.8 min  | leave-events at a1Kapisi 29 min later
+    2025-10-10 20:01:25 06 DN 6789 LAC -> blue 20:00  scan: back within 200 m of doguYurtlar after 19.1 min  | leave-events at a1Kapisi 33 min later
+    2025-10-20 20:00:52 06 GE 5354 LAC -> blue 20:00  scan: back within 200 m of doguYurtlar after 21.9 min  | leave-events at a1Kapisi 30 min later
+    2025-11-10 19:31:28 06 DF 8064 LAC -> blue 19:30  scan: back within 200 m of doguYurtlar after 22.6 min  | leave-events at a1Kapisi 59 min later
+    2025-11-10 20:01:30 06 DF 8064 LAC -> blue 20:00  scan: back within 200 m of doguYurtlar after 22.4 min  | leave-events at a1Kapisi 29 min later
+    2025-11-11 19:31:16 06 DF 8063 LAC -> blue 19:30  scan: back within 200 m of doguYurtlar after 20.3 min  | leave-events at a1Kapisi 59 min later
+    2025-12-05 20:01:09 06 DF 8064 LAC -> blue 20:00  scan: back within 200 m of doguYurtlar after 24.1 min  | leave-events at a1Kapisi 31 min later
+    2025-12-18 18:02:02 06 DF 8064 LAC -> blue 18:00  scan: listing ended after 6.0 min  | never back at doguYurtlar (unlisted)
+    2025-12-23 20:00:53 06 DF 8064 LAC -> blue 20:00  scan: back within 200 m of doguYurtlar after 24.7 min  | upstream color KAH
+    2025-12-26 19:31:09 06 DF 8064 LAC -> blue 19:30  scan: listing ended after 15.2 min  | never back at doguYurtlar (unlisted)
+    2026-02-17 19:30:51 06 DV 5326 LAC -> blue 19:30  scan: back within 200 m of doguYurtlar after 18.1 min  | leave-events at a1Kapisi 59 min later
+    2026-02-17 20:01:41 06 DV 5326 LAC -> blue 20:00  scan: back within 200 m of doguYurtlar after 18.6 min  | leave-events at a1Kapisi 29 min later
+    2026-03-04 19:31:16 06 DV 5326 LAC -> blue 19:30  scan: back within 200 m of doguYurtlar after 20.0 min  | leave-events at a1Kapisi 59 min later
+    2026-03-04 20:00:51 06 DV 5326 LAC -> blue 20:00  scan: back within 200 m of doguYurtlar after 19.1 min  | leave-events at a1Kapisi 29 min later
+    2026-03-10 19:31:21 06 DF 8063 LAC -> blue 19:30  scan: back within 200 m of doguYurtlar after 25.5 min  | leave-events at a1Kapisi 59 min later
+    2026-03-10 20:01:05 06 DF 8063 LAC -> blue 20:00  scan: back within 200 m of doguYurtlar after 22.3 min  | leave-events at a1Kapisi 29 min later
+    2026-04-02 19:31:25 06 DF 8063 LAC -> blue 19:30  scan: back within 200 m of doguYurtlar after 20.2 min  | leave-events at a1Kapisi 57 min later
+    2026-04-02 20:01:25 06 DF 8063 LAC -> blue 20:00  scan: back within 200 m of doguYurtlar after 20.1 min  | leave-events at a1Kapisi 27 min later
+    2026-05-14 18:35:49 06 DF 8063 LAC -> blue 18:30  scan: listing ended after 16.2 min  | never back at doguYurtlar (unlisted)
+    2026-06-05 20:00:32 06 DV 5326 LAC -> blue 20:00  scan: back within 200 m of doguYurtlar after 18.3 min  | leave-events at a1Kapisi 31 min later
+    2026-06-16 19:01:16 06 FZ 9974 LAC -> blue 19:00  scan: listing ended after 5.8 min  | never back at doguYurtlar (unlisted)
+    2026-06-19 19:01:20 06 FZ 9974 LAC -> blue 19:00  scan: listing ended after 14.3 min  | never back at doguYurtlar (unlisted)
+    2026-06-26 18:31:07 06 DV 5326 LAC -> blue 18:30  scan: listing ended after 10.4 min  | never back at doguYurtlar (unlisted)
+  undecided starts with no sign at all: 527; with only an off color: 1; listed: 28 of 555
+
+## 2. How many starts are geometrically undecided (rule C, t18)
+  group  first stop     starts  never ran  undecided  confirmed
+  SK     a2Metro          3532       3532          0          0
+  GRAY   a2Metro           474        474          0          0
+  KAH    a1Kapisi          622        622          0          0
+  MOR    a1Kapisi          734        734          0          0
+  LAC    doguYurtlar       536          0        536          0
+  ALL                     5898       5362        536          0
+
+  By timetable block:
+    Semester Break 2026    GRAY  never ran       1
+    Semester Break 2026    MOR   never ran       4
+    Summer School 2026     GRAY  never ran      78
+    Summer School 2026     MOR   never ran     155
+    Summer School 2026     SK    never ran     549
+    default                GRAY  never ran     395
+    default                KAH   never ran     622
+    default                LAC   undecided     536
+    default                MOR   never ran     575
+    default                SK    never ran    2983
+
+  Why 'never ran': the groups running that day whose route comes within 150 m of the first stop
+    a1Kapisi     crossing groups running: none         1356
+    a2Metro      crossing groups running: none         4006
+    (starts.CROSSING: a2Metro none; a1Kapisi GRAY, which never runs on a day KAH or MOR does;
+     doguYurtlar GRAY, MOR, SK, of which MOR and SK run on every Lacivert day.)
+
+  The 536 undecided starts, by the crossing groups running that day:
+    doguYurtlar  crossing groups running: MOR,SK        536
+
+  How the scan ended for the 536 undecided starts
+    back within 200 m of doguYurtlar   531   minutes scanned p50 20.2, max 31.1
+    listing ended                        5   minutes scanned p50 15.0, max 19.4
+    groups most fixes were within 80 m of: {'LAC+MOR+SK': 532, 'LAC+MOR': 4}
+
+  Which rivals the scan did separate the start from: some scanned fix within 80 m of the start's own
+  route and over 150 m from that rival's (the geometry decides only when one fix does this for every rival
+  at once): {'SK': 494, 'none': 42}
+  back within 200 m of the first stop / separated from at least one rival:
+    back True  separated True    490
+    back True  separated False    41
+    back False separated True      4
+    back False separated False     1
+
+## 3a. What each start's open trip suppresses (rule C, t18)
+  A leave-event is suppressed by sequencing when it is inside a window but its vehicle has an open
+  trip. 'Matches once freed' = the same leave-event, re-decided under the policy that stops that kind
+  of start from opening a trip, is a start that matching gives a departure.
+  blocker            starts  suppressed  by N starts   matches once freed
+  never ran            5362          77           77   5 (under confirmed)
+  undecided             536           1            1   1 (under alt)
+  confirmed               0           0            0   - (no policy frees it)
+  Leave-events refused as 'already started here on this trip' (the same-stop rule, not sequencing;
+  no policy here changes it): {}
+
+  Every suppression, by blocker group -> suppressed group at its first stop, and what it becomes once freed:
+    never ran         SK    -> LAC   at doguYurtlar     70  refused: geometry
+    never ran         SK    -> LAC   at doguYurtlar      5  start, matched
+    never ran         SK    -> LAC   at doguYurtlar      2  start, matches nothing
+    undecided         LAC   -> KAH   at a1Kapisi         1  start, matched
+
+  Every suppressed leave-event that becomes a start once freed, with how its own geometry scan ended:
+    2025-11-06 06 DF 8064 SK start a2Metro at 17:36:18 (never ran) -> LAC at doguYurtlar 17:59:40, matches blue 18:00; scan: back within 200 m of doguYurtlar after 0.2 min, separated from none
+    2025-11-10 06 DN 6789 SK start a2Metro at 17:36:25 (never ran) -> LAC at doguYurtlar 17:57:52, matches nothing; scan: back within 200 m of doguYurtlar after 0.2 min, separated from none
+    2025-11-21 06 DF 8064 LAC start doguYurtlar at 18:00:08 (undecided) -> KAH at a1Kapisi 18:24:24, matches brown 18:20; scan: none, no rival crosses a1Kapisi
+    2025-12-03 06 DV 5326 SK start a2Metro at 17:36:09 (never ran) -> LAC at doguYurtlar 18:00:57, matches blue 18:00; scan: back within 200 m of doguYurtlar after 0.2 min, separated from none
+    2025-12-12 06 DF 8064 SK start a2Metro at 17:36:25 (never ran) -> LAC at doguYurtlar 18:00:11, matches blue 18:00; scan: back within 200 m of doguYurtlar after 0.2 min, separated from none
+    2026-01-12 06 DV 5326 SK start a2Metro at 17:36:10 (never ran) -> LAC at doguYurtlar 17:57:36, matches nothing; scan: back within 200 m of doguYurtlar after 0.2 min, separated from none
+    2026-01-16 06 DF 8064 SK start a2Metro at 17:36:23 (never ran) -> LAC at doguYurtlar 17:59:10, matches blue 18:00; scan: back within 200 m of doguYurtlar after 0.2 min, separated from none
+    2026-02-25 06 DF 8064 SK start a2Metro at 17:41:16 (never ran) -> LAC at doguYurtlar 18:00:40, matches blue 18:00; scan: back within 200 m of doguYurtlar after 19.8 min, separated from SK
+
+  Every suppression by a start that is undecided:
+    2025-11-21 06 DF 8064 LAC start doguYurtlar at 18:00:08 -> suppressed KAH at a1Kapisi 18:24:24, 24 min later; under alt: start, matches brown 18:20
+
+## 3b. What each start's open trip suppresses (rule B, t18)
+  Live there is no geometry: a start where a running rival's route crosses the first stop is undecided
+  when it is made. live-alt stops such a start from opening a trip.
+  blocker            starts  suppressed  by N starts   matches once freed
+  no rival crosses     5361          77           77   - (no policy frees it)
+  a rival crosses       541           2            2   2 (under live-alt)
+  Leave-events refused as 'already started here on this trip' (the same-stop rule, not sequencing;
+  no policy here changes it): {}
+
+  Every suppression, by blocker group -> suppressed group at its first stop, and what it becomes once freed:
+    no rival crosses  SK    -> LAC   at doguYurtlar     77  -
+    a rival crosses   LAC   -> KAH   at a1Kapisi         2  start, matched
+
+  Every suppressed leave-event that becomes a start once freed, with how its own geometry scan ended:
+    2025-11-21 06 DF 8064 LAC start doguYurtlar at 18:00:08 (a rival crosses) -> KAH at a1Kapisi 18:24:24, matches brown 18:20; scan: none, no rival crosses a1Kapisi
+    2026-06-10 06 DN 6789 LAC start doguYurtlar at 17:58:19 (a rival crosses) -> KAH at a1Kapisi 18:20:51, matches brown 18:20; scan: none, no rival crosses a1Kapisi
+
+  Every suppression by a start that is a rival crosses:
+    2025-11-21 06 DF 8064 LAC start doguYurtlar at 18:00:08 -> suppressed KAH at a1Kapisi 18:24:24, 24 min later; under live-alt: start, matches brown 18:20
+    2026-06-10 06 DN 6789 LAC start doguYurtlar at 17:58:19 -> suppressed KAH at a1Kapisi 18:20:51, 23 min later; under live-alt: start, matches brown 18:20
+
+## 4. Every undecided start that shows a sign of not being its line (t18)
+  Signs: matches no departure; never back at its first stop; a leave-event at another first stop within
+  60 min; upstream color not Lacivert (printed for diagnosis only, no rule reads it).
+    2025-09-26 18:00:58 06 DF 8064 LAC -> blue 18:00  scan: listing ended after 10.9 min  | never back at doguYurtlar (unlisted)
+    2025-10-02 19:32:14 06 FZ 9974 LAC -> blue 19:30  scan: back within 200 m of doguYurtlar after 22.9 min  | leave-events at a1Kapisi 58 min later
+    2025-10-10 20:01:25 06 DN 6789 LAC -> blue 20:00  scan: back within 200 m of doguYurtlar after 19.1 min  | leave-events at a1Kapisi 33 min later
+    2025-11-05 17:57:00 06 DN 6789 LAC -> blue 18:00  scan: back within 200 m of doguYurtlar after 0.2 min  | never back at doguYurtlar (unlisted); upstream color SK
+    2025-11-05 18:03:55 06 GE 5351 LAC -> -  scan: back within 200 m of doguYurtlar after 23.2 min  | matches nothing
+    2025-11-10 19:31:28 06 DF 8064 LAC -> blue 19:30  scan: back within 200 m of doguYurtlar after 22.6 min  | leave-events at a1Kapisi 59 min later
+    2025-11-10 20:01:30 06 DF 8064 LAC -> blue 20:00  scan: back within 200 m of doguYurtlar after 22.4 min  | leave-events at a1Kapisi 29 min later
+    2025-11-11 19:31:16 06 DF 8063 LAC -> blue 19:30  scan: back within 200 m of doguYurtlar after 20.3 min  | leave-events at a1Kapisi 59 min later
+    2025-11-21 18:00:08 06 DF 8064 LAC -> blue 18:00  scan: back within 200 m of doguYurtlar after 0.2 min  | never back at doguYurtlar (unlisted); leave-events at a2Metro 16, at a1Kapisi 24, at a1Kapisi 41 min later; upstream color SK
+    2025-12-05 20:01:09 06 DF 8064 LAC -> blue 20:00  scan: back within 200 m of doguYurtlar after 24.1 min  | leave-events at a1Kapisi 31 min later
+    2025-12-23 20:00:53 06 DF 8064 LAC -> blue 20:00  scan: back within 200 m of doguYurtlar after 0.2 min  | upstream color KAH
+    2025-12-26 19:31:09 06 DF 8064 LAC -> blue 19:30  scan: back within 200 m of doguYurtlar after 0.2 min  | never back at doguYurtlar (unlisted)
+    2026-02-17 19:30:51 06 DV 5326 LAC -> blue 19:30  scan: back within 200 m of doguYurtlar after 18.1 min  | leave-events at a1Kapisi 59 min later
+    2026-02-17 20:01:41 06 DV 5326 LAC -> blue 20:00  scan: back within 200 m of doguYurtlar after 18.6 min  | leave-events at a1Kapisi 29 min later
+    2026-03-04 19:31:16 06 DV 5326 LAC -> blue 19:30  scan: back within 200 m of doguYurtlar after 20.0 min  | leave-events at a1Kapisi 59 min later
+    2026-03-04 20:00:51 06 DV 5326 LAC -> blue 20:00  scan: back within 200 m of doguYurtlar after 19.1 min  | leave-events at a1Kapisi 29 min later
+    2026-03-10 19:31:21 06 DF 8063 LAC -> blue 19:30  scan: back within 200 m of doguYurtlar after 25.5 min  | leave-events at a1Kapisi 59 min later
+    2026-03-10 20:01:05 06 DF 8063 LAC -> blue 20:00  scan: back within 200 m of doguYurtlar after 22.3 min  | leave-events at a1Kapisi 29 min later
+    2026-04-02 19:31:25 06 DF 8063 LAC -> blue 19:30  scan: back within 200 m of doguYurtlar after 20.2 min  | leave-events at a1Kapisi 57 min later
+    2026-04-02 20:01:25 06 DF 8063 LAC -> blue 20:00  scan: back within 200 m of doguYurtlar after 20.1 min  | leave-events at a1Kapisi 27 min later
+    2026-05-14 18:35:49 06 DF 8063 LAC -> blue 18:30  scan: listing ended after 19.4 min  | never back at doguYurtlar (unlisted)
+    2026-06-05 20:00:32 06 DV 5326 LAC -> blue 20:00  scan: back within 200 m of doguYurtlar after 18.3 min  | leave-events at a1Kapisi 31 min later
+    2026-06-16 19:01:16 06 FZ 9974 LAC -> blue 19:00  scan: listing ended after 10.5 min  | never back at doguYurtlar (unlisted)
+    2026-06-19 19:01:20 06 FZ 9974 LAC -> blue 19:00  scan: listing ended after 19.0 min  | never back at doguYurtlar (unlisted)
+    2026-06-26 18:31:07 06 DV 5326 LAC -> blue 18:30  scan: listing ended after 15.0 min  | never back at doguYurtlar (unlisted)
+  undecided starts with no sign at all: 511; with only an off color: 1; listed: 25 of 536
+
+## 5. The alternatives against the baseline
+  variant    rule/policy     starts  invented  tracked   vs the variant's baseline
+  t18        B/all             5902         5     5897   -
+  t18        B/live-alt        5904         5     5899   starts +2, invented +0, tracked +2
+  t18        C/all             5898         1     5897   -
+  t18        C/alt             5899         1     5898   starts +1, invented +0, tracked +1
+  t18        C/confirmed       5906         6     5900   starts +8, invented +5, tracked +3
+  t18+dwell  B/all             5902         5     5897   -
+  t18+dwell  B/live-alt        5904         5     5899   starts +2, invented +0, tracked +2
+  t18+dwell  C/all             5898         1     5897   -
+  t18+dwell  C/alt             5899         1     5898   starts +1, invented +0, tracked +1
+  t18+dwell  C/confirmed       5906         6     5900   starts +8, invented +5, tracked +3
+  t18 merged B/all             5902         5     5897   -
+  t18 merged B/live-alt        5904         5     5899   starts +2, invented +0, tracked +2
+  t18 merged C/all             5897         0     5897   -
+  t18 merged C/alt             5897         0     5897   starts +0, invented +0, tracked +0
+  t18 merged C/confirmed       5898         0     5898   starts +1, invented +0, tracked +1
+  union      B/all             6387         1     6386   -
+  union      B/live-alt        6388         1     6387   starts +1, invented +0, tracked +1
+  union      C/all             6387         0     6387   -
+  union      C/alt             6387         0     6387   starts +0, invented +0, tracked +0
+  union      C/confirmed       6396         6     6390   starts +9, invented +6, tracked +3
+  import     B/all             6387         1     6386   -
+  import     B/live-alt        6388         1     6387   starts +1, invented +0, tracked +1
+  import     C/all             6387         0     6387   -
+  import     C/alt             6387         0     6387   starts +0, invented +0, tracked +0
+  import     C/confirmed       6388         0     6388   starts +1, invented +0, tracked +1
+
+  Invented trips (starts matching no departure), per variant and run:
+    t18        B/all        2025-10-08 18:01:38 06 DN 6789 LAC at doguYurtlar (no geometry)
+    t18        B/all        2025-11-05 18:03:55 06 GE 5351 LAC at doguYurtlar (no geometry)
+    t18        B/all        2025-12-19 18:01:40 06 DF 8063 LAC at doguYurtlar (no geometry)
+    t18        B/all        2025-12-29 17:57:59 06 DV 5326 LAC at doguYurtlar (no geometry)
+    t18        B/all        2026-06-10 17:58:19 06 DN 6789 LAC at doguYurtlar (no geometry)
+    t18        B/live-alt   2025-10-08 18:01:38 06 DN 6789 LAC at doguYurtlar (no geometry)
+    t18        B/live-alt   2025-11-05 18:03:55 06 GE 5351 LAC at doguYurtlar (no geometry)
+    t18        B/live-alt   2025-12-19 18:01:40 06 DF 8063 LAC at doguYurtlar (no geometry)
+    t18        B/live-alt   2025-12-29 17:57:59 06 DV 5326 LAC at doguYurtlar (no geometry)
+    t18        B/live-alt   2026-06-10 17:58:19 06 DN 6789 LAC at doguYurtlar (no geometry)
+    t18        C/all        2025-11-05 18:03:55 06 GE 5351 LAC at doguYurtlar (undecided)
+    t18        C/alt        2025-11-05 18:03:55 06 GE 5351 LAC at doguYurtlar (undecided)
+    t18        C/confirmed  2025-11-05 18:03:55 06 GE 5351 LAC at doguYurtlar (undecided)
+    t18        C/confirmed  2025-11-06 18:01:25 06 DF 8063 LAC at doguYurtlar (undecided)
+    t18        C/confirmed  2025-11-10 17:57:52 06 DN 6789 LAC at doguYurtlar (undecided)
+    t18        C/confirmed  2025-12-03 18:02:30 06 GE 5354 LAC at doguYurtlar (undecided)
+    t18        C/confirmed  2025-12-12 18:00:58 06 DV 5326 LAC at doguYurtlar (undecided)
+    t18        C/confirmed  2026-01-12 17:57:36 06 DV 5326 LAC at doguYurtlar (undecided)
+    t18+dwell  B/all        2025-10-08 18:01:38 06 DN 6789 LAC at doguYurtlar (no geometry)
+    t18+dwell  B/all        2025-11-05 18:03:55 06 GE 5351 LAC at doguYurtlar (no geometry)
+    t18+dwell  B/all        2025-12-19 18:01:40 06 DF 8063 LAC at doguYurtlar (no geometry)
+    t18+dwell  B/all        2025-12-29 17:57:59 06 DV 5326 LAC at doguYurtlar (no geometry)
+    t18+dwell  B/all        2026-06-10 17:58:19 06 DN 6789 LAC at doguYurtlar (no geometry)
+    t18+dwell  B/live-alt   2025-10-08 18:01:38 06 DN 6789 LAC at doguYurtlar (no geometry)
+    t18+dwell  B/live-alt   2025-11-05 18:03:55 06 GE 5351 LAC at doguYurtlar (no geometry)
+    t18+dwell  B/live-alt   2025-12-19 18:01:40 06 DF 8063 LAC at doguYurtlar (no geometry)
+    t18+dwell  B/live-alt   2025-12-29 17:57:59 06 DV 5326 LAC at doguYurtlar (no geometry)
+    t18+dwell  B/live-alt   2026-06-10 17:58:19 06 DN 6789 LAC at doguYurtlar (no geometry)
+    t18+dwell  C/all        2025-11-05 18:03:55 06 GE 5351 LAC at doguYurtlar (undecided)
+    t18+dwell  C/alt        2025-11-05 18:03:55 06 GE 5351 LAC at doguYurtlar (undecided)
+    t18+dwell  C/confirmed  2025-11-05 18:03:55 06 GE 5351 LAC at doguYurtlar (undecided)
+    t18+dwell  C/confirmed  2025-11-06 18:01:25 06 DF 8063 LAC at doguYurtlar (undecided)
+    t18+dwell  C/confirmed  2025-11-10 17:57:52 06 DN 6789 LAC at doguYurtlar (undecided)
+    t18+dwell  C/confirmed  2025-12-03 18:02:30 06 GE 5354 LAC at doguYurtlar (undecided)
+    t18+dwell  C/confirmed  2025-12-12 18:00:58 06 DV 5326 LAC at doguYurtlar (undecided)
+    t18+dwell  C/confirmed  2026-01-12 17:57:36 06 DV 5326 LAC at doguYurtlar (undecided)
+    t18 merged B/all        2025-10-08 18:01:38 06 DN 6789 LAC at doguYurtlar (no geometry)
+    t18 merged B/all        2025-11-05 18:03:55 06 GE 5351 LAC at doguYurtlar (no geometry)
+    t18 merged B/all        2025-12-19 18:01:40 06 DF 8063 LAC at doguYurtlar (no geometry)
+    t18 merged B/all        2025-12-29 17:57:59 06 DV 5326 LAC at doguYurtlar (no geometry)
+    t18 merged B/all        2026-06-10 17:58:19 06 DN 6789 LAC at doguYurtlar (no geometry)
+    t18 merged B/live-alt   2025-10-08 18:01:38 06 DN 6789 LAC at doguYurtlar (no geometry)
+    t18 merged B/live-alt   2025-11-05 18:03:55 06 GE 5351 LAC at doguYurtlar (no geometry)
+    t18 merged B/live-alt   2025-12-19 18:01:40 06 DF 8063 LAC at doguYurtlar (no geometry)
+    t18 merged B/live-alt   2025-12-29 17:57:59 06 DV 5326 LAC at doguYurtlar (no geometry)
+    t18 merged B/live-alt   2026-06-10 17:58:19 06 DN 6789 LAC at doguYurtlar (no geometry)
+    union      B/all        2026-06-10 17:58:19 06 DN 6789 LAC at doguYurtlar (no geometry)
+    union      B/live-alt   2026-06-10 17:58:19 06 DN 6789 LAC at doguYurtlar (no geometry)
+    union      C/confirmed  2025-11-05 18:03:55 06 GE 5351 LAC at doguYurtlar (undecided)
+    union      C/confirmed  2025-11-06 18:01:25 06 DF 8063 LAC at doguYurtlar (undecided)
+    union      C/confirmed  2025-11-10 17:57:52 06 DN 6789 LAC at doguYurtlar (undecided)
+    union      C/confirmed  2025-12-03 18:02:30 06 GE 5354 LAC at doguYurtlar (undecided)
+    union      C/confirmed  2025-12-12 18:00:58 06 DV 5326 LAC at doguYurtlar (undecided)
+    union      C/confirmed  2026-01-12 17:57:36 06 DV 5326 LAC at doguYurtlar (undecided)
+    import     B/all        2026-06-10 17:58:19 06 DN 6789 LAC at doguYurtlar (no geometry)
+    import     B/live-alt   2026-06-10 17:58:19 06 DN 6789 LAC at doguYurtlar (no geometry)
+
+### import: C/all -> C/alt
+  leave-events decided differently: 0
+  departures C/alt tracks that C/all does not: 0; the other way round: 0
+
+### import: C/all -> C/confirmed
+  leave-events decided differently: 1
+    2026-02-25 18:00:40 06 DF 8064 doguYurtlar -    -> LAC   START LAC (schedule: in window)  matches blue 18:00
+  departures C/confirmed tracks that C/all does not: 1; the other way round: 0
+    + 2026-02-25 blue 18:00 by 06 DF 8064 at 18:00:40
+
+### import: B/all -> B/live-alt
+  leave-events decided differently: 1
+    2026-06-10 18:20:51 06 DN 6789 a1Kapisi    -    -> KAH   START KAH (schedule: in window)  matches brown 18:20
+  departures B/live-alt tracks that B/all does not: 1; the other way round: 0
+    + 2026-06-10 brown 18:20 by 06 DN 6789 at 18:20:51
+
+### import: C/all -> B/all
+  leave-events decided differently: 2
+    2026-06-10 17:58:19 06 DN 6789 doguYurtlar -    -> LAC   START LAC (schedule: in window)  matches nothing
+    2026-06-10 18:20:51 06 DN 6789 a1Kapisi    KAH  -> -     START KAH (schedule: in window)  matches brown 18:20
+  departures B/all tracks that C/all does not: 0; the other way round: 1
+    - 2026-06-10 brown 18:20 by 06 DN 6789 at 18:20:51
+
+### import: C/all -> B/live-alt
+  leave-events decided differently: 1
+    2026-06-10 17:58:19 06 DN 6789 doguYurtlar -    -> LAC   START LAC (schedule: in window)  matches nothing
+  departures B/live-alt tracks that C/all does not: 0; the other way round: 0
+
+### t18: C/all -> C/alt
+  leave-events decided differently: 1
+    2025-11-21 18:24:24 06 DF 8064 a1Kapisi    -    -> KAH   START KAH (schedule: in window)  matches brown 18:20
+  departures C/alt tracks that C/all does not: 1; the other way round: 0
+    + 2025-11-21 brown 18:20 by 06 DF 8064 at 18:24:24
+
+### t18: C/all -> C/confirmed
+  leave-events decided differently: 8
+    2025-11-06 17:59:40 06 DF 8064 doguYurtlar -    -> LAC   START LAC (schedule: in window)  matches blue 18:00
+    2025-11-10 17:57:52 06 DN 6789 doguYurtlar -    -> LAC   START LAC (schedule: in window)  matches nothing
+    2025-11-21 18:24:24 06 DF 8064 a1Kapisi    -    -> KAH   START KAH (schedule: in window)  matches brown 18:20
+    2025-12-03 18:00:57 06 DV 5326 doguYurtlar -    -> LAC   START LAC (schedule: in window)  matches blue 18:00
+    2025-12-12 18:00:11 06 DF 8064 doguYurtlar -    -> LAC   START LAC (schedule: in window)  matches blue 18:00
+    2026-01-12 17:57:36 06 DV 5326 doguYurtlar -    -> LAC   START LAC (schedule: in window)  matches nothing
+    2026-01-16 17:59:10 06 DF 8064 doguYurtlar -    -> LAC   START LAC (schedule: in window)  matches blue 18:00
+    2026-02-25 18:00:40 06 DF 8064 doguYurtlar -    -> LAC   START LAC (schedule: in window)  matches blue 18:00
+  departures C/confirmed tracks that C/all does not: 3; the other way round: 0
+    + 2025-11-21 brown 18:20 by 06 DF 8064 at 18:24:24
+    + 2026-01-16 blue 18:00 by 06 DF 8064 at 17:59:10
+    + 2026-02-25 blue 18:00 by 06 DF 8064 at 18:00:40
+    ~ 2025-11-06 blue 18:00: 06 DF 8063 18:01:25 -> 06 DF 8064 17:59:40
+    ~ 2025-12-03 blue 18:00: 06 GE 5354 18:02:30 -> 06 DV 5326 18:00:57
+    ~ 2025-12-12 blue 18:00: 06 DV 5326 18:00:58 -> 06 DF 8064 18:00:11
+
+### t18: B/all -> B/live-alt
+  leave-events decided differently: 2
+    2025-11-21 18:24:24 06 DF 8064 a1Kapisi    -    -> KAH   START KAH (schedule: in window)  matches brown 18:20
+    2026-06-10 18:20:51 06 DN 6789 a1Kapisi    -    -> KAH   START KAH (schedule: in window)  matches brown 18:20
+  departures B/live-alt tracks that B/all does not: 2; the other way round: 0
+    + 2025-11-21 brown 18:20 by 06 DF 8064 at 18:24:24
+    + 2026-06-10 brown 18:20 by 06 DN 6789 at 18:20:51
+
+### t18: C/all -> B/all
+  leave-events decided differently: 6
+    2025-10-08 18:01:38 06 DN 6789 doguYurtlar -    -> LAC   START LAC (schedule: in window)  matches nothing
+    2025-12-10 17:58:20 06 DF 8064 doguYurtlar -    -> LAC   START LAC (schedule: in window)  matches blue 18:00
+    2025-12-19 17:59:33 06 DN 6789 doguYurtlar -    -> LAC   START LAC (schedule: in window)  matches blue 18:00
+    2025-12-29 17:57:59 06 DV 5326 doguYurtlar -    -> LAC   START LAC (schedule: in window)  matches nothing
+    2026-06-10 17:58:19 06 DN 6789 doguYurtlar -    -> LAC   START LAC (schedule: in window)  matches nothing
+    2026-06-10 18:20:51 06 DN 6789 a1Kapisi    KAH  -> -     START KAH (schedule: in window)  matches brown 18:20
+  departures B/all tracks that C/all does not: 1; the other way round: 1
+    + 2025-12-10 blue 18:00 by 06 DF 8064 at 17:58:20
+    - 2026-06-10 brown 18:20 by 06 DN 6789 at 18:20:51
+    ~ 2025-12-19 blue 18:00: 06 DF 8063 18:01:40 -> 06 DN 6789 17:59:33
+
+### t18: C/all -> B/live-alt
+  leave-events decided differently: 6
+    2025-10-08 18:01:38 06 DN 6789 doguYurtlar -    -> LAC   START LAC (schedule: in window)  matches nothing
+    2025-11-21 18:24:24 06 DF 8064 a1Kapisi    -    -> KAH   START KAH (schedule: in window)  matches brown 18:20
+    2025-12-10 17:58:20 06 DF 8064 doguYurtlar -    -> LAC   START LAC (schedule: in window)  matches blue 18:00
+    2025-12-19 17:59:33 06 DN 6789 doguYurtlar -    -> LAC   START LAC (schedule: in window)  matches blue 18:00
+    2025-12-29 17:57:59 06 DV 5326 doguYurtlar -    -> LAC   START LAC (schedule: in window)  matches nothing
+    2026-06-10 17:58:19 06 DN 6789 doguYurtlar -    -> LAC   START LAC (schedule: in window)  matches nothing
+  departures B/live-alt tracks that C/all does not: 2; the other way round: 0
+    + 2025-11-21 brown 18:20 by 06 DF 8064 at 18:24:24
+    + 2025-12-10 blue 18:00 by 06 DF 8064 at 17:58:20
+    ~ 2025-12-19 blue 18:00: 06 DF 8063 18:01:40 -> 06 DN 6789 17:59:33

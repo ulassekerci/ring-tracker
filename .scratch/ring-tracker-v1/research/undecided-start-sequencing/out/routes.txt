@@ -1,0 +1,22 @@
+# routes.py: first stops against section paths
+
+## 1. Distance from each first stop to each section's path (m)
+  section              group   a2Metro  a1Kapisi  doguYurtlar
+  yellow-red:Sarı      SK            3       689            5
+  yellow-red:Kırmızı   SK            3       864            5
+  brown                KAH        1495         1          544
+  blue                 LAC        1229       864            5
+  purple               MOR        1229         1            5
+  gray-day             GRAY          3         1            5
+  gray-night           GRAY          3         1            5
+
+## 2. How far one path strays from another, sampled every 10 m along the first
+  path                 against               max (m)  metres over 150 m off
+  blue                 purple                      0                      0
+  purple               blue                      895                   2690
+  blue                 yellow-red:Kırmızı        552                   2620
+  blue                 gray-day                  319                    960
+  blue                 gray-night                319                   1340
+  brown                purple                    131                      0
+  blue (Lacivert) lies on purple (Mor) along its whole length, so no fix on a Lacivert trip is ever over
+  150 m from Mor: on a day both run, the geometry can reject a Lacivert start but never confirm one.

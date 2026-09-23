@@ -1,0 +1,26 @@
+# union.py: ticket 08's union against ticket 18's extract
+Rows polled before 2026-09-14 06:00 local (end of service day 2026-09-13).
+  ring_history 844958, ring_archive 95742, 2026-01-18 backup 511089
+  ticket 18's extract: 940700 rows (ring_history + ring_archive, no backup)
+
+## 1. Does ticket 18's extract still equal today's tables over the same window?
+  ids in the tables now: 940700; in ticket 18's extract: 940700; in one and not the other: 0 / 0
+  rows the cleaner moved between the two tables since: 0; rows whose plate/time/position differ: 0
+
+## 2. The backup against the tables
+  backup spans 2025-09-25 14:01:23+03:00 .. 2026-01-17 23:33:02+03:00
+  ids in both: 453606, of which plate/time/position differ: 0
+  backup rows missing from the tables (the union adds these): 57483
+  table rows inside the backup's span missing from the backup: 0
+  month      t18 rows   + backup
+  2025-09        8900        519
+  2025-10       82842       4042
+  2025-11      145045      21572
+  2025-12      161206      22332
+  2026-01       55613       9018
+
+## 3. The union
+  rows 998183 = ticket 18's 940700 + 57483 from the backup only
+  by source: {'b': 57483, 'h': 844958, 'a': 95742}
+  plates: 12
+  written to extract/union/rows.csv
