@@ -1,0 +1,68 @@
+adopted (ticket 14)      false 178 missed 132  wrong min  250 +  520
++ offset 0-9             false  79 missed 137  wrong min  114 +  556
++ idle near_next         false 154 missed 132  wrong min  218 +  520
++ both                   false  55 missed 137  wrong min   82 +  556
++ both, offset 0-10      false  55 missed 138  wrong min   82 +  559
++ both, offset 0-13      false  47 missed 143  wrong min   75 +  593
++ both, offset 1-9       false  72 missed 136  wrong min  105 +  553
++ both, offset 2-9       false  89 missed 135  wrong min  127 +  543
++ both, offset 4-9       false 118 missed 133  wrong min  175 +  530
++ both, idle color       false  53 missed 141  wrong min   73 +  599
++ both, tie color        false  55 missed 137  wrong min   82 +  556
+
+== adopted (ticket 14): false-ghost causes
+   99  listing offset under 7 min (listed late)
+   23  listed over 15 min before, no trip in between
+   19  back-to-back from another line (yellow-red -> brown)
+   15  vehicle listed after the departure time
+   10  listing offset over 9 min
+    4  back-to-back from another line (blue -> purple)
+    3  expected vehicle still in the garage at +3 min, started later
+    2  back-to-back: expected for an earlier departure
+    1  back-to-back from another line (yellow-red -> blue)
+    1  back-to-back from another line (brown -> purple)
+    1  back-to-back from another line (yellow-red -> purple)
+== adopted (ticket 14): missed-ghost causes
+   60  returning vehicle unlisted before the window closed
+   37  assigned bus in the garage at +3 min, drove nothing in that listing
+   13  returning vehicle over 1500 m from the first stop at +3 min
+    5  assigned bus over 1500 m from the first stop at +3 min
+    5  assigned bus unlisted before the window closed
+    5  returning vehicle stayed listed, didn't start in the window
+    4  returning vehicle in the garage at +3 min, drove nothing in that listing
+    2  assigned bus in the garage at +3 min, drove a later departure
+    1  assigned bus stayed listed, didn't start in the window
+
+== + both: false-ghost causes
+   22  listed over 15 min before, no trip in between
+   15  vehicle listed after the departure time
+   10  listing offset over 9 min
+    4  expected vehicle still in the garage at +3 min, started later
+    1  back-to-back from another line (yellow-red -> blue)
+    1  back-to-back from another line (yellow-red -> brown)
+    1  back-to-back from another line (brown -> purple)
+    1  back-to-back from another line (yellow-red -> purple)
+== + both: missed-ghost causes
+   60  returning vehicle unlisted before the window closed
+   38  assigned bus in the garage at +3 min, drove nothing in that listing
+   13  returning vehicle over 1500 m from the first stop at +3 min
+    8  assigned bus unlisted before the window closed
+    5  assigned bus over 1500 m from the first stop at +3 min
+    5  returning vehicle stayed listed, didn't start in the window
+    4  returning vehicle in the garage at +3 min, drove nothing in that listing
+    3  assigned bus in the garage at +3 min, drove a later departure
+    1  assigned bus stayed listed, didn't start in the window
+
+== + offset 0-9 vs adopted: {('ghost_ok', 'missed_ghost'): 5, ('false_ghost', 'tracked_ok'): 99}
+   new missed 2026-02-16 Sarı-Kırmızı 13:00  [assigned 06 FZ 9974] assigned bus unlisted before the window closed | 06 FZ 9974 unlisted +1.6 min, next trip yellow-red 14:20 at +80.7 min
+   new missed 2026-04-16 Lacivert 18:00  [assigned 06 DF 8064] assigned bus in the garage at +3 min, drove a later departure | 06 DF 8064 listed 17:54:58, next trip brown 18:20 at +20.5 min
+   new missed 2026-04-21 Sarı-Kırmızı 17:05  [assigned 06 FZ 9974] assigned bus over 1500 m from the first stop at +3 min | 06 FZ 9974, next trip yellow-red 10:40 at +1055.5 min
+   new missed 2026-07-27 Sarı-Kırmızı 11:30  [assigned 06 DF 8064] assigned bus unlisted before the window closed | 06 DF 8064 unlisted +1.6 min, next trip yellow-red 12:30 at +61.0 min
+   new missed 2026-08-17 Sarı-Kırmızı 12:30  [assigned 06 GE 5351] assigned bus in the garage at +3 min, drove nothing in that listing | 06 GE 5351 listed 12:26:22, next trip yellow-red 15:00 at +151.0 min
+== + idle near_next vs adopted: {('false_ghost', 'tracked_ok'): 24}
+== + both vs adopted: {('ghost_ok', 'missed_ghost'): 5, ('false_ghost', 'tracked_ok'): 123}
+   new missed 2026-02-16 Sarı-Kırmızı 13:00  [assigned 06 FZ 9974] assigned bus unlisted before the window closed | 06 FZ 9974 unlisted +1.6 min, next trip yellow-red 14:20 at +80.7 min
+   new missed 2026-04-16 Lacivert 18:00  [assigned 06 DF 8064] assigned bus in the garage at +3 min, drove a later departure | 06 DF 8064 listed 17:54:58, next trip brown 18:20 at +20.5 min
+   new missed 2026-04-21 Sarı-Kırmızı 17:05  [assigned 06 FZ 9974] assigned bus over 1500 m from the first stop at +3 min | 06 FZ 9974, next trip yellow-red 10:40 at +1055.5 min
+   new missed 2026-07-27 Sarı-Kırmızı 11:30  [assigned 06 DF 8064] assigned bus unlisted before the window closed | 06 DF 8064 unlisted +1.6 min, next trip yellow-red 12:30 at +61.0 min
+   new missed 2026-08-17 Sarı-Kırmızı 12:30  [assigned 06 GE 5351] assigned bus in the garage at +3 min, drove nothing in that listing | 06 GE 5351 listed 12:26:22, next trip yellow-red 15:00 at +151.0 min

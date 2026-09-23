@@ -1,7 +1,7 @@
 # What should the expected-vehicle rule do with a vehicle that drives a departure it wasn't expected for?
 
 Type: grilling
-Status: open
+Status: resolved
 
 ## Question
 
@@ -50,3 +50,98 @@ From [What should the expected-vehicle rule do with a listed vehicle that doesn'
 - **"Returning vehicle" is now Continuing bus** in `CONTEXT.md`: a vehicle on, or just back from, a trip of the *same* line that upstream still lists. Expecting a listed vehicle back from a trip on *any* line would widen that entry or need a term of its own. Deciding that is this ticket's job.
 - **The rider view is rerun without color**, with and without this ticket's changes. It's on [How should the map show a waiting or continuing bus once its departure time has passed?](16-waiting-bus-after-departure-time.md). With the changes, a ghost bus shown at +0:30 is wrong 4.1% (spring) and 3.3% (Summer School) of the time, against 13.0% and 10.0% without them.
 - Scripts: [assets/listed-vehicle-not-driving/](../assets/listed-vehicle-not-driving/README.md) (`matrix2.py`, `rider16.py`).
+
+## Answer
+
+Two changes to who counts as expected, both without upstream colour. The loss conditions from [What should the expected-vehicle rule do with a listed vehicle that doesn't drive a departure?](14-listed-vehicle-not-driving.md) apply unchanged.
+
+### Assigned bus: any listing opened 0–9 min before
+
+A listing gets the departure due 0 to 9 min after it opened, instead of 8 ± 1.
+
+- **Two departures in one listing's window:** it gets the one due closest to 8 min after the listing opened. At the same time (Kahverengi and Lacivert at 19:00 and 20:00), it gets the one whose first stop is nearest the vehicle.
+  - This has never happened: none of the 2,073 listings in scope had two departures in its 0–9 window. Deciding by colour instead changes no call.
+- **Why 0–9:** upstream opens 6–8% of fresh listings only 0–7 min ahead, often with the vehicle already at the first stop or in the garage.
+  - It fixes 99 false ghost buses and adds 5 missed ones.
+  - The 5 are noticed early: two at +1.6 min, when upstream unlists the vehicle, and three at +3 min, in the garage or over 1.5 km away.
+- **Other windows were worse:**
+  - 0–13 fixes 8 more false ghost buses but adds 6 missed and 37 missed minutes.
+  - Raising the low end gives part of the gain back: 1–9 leaves 72 false ghost buses, 2–9 leaves 89 and 4–9 leaves 118.
+
+### Continuing bus: once back, any line
+
+A continuing bus has two phases:
+
+- **While on its trip:** it is expected for the first departure of the same line it can be back at the first stop in time for. This is unchanged.
+- **Once back** (the trip arrived at its first stop, and upstream still lists the vehicle): it is expected for the first departure after its return from the first stop it is nearest to at that departure's time, whatever the line.
+  - It is expected for one departure. If it loses that one, it is an unmatched vehicle until it drives another trip.
+  - A trip that ends lost, in the garage or unlisted, is not "back".
+
+Details:
+
+- **It fixes 24 false ghost buses and adds no missed ones.** Most were Sarı-Kırmızı 17:35 → Kahverengi 18:20 and Lacivert 20:00 → Mor 20:30.
+- **One term, not two.** The replay counted the vehicle both ways, as a same-line continuing bus and as a vehicle back from any line. Handing over from the first phase to the second at the arrival gives the same calls (55 / 137), and no vehicle is ever expected for two departures at once.
+  - Ticket 14's loss condition 3, "a continuing bus that upstream unlists after it arrived back", already covered these vehicles in the replay.
+- **No time limit after the return.** The replay's 60 min limit changes nothing: any limit from 30 min to none gives the same calls.
+- **Nearest first stop, not colour.** Picking by upstream colour gives 53 false and 141 missed ghost buses: 2 fewer false and 4 more missed.
+
+### Numbers
+
+Spring and Summer School 2026, 4,816 covered departures, no upstream colour, 2-min garage dwell:
+
+| rule | false ghost buses | missed | wrong minutes (false + missed) |
+|---|---|---|---|
+| draft | 174 | 132 | 244 + 1,101 |
+| ticket 14's loss conditions | 178 | 132 | 250 + 520 |
+| + listings opened 0–9 min before | 79 | 137 | 114 + 556 |
+| + continuing bus back from any line | 154 | 132 | 218 + 520 |
+| + both: **adopted** | **55** | **137** | **82 + 556** |
+
+- False ghost buses fall from 3.7% to 1.1% of covered departures. Missed ghost buses rise from 2.7% to 2.8%.
+- In the rider view, a ghost bus shown at +0:30 is wrong 4.1% (spring) and 3.3% (Summer School) of the time, against 13.0% and 10.0% before. The full table is the "adopted + open changes" column on [How should the map show a waiting or continuing bus once its departure time has passed?](16-waiting-bus-after-departure-time.md).
+
+### What stays a false ghost bus
+
+The 55 left are shown p50 1.1 min and p90 3.2 min, at the first stop. [How often does the expected-vehicle rule get ghost buses wrong?](10-expected-vehicle-accuracy.md) judged that acceptable.
+
+- **Listed over 15 min before, no trip in between: 22** (23 wrong min).
+- **Listed after the departure time: 15** (21 wrong min), 0.1–2.4 min after it.
+- **Listed 12–15 min before: 10** (8 wrong min). Five of these are 06 DF 8063's ~16:52 listing driving the 17:05, the case ticket 14 left here.
+- **Expected vehicle in the garage at +3 min, then started: 4.** This is ticket 14's garage check, kept.
+- **Back from another line, but not reached by the rule: 4.**
+  - One trip never arrived.
+  - Two vehicles were still at A2 Metro at the departure time, then drove 1.5 km to start from A1 Kapısı at +4 min.
+  - One was a continuing bus for the Kahverengi 19:40, which it didn't drive, and then drove the Mor 20:30.
+
+### Rejected
+
+Each measured against the adopted rule (55 false, 137 missed, 82 + 556):
+
+- **A standby vehicle:** a listing that assigns nothing still makes its vehicle expected for the next departure from its nearest first stop, within 60 min.
+  - 31 false and 141 missed, 57 + 582: the wrong minutes net out. With 30 min it's 36 and 139, 62 + 562.
+  - It would undo ticket 14's "a listing that assigns nothing expects nothing". 06 DF 8063's ~16:52 listing would then show as a waiting bus for the 17:05 on all 56 spring weekdays it opened, though it drove nothing on 30 of them.
+- **A listing opened after the departure time takes the departure back.** It saves at most 10 of the 21 wrong minutes over five months, and the map would switch a ghost bus back to a waiting bus.
+- **A 0–13 window.** See above.
+
+### Live
+
+Under 0–9, a listing that opens in the 9 min before a departure is assigned it. The new logger closes a listing after 10 polls without the plate, so a tracker that goes quiet briefly opens a new listing. That new listing can now be assigned a departure its vehicle won't drive. The far and garage checks take it away by +3 min.
+
+The quick re-listing question under Live serving on the map covers this, and it now matters more.
+
+### Terms
+
+`CONTEXT.md`:
+
+- **Continuing bus** now covers a vehicle back from a trip of any line, as above.
+- **Assigned bus** now says the listing opened "shortly before that departure, usually about 8 minutes before, sometimes only a minute or two".
+
+### On the map
+
+The continuing-bus row from [How should ghost buses and arrival estimates look on the map?](07-ghost-bus-map-ux.md) reads "The 14:30 bus should be back by 15:22 to drive it."
+
+That doesn't fit a continuing bus that is already back, or one from another line. A Kahverengi 18:20 row would name a Sarı-Kırmızı departure and a return time that has passed.
+
+The wording goes to [How should the map show a waiting or continuing bus once its departure time has passed?](16-waiting-bus-after-departure-time.md), in a comment there.
+
+Scripts and outputs: [assets/unexpected-vehicle-drives-departure/](../assets/unexpected-vehicle-drives-departure/README.md), run against the replay on branch `research/expected-vehicle-accuracy`.

@@ -83,11 +83,11 @@ The period upstream shows a vehicle. Upstream opens a listing about 8 minutes be
 _Avoid_: presence, session, sighting
 
 **Assigned bus**:
-The vehicle upstream expects to drive a departure, because its listing opened about 8 minutes before that departure. A listing assigns nothing if no departure is due then. It's only upstream's guess: an assigned bus that doesn't leave in time loses the departure, and a vehicle can drive a departure it wasn't assigned.
+The vehicle upstream expects to drive a departure, because its listing opened shortly before that departure, usually about 8 minutes before, sometimes only a minute or two. A listing assigns nothing if no departure is due then. It's only upstream's guess: an assigned bus that doesn't leave in time loses the departure, and a vehicle can drive a departure it wasn't assigned.
 _Avoid_: claim, claimed vehicle
 
 **Continuing bus**:
-A vehicle expected to drive a departure because it is on, or just back from, a trip of the same line, and upstream still lists it. It is expected for the first departure it can be back at the first stop in time for, and stays a continuing bus while it waits there.
+A vehicle expected to drive a departure because it is on, or back from, a trip, and upstream still lists it. While on its trip, it is expected for the first departure of the same line it can be back at the first stop in time for. Once back, it is expected for the first departure after its return from the first stop it is nearest to, whatever the line.
 _Avoid_: due-back bus, returning bus, returning vehicle
 
 **Expected vehicle**:

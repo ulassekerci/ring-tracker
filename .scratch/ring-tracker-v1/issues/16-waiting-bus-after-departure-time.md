@@ -56,3 +56,16 @@ From [What should the expected-vehicle rule do with a listed vehicle that doesn'
   - Its sheet is titled "Unknown Ring". Rows: Departure: Unknown, Plate, Bus, Doors, Listed at, then "No arrival estimate."
   - A vehicle that loses its departure while out of the garage on campus becomes one. It then shows as a "?" alongside that departure's ghost bus pin: the same double pin as above, reached another way.
 - Scripts: [assets/listed-vehicle-not-driving/](../assets/listed-vehicle-not-driving/README.md) (`rider16.py`).
+
+From [What should the expected-vehicle rule do with a vehicle that drives a departure it wasn't expected for?](15-unexpected-vehicle-drives-departure.md):
+
+- **The "adopted + open changes" column above is now the adopted rule.** Both changes were adopted:
+  - an assigned bus is any listing opened 0–9 min before its departure;
+  - a continuing bus that is back from its trip and still listed is expected for the first departure after its return from the first stop it is nearest to, on any line.
+
+  False ghost buses fall to 55 and missed ones rise to 137, 82 + 556 wrong minutes. A ghost bus shown at +0:30 is wrong 4.1% (spring) and 3.3% (Summer School) of the time.
+- **New wording needed, before the departure time too.** [How should ghost buses and arrival estimates look on the map?](07-ghost-bus-map-ux.md) reads a continuing bus as "The 14:30 bus should be back by 15:22 to drive it". That no longer fits two cases:
+  - **A continuing bus that is back already.** "Should be back by" names a time that has passed.
+  - **A continuing bus from another line.** A vehicle arrives back from the Sarı-Kırmızı 17:35 at A2 Metro a few minutes before 18:20 and drives to A1 Kapısı. It is then the continuing bus for the Kahverengi 18:20. That row would name a Sarı-Kırmızı departure, and a rider would read "17:35" as a Kahverengi one.
+
+  This widens the question: the prototype should word these rows and pins before the departure time as well as after it.

@@ -1,0 +1,77 @@
+adopted + both                     false  55 missed 137  wrong min   82 +  556
++ standby (within 60 min of listing) false  31 missed 141  wrong min   57 +  582
+   moves: {('false_ghost', 'tracked_ok'): 24, ('ghost_ok', 'missed_ghost'): 4}
+   new missed 2026-02-24 Sarı-Kırmızı 17:05 [returning 06 DF 8063] noticed +3.0
+   new missed 2026-03-26 Sarı-Kırmızı 16:20 [returning 06 DV 5326] noticed +10.0
+   new missed 2026-05-08 Kahverengi   19:00 [returning 06 DN 6789] noticed +10.0
+   new missed 2026-06-19 Sarı-Kırmızı 17:05 [returning 06 DF 8063] noticed +3.0
++ standby (within 30 min of listing) false  36 missed 139  wrong min   62 +  562
+   moves: {('false_ghost', 'tracked_ok'): 19, ('ghost_ok', 'missed_ghost'): 2}
++ standby (within 20 min of listing) false  40 missed 139  wrong min   68 +  562
+   moves: {('false_ghost', 'tracked_ok'): 15, ('ghost_ok', 'missed_ghost'): 2}
+
+== listed over 15 min before, no trip in between: 22, wrong min 23.1
+   2026-02-16 Kahverengi   18:20  shown 1.0 min  listed 27.4 min before, started +1.0 min  plate 06 DN 6789
+   2026-02-24 Sarı-Kırmızı 09:40  shown 0.7 min  listed 18.9 min before, started +0.7 min  plate 06 FZ 9974
+   2026-03-13 Sarı-Kırmızı 17:35  shown 0.7 min  listed 43.0 min before, started +0.7 min  plate 06 DF 8063
+   2026-03-26 Sarı-Kırmızı 09:40  shown 0.7 min  listed 19.8 min before, started +0.7 min  plate 06 DF 8063
+   2026-04-02 Sarı-Kırmızı 09:40  shown 1.0 min  listed 15.9 min before, started +1.0 min  plate 06 DF 8063
+   2026-04-06 Kahverengi   19:00  shown 1.4 min  listed 16.4 min before, started +1.4 min  plate 06 DV 5326
+   2026-04-16 Kahverengi   18:20  shown 0.5 min  listed 25.0 min before, started +0.5 min  plate 06 DF 8064
+   2026-04-21 Sarı-Kırmızı 09:40  shown 0.9 min  listed 19.2 min before, started +0.9 min  plate 06 DF 8063
+   2026-04-21 Sarı-Kırmızı 10:00  shown 0.9 min  listed 35.0 min before, started +0.9 min  plate 06 DF 8064
+   2026-04-22 Sarı-Kırmızı 17:35  shown 1.1 min  listed 43.0 min before, started +1.1 min  plate 06 DF 8063
+   2026-05-11 Sarı-Kırmızı 11:00  shown 1.5 min  listed 32.2 min before, started +1.5 min  plate 06 DV 5326
+   2026-05-22 Sarı-Kırmızı 17:05  shown 1.0 min  listed 73.0 min before, started +1.0 min  plate 06 DF 8063
+   2026-06-02 Sarı-Kırmızı 17:35  shown 1.3 min  listed 38.0 min before, started +1.3 min  plate 06 DV 5326
+   2026-06-09 Sarı-Kırmızı 11:00  shown 0.7 min  listed 37.4 min before, started +0.7 min  plate 06 FZ 9974
+   2026-06-09 Sarı-Kırmızı 16:20  shown 0.5 min  listed 31.9 min before, started +0.5 min  plate 06 FZ 9974
+   2026-06-10 Kahverengi   18:20  shown 0.8 min  listed 43.0 min before, started +0.8 min  plate 06 DN 6789
+   2026-06-11 Sarı-Kırmızı 09:40  shown 1.1 min  listed 32.8 min before, started +1.1 min  plate 06 GE 5354
+   2026-06-17 Sarı-Kırmızı 11:20  shown 1.1 min  listed 26.1 min before, started +1.1 min  plate 06 DV 5326
+   2026-07-22 Sarı-Kırmızı 10:00  shown 2.4 min  listed 21.1 min before, started +2.4 min  plate 06 FZ 6305
+   2026-07-27 Sarı-Kırmızı 12:30  shown 1.0 min  listed 24.1 min before, started +1.0 min  plate 06 DF 8064
+   2026-07-31 Sarı-Kırmızı 13:30  shown 2.1 min  listed 26.6 min before, started +2.1 min  plate 06 FZ 9974
+   2026-09-08 Sarı-Kırmızı 11:30  shown 0.6 min  listed 24.5 min before, started +0.6 min  plate 06 GE 5354
+== listing offset over 9 min: 10, wrong min 8.3
+   2026-02-20 Sarı-Kırmızı 15:00  shown 1.1 min  listed 14.2 min before, started +1.1 min  plate 06 FZ 9974
+   2026-04-03 Lacivert     18:30  shown 0.7 min  listed 14.9 min before, started +0.7 min  plate 06 DV 5326
+   2026-04-03 Lacivert     20:00  shown 0.9 min  listed 12.2 min before, started +0.9 min  plate 06 DV 5326
+   2026-04-09 Sarı-Kırmızı 17:05  shown 0.8 min  listed 12.9 min before, started +0.8 min  plate 06 DF 8063
+   2026-04-10 Sarı-Kırmızı 17:05  shown 0.9 min  listed 13.0 min before, started +0.9 min  plate 06 DF 8063
+   2026-04-14 Sarı-Kırmızı 17:05  shown 1.0 min  listed 12.9 min before, started +1.0 min  plate 06 DF 8063
+   2026-05-13 Sarı-Kırmızı 17:05  shown 0.3 min  listed 12.9 min before, started +0.3 min  plate 06 DF 8063
+   2026-05-14 Sarı-Kırmızı 17:05  shown 1.0 min  listed 13.0 min before, started +1.0 min  plate 06 DF 8063
+   2026-05-15 Sarı-Kırmızı 10:00  shown 0.8 min  listed 12.9 min before, started +0.8 min  plate 06 DF 8064
+   2026-06-17 Sarı-Kırmızı 10:00  shown 0.8 min  listed 12.0 min before, started +0.8 min  plate 06 DF 8064
+== vehicle listed after the departure time: 15, wrong min 21.1
+   2026-02-23 Sarı-Kırmızı 09:20  shown 1.2 min  listed +0.9 min, started +1.2 min  plate 06 FZ 6305
+   2026-03-26 Sarı-Kırmızı 12:20  shown 1.7 min  listed +0.4 min, started +1.7 min  plate 06 DV 5326
+   2026-03-30 Lacivert     19:00  shown 0.7 min  listed +0.2 min, started +0.7 min  plate 06 DV 5326
+   2026-04-04 Gri Sabah    13:30  shown 2.4 min  listed +1.1 min, started +2.4 min  plate 06 DV 5326
+   2026-04-07 Sarı-Kırmızı 11:00  shown 1.5 min  listed +1.5 min, started +1.5 min  plate 06 DV 5326
+   2026-04-22 Kahverengi   18:40  shown 1.6 min  listed +0.6 min, started +1.6 min  plate 06 GE 5351
+   2026-04-30 Sarı-Kırmızı 09:20  shown 1.4 min  listed +0.8 min, started +1.4 min  plate 06 FZ 6305
+   2026-05-06 Sarı-Kırmızı 16:00  shown 1.8 min  listed +0.1 min, started +1.8 min  plate 06 DN 6789
+   2026-05-07 Sarı-Kırmızı 09:40  shown 1.1 min  listed +0.2 min, started +1.1 min  plate 06 DF 8063
+   2026-06-01 Sarı-Kırmızı 17:35  shown 0.1 min  listed +2.4 min, started +2.4 min; expected returning 06 DF 8064 (unlisted) lost it  plate 06 DN 6789
+   2026-06-08 Sarı-Kırmızı 15:40  shown 0.7 min  listed +0.3 min, started +0.7 min  plate 06 FZ 9974
+   2026-06-10 Sarı-Kırmızı 10:00  shown 1.2 min  listed +0.7 min, started +1.2 min  plate 06 GE 5352
+   2026-07-20 Sarı-Kırmızı 12:00  shown 1.2 min  listed +1.0 min, started +1.2 min  plate 06 DF 8063
+   2026-08-22 Gri Akşam    23:30  shown 3.2 min  listed +1.7 min, started +3.2 min  plate 06 DV 5326
+   2026-09-11 Sarı-Kırmızı 17:00  shown 1.4 min  listed +1.4 min, started +1.4 min  plate 06 DN 6789
+== back-to-back from another line (yellow-red -> blue): 1, wrong min 0.9
+   2026-02-25 Lacivert     18:30  shown 0.9 min  prev yellow-red 17:35, arrived -  plate 06 DF 8064
+== back-to-back from another line (yellow-red -> brown): 1, wrong min 4.8
+   2026-03-04 Kahverengi   18:20  shown 4.8 min  prev yellow-red 17:35, arrived +-1.0  plate 06 DN 6789
+== expected vehicle still in the garage at +3 min, started later: 4, wrong min 17.9
+   2026-04-08 Mor          22:30  shown 5.2 min  assigned 06 DV 5326, started +8.2 min  plate 06 DV 5326
+   2026-05-17 Gri Akşam    22:30  shown 4.2 min  assigned 06 DN 6789, started +7.2 min  plate 06 DN 6789
+   2026-06-09 Sarı-Kırmızı 10:40  shown 2.9 min  assigned 06 GE 5352, started +5.9 min  plate 06 GE 5352
+   2026-06-09 Sarı-Kırmızı 14:40  shown 5.6 min  assigned 06 DF 8064, started +8.6 min  plate 06 DF 8064
+== back-to-back from another line (brown -> purple): 1, wrong min 1.5
+   2026-06-01 Mor          20:30  shown 1.5 min  prev brown 19:20, arrived +-58.1  plate 06 FZ 9974
+== back-to-back from another line (yellow-red -> purple): 1, wrong min 4.0
+   2026-08-12 Mor          17:30  shown 4.0 min  prev yellow-red 17:00, arrived +-2.5  plate 06 DV 5326
+
+listed after T: 15 false ghosts, 21.1 wrong min; at most 10.1 min saved if the listing re-expected the departure

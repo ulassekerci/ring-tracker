@@ -1,0 +1,9 @@
+same line kept once back, + idle any line      false  55 missed 137  wrong min   82 +  556
+same line only while on trip, idle once back   false  55 missed 137  wrong min   82 +  556
+vehicle continuing or idle for two departures at once: 0
+
+idle limit   900 s: false  56 missed 137  wrong min   83 +  556
+idle limit  1800 s: false  55 missed 137  wrong min   82 +  556
+idle limit  3600 s: false  55 missed 137  wrong min   82 +  556
+idle limit  5400 s: false  55 missed 137  wrong min   82 +  556
+idle limit 86400 s: false  55 missed 137  wrong min   82 +  556
