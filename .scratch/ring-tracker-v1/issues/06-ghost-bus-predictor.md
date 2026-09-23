@@ -50,17 +50,16 @@ v1 uses one predictor for tracked buses and ghost buses. It learns stop-to-stop 
 
 - **Two starting points, one predictor.**
   - A departure no vehicle has started is counted from its departure time. That covers departures not due yet, ones whose bus is waiting, and ghost buses.
-  - A tracked trip is counted from its latest stop passage.
-- **Travel-time profile.** From stop passages it learns how long trips take between stops. The median is the estimate and p10–p90 is the range. A position between stops is placed along the route geometry.
+  - A tracked trip is counted from its latest fix, read along the profile from its position on the route ([What window, trip minimum and range should the predictor's profile use?](21-profile-tuning.md)).
+- **Travel-time profile.** From stop passages it learns how long trips take between stops. The median is the estimate. The range is the past trips' p10–p90, stretched by the pace for a tracked bus and scaled per line, semester status and horizon so it holds about 80% of arrivals ([What window, trip minimum and range should the predictor's profile use?](21-profile-tuning.md)). A position between stops is placed along the route geometry.
 - **Split by semester status.** In semester and out of semester are learned separately, using `data/semesters.json`.
   - Out of semester pools default-schedule days outside semesters, summer school and semester breaks.
   - A profile from the other status can do worse than the timetable (see [How accurately does the timetable alone place a bus?](03-timetable-baseline-accuracy.md)).
-- **Which past trips count.** Trips of the same line and semester status that departed within ±30 min of this departure.
-  - With fewer than 8 such trips, all of the line's trips in that status count.
+- **Which past trips count.** Trips of the same line and semester status from the last 182 days that departed within ±30 min of this departure ([What window, trip minimum and range should the predictor's profile use?](21-profile-tuning.md)).
+  - If fewer than 8 of the line's trips in that status fall in the last 182 days, all history counts.
+  - With fewer than 8 trips within ±30 min, the window widens to the 8 trips nearest in service time.
   - If the line has none in that status, its trips in the other status count.
-  - The replay tunes the 30 min and the 8 trips.
-  - Mor Ring's 00:30 is never tracked, so it always falls back.
-- **All history counts**, with no age cut-off or weighting.
+  - Mor Ring's 00:30 is never tracked, so its window always widens.
 - **No same-day adjustment from other vehicles' trips** ([Do today's tracked trips improve ghost-bus estimates?](11-same-day-adjustment.md)).
 - **A tracked bus's remaining profile is stretched by its vehicle's own pace**: this trip so far and the vehicle's earlier trips that service day, shrunk towards its pace over the 7 service days before ([Does a tracked bus's own pace improve its arrival estimates?](20-own-vehicle-pace.md)).
 
@@ -86,7 +85,7 @@ v1 uses one predictor for tracked buses and ghost buses. It learns stop-to-stop 
 
 ### What the map gets
 
-- Every estimate comes with its p10–p90 range and the number of past trips behind it.
+- Every estimate comes with its range and the number of past trips behind it.
 - For a ghost bus's position the range is a stretch of route. For an arrival it's a time range.
 
 ### Accuracy bar
