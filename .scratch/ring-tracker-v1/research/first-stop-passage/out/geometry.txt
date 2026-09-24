@@ -1,0 +1,55 @@
+# geometry.py: each line's path at its first stop (data/, ticket 17's stop placement)
+
+## Sarı-Kırmızı Ring: first stop a2Metro (A2 Metro Çıkışı)
+  path length 12579 m; the stop's point is 3.0 m from the path's start and 3.0 m from its end
+  nearest path point to the stop: s = 0.0 m, 3.0 m away
+  departed mark s = 40 m; the path is 150 m straight-line from the stop from s = 219 m
+  second stop kolej at s = 548 m (reached mark 508 m), 435 m straight-line from the stop
+  the path's first 300 m runs within 15 m of its last 300 m up to s = 299 m (an out-and-back through the stop)
+  garage polygon edge: 220 m from the stop
+  stops within the first 600 m: a2Metro 0, kolej 548
+
+## Kahverengi Ring: first stop a1Kapisi (A1 Kapısı)
+  path length 4835 m; the stop's point is 0.6 m from the path's start and 0.6 m from its end
+  nearest path point to the stop: s = 0.0 m, 0.6 m away
+  departed mark s = 40 m; the path is 150 m straight-line from the stop from s = 160 m
+  second stop iibf at s = 938 m (reached mark 898 m), 923 m straight-line from the stop
+  the path's first 300 m runs within 15 m of its last 300 m up to s = 236 m (an out-and-back through the stop)
+  garage polygon edge: 954 m from the stop
+  stops within the first 600 m: a1Kapisi 0
+
+## Lacivert Ring: first stop doguYurtlar (Doğu Yurtlar)
+  path length 8202 m; the stop's point is 4.9 m from the path's start and 4.9 m from its end
+  nearest path point to the stop: s = 8201.4 m, 4.8 m away
+  departed mark s = 40 m; the path is 150 m straight-line from the stop from s = 168 m
+  second stop isBank at s = 334 m (reached mark 294 m), 305 m straight-line from the stop
+  the path's first 300 m runs within 15 m of its last 300 m up to s = 209 m (an out-and-back through the stop)
+  garage polygon edge: 2232 m from the stop
+  stops within the first 600 m: doguYurtlar 0, isBank 334
+
+## Mor Ring: first stop a1Kapisi (A1 Kapısı)
+  path length 11455 m; the stop's point is 0.6 m from the path's start and 0.6 m from its end
+  nearest path point to the stop: s = 0.0 m, 0.6 m away
+  departed mark s = 40 m; the path is 150 m straight-line from the stop from s = 160 m
+  second stop iibf at s = 938 m (reached mark 898 m), 923 m straight-line from the stop
+  the path's first 300 m runs within 15 m of its last 300 m up to s = 236 m (an out-and-back through the stop)
+  garage polygon edge: 954 m from the stop
+  stops within the first 600 m: a1Kapisi 0
+
+## Gri Ring Sabah: first stop a2Metro (A2 Metro Çıkışı)
+  path length 16608 m; the stop's point is 3.0 m from the path's start and 3.0 m from its end
+  nearest path point to the stop: s = 0.0 m, 3.0 m away
+  departed mark s = 40 m; the path is 150 m straight-line from the stop from s = 219 m
+  second stop kolej at s = 548 m (reached mark 508 m), 435 m straight-line from the stop
+  the path's first 300 m runs within 15 m of its last 300 m up to s = 299 m (an out-and-back through the stop)
+  garage polygon edge: 220 m from the stop
+  stops within the first 600 m: a2Metro 0, kolej 548
+
+## Gri Ring Akşam: first stop a2Metro (A2 Metro Çıkışı)
+  path length 15507 m; the stop's point is 3.0 m from the path's start and 3.0 m from its end
+  nearest path point to the stop: s = 0.0 m, 3.0 m away
+  departed mark s = 40 m; the path is 150 m straight-line from the stop from s = 219 m
+  second stop kolej at s = 548 m (reached mark 508 m), 435 m straight-line from the stop
+  the path's first 300 m runs within 15 m of its last 300 m up to s = 299 m (an out-and-back through the stop)
+  garage polygon edge: 220 m from the stop
+  stops within the first 600 m: a2Metro 0, kolej 548

@@ -1,0 +1,183 @@
+# replay.py: tracked arrival p90 (min) under four definitions of the first stop's passage
+profile: +-30 min, 8 trips, then widen, last 182 days; pace: ticket 20's; issue times every minute from the leave-event
+
+## The first key per line: along-route position (m) and share of trips with a usable first passage;
+## median profile offset (s after the departure time) of the first key and of the next one; share of
+## trips whose first passage comes after the next passage (both usable)
+  Sarı-Kırmızı leave s  306 have 100.0% O   +60 /   +82 after next  0.1%  dep40 s   40 have  99.3% O   +19 /   +82 after next  0.0%  point s    0 have  92.3% O   -67 /   +82 after next  0.0%  none s    0 have   0.0% O    +0 /   +82 after next  nan%
+  Kahverengi   leave s  225 have 100.0% O   +66 /  +152 after next  0.0%  dep40 s   40 have  98.9% O   +30 /  +152 after next  0.0%  point s    0 have  83.0% O   -68 /  +152 after next  0.0%  none s    0 have   0.0% O    +0 /  +152 after next  nan%
+  Lacivert     leave s  284 have 100.0% O   +75 /   +79 after next 43.6%  dep40 s   40 have  98.2% O   +31 /   +79 after next  0.0%  point s    0 have  75.9% O  -278 /   +79 after next  0.0%  none s    0 have   0.0% O    +0 /   +79 after next  nan%
+  Mor          leave s  222 have 100.0% O   +62 /  +128 after next  0.1%  dep40 s   40 have  99.1% O   +27 /  +128 after next  0.0%  point s    0 have  48.6% O   -16 /  +128 after next  0.0%  none s    0 have   0.0% O    +0 /  +128 after next  nan%
+  Gri Sabah    leave s  352 have 100.0% O   +88 /  +106 after next  0.0%  dep40 s   40 have  99.5% O   +46 /  +106 after next  0.0%  point s    0 have  95.6% O   +23 /  +106 after next  0.0%  none s    0 have   0.0% O    +0 /  +106 after next  nan%
+  Gri Akşam    leave s  345 have 100.0% O   +89 /  +110 after next  0.0%  dep40 s   40 have 100.0% O   +46 /  +110 after next  0.0%  point s    0 have  95.1% O   +26 /  +110 after next  0.0%  none s    0 have   0.0% O    +0 /  +110 after next  nan%
+  scored trips whose profile puts the first key before the departure time: leave 0.0%, dep40 0.0%, point 79.9%, none 0.0%
+
+# ================ tuning (odd) weeks, where the definition is chosen
+## Pooled, latest fix with the pace: p90 and change against the leave-event (90% interval, resampling
+## tuning-week service days); cells (line and status with 30+ trips, per horizon) worse by over 3%
+  trips from 2026-02-08:
+    <= 10 min leave 0.91 | dep40 0.91 ( -0.4%,  -0.6 to  -0.1; 0 worse) | point 1.14 (+25.0%, +21.9 to +28.3; 7 worse) | none 0.91 ( +0.0%,  -0.2 to  +0.3; 1 worse: Kahverengi in +8%)
+    > 10 min  leave 2.39 | dep40 2.36 ( -1.3%,  -1.9 to  -0.7; 1 worse: Kahverengi in +5%) | point 3.36 (+40.2%, +33.3 to +47.4; 7 worse) | none 2.38 ( -0.6%,  -1.1 to  -0.1; 2 worse: Kahverengi in +12%, Mor out +3%)
+  all trips:
+    <= 10 min leave 0.95 | dep40 0.95 ( -0.3%,  -0.5 to  -0.1; 0 worse) | point 1.18 (+23.8%, +21.3 to +26.0; 8 worse) | none 0.95 ( +0.2%,  -0.0 to  +0.3; 1 worse: Kahverengi in +6%)
+    > 10 min  leave 2.52 | dep40 2.49 ( -1.2%,  -1.6 to  -0.8; 0 worse) | point 3.51 (+39.1%, +34.0 to +44.1; 8 worse) | none 2.51 ( -0.5%,  -0.9 to  -0.1; 2 worse: Kahverengi in +6%, Mor out +3%)
+
+# ================ trips from 2026-02-08, test (even) weeks
+
+## Counting from the latest fix (ticket 21), with the pace: p90 under the leave-event, then each
+## definition's change; <= 10 min ahead | > 10 min ahead | trips
+  line         st  | <= 10 min: leave, dep40 / point / none       | > 10 min: leave, dep40 / point / none        | trips
+  Sarı-Kırmızı in  | 0.98,   -1% /  +21% /   -1%                 | 2.64,   -1% /  +40% /   -1%                 | 774
+  Sarı-Kırmızı out | 0.79,   -1% /  +17% /   -0%                 | 1.82,   -2% /  +28% /   -1%                 | 330
+  Kahverengi   in  | 0.78,   -1% / +131% /   +4%                 | 1.67,   -3% / +173% /   +9%                 | 174
+  Kahverengi   out | 0.76,   +5% / +224% /  +10%                 | 1.34,  +10% / +196% /  +26%                 | 6
+  Lacivert     in  | 0.93,   -1% /  +17% /   -0%                 | 2.14,   -2% /  +24% /   +0%                 | 122
+  Lacivert     out | 0.82,   +1% /   +6% /   +1%                 | 1.52,   +4% /  -15% /   +3%                 | 12
+  Mor          in  | 0.96,   -1% /  +24% /   +0%                 | 2.45,   -1% /  +28% /   +0%                 | 146
+  Mor          out | 0.75,   -1% /  +36% /   +2%                 | 1.67,   -1% /  +64% /   +5%                 | 79
+  Gri Sabah    in  | 0.92,   +0% /   +5% /   +1%                 | 2.66,   -0% /  +11% /   +0%                 | 101
+  Gri Sabah    out | 1.19,   -2% /   +5% /   -2%                 | 4.52,   +1% /   -8% /   +2%                 | 25
+  Gri Akşam    in  | 0.90,   -0% /   +2% /   +0%                 | 2.46,   -1% /  +10% /   -1%                 | 49
+  Gri Akşam    out | 1.16,   -0% /  +17% /   +0%                 | 5.94,   -3% /   +1% /   -3%                 | 17
+  all          in  | 0.96,   -1% /  +22% /   -0%                 | 2.60,   -1% /  +33% /   -0%                 | 1366
+  all          out | 0.81,   -1% /  +19% /   -0%                 | 2.13,   -1% /  +26% /   -0%                 | 469
+  all          all | 0.91,   -1% /  +21% /   -0%                 | 2.51,   -1% /  +31% /   -0%                 | 1835
+
+## Pooled, p90 and change against the leave-event (90% interval, resampling test-week service days)
+  latest fix, with the pace:
+    <= 10 min leave 0.91 | dep40 0.91 ( -0.7%,  -0.9 to  -0.4) | point 1.11 (+21.1%, +18.5 to +23.7) | none 0.91 ( -0.3%,  -0.5 to  +0.1)
+    > 10 min  leave 2.51 | dep40 2.50 ( -0.7%,  -1.0 to  -0.2) | point 3.29 (+31.1%, +26.0 to +36.8) | none 2.50 ( -0.4%,  -0.7 to  +0.1)
+  latest stop passage, with the pace:
+    <= 10 min leave 0.94 | dep40 0.93 ( -0.4%,  -0.7 to  -0.2) | point 1.17 (+24.8%, +21.8 to +27.9) | none 0.94 ( +0.9%,  +0.6 to  +1.3)
+    > 10 min  leave 2.54 | dep40 2.52 ( -0.7%,  -1.1 to  -0.3) | point 3.40 (+34.0%, +28.6 to +39.9) | none 2.55 ( +0.3%,  -0.2 to  +0.9)
+  latest fix, no pace:
+    <= 10 min leave 1.07 | dep40 1.07 ( +0.0%,  -0.0 to  +0.1) | point 1.09 ( +2.6%,  +2.2 to  +3.1) | none 1.07 ( +0.3%,  +0.1 to  +0.4)
+    > 10 min  leave 2.98 | dep40 2.98 ( +0.1%,  +0.0 to  +0.2) | point 3.01 ( +0.9%,  +0.7 to  +1.3) | none 2.98 ( +0.2%,  +0.1 to  +0.3)
+
+## By minutes since the leave-event (latest fix, with the pace, both horizons): p90 per definition
+  0-2 min    n  97415 | leave 2.29 | dep40 2.27 | point 3.26 | none 2.30
+  2-5 min    n 132330 | leave 2.14 | dep40 2.10 | point 2.99 | none 2.10
+  5-10 min   n 186049 | leave 1.91 | dep40 1.89 | point 2.49 | none 1.89
+  10- min    n 361480 | leave 1.46 | dep40 1.46 | point 1.69 | none 1.46
+
+## By stops ahead (1 = the next usable stop; latest fix, with the pace, both horizons)
+  1          n  51607 | leave 0.30 | dep40 0.30 | point 0.33 | none 0.30
+  2-3        n  97277 | leave 0.55 | dep40 0.54 | point 0.62 | none 0.55
+  4+         n 628390 | leave 2.02 | dep40 2.00 | point 2.60 | none 2.01
+
+## By line, the first 5 min after the leave-event (latest fix, with the pace, both horizons)
+  Sarı-Kırmızı n 159168 | leave 2.21 | dep40 2.18 | point 3.25 | none 2.19
+  Kahverengi   n   8187 | leave 0.94 | dep40 0.93 | point 2.47 | none 0.98
+  Lacivert     n  11454 | leave 1.65 | dep40 1.63 | point 2.02 | none 1.67
+  Mor          n  24509 | leave 1.98 | dep40 1.96 | point 2.87 | none 1.99
+  Gri Sabah    n  17896 | leave 2.89 | dep40 2.89 | point 3.27 | none 2.93
+  Gri Akşam    n   8531 | leave 2.63 | dep40 2.56 | point 2.91 | none 2.59
+
+## The pace: the first item of the trip's own (o / p, first passage to the next), and the pace at the
+## first issue time; p10 / p50 / p90 over trips; share of trips whose pace applies at the first issue
+  leave-event   first item on  99.9% of trips, o/p [0.44 1.04 1.77] | pace at first issue [0.927 0.991 1.062], applies  95.9%
+      Sarı-Kırmızı o/p p10/50/90 [0.45 1.11 1.77]
+      Kahverengi   o/p p10/50/90 [0.71 0.98 1.26]
+      Lacivert     o/p p10/50/90 [-1.26  0.55  4.33]
+      Mor          o/p p10/50/90 [0.75 1.   1.27]
+      Gri Sabah    o/p p10/50/90 [0.38 1.06 1.95]
+      Gri Akşam    o/p p10/50/90 [0.49 1.09 1.73]
+  departed mark first item on  99.3% of trips, o/p [0.84 0.97 1.14] | pace at first issue [0.928 0.992 1.062], applies  95.9%
+      Sarı-Kırmızı o/p p10/50/90 [0.87 0.97 1.13]
+      Kahverengi   o/p p10/50/90 [0.76 0.98 1.2 ]
+      Lacivert     o/p p10/50/90 [0.78 0.92 1.09]
+      Mor          o/p p10/50/90 [0.79 0.98 1.18]
+      Gri Sabah    o/p p10/50/90 [0.83 0.95 1.08]
+      Gri Akşam    o/p p10/50/90 [0.84 0.95 1.05]
+  stop's point  first item on  85.9% of trips, o/p [0.48 1.03 2.43] | pace at first issue [0.921 1.    1.103], applies  95.9%
+  none          first item on   0.0% of trips, o/p - | pace at first issue [0.928 0.992 1.064], applies  95.9%
+
+## Ghost bus (check): arrival p90 (min) at every usable reached stop, position p90 (m) each minute
+  all          arrival 3.01 / 3.01 / 3.01 / 3.01 | position  1145 /  1145 /  1145 /  1145
+  Sarı-Kırmızı arrival 3.05 / 3.05 / 3.05 / 3.05 | position  1133 /  1133 /  1133 /  1133
+  Kahverengi   arrival 1.53 / 1.53 / 1.53 / 1.53 | position   550 /   550 /   550 /   550
+  Lacivert     arrival 2.60 / 2.60 / 2.60 / 2.60 | position   916 /   916 /   916 /   916
+  Mor          arrival 2.87 / 2.87 / 2.87 / 2.87 | position  1187 /  1187 /  1187 /  1187
+  Gri Sabah    arrival 3.38 / 3.38 / 3.38 / 3.38 | position  1395 /  1395 /  1395 /  1395
+  Gri Akşam    arrival 3.63 / 3.63 / 3.63 / 3.63 | position  1385 /  1385 /  1385 /  1385
+  (leave / dep40 / point / none)
+
+# ================ all trips, test (even) weeks
+
+## Counting from the latest fix (ticket 21), with the pace: p90 under the leave-event, then each
+## definition's change; <= 10 min ahead | > 10 min ahead | trips
+  line         st  | <= 10 min: leave, dep40 / point / none       | > 10 min: leave, dep40 / point / none        | trips
+  Sarı-Kırmızı in  | 1.03,   -0% /  +21% /   -0%                 | 2.80,   -1% /  +41% /   -0%                 | 1449
+  Sarı-Kırmızı out | 0.79,   -1% /  +17% /   -0%                 | 1.82,   -2% /  +28% /   -1%                 | 330
+  Kahverengi   in  | 0.83,   +0% / +111% /   +6%                 | 1.70,   +1% / +138% /  +10%                 | 276
+  Kahverengi   out | 0.76,   +5% / +224% /  +10%                 | 1.34,  +10% / +196% /  +26%                 | 6
+  Lacivert     in  | 0.91,   -1% /  +19% /   -0%                 | 2.04,   -2% /  +30% /   +0%                 | 225
+  Lacivert     out | 0.82,   +1% /   +6% /   +1%                 | 1.52,   +4% /  -15% /   +3%                 | 12
+  Mor          in  | 0.95,   -0% /  +24% /   +1%                 | 2.39,   -1% /  +30% /   +2%                 | 269
+  Mor          out | 0.75,   -1% /  +36% /   +2%                 | 1.67,   -1% /  +64% /   +5%                 | 79
+  Gri Sabah    in  | 0.99,   +0% /   +2% /   +1%                 | 2.78,   -1% /   +6% /   +0%                 | 199
+  Gri Sabah    out | 1.19,   -2% /   +5% /   -2%                 | 4.52,   +1% /   -8% /   +2%                 | 25
+  Gri Akşam    in  | 0.91,   -0% /   +3% /   +0%                 | 2.59,   -2% /   +7% /   -2%                 | 97
+  Gri Akşam    out | 1.16,   -0% /  +17% /   +0%                 | 5.94,   -3% /   +1% /   -3%                 | 17
+  all          in  | 1.00,   -0% /  +21% /   +0%                 | 2.73,   -1% /  +34% /   -0%                 | 2515
+  all          out | 0.81,   -1% /  +19% /   -0%                 | 2.13,   -1% /  +26% /   -0%                 | 469
+  all          all | 0.96,   -0% /  +21% /   +0%                 | 2.66,   -1% /  +33% /   -0%                 | 2984
+
+## Pooled, p90 and change against the leave-event (90% interval, resampling test-week service days)
+  latest fix, with the pace:
+    <= 10 min leave 0.96 | dep40 0.96 ( -0.4%,  -0.6 to  -0.3) | point 1.17 (+21.0%, +18.8 to +23.3) | none 0.97 ( +0.1%,  -0.1 to  +0.2)
+    > 10 min  leave 2.66 | dep40 2.65 ( -0.6%,  -0.9 to  -0.4) | point 3.55 (+33.2%, +28.4 to +37.2) | none 2.66 ( -0.1%,  -0.5 to  +0.3)
+  latest stop passage, with the pace:
+    <= 10 min leave 0.99 | dep40 0.98 ( -0.2%,  -0.4 to  -0.1) | point 1.23 (+24.6%, +22.4 to +26.9) | none 1.00 ( +1.1%,  +0.8 to  +1.4)
+    > 10 min  leave 2.69 | dep40 2.67 ( -0.6%,  -0.9 to  -0.2) | point 3.65 (+35.7%, +31.0 to +40.7) | none 2.70 ( +0.4%,  +0.0 to  +0.9)
+  latest fix, no pace:
+    <= 10 min leave 1.14 | dep40 1.14 ( +0.0%,  +0.0 to  +0.1) | point 1.17 ( +2.5%,  +2.1 to  +2.8) | none 1.14 ( +0.3%,  +0.2 to  +0.4)
+    > 10 min  leave 3.27 | dep40 3.27 ( +0.0%,  -0.0 to  +0.1) | point 3.30 ( +1.0%,  +0.7 to  +1.2) | none 3.27 ( +0.1%,  +0.1 to  +0.2)
+
+## By minutes since the leave-event (latest fix, with the pace, both horizons): p90 per definition
+  0-2 min    n 158803 | leave 2.51 | dep40 2.48 | point 3.60 | none 2.52
+  2-5 min    n 216100 | leave 2.36 | dep40 2.33 | point 3.35 | none 2.35
+  5-10 min   n 304900 | leave 2.09 | dep40 2.08 | point 2.75 | none 2.08
+  10- min    n 621015 | leave 1.55 | dep40 1.55 | point 1.80 | none 1.54
+
+## By stops ahead (1 = the next usable stop; latest fix, with the pace, both horizons)
+  1          n  86465 | leave 0.33 | dep40 0.32 | point 0.36 | none 0.33
+  2-3        n 163010 | leave 0.59 | dep40 0.59 | point 0.67 | none 0.59
+  4+         n 1051343 | leave 2.17 | dep40 2.15 | point 2.83 | none 2.16
+
+## By line, the first 5 min after the leave-event (latest fix, with the pace, both horizons)
+  Sarı-Kırmızı n 255801 | leave 2.47 | dep40 2.46 | point 3.74 | none 2.48
+  Kahverengi   n  12861 | leave 0.99 | dep40 0.99 | point 2.32 | none 1.06
+  Lacivert     n  20472 | leave 1.70 | dep40 1.67 | point 2.19 | none 1.70
+  Mor          n  38127 | leave 2.11 | dep40 2.08 | point 3.01 | none 2.14
+  Gri Sabah    n  32350 | leave 3.07 | dep40 3.04 | point 3.33 | none 3.10
+  Gri Akşam    n  15292 | leave 2.66 | dep40 2.59 | point 2.89 | none 2.61
+
+## The pace: the first item of the trip's own (o / p, first passage to the next), and the pace at the
+## first issue time; p10 / p50 / p90 over trips; share of trips whose pace applies at the first issue
+  leave-event   first item on  99.6% of trips, o/p [0.42 1.01 1.76] | pace at first issue [0.915 0.989 1.063], applies  96.0%
+      Sarı-Kırmızı o/p p10/50/90 [0.44 1.06 1.73]
+      Kahverengi   o/p p10/50/90 [0.68 0.96 1.23]
+      Lacivert     o/p p10/50/90 [-0.99  0.53  4.77]
+      Mor          o/p p10/50/90 [0.75 0.99 1.27]
+      Gri Sabah    o/p p10/50/90 [0.41 1.   1.9 ]
+      Gri Akşam    o/p p10/50/90 [0.48 1.09 1.94]
+  departed mark first item on  99.4% of trips, o/p [0.83 0.97 1.15] | pace at first issue [0.916 0.99  1.064], applies  96.0%
+      Sarı-Kırmızı o/p p10/50/90 [0.86 0.97 1.14]
+      Kahverengi   o/p p10/50/90 [0.75 0.97 1.21]
+      Lacivert     o/p p10/50/90 [0.79 0.93 1.07]
+      Mor          o/p p10/50/90 [0.8  0.98 1.18]
+      Gri Sabah    o/p p10/50/90 [0.84 0.96 1.13]
+      Gri Akşam    o/p p10/50/90 [0.83 0.96 1.08]
+  stop's point  first item on  85.6% of trips, o/p [0.45 1.04 2.56] | pace at first issue [0.914 1.    1.106], applies  96.1%
+  none          first item on   0.0% of trips, o/p - | pace at first issue [0.915 0.99  1.066], applies  96.0%
+
+## Ghost bus (check): arrival p90 (min) at every usable reached stop, position p90 (m) each minute
+  all          arrival 3.37 / 3.37 / 3.37 / 3.37 | position  1233 /  1233 /  1233 /  1233
+  Sarı-Kırmızı arrival 3.53 / 3.53 / 3.53 / 3.53 | position  1248 /  1248 /  1248 /  1248
+  Kahverengi   arrival 1.59 / 1.59 / 1.59 / 1.59 | position   590 /   591 /   594 /   594
+  Lacivert     arrival 2.72 / 2.72 / 2.72 / 2.72 | position   927 /   927 /   927 /   927
+  Mor          arrival 2.95 / 2.95 / 2.95 / 2.95 | position  1189 /  1189 /  1189 /  1189
+  Gri Sabah    arrival 3.54 / 3.54 / 3.54 / 3.54 | position  1435 /  1435 /  1435 /  1435
+  Gri Akşam    arrival 3.77 / 3.77 / 3.77 / 3.77 | position  1411 /  1411 /  1411 /  1411
+  (leave / dep40 / point / none)

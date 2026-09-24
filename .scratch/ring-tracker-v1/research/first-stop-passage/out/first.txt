@@ -1,0 +1,13 @@
+# first.py: fixes around each tracked trip's first stop
+approach put in front of each line's path (m): Sarı-Kırmızı 999, Kahverengi 994, Lacivert 998, Mor 994, Gri Sabah 999, Gri Akşam 999
+
+## Tracked trips; the dwell run (rows within 150 m of the first stop right before the leave-event, one
+## listing): rows and how long before the leave-event it starts; share with the entry row in the listing
+  Sep 2025-Jan 2026 a2Metro      trips  1802  rows p50  11 p90  43  starts p50  3.4 min before  entry row  91.4%
+  Sep 2025-Jan 2026 a1Kapisi     trips   574  rows p50  32 p90  53  starts p50  8.5 min before  entry row  87.3%
+  Sep 2025-Jan 2026 doguYurtlar  trips   240  rows p50  31 p90  53  starts p50  7.2 min before  entry row  95.4%
+  from 2026-02-08   a2Metro      trips  2613  rows p50  14 p90  25  starts p50  2.7 min before  entry row  96.0%
+  from 2026-02-08   a1Kapisi     trips   843  rows p50  20 p90  31  starts p50  8.7 min before  entry row  83.3%
+  from 2026-02-08   doguYurtlar  trips   315  rows p50  20 p90  30  starts p50  9.3 min before  entry row  96.2%
+
+written extract/first.pkl
