@@ -91,7 +91,7 @@ A vehicle expected to drive a departure because it is on, or back from, a trip, 
 _Avoid_: due-back bus, returning bus, returning vehicle
 
 **Expected vehicle**:
-A vehicle expected to drive a departure before it leaves: its assigned bus or a continuing bus. One that shows it won't drive the departure loses it for good, and the departure is then a ghost bus unless a vehicle starts it. A departure nobody is expected to drive is taken as a ghost bus from its departure time.
+A vehicle expected to drive a departure before it leaves: its assigned bus or a continuing bus. One that shows it won't drive the departure loses it for good, and one that hasn't started it 3 min after the departure time loses it then. It decides what the map says about the departure until then, never when the departure becomes a ghost bus.
 _Avoid_: likely bus
 
 **Unmatched vehicle**:
@@ -99,7 +99,7 @@ A listed vehicle that is neither driving a departure nor expected for one, such 
 _Avoid_: unidentified trip, stray
 
 **Ghost bus**:
-A trip upstream never lists, usually because its vehicle's tracker is dead. Some departures are ghost buses every time: Mor Ring's 00:30 runs but upstream never lists it. Usually we can't tell which vehicle it is.
+A trip upstream never lists, usually because its vehicle's tracker is dead. Some departures are ghost buses every time: Mor Ring's 00:30 runs but upstream never lists it. Usually we can't tell which vehicle it is. Live, a departure no vehicle has started is due for its first 3 min past the departure time, and taken as a ghost bus after that; a later start makes it a tracked trip again.
 _Avoid_: outage, dead bus, missing bus
 
 ### The record

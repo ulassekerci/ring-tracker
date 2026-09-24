@@ -1,0 +1,167 @@
+== 06 GE 5354 2026-06-11 14:50 - 15:40 from a2Metro
+  14:50:15 listing 121  2071 m from a2Metro     near endustri             19 m  SK
+  14:51:22 listing 121  1781 m from a2Metro     near yuva                  6 m  SK
+  14:52:24 listing 121  1505 m from a2Metro     near ydyo                124 m  SK
+  14:53:26 listing 121  1173 m from a2Metro     near egitimInbound         5 m  SK
+  14:54:55 listing 121   660 m from a2Metro     near boteOutbound        204 m  SK
+  14:55:56 listing 121   234 m from a2Metro     near kolej               222 m  SK
+  14:57:23 listing 121    36 m from a2Metro     near a2Metro              36 m  SK
+  14:58:25 listing 121    36 m from a2Metro     near a2Metro              36 m  SK
+  14:59:45 listing 121    35 m from a2Metro     near a2Metro              35 m  SK
+  15:00:47 listing 121    35 m from a2Metro     near a2Metro              35 m  SK
+  15:01:49 listing 121    35 m from a2Metro     near a2Metro              35 m  SK
+  15:02:51 listing 121    35 m from a2Metro     near a2Metro              35 m  SK
+  15:03:53 listing 121    35 m from a2Metro     near a2Metro              35 m  SK
+  15:05:18 listing 121    32 m from a2Metro     near a2Metro              32 m  SK
+  15:06:20 listing 121    32 m from a2Metro     near a2Metro              32 m  SK
+  15:07:22 listing 121    32 m from a2Metro     near a2Metro              32 m  SK
+  15:08:43 listing 121     4 m from a2Metro     near a2Metro               4 m  SK
+  15:09:45 listing 121     4 m from a2Metro     near a2Metro               4 m  SK
+  15:10:11 listing 121     0 m from a2Metro     near a2Metro               0 m  SK
+  trip start 14:22:35 -> Sarı-Kırmızı 14:20, arrive 14:56:34
+  dep Sarı-Kırmızı 15:00: no tracked start
+  dep Sarı-Kırmızı 15:20: started 15:21:29 by 06 GE 5352
+  dep Sarı-Kırmızı 15:40: started 15:40:46 by 06 FZ 9974
+== 06 DN 6789 2026-06-16 16:30 - 17:40 from a2Metro
+  16:30:00 listing 611  1011 m from a2Metro     near boteInbound         149 m  SK
+  16:31:06 listing 611   447 m from a2Metro     near garajlar              5 m  SK
+  16:32:10 listing 611     6 m from a2Metro     near a2Metro               6 m  SK
+  16:33:12 listing 611     6 m from a2Metro     near a2Metro               6 m  SK
+  16:34:14 listing 611     6 m from a2Metro     near a2Metro               6 m  SK
+  16:35:15 listing 611     6 m from a2Metro     near a2Metro               6 m  SK
+  16:36:17 listing 611     6 m from a2Metro     near a2Metro               6 m  SK
+  16:37:41 listing 611     6 m from a2Metro     near a2Metro               6 m  SK
+  16:38:43 listing 611     6 m from a2Metro     near a2Metro               6 m  SK
+  16:39:45 listing 611     6 m from a2Metro     near a2Metro               6 m  SK
+  16:40:47 listing 611     6 m from a2Metro     near a2Metro               6 m  SK
+  16:41:49 listing 611     6 m from a2Metro     near a2Metro               6 m  SK
+  16:43:13 listing 611     7 m from a2Metro     near a2Metro               7 m  SK
+  16:44:15 listing 611     7 m from a2Metro     near a2Metro               7 m  SK
+  16:45:17 listing 611     7 m from a2Metro     near a2Metro               7 m  SK
+  16:46:19 listing 611     7 m from a2Metro     near a2Metro               7 m  SK
+  16:47:19 listing 611     8 m from a2Metro     near a2Metro               8 m  SK
+  16:48:47 listing 611   426 m from a2Metro     near garajlar             76 m  SK
+  16:50:12 listing 611   429 m from a2Metro     near garajlar             94 m  SK
+  16:51:14 listing 611   429 m from a2Metro     near garajlar             94 m GARAGE SK
+  16:52:16 listing 611   429 m from a2Metro     near garajlar             94 m GARAGE SK
+  16:53:18 listing 611   429 m from a2Metro     near garajlar             94 m GARAGE SK
+  16:54:20 listing 611   429 m from a2Metro     near garajlar             94 m GARAGE SK
+  16:55:44 listing 611   432 m from a2Metro     near garajlar             93 m GARAGE SK
+  16:56:46 listing 611   432 m from a2Metro     near garajlar             93 m GARAGE SK
+  16:57:48 listing 611   432 m from a2Metro     near garajlar             93 m GARAGE SK
+  16:58:49 listing 611   432 m from a2Metro     near garajlar             93 m GARAGE SK
+  16:59:20 listing 611   432 m from a2Metro     near garajlar             93 m GARAGE SK
+  17:02:08 listing 611   431 m from a2Metro     near garajlar             91 m GARAGE SK
+  17:04:01 listing 611   431 m from a2Metro     near garajlar             91 m GARAGE SK
+  17:05:14 listing 611   429 m from a2Metro     near garajlar             89 m GARAGE SK
+  17:06:16 listing 611   429 m from a2Metro     near garajlar             89 m GARAGE SK
+  17:07:18 listing 611   429 m from a2Metro     near garajlar             89 m GARAGE SK
+  17:08:20 listing 611   429 m from a2Metro     near garajlar             89 m GARAGE SK
+  17:09:22 listing 611   429 m from a2Metro     near garajlar             89 m GARAGE SK
+  17:10:45 listing 611   427 m from a2Metro     near garajlar             88 m GARAGE SK
+  17:11:46 listing 611   427 m from a2Metro     near garajlar             88 m GARAGE SK
+  17:12:48 listing 611   427 m from a2Metro     near garajlar             88 m GARAGE SK
+  17:13:50 listing 611   427 m from a2Metro     near garajlar             88 m GARAGE SK
+  17:15:16 listing 611   426 m from a2Metro     near garajlar             87 m GARAGE SK
+  17:16:18 listing 611   426 m from a2Metro     near garajlar             87 m GARAGE SK
+  17:17:20 listing 611   426 m from a2Metro     near garajlar             87 m GARAGE SK
+  17:18:22 listing 611   426 m from a2Metro     near garajlar             87 m GARAGE SK
+  17:19:24 listing 611   426 m from a2Metro     near garajlar             87 m GARAGE SK
+  17:20:47 listing 611   425 m from a2Metro     near garajlar             87 m GARAGE SK
+  17:22:04 listing 611   426 m from a2Metro     near garajlar             88 m GARAGE SK
+  17:23:06 listing 611   426 m from a2Metro     near garajlar             88 m GARAGE SK
+  17:24:08 listing 611   426 m from a2Metro     near garajlar             88 m GARAGE SK
+  17:25:10 listing 611   426 m from a2Metro     near garajlar             88 m GARAGE SK
+  17:25:41 listing 611   426 m from a2Metro     near garajlar             88 m GARAGE SK
+  trip start 16:00:55 -> Sarı-Kırmızı 16:00, arrive 16:31:36
+  dep Sarı-Kırmızı 16:40: no tracked start
+  dep Sarı-Kırmızı 17:05: started 17:07:21 by 06 FZ 9974
+  dep Sarı-Kırmızı 17:35: no tracked start
+== 06 BR 2698 2026-08-17 12:50 - 13:30 from a2Metro
+  12:52:02 listing  96   419 m from a2Metro     near garajlar             77 m  SK
+  12:53:04 listing  96   419 m from a2Metro     near garajlar             77 m  SK
+  12:54:06 listing  96   419 m from a2Metro     near garajlar             77 m GARAGE SK
+  12:55:08 listing  96   419 m from a2Metro     near garajlar             77 m GARAGE SK
+  12:56:10 listing  96   419 m from a2Metro     near garajlar             77 m GARAGE SK
+  12:57:39 listing  96   238 m from a2Metro     near kolej               215 m  SK
+  12:58:39 listing  96     3 m from a2Metro     near a2Metro               3 m  SK
+  12:59:45 listing  96    13 m from a2Metro     near a2Metro              13 m  SK
+  13:00:47 listing  96    13 m from a2Metro     near a2Metro              13 m  SK
+  13:01:47 listing  96    10 m from a2Metro     near a2Metro              10 m  SK
+  13:02:50 listing  96    10 m from a2Metro     near a2Metro              10 m  SK
+  13:04:08 listing  96   145 m from a2Metro     near a2Metro             145 m  SK
+  13:05:19 listing  96   430 m from a2Metro     near garajlar             81 m  SK
+  13:06:38 listing  96   420 m from a2Metro     near garajlar             85 m  SK
+  13:07:40 listing  96   420 m from a2Metro     near garajlar             85 m GARAGE SK
+  13:08:42 listing  96   420 m from a2Metro     near garajlar             85 m GARAGE SK
+  13:09:44 listing  96   420 m from a2Metro     near garajlar             85 m GARAGE SK
+  13:10:46 listing  96   420 m from a2Metro     near garajlar             85 m GARAGE SK
+  13:12:10 listing  96   421 m from a2Metro     near garajlar             85 m GARAGE SK
+  13:13:12 listing  96   421 m from a2Metro     near garajlar             85 m GARAGE SK
+  13:14:14 listing  96   421 m from a2Metro     near garajlar             85 m GARAGE SK
+  13:15:16 listing  96   421 m from a2Metro     near garajlar             85 m GARAGE SK
+  13:16:40 listing  96   420 m from a2Metro     near garajlar             85 m GARAGE SK
+  13:17:42 listing  96   420 m from a2Metro     near garajlar             85 m GARAGE SK
+  13:18:44 listing  96   420 m from a2Metro     near garajlar             85 m GARAGE SK
+  13:19:46 listing  96   420 m from a2Metro     near garajlar             85 m GARAGE SK
+  13:20:48 listing  96   420 m from a2Metro     near garajlar             85 m GARAGE SK
+  13:22:10 listing  96   420 m from a2Metro     near garajlar             85 m GARAGE SK
+  13:23:12 listing  96   420 m from a2Metro     near garajlar             85 m GARAGE SK
+  13:24:14 listing  96   420 m from a2Metro     near garajlar             85 m GARAGE SK
+  13:25:16 listing  96   420 m from a2Metro     near garajlar             85 m GARAGE SK
+  13:26:16 listing  96   431 m from a2Metro     near garajlar             91 m GARAGE SK
+  13:27:21 listing  96   444 m from a2Metro     near garajlar            102 m GARAGE SK
+  13:28:42 listing  96   446 m from a2Metro     near garajlar            101 m GARAGE SK
+  13:29:44 listing  96   446 m from a2Metro     near garajlar            101 m GARAGE SK
+  dep Sarı-Kırmızı 13:00: no tracked start
+  dep Sarı-Kırmızı 13:30: no tracked start
+== 06 DV 5326 2026-04-03 17:50 - 18:35 from doguYurtlar
+  17:52:02 listing 442  1361 m from doguYurtlar near ydyo                137 m  LAC
+  17:53:17 listing 442   853 m from doguYurtlar near rektorluk            50 m  LAC
+  17:54:30 listing 442   626 m from doguYurtlar near devrimKavsak         50 m  LAC
+  17:55:32 listing 442   626 m from doguYurtlar near devrimKavsak         50 m  LAC
+  17:56:34 listing 442   626 m from doguYurtlar near devrimKavsak         50 m  LAC
+  17:57:36 listing 442   626 m from doguYurtlar near devrimKavsak         50 m  LAC
+  18:00:23 listing 442    55 m from doguYurtlar near doguYurtlar          55 m  LAC
+  18:01:35 listing 442    88 m from doguYurtlar near doguYurtlar          88 m  LAC
+  18:02:47 listing 442   466 m from doguYurtlar near ziraat              121 m  LAC
+  18:04:13 listing 442   622 m from doguYurtlar near devrimKavsak         55 m  LAC
+  18:04:54 listing 442   689 m from doguYurtlar near yuksel               41 m  LAC
+  18:15:05 listing 443  1194 m from doguYurtlar near havacilik            29 m  LAC
+  18:16:07 listing 443  1194 m from doguYurtlar near havacilik            29 m  LAC
+  18:17:26 listing 443   784 m from doguYurtlar near yukselInbound        54 m  LAC
+  18:18:26 listing 443   550 m from doguYurtlar near insaatInbound        15 m  LAC
+  18:19:26 listing 443   584 m from doguYurtlar near kkm                  57 m  LAC
+  18:20:31 listing 443   346 m from doguYurtlar near ziraat               30 m  LAC
+  18:21:35 listing 443   155 m from doguYurtlar near isBank              152 m  LAC
+  18:23:04 listing 443    45 m from doguYurtlar near doguYurtlar          45 m  LAC
+  18:24:06 listing 443    45 m from doguYurtlar near doguYurtlar          45 m  LAC
+  18:25:08 listing 443    45 m from doguYurtlar near doguYurtlar          45 m  LAC
+  18:26:10 listing 443    45 m from doguYurtlar near doguYurtlar          45 m  LAC
+  18:26:41 listing 443    45 m from doguYurtlar near doguYurtlar          45 m  LAC
+  18:29:53 listing 443    11 m from doguYurtlar near doguYurtlar          11 m  LAC
+  18:30:54 listing 443   304 m from doguYurtlar near isBank               12 m  LAC
+  18:32:06 listing 443   617 m from doguYurtlar near kkm                  15 m  LAC
+  18:33:17 listing 443   637 m from doguYurtlar near devrimKavsak        184 m  LAC
+  18:34:19 listing 443   637 m from doguYurtlar near devrimKavsak        184 m  LAC
+  trip start 18:30:44 -> Lacivert 18:30, arrive 18:48:14
+  dep Lacivert 18:00: no tracked start
+  dep Lacivert 18:30: started 18:30:44 by 06 DV 5326
+== 06 DV 5326 2026-06-19 21:40 - 22:10 from a1Kapisi
+  21:42:02 listing 608     1 m from a1Kapisi    near a1Kapisi              1 m  MOR
+  21:43:25 listing 608     2 m from a1Kapisi    near a1Kapisi              2 m  MOR
+  21:44:27 listing 608     2 m from a1Kapisi    near a1Kapisi              2 m  MOR
+  21:45:29 listing 608     2 m from a1Kapisi    near a1Kapisi              2 m  MOR
+  21:46:31 listing 608     2 m from a1Kapisi    near a1Kapisi              2 m  MOR
+  21:47:33 listing 608     2 m from a1Kapisi    near a1Kapisi              2 m  MOR
+  21:48:57 listing 608     2 m from a1Kapisi    near a1Kapisi              2 m  MOR
+  21:49:59 listing 608     2 m from a1Kapisi    near a1Kapisi              2 m  MOR
+  21:51:02 listing 608    25 m from a1Kapisi    near a1Kapisi             25 m  MOR
+  21:52:02 listing 608    95 m from a1Kapisi    near a1Kapisi             95 m  MOR
+  21:53:16 listing 608   571 m from a1Kapisi    near ydyo                209 m  MOR
+  21:54:18 listing 608   571 m from a1Kapisi    near ydyo                209 m  MOR
+  21:55:19 listing 608   571 m from a1Kapisi    near ydyo                209 m  MOR
+  21:56:21 listing 608   571 m from a1Kapisi    near ydyo                209 m  MOR
+  21:56:52 listing 608   571 m from a1Kapisi    near ydyo                209 m  MOR
+  trip start 21:11:04 -> Mor 21:10, arrive 21:37:24
+  dep Mor 21:50: no tracked start

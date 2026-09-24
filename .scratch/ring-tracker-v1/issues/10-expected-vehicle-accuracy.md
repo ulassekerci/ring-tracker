@@ -56,7 +56,7 @@ The draft rule gets about 1 in 16 departures wrong, split evenly between false a
   - With the 0–9 min offset, those three changes get 54 false and 137 missed ghost buses, 76 + 680 wrong minutes, against 174 and 132 with 244 + 1,077.
   - Measured on its own, "loses when over 1.5 km from the first stop at +3 min" cuts 138 wrong minutes and adds 1 false ghost bus. None of 22 such vehicles started.
   - Color decides no assigned bus in these periods. For a vehicle back from a trip, the nearest first stop does as well as color.
-- **Ghost buses show from the departure time.** No softer state until the window closes.
+- **Ghost buses show 3 min after the departure time**, whatever the rule says; until then the departure is due ([How should the map show a waiting or continuing bus once its departure time has passed?](16-waiting-bus-after-departure-time.md)). No softer state until the window closes.
   - Of departures shown as a ghost bus, a vehicle then starts 13% / 10% at +0:30 (spring / Summer School), 3% / 4% at +1:30 and 1.4% / 1.3% at +2:30.
   - A false ghost bus is on the map during 0.1–0.2% of service time. Holding ghost buses until the window closes would show all 1,168 correct ones 10–20 min late. A 2-min hold removes 146 of the 174 false ones.
 - **The state that misleads is a bus waiting at the garage or a continuing bus.** Under the draft rule, a departure still in that state at +2:30 turns out to be a ghost bus 44–55% of the time. How the map should show it is in [How should the map show a waiting or continuing bus once its departure time has passed?](16-waiting-bus-after-departure-time.md).

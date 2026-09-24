@@ -77,11 +77,9 @@ v1 uses one predictor for tracked buses and ghost buses. It learns stop-to-stop 
 
 ### Ghost buses, live
 
-- A departure is a ghost bus from its departure time, unless a vehicle is expected to drive it. That vehicle is either:
-  - its assigned bus, under the draft rules in the comments above, adopted as written, or
-  - a vehicle on a trip of the same line that its own arrival estimate puts back at the first stop before the departure's window closes.
-- The departure becomes a ghost bus at the moment its expected vehicle loses it. That happens if the vehicle is still in the garage 3 min after departure time, or hasn't started by the end of the window.
-- How often this wrongly calls or misses a ghost bus is measured in [How often does the expected-vehicle rule get ghost buses wrong?](10-expected-vehicle-accuracy.md).
+- A departure no vehicle has started is due for its first 3 min past the departure time, and a ghost bus from then on, on every line ([How should the map show a waiting or continuing bus once its departure time has passed?](16-waiting-bus-after-departure-time.md)). A start always wins, so a late start turns a ghost bus back into a tracked one.
+- Until then a vehicle may be expected to drive it: its assigned bus or a continuing bus ([What should the expected-vehicle rule do with a listed vehicle that doesn't drive a departure?](14-listed-vehicle-not-driving.md), [What should the expected-vehicle rule do with a vehicle that drives a departure it wasn't expected for?](15-unexpected-vehicle-drives-departure.md)). The expected vehicle decides what the departure's rows say, not when its ghost bus shows.
+- How often a ghost bus at +3 min turns out wrong is in [How should the map show a waiting or continuing bus once its departure time has passed?](16-waiting-bus-after-departure-time.md).
 
 ### What the map gets
 

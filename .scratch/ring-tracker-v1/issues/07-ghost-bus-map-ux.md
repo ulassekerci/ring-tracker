@@ -126,7 +126,7 @@ A full-screen map that stays quiet until touched: stop dots and vehicle pins, no
 ### The map
 
 - **Stop dots** for every stop. Should be easy to click and easy to understand which one is the selected stop.
-- **Vehicle pins, no labels.** A tracked bus: a pin in its section colour (Kırmızı, Sarı, Mor) with a heading notch. A ghost bus: pin in its section colour at its most likely spot; the ghost icon keeps it from reading as a known position. An assigned bus waiting at the garage: a ⏱ pin at the garage. An unmatched vehicle: a neutral grey "?" pin where it is, while it is outside the garage and inside campus. It names no line and carries no upstream colour ([What should the expected-vehicle rule do with a listed vehicle that doesn't drive a departure?](14-listed-vehicle-not-driving.md)). A ghost bus whose line fails the replay bar gets no pin.
+- **Vehicle pins, no labels.** A tracked bus: a pin in its section colour (Kırmızı, Sarı, Mor) with a heading notch. A ghost bus: pin in its section colour at its most likely spot; the ghost icon keeps it from reading as a known position. A bus expected to drive a departure that hasn't departed: a ⏱ pin where the bus is, at the garage or anywhere else, until 3 min past the departure time ([How should the map show a waiting or continuing bus once its departure time has passed?](16-waiting-bus-after-departure-time.md)). An unmatched vehicle: a neutral grey "?" pin where it is, while it is outside the garage and inside campus. It names no line and carries no upstream colour ([What should the expected-vehicle rule do with a listed vehicle that doesn't drive a departure?](14-listed-vehicle-not-driving.md)). A ghost bus whose line fails the replay bar gets no pin.
 - **Nothing else.** Rejected on the way: a translucent smear over the p10–p90 stretch of route, whole route lines (with or without side-by-side lanes on shared roads), a short arrow from each pin to its next stop, labels under pins, a top bar of line chips, campus and garage polygons, a clock. Each made the map busier without telling a rider more.
 - **The stop finder**: a pill at the bottom of the map when the sheet is closed; typed search, Turkish-insensitive.
 
@@ -136,10 +136,12 @@ Tap a stop dot or find it by name. One row per arrival, in time order, named by 
 
 - **Tracked**: one number, "2 min", with "usually 2–3 min" under it, and "2 stops away · departed 16:40". Beyond the horizon the replay allows: "N stops away" and "Minutes aren't shown this far ahead on Mor Ring."
 - **Ghost bus**: the range leads, "10–13 min", with "most likely 12 min" under it, and "Departure 17:05, no signal. Probably between BÖTE Karşısı and ODTÜKENT Spor Salonu." Where the replay hides ghost estimates: "running · position unknown" and "Estimates for Mor Ring aren't reliable enough to show."
-- **Waiting at the garage**: minutes to the stop with "departs 20:30", and "Bus is at the garage, departs A1 Kapısı at 20:30."
-- **Not departed yet**: every remaining departure of the service day, under a "Not departed yet" heading: minutes when within an hour, "~22:05" when later. When a continuing bus is expected to drive it: "The 14:30 bus should be back by 15:22 to drive it."
+- **Waiting**: minutes to the stop with "departs 20:30", and where the bus is: "Bus is at the garage, departs A1 Kapısı at 20:30.", "Bus is waiting at A2 Metro Çıkışı, departs at 15:30." For the first 3 min past the departure time the row reads "due 20:30" and "Bus is waiting at A1 Kapısı, due to depart now.", or "Due to depart A2 Metro Çıkışı at 17:05." with no bus; after that an unstarted departure is a ghost bus ([How should the map show a waiting or continuing bus once its departure time has passed?](16-waiting-bus-after-departure-time.md)).
+- **Not departed yet**: every remaining departure of the service day, under a "Not departed yet" heading: minutes when within an hour, "~22:05" when later. When a continuing bus still on its trip is expected to drive it: "The 14:30 bus should be back by 15:22 to drive it." Once back, it reads like a waiting bus, by where it is, and another line's departure time is never shown.
 - **Unmatched vehicles** appear in no stop sheet: they belong to no line and get no arrival estimate.
 - **Lines finished for today**: "Mor Ring finished for today · first tomorrow 18:00".
+
+Kırmızı rows name a Sarı-Kırmızı departure by its first section: "departs 17:05 as Sarı Ring", "departed 16:40 as Sarı Ring".
 
 Words, not percentiles: "usually", "most likely", "probably between", "no signal". No "p10–p90" in rows, no "9 times in 10", no trip counts. "Departed" and "departs", never "left" or "leaves".
 
