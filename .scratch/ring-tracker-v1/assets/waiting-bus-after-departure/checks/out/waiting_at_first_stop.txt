@@ -1,0 +1,38 @@
+check: false 55 missed 137 (ticket 15: 55 / 137)
+
+expected bus still within 150 m of the first stop at +2 min, not departed: 234 departures
+  Gri Akşam     it departed late                14
+  Gri Sabah     it departed late                32
+  Kahverengi    it departed late                18
+  Lacivert      it departed late                11
+  Lacivert      nobody tracked drove it          1
+  Mor           it departed late                24
+  Mor           nobody tracked drove it          1
+  Sarı-Kırmızı  another tracked bus drove it     2
+  Sarı-Kırmızı  it departed late               119
+  Sarı-Kırmızı  nobody tracked drove it         14
+
+nobody tracked drove it: what the expected bus did
+  2026-02-18 Sarı-Kırmızı 09:00  assi 06 GE 5354  missed_ghost | unlisted 09:04:52; silent 09:04:52; next trip Sarı-Kırmızı 09:00, started 09:01:04
+  2026-03-11 Sarı-Kırmızı 12:40  retu 06 DF 8064  missed_ghost | unlisted 12:41:21; silent 12:42:00; next trip Sarı-Kırmızı 13:20, started 13:20:58
+  2026-04-01 Sarı-Kırmızı 17:35  retu 06 DF 8064  missed_ghost | unlisted 17:36:33; silent 17:37:00; next trip Kahverengi 18:20, started 18:21:08
+  2026-04-03 Lacivert     18:00  assi 06 DV 5326  missed_ghost | unlisted 18:04:54; drove off 18:02:01; next trip Lacivert 18:30, started 18:30:44
+  2026-04-08 Sarı-Kırmızı 13:40  retu 06 DF 8063  missed_ghost | unlisted 13:41:20; silent 13:42:00; next trip Sarı-Kırmızı 14:20, started 14:21:06
+  2026-05-21 Sarı-Kırmızı 14:40  retu 06 GE 5355  missed_ghost | unlisted 14:41:34; silent 14:42:00; next trip Sarı-Kırmızı 16:00, started 16:01:21
+  2026-06-11 Sarı-Kırmızı 15:00  retu 06 GE 5354  missed_ghost | still at the stop at window close; next trip Sarı-Kırmızı 09:00, started 09:01:19
+  2026-06-16 Sarı-Kırmızı 16:40  retu 06 DN 6789  missed_ghost | drove off 16:48:18; next trip Sarı-Kırmızı 17:35, started 17:37:43
+  2026-06-18 Sarı-Kırmızı 09:20  assi 06 DF 8064  missed_ghost | unlisted 09:27:12; silent 09:27:12; next trip Sarı-Kırmızı 10:00, started 10:01:09
+  2026-06-19 Mor          21:50  retu 06 DV 5326  missed_ghost | unlisted 21:56:52; drove off 21:52:12; next trip Sarı-Kırmızı 17:35, started 17:36:41
+  2026-07-17 Sarı-Kırmızı 11:00  retu 06 DF 8064  missed_ghost | unlisted 11:01:30; silent 11:02:00; next trip Sarı-Kırmızı 14:00, started 13:59:41
+  2026-08-17 Sarı-Kırmızı 13:00  assi 06 BR 2698  missed_ghost | drove off 13:04:33; next trip Sarı-Kırmızı 16:00, started 16:01:31
+  2026-08-19 Sarı-Kırmızı 13:30  retu 06 BR 2698  missed_ghost | unlisted 13:31:53; silent 13:32:00; next trip Sarı-Kırmızı 16:00, started 16:02:08
+  2026-08-19 Sarı-Kırmızı 17:00  retu 06 BR 2698  missed_ghost | unlisted 17:01:45; silent 17:02:00; next trip Sarı-Kırmızı 13:00, started 13:01:05
+  2026-08-27 Sarı-Kırmızı 10:30  retu 06 BR 2698  missed_ghost | unlisted 10:31:08; silent 10:32:00; next trip Sarı-Kırmızı 13:00, started 13:01:56
+  2026-09-02 Sarı-Kırmızı 17:00  retu 06 BR 2698  missed_ghost | unlisted 17:01:31; silent 17:02:00; next trip Sarı-Kırmızı 10:00, started 10:02:05
+
+it departed late: minutes after the departure time
+  n=218  2.0 2.0 2.0 2.0 2.0 2.0 2.0 2.0 2.0 2.0 2.0 2.0 2.0 2.0 2.0 2.0 2.0 2.0 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.1 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.2 2.3 2.3 2.3 2.3 2.3 2.3 2.3 2.3 2.3 2.3 2.3 2.3 2.3 2.3 2.3 2.3 2.3 2.3 2.3 2.3 2.3 2.3 2.3 2.3 2.3 2.4 2.4 2.4 2.4 2.4 2.4 2.4 2.4 2.4 2.4 2.4 2.4 2.4 2.4 2.4 2.5 2.5 2.5 2.5 2.5 2.5 2.5 2.5 2.5 2.5 2.5 2.5 2.5 2.5 2.5 2.5 2.5 2.5 2.5 2.5 2.6 2.6 2.6 2.6 2.6 2.6 2.6 2.6 2.6 2.6 2.6 2.6 2.6 2.6 2.7 2.7 2.7 2.7 2.7 2.7 2.7 2.7 2.7 2.8 2.8 2.8 2.8 2.8 2.8 2.8 2.8 2.9 2.9 2.9 2.9 2.9 2.9 2.9 2.9 2.9 2.9 2.9 3.0 3.0 3.0 3.0 3.1 3.1 3.1 3.1 3.2 3.2 3.2 3.2 3.2 3.2 3.2 3.3 3.3 3.3 3.3 3.3 3.3 3.3 3.3 3.3 3.4 3.4 3.4 3.4 3.4 3.4 3.5 3.5 3.6 3.6 3.6 3.6 3.6 3.7 3.9 4.0 4.0 4.0 4.2 4.8 5.8
+
+another tracked bus drove it
+  2026-02-17 Sarı-Kırmızı 17:35  retu 06 FZ 6305  06 BR 2698 drove it, +2.3 min | unlisted 17:36:18; silent 17:37:00; next trip Sarı-Kırmızı 09:20, started 09:21:40
+  2026-06-01 Sarı-Kırmızı 17:35  retu 06 DF 8064  06 DN 6789 drove it, +2.4 min | unlisted 17:36:46; silent 17:37:00; next trip Lacivert 18:00, started 18:07:56
