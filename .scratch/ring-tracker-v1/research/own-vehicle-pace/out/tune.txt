@@ -1,0 +1,2 @@
+# tune.py: 1464 variants, 39 apply masks; scored trips with an estimate up to 10 min ahead: tuning weeks 3271, test weeks 2984
+written extract/tune.pkl; report.py prints the results

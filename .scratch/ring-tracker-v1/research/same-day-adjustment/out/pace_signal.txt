@@ -1,0 +1,93 @@
+# pace_signal.py: same-day pace against a trip's own pace (all service days)
+trips with a profile from >= 8 past trips and >= 5 min of usable profile time: 6252
+
+## Own pace (true time / baseline profile time, leave -> last usable passage)
+  line         st   trips    p10    p50    p90 sd(log)
+  Sarı-Kırmızı in    3115   0.87   0.98   1.11  0.099
+  Sarı-Kırmızı out    682   0.92   1.00   1.09  0.068
+  Kahverengi   in     599   0.84   0.97   1.11  0.110
+  Kahverengi   out     18   0.85   0.90   1.05  0.103
+  Lacivert     in     518   0.84   0.94   1.08  0.104
+  Lacivert     out     17   0.84   0.93   1.02  0.082
+  Mor          in     580   0.87   0.98   1.11  0.106
+  Mor          out    182   0.87   0.97   1.05  0.087
+  Gri Sabah    in     312   0.88   0.97   1.09  0.091
+  Gri Sabah    out     59   0.79   0.91   0.98  0.110
+  Gri Akşam    in     141   0.86   0.97   1.06  0.079
+  Gri Akşam    out     29   0.70   0.92   0.98  0.135
+
+## How much of a trip's own pace today's earlier trips explain (at its departure time; whole day so far;
+## other vehicles; at least 5 min of profile time read)
+  line         st  scope  trips  coverage    corr     R^2
+  Sarı-Kırmızı in  line    3115       94%   -0.07    0.00
+  Sarı-Kırmızı out line     682       83%    0.14    0.02
+  Mor          in  line     580       10%   -0.02    0.00
+  Mor          out line     182        5%    0.42    0.18
+  Gri Sabah    in  line     312       18%   -0.04    0.00
+  Gri Akşam    in  line     141        7%   -0.83    0.69
+  all          in  line    5265       58%   -0.07    0.00
+  all          out line     987       59%    0.14    0.02
+  Sarı-Kırmızı in  all     3115       94%   -0.07    0.00
+  Sarı-Kırmızı out all      682       83%    0.14    0.02
+  Kahverengi   in  all      599      100%    0.10    0.01
+  Kahverengi   out all       18      100%    0.56    0.32
+  Lacivert     in  all      518      100%    0.02    0.00
+  Lacivert     out all       17      100%   -0.51    0.27
+  Mor          in  all      580      100%    0.09    0.01
+  Mor          out all      182       98%    0.45    0.20
+  Gri Sabah    in  all      312       18%   -0.04    0.00
+  Gri Akşam    in  all      141       36%   -0.23    0.06
+  all          in  all     5265       90%   -0.02    0.00
+  all          out all      987       80%    0.23    0.05
+
+## Upper bounds: arrival p90 (min) at every stop reached, as a ghost bus from the departure time
+  baseline | stretched by the trip's own true pace | own pace and own leave time
+  line         st   trips     base own pace    cut   +leave    cut
+  Sarı-Kırmızı in    3115     3.67     1.49    59%     1.09    70%
+  Sarı-Kırmızı out    682     2.45     1.39    43%     0.75    70%
+  Kahverengi   in     599     1.71     0.98    43%     0.53    69%
+  Lacivert     in     518     2.93     1.08    63%     0.70    76%
+  Mor          in     580     3.14     1.14    64%     0.83    74%
+  Mor          out    182     2.45     1.11    55%     0.65    73%
+  Gri Sabah    in     312     3.80     1.56    59%     0.94    75%
+  Gri Sabah    out     59     5.52     1.62    71%     1.13    80%
+  Gri Akşam    in     141     3.22     1.55    52%     0.92    71%
+  all          in    5265     3.48     1.42    59%     0.99    72%
+  all          out    987     2.64     1.34    49%     0.75    71%
+
+## Departure lateness against the profile's (min): the part of the error no pace can fix
+  Sarı-Kırmızı p10  -0.4  p50   0.0  p90   0.7  |x| p90  0.8
+  Kahverengi   p10  -0.4  p50   0.0  p90   0.7  |x| p90  0.8
+  Lacivert     p10  -0.5  p50  -0.0  p90   0.6  |x| p90  0.8
+  Mor          p10  -0.4  p50   0.0  p90   0.7  |x| p90  0.7
+  Gri Sabah    p10  -0.7  p50  -0.1  p90   1.1  |x| p90  1.1
+  Gri Akşam    p10  -0.8  p50  -0.1  p90   1.0  |x| p90  1.2
+
+## Is a slow day slow all day? Correlation between two trips of the same service day, by the gap between
+## their departure times: of log own pace, and of departure lateness. Cells: pace corr / lateness corr (pairs),
+## shown from 20 pairs.
+  same line, other vehicle
+    Sarı-Kırmızı <=30: -0.05 / -0.05 (2638)   30-60:  0.10 /  0.01 (3767)   60-120:  0.08 /  0.00 (5491)   120-240:  0.04 /  0.01 (8520)   >240:  0.04 / -0.00 (7621)
+    Mor          60-120:  0.10 / -0.04 (61)   120-240:  0.18 / -0.05 (47)
+    Gri Sabah    120-240:  0.07 / -0.04 (38)   >240:  0.05 /  0.37 (91)
+    all          <=30: -0.05 / -0.05 (2641)   30-60:  0.09 /  0.01 (3804)   60-120:  0.08 /  0.00 (5581)   120-240:  0.04 /  0.01 (8612)   >240:  0.04 /  0.00 (7716)
+  other line, other vehicle
+    all          <=30:  0.22 /  0.12 (1166)   30-60:  0.12 /  0.06 (959)   60-120:  0.05 / -0.01 (2244)   120-240:  0.03 /  0.05 (6032)   >240:  0.04 /  0.04 (25781)
+  same vehicle
+    Sarı-Kırmızı <=30:  0.39 /  0.39 (282)   30-60:  0.54 /  0.30 (1379)   60-120:  0.48 /  0.22 (1766)   120-240:  0.47 /  0.25 (2732)   >240:  0.36 /  0.10 (2187)
+    Kahverengi   <=30:  0.56 /  0.38 (507)   30-60:  0.45 /  0.13 (696)   60-120:  0.24 /  0.03 (286)
+    Lacivert     <=30:  0.56 /  0.53 (416)   30-60:  0.43 /  0.28 (304)   60-120:  0.38 /  0.28 (290)
+    Mor          30-60:  0.53 /  0.15 (523)   60-120:  0.37 /  0.17 (623)   120-240:  0.33 /  0.00 (285)   >240:  0.49 / -0.01 (79)
+    Gri Sabah    30-60:  0.52 /  0.27 (246)   60-120:  0.30 /  0.08 (245)   120-240:  0.31 /  0.13 (341)   >240:  0.28 /  0.00 (390)
+    Gri Akşam    30-60:  0.73 /  0.27 (116)   60-120:  0.73 /  0.14 (82)   120-240:  0.70 /  0.11 (75)
+    all          <=30:  0.56 /  0.40 (1257)   30-60:  0.50 /  0.21 (3411)   60-120:  0.37 /  0.13 (4053)   120-240:  0.29 /  0.12 (5871)   >240:  0.16 /  0.03 (10360)
+
+## Is it the day or the vehicle? Correlation of log own pace between trips of the same vehicle on the same
+## line on different service days, 1-7 days apart, departing within 60 min of the same time of day
+  Sarı-Kırmızı  0.46 (20128 pairs)
+  Kahverengi    0.10 (2227 pairs)
+  Lacivert      0.09 (1366 pairs)
+  Mor           0.11 (1544 pairs)
+  Gri Sabah     0.18 (380 pairs)
+  Gri Akşam    -0.21 (121 pairs)
+  all           0.37 (25766 pairs)

@@ -1,0 +1,81 @@
+# coverage.py: where a same-day adjustment could apply to real ghost buses
+real ghost buses (untracked, not blind departures): 2704
+
+## Clustering: ghost buses, the service days they fall on, and the share on a day with another ghost bus
+## of the same line
+  Sarı-Kırmızı in  ghost buses  937  days  139  per day p50  6 max 24  sharing a day  98%
+  Sarı-Kırmızı out ghost buses  224  days   44  per day p50  4 max 14  sharing a day  98%
+  Kahverengi   in  ghost buses  330  days   64  per day p50  6 max  6  sharing a day  98%
+  Kahverengi   out ghost buses   18  days    3  per day p50  6 max  6  sharing a day 100%
+  Lacivert     in  ghost buses  252  days   62  per day p50  5 max  5  sharing a day  97%
+  Lacivert     out ghost buses   13  days    3  per day p50  5 max  5  sharing a day 100%
+  Mor          in  ghost buses  508  days  155  per day p50  2 max  7  sharing a day  87%
+  Mor          out ghost buses   90  days   26  per day p50  4 max  7  sharing a day  91%
+  Gri Sabah    in  ghost buses  182  days   38  per day p50  3 max 11  sharing a day  93%
+  Gri Sabah    out ghost buses   49  days   11  per day p50  5 max 11  sharing a day  96%
+  Gri Akşam    in  ghost buses   80  days   22  per day p50  4 max  5  sharing a day  95%
+  Gri Akşam    out ghost buses   21  days    7  per day p50  3 max  5  sharing a day  95%
+
+## Scope line: share of real ghost buses the adjustment applies to at T | share of their minutes it
+## applies to | median trips read at T where it applies | tracked trips as ghost buses, at T
+  line         st  ghost | W 30  at T  mins  trips  sim | W 60  at T  mins  trips  sim | W 120 at T  mins  trips  sim | W day at T  mins  trips  sim
+  Sarı-Kırmızı in    937 |     81%   75%     2   86% |     87%   86%     2   91% |     91%   91%     4   93% |     93%   94%     8   94%
+  Sarı-Kırmızı out   224 |     47%   38%     1   41% |     67%   63%     2   60% |     85%   85%     3   78% |     92%   92%     4   83%
+  Kahverengi   in    330 |      3%    3%     2    0% |      5%    4%     1    0% |      5%    5%     1    0% |      5%    5%     1    0%
+  Kahverengi   out    18 |      0%    0%     -    0% |      0%    0%     -    0% |      0%    0%     -    0% |      0%    0%     -    0%
+  Lacivert     in    252 |      5%    3%     1    0% |      9%    7%     1    1% |     10%   10%     3    1% |     10%   10%     3    1%
+  Lacivert     out    13 |      8%    3%     1    0% |     15%   11%     2    0% |     23%   23%     2    0% |     23%   23%     2    0%
+  Mor          in    508 |     23%   10%     1    3% |     26%   24%     2    6% |     30%   29%     3    8% |     34%   34%     5   10%
+  Mor          out    90 |      4%    2%     1    0% |      7%    6%     2    0% |     13%   11%     1    2% |     20%   20%     3    5%
+  Gri Sabah    in    182 |     12%    2%     1    3% |     17%   13%     1    3% |     26%   24%     1    7% |     55%   55%     2   18%
+  Gri Sabah    out    49 |      2%    1%     1    0% |      4%    3%     1    0% |     16%   14%     1    3% |     55%   55%     1    5%
+  Gri Akşam    in     80 |      8%    1%     1    2% |      9%    7%     1    3% |     14%   13%     2    5% |     20%   20%     2    7%
+  Gri Akşam    out    21 |      0%    0%     -    0% |      0%    0%     -    0% |      0%    0%     -    0% |      0%    0%     -    0%
+  all          in   2289 |     41%   34%     2   51% |     45%   43%     2   55% |     48%   48%     4   57% |     53%   53%     6   58%
+  all          out   415 |     27%   21%     1   28% |     39%   36%     2   42% |     52%   50%     3   54% |     61%   61%     4   59%
+  all          all  2704 |     38%   32%     2   48% |     44%   42%     2   53% |     49%   48%     3   56% |     54%   54%     6   58%
+
+## Scope all: share of real ghost buses the adjustment applies to at T | share of their minutes it
+## applies to | median trips read at T where it applies | tracked trips as ghost buses, at T
+  line         st  ghost | W 30  at T  mins  trips  sim | W 60  at T  mins  trips  sim | W 120 at T  mins  trips  sim | W day at T  mins  trips  sim
+  Sarı-Kırmızı in    937 |     81%   75%     2   86% |     87%   86%     2   91% |     91%   91%     4   93% |     93%   94%     8   94%
+  Sarı-Kırmızı out   224 |     47%   38%     1   41% |     67%   63%     2   60% |     85%   85%     3   78% |     92%   92%     4   83%
+  Kahverengi   in    330 |     61%   60%     2   78% |     69%   68%     2   83% |     87%   86%     4   95% |    100%  100%    20  100%
+  Kahverengi   out    18 |     83%   81%     1   67% |     89%   89%     2   67% |    100%  100%     4   83% |    100%  100%    27  100%
+  Lacivert     in    252 |     60%   54%     2   76% |     72%   66%     2   83% |     88%   84%     4   93% |    100%  100%    21  100%
+  Lacivert     out    13 |     85%   73%     2   35% |     92%   88%     2   47% |    100%  100%     5   65% |    100%  100%    23  100%
+  Mor          in    508 |     32%   15%     1   15% |     41%   34%     2   28% |     54%   52%     3   47% |    100%  100%    27  100%
+  Mor          out    90 |     10%    6%     1   13% |     20%   17%     2   20% |     40%   35%     2   39% |    100%  100%    13   98%
+  Gri Sabah    in    182 |     12%    2%     1    3% |     17%   13%     1    3% |     26%   24%     1    7% |     55%   55%     2   18%
+  Gri Sabah    out    49 |      2%    1%     1    0% |      4%    3%     1    0% |     16%   14%     1    3% |     55%   55%     1    5%
+  Gri Akşam    in     80 |     10%    1%     1    4% |     11%    9%     1    4% |     19%   17%     2    9% |     88%   88%     4   36%
+  Gri Akşam    out    21 |      0%    0%     -    0% |      0%    0%     -    0% |      5%    2%     1    0% |    100%  100%     4   10%
+  all          in   2289 |     57%   49%     2   69% |     65%   61%     2   75% |     74%   73%     4   81% |     93%   93%    15   90%
+  all          out   415 |     34%   28%     1   32% |     48%   45%     2   47% |     64%   63%     3   64% |     91%   91%     6   80%
+  all          all  2704 |     54%   46%     2   63% |     62%   59%     2   70% |     73%   71%     4   78% |     93%   93%    14   88%
+
+## Why all lines adds little: share of scored tracked trips with any passage of another line earlier that
+## service day, and with any passage of another vehicle on their own line
+  Sarı-Kırmızı trips  3798  another line earlier   0.0%  another vehicle on its line earlier  91.8%
+  Kahverengi   trips   617  another line earlier 100.0%  another vehicle on its line earlier   0.3%
+  Lacivert     trips   535  another line earlier 100.0%  another vehicle on its line earlier   0.9%
+  Mor          trips   764  another line earlier  99.5%  another vehicle on its line earlier   9.3%
+  Gri Sabah    trips   372  another line earlier   0.0%  another vehicle on its line earlier  16.1%
+  Gri Akşam    trips   170  another line earlier  90.6%  another vehicle on its line earlier   5.9%
+
+## Upper bound for the vehicle scope: ghost buses whose line had a vehicle with a tracked trip in the 2 h
+## before and none at or after the ghost bus's departure time that service day
+  Sarı-Kırmızı in  ghost buses  937  with such a vehicle  375 (40%)
+  Sarı-Kırmızı out ghost buses  224  with such a vehicle   95 (42%)
+  Kahverengi   in  ghost buses  330  with such a vehicle   20 (6%)
+  Kahverengi   out ghost buses   18  with such a vehicle    0 (0%)
+  Lacivert     in  ghost buses  252  with such a vehicle   20 (8%)
+  Lacivert     out ghost buses   13  with such a vehicle    3 (23%)
+  Mor          in  ghost buses  508  with such a vehicle  152 (30%)
+  Mor          out ghost buses   90  with such a vehicle   11 (12%)
+  Gri Sabah    in  ghost buses  182  with such a vehicle   24 (13%)
+  Gri Sabah    out ghost buses   49  with such a vehicle   10 (20%)
+  Gri Akşam    in  ghost buses   80  with such a vehicle   11 (14%)
+  Gri Akşam    out ghost buses   21  with such a vehicle    0 (0%)
+  all          in  ghost buses 2289  with such a vehicle  602 (26%)
+  all          out ghost buses  415  with such a vehicle  119 (29%)

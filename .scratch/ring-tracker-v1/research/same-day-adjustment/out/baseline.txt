@@ -1,0 +1,58 @@
+# baseline.py: ticket 06's predictor, walked forward, as a ghost bus from the departure time
+usable trips 6384; profile from fewer than 8 past trips (not scored) 128
+
+## Which past trips the profile used (all usable trips)
+  Lacivert     in  other status, all times          5
+  Lacivert     in  same status, +-30 min          511
+  Lacivert     in  same status, all times          12
+  Lacivert     out none                             1
+  Lacivert     out same status, +-30 min           10
+  Lacivert     out same status, all times          16
+  Kahverengi   in  none                             6
+  Kahverengi   in  same status, +-30 min          591
+  Kahverengi   in  same status, all times          14
+  Kahverengi   out other status, +-30 min           6
+  Kahverengi   out same status, +-30 min            4
+  Kahverengi   out same status, all times          14
+  Gri Sabah    in  other status, all times         10
+  Gri Sabah    in  same status, +-30 min          225
+  Gri Sabah    in  same status, all times          78
+  Gri Sabah    out none                             5
+  Gri Sabah    out same status, +-30 min           16
+  Gri Sabah    out same status, all times          52
+  Gri Akşam    in  other status, all times          5
+  Gri Akşam    in  same status, +-30 min          105
+  Gri Akşam    in  same status, all times          35
+  Gri Akşam    out none                             5
+  Gri Akşam    out same status, +-30 min            9
+  Gri Akşam    out same status, all times          25
+  Mor          in  other status, all times          3
+  Mor          in  same status, +-30 min          537
+  Mor          in  same status, all times          46
+  Mor          out none                             5
+  Mor          out same status, +-30 min          136
+  Mor          out same status, all times          53
+  Sarı-Kırmızı in  other status, all times         19
+  Sarı-Kırmızı in  same status, +-30 min         3052
+  Sarı-Kırmızı in  same status, all times          64
+  Sarı-Kırmızı out none                             2
+  Sarı-Kırmızı out same status, +-30 min          632
+  Sarı-Kırmızı out same status, all times          75
+
+## Ghost-bus accuracy of the baseline (bar: arrival p90 <= 4 min and position p90 <= 1.5 km)
+  line         st   trips    stops |  arr50  arr90  arr99   bias50 |  pos50  pos90  pos99 | bar
+  Sarı-Kırmızı in    3116    97383 |    1.0    3.7    7.9      0.2 |    353   1249   2621 | passes
+  Sarı-Kırmızı out    682    21371 |    0.8    2.4    5.0     -0.2 |    315   1067   2206 | passes
+  Kahverengi   in     599     6544 |    0.6    1.7    3.5      0.1 |    209    636   1185 | passes
+  Kahverengi   out     18      198 |    0.6    1.5    2.2      0.2 |    215    619    981 | under 30 trips
+  Lacivert     in     518    10272 |    0.9    2.9    6.0      0.5 |    296    999   1976 | passes
+  Lacivert     out     17      334 |    0.9    1.9    2.6      0.4 |    359    750   1058 | under 30 trips
+  Mor          in     581    13737 |    0.9    3.1    6.3      0.1 |    329   1239   2407 | passes
+  Mor          out    183     4324 |    0.8    2.5    5.2      0.4 |    320   1035   2250 | passes
+  Gri Sabah    in     313    10039 |    1.1    3.8    7.7      0.4 |    441   1487   2830 | passes
+  Gri Sabah    out     59     1802 |    1.4    5.5   13.0      1.1 |    567   2076   4073 | fails
+  Gri Akşam    in     141     4435 |    1.0    3.2    6.0      0.3 |    373   1206   2271 | passes
+  Gri Akşam    out     29      572 |    0.9    8.8   14.4      0.7 |    399   2844   4751 | under 30 trips
+  all          in    5268   142410 |    1.0    3.5    7.4      0.2 |    341   1226   2528 | passes
+  all          out    988    28601 |    0.8    2.6    6.3     -0.0 |    329   1145   2626 | passes
+  all          all   6256   171011 |    0.9    3.4    7.3      0.2 |    339   1216   2542 | passes

@@ -1,0 +1,59 @@
+# tracked_baseline.py: ticket 06's tracked-trip arrival estimates, walked forward, all weeks
+scored trips 6256, with a stop ahead to score 6255; issue times 178195; estimates 2667082
+estimates raised to the issue time (the bus is later than the profile says, so the estimate would be in
+the past): 9295 (0.3%)
+
+## Against ticket 06's tracked-bus bar (p90 <= 2 min up to 10 min ahead, <= 4 min beyond)
+## Anchor: the latest known stop passage (ticket 06 as written). Error in min; bias = median of
+## estimate - truth. The last column is the same p90 anchored at the latest fix instead.
+  line         st  horizon    trips   estim. |   p50   p90   p99   bias | bar            | p90 fix
+  Sarı-Kırmızı in  <= 10 min   3116   814698 |  0.35  1.26  3.33   0.04 | passes         |  1.22
+  Sarı-Kırmızı in  > 10 min    3097   834693 |  1.26  3.48  7.04   0.33 | passes         |  3.44
+  Sarı-Kırmızı out <= 10 min    682   177769 |  0.28  0.91  1.86  -0.03 | passes         |  0.88
+  Sarı-Kırmızı out > 10 min     670   125495 |  0.78  2.04  3.78  -0.06 | passes         |  2.02
+  Kahverengi   in  <= 10 min    599    39886 |  0.30  1.03  2.12   0.05 | passes         |  1.00
+  Kahverengi   in  > 10 min     592     1376 |  0.87  2.09  3.29   0.38 | passes         |  2.08
+  Kahverengi   out <= 10 min     18     1037 |  0.33  1.03  1.82   0.14 | under 30 trips |  1.00
+  Kahverengi   out > 10 min       9       16 |  1.67  1.86  2.17   1.67 | under 30 trips |  1.96
+  Lacivert     in  <= 10 min    518    74569 |  0.35  1.16  2.27   0.14 | passes         |  1.12
+  Lacivert     in  > 10 min     516    33872 |  1.06  2.59  4.15   0.65 | passes         |  2.56
+  Lacivert     out <= 10 min     17     2219 |  0.31  0.95  1.70   0.11 | under 30 trips |  0.93
+  Lacivert     out > 10 min      17      565 |  0.87  1.83  3.28   0.50 | under 30 trips |  1.85
+  Mor          in  <= 10 min    581   116144 |  0.36  1.20  2.86   0.02 | passes         |  1.17
+  Mor          in  > 10 min     578    80841 |  1.11  2.93  5.85   0.20 | passes         |  2.89
+  Mor          out <= 10 min    183    35035 |  0.29  0.95  1.90   0.10 | passes         |  0.92
+  Mor          out > 10 min     180    19402 |  0.80  2.22  4.13   0.45 | passes         |  2.18
+  Gri Sabah    in  <= 10 min    312    81146 |  0.36  1.22  2.52   0.06 | passes         |  1.17
+  Gri Sabah    in  > 10 min     310   114118 |  1.30  3.59  6.79   0.49 | passes         |  3.56
+  Gri Sabah    out <= 10 min     59    13265 |  0.52  1.75  3.89   0.36 | passes         |  1.67
+  Gri Sabah    out > 10 min      59    17113 |  2.36  5.71 13.80   2.11 | FAILS          |  5.62
+  Gri Akşam    in  <= 10 min    141    35201 |  0.33  1.10  2.13   0.09 | passes         |  1.05
+  Gri Akşam    in  > 10 min     141    43298 |  1.17  3.24  5.72   0.65 | passes         |  3.21
+  Gri Akşam    out <= 10 min     29     3424 |  0.39  2.23  3.63   0.34 | under 30 trips |  2.08
+  Gri Akşam    out > 10 min      29     1900 |  5.96 10.47 13.37   5.96 | under 30 trips | 10.41
+  all          in  <= 10 min   5267  1161644 |  0.35  1.23  3.03   0.05 | passes         |  1.19
+  all          in  > 10 min    5234  1108198 |  1.24  3.41  6.83   0.36 | passes         |  3.37
+  all          out <= 10 min    988   232749 |  0.29  0.98  2.13   0.01 | passes         |  0.94
+  all          out > 10 min     964   164491 |  0.86  2.61  7.21   0.16 | passes         |  2.57
+  all          all <= 10 min   6255  1394393 |  0.34  1.19  2.87   0.04 | passes         |  1.15
+  all          all > 10 min    6198  1272689 |  1.18  3.33  6.87   0.33 | passes         |  3.29
+
+## p90 (min) by how far ahead the estimate puts the stop, all semester statuses (estimates in brackets)
+  line                 0-2          2-5         5-10        10-15        15-20        20-30         > 30
+  Sarı-Kırmızı 0.43 ( 229k)  0.87 ( 312k)  1.54 ( 451k)  2.29 ( 365k)  3.06 ( 267k)  4.12 ( 297k)  5.48 (  32k)
+  Kahverengi   0.45 (  13k)  0.85 (  15k)  1.45 (  14k)  2.08 (   1k)            -            -            -
+  Lacivert     0.44 (  19k)  0.85 (  26k)  1.52 (  32k)  2.27 (  22k)  2.99 (  11k)  3.58 (   1k)            -
+  Mor          0.44 (  35k)  0.84 (  47k)  1.48 (  69k)  2.24 (  49k)  3.00 (  33k)  3.81 (  18k)  5.19 (   14)
+  Gri Sabah    0.50 (  22k)  0.97 (  29k)  1.67 (  43k)  2.52 (  36k)  3.32 (  30k)  4.25 (  45k)  5.76 (  20k)
+  Gri Akşam    0.45 (   9k)  0.88 (  12k)  1.55 (  17k)  2.41 (  13k)  3.15 (  11k)  4.20 (  16k)  5.81 (   6k)
+  all          0.44 ( 327k)  0.87 ( 442k)  1.54 ( 625k)  2.31 ( 487k)  3.08 ( 351k)  4.12 ( 378k)  5.57 (  57k)
+
+## p90 (min) by how far ahead the stop truly was, all semester statuses (estimates in brackets)
+  line                 0-2          2-5         5-10        10-15        15-20        20-30         > 30
+  Sarı-Kırmızı 0.41 ( 229k)  0.88 ( 316k)  1.58 ( 454k)  2.37 ( 364k)  3.18 ( 267k)  4.12 ( 286k)  7.68 (  37k)
+  Kahverengi   0.47 (  13k)  0.91 (  15k)  1.46 (  13k)  2.31 (   1k)  6.53 (   13)            -            -
+  Lacivert     0.47 (  20k)  0.94 (  26k)  1.66 (  33k)  2.42 (  22k)  2.81 (   9k)  4.21 (   1k)  16.03 (   14)
+  Mor          0.44 (  35k)  0.88 (  48k)  1.52 (  69k)  2.28 (  49k)  2.94 (  32k)  3.89 (  17k)  9.45 (  236)
+  Gri Sabah    0.52 (  23k)  1.06 (  31k)  1.82 (  44k)  2.73 (  37k)  3.52 (  30k)  4.29 (  44k)  5.43 (  18k)
+  Gri Akşam    0.49 (  10k)  1.05 (  13k)  1.80 (  18k)  2.78 (  13k)  3.57 (  11k)  4.06 (  15k)  3.93 (   4k)
+  all          0.43 ( 330k)  0.90 ( 448k)  1.59 ( 631k)  2.40 ( 487k)  3.19 ( 349k)  4.12 ( 364k)  6.75 (  59k)
