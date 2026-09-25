@@ -1,0 +1,241 @@
+# geometry.py: stops along each line's own path, and what could fake progress (ticket 24)
+Paths and stop placement: ticket 17 (turnlib.py, unchanged). s = along-route metres from the first stop.
+
+## 1. Stops, and where the 60% straight-line point falls along the path
+
+Sarı-Kırmızı (yellow-red), path 12579 m, first stop a2Metro; 60% point 1735 m straight-line, first reached at s = 1995 m (after teknokent)
+    N stop                        s    straight
+    1 a2Metro                     0           0
+    2 kolej                     548         435
+    3 boteOutbound              987         861
+    4 egitimOutbound           1309        1178
+    5 teknokent                1700        1483
+    6 odtukentSpor             2186        1904
+    7 odtukentKavsak           2546        2221
+    8 isaOutbound              2728        2390
+    9 havacilik                3324        2660
+   10 isaInbound               3641        2372
+   11 gida                     4166        2427
+   12 jeoloji                  4438        2621
+   13 makine                   4854        2298
+   14 endustri                 5108        2081
+   15 yuva                     5489        1783
+   16 mimarlik                 5748        1610
+   17 ydyo                     6053        1558
+   18 iibf                     6427        1781
+   19 rektorluk                6758        2009
+   20 ziraat                   7361        2527
+   21 doguYurtlar              7869        2886
+   22 isBank                   8204        2608
+   23 kkm                      8609        2257
+   24 insaat                   9070        2472
+   25 yuksel                   9443        2603
+   26 makine                   9852        2298
+   27 endustri                10106        2081
+   28 yuva                    10487        1783
+   29 mimarlik                10746        1610
+   30 egitimInbound           11326        1174
+   31 boteInbound             11644         860
+   32 garajlar                12073         442
+   33 a2Metro                 12579           0
+
+Gri Sabah (gray-day), path 16608 m, first stop a2Metro; 60% point 1735 m straight-line, first reached at s = 1995 m (after teknokent)
+    N stop                        s    straight
+    1 a2Metro                     0           0
+    2 kolej                     548         435
+    3 boteOutbound              987         861
+    4 egitimOutbound           1309        1178
+    5 teknokent                1700        1483
+    6 odtukentSpor             2186        1904
+    7 odtukentKavsak           2546        2221
+    8 isaOutbound              2728        2390
+    9 havacilik                3324        2660
+   10 isaInbound               3641        2372
+   11 odtukentSporInbound      4175        1887
+   12 teknokentInbound         4639        1489
+   13 ydyo                     5437        1558
+   14 iibf                     5812        1781
+   15 rektorluk                6142        2009
+   16 ziraat                   6746        2527
+   17 doguYurtlar              7254        2886
+   18 isBank                   7588        2608
+   19 kkm                      7994        2257
+   20 a1Kapisi                 9646        1541
+   21 iibf                    10584        1781
+   22 rektorluk               10914        2009
+   23 insaat                  11614        2472
+   24 yuksel                  11987        2603
+   25 gidaGray                12429        2429
+   26 isaOutbound             13020        2390
+   27 havacilik               13617        2660
+   28 isaInbound              13934        2372
+   29 odtukentSporInbound     14467        1887
+   30 teknokentInbound        14932        1489
+   31 egitimInbound           15356        1174
+   32 boteInbound             15674         860
+   33 garajlar                16103         442
+   34 a2Metro                 16608           0
+
+Gri Akşam (gray-night), path 15507 m, first stop a2Metro; 60% point 1735 m straight-line, first reached at s = 1995 m (after teknokent)
+    N stop                        s    straight
+    1 a2Metro                     0           0
+    2 kolej                     548         435
+    3 boteOutbound              987         861
+    4 egitimOutbound           1309        1178
+    5 teknokent                1700        1483
+    6 odtukentSpor             2186        1904
+    7 odtukentKavsak           2546        2221
+    8 isaOutbound              2728        2390
+    9 havacilik                3324        2660
+   10 isaInbound               3641        2372
+   11 gida                     4166        2427
+   12 jeoloji                  4438        2621
+   13 yukselInbound            4592        2611
+   14 insaatInbound            4971        2476
+   15 ziraat                   5645        2527
+   16 doguYurtlar              6153        2886
+   17 isBank                   6487        2608
+   18 kkm                      6893        2257
+   19 a1Kapisi                 8545        1541
+   20 iibf                     9483        1781
+   21 rektorluk                9813        2009
+   22 insaat                  10513        2472
+   23 yuksel                  10886        2603
+   24 jeoloji                 11057        2621
+   25 gida                    11328        2427
+   26 isaOutbound             11919        2390
+   27 havacilik               12516        2660
+   28 isaInbound              12833        2372
+   29 odtukentSporInbound     13366        1887
+   30 teknokentInbound        13831        1489
+   31 egitimInbound           14255        1174
+   32 boteInbound             14573         860
+   33 garajlar                15002         442
+   34 a2Metro                 15507           0
+
+Kahverengi (brown), path 4835 m, first stop a1Kapisi; 60% point 1321 m straight-line, first reached at s = 1345 m (after rektorluk)
+    N stop                        s    straight
+    1 a1Kapisi                    0           0
+    2 iibf                      938         923
+    3 rektorluk                1268        1250
+    4 devrimKavsak             1537        1517
+    5 insaat                   1968        1919
+    6 yuksel                   2341        2190
+    7 makine                   2750        1893
+    8 endustri                 3004        1647
+    9 yuva                     3385        1276
+   10 mimarlik                 3644        1031
+   11 ydyo                     3949         761
+   12 a1Kapisi                 4835           0
+
+Mor (purple), path 11455 m, first stop a1Kapisi; 60% point 1521 m straight-line, first reached at s = 1545 m (after rektorluk)
+    N stop                        s    straight
+    1 a1Kapisi                    0           0
+    2 iibf                      938         923
+    3 rektorluk                1268        1250
+    4 ziraat                   1872        1725
+    5 doguYurtlar              2379        2049
+    6 isBank                   2714        1747
+    7 kkm                      3120        1525
+    8 insaat                   3580        1919
+    9 yuksel                   3954        2190
+   10 makine                   4363        1893
+   11 endustri                 4617        1647
+   12 yuva                     4998        1276
+   13 mimarlik                 5256        1031
+   14 teknokent                6128        1304
+   15 odtukentSpor             6615        1735
+   16 odtukentKavsak           6975        2063
+   17 isaOutbound              7156        2235
+   18 havacilik                7753        2521
+   19 isaInbound               8070        2212
+   20 gida                     8595        2179
+   21 jeoloji                  8867        2290
+   22 yukselInbound            9021        2198
+   23 insaatInbound            9400        1915
+   24 kkmKavsak                9858        1510
+   25 a1Kapisi                11455           0
+
+Lacivert (blue), path 8202 m, first stop doguYurtlar; 60% point 860 m straight-line, first reached at s = 2175 m (after makine)
+    N stop                        s    straight
+    1 doguYurtlar                 0           0
+    2 isBank                    334         305
+    3 kkm                       740         629
+    4 insaat                   1200         552
+    5 yuksel                   1574         730
+    6 makine                   1983         794
+    7 endustri                 2237         882
+    8 yuva                     2618        1104
+    9 mimarlik                 2876        1289
+   10 teknokent                3748        1432
+   11 odtukentSpor             4235        1187
+   12 odtukentKavsak           4595        1119
+   13 isaOutbound              4776        1124
+   14 havacilik                5373        1211
+   15 isaInbound               5690        1115
+   16 gida                     6215         983
+   17 jeoloji                  6487         869
+   18 yukselInbound            6641         730
+   19 insaatInbound            7020         542
+   20 ziraat                   7693         362
+   21 doguYurtlar              8202           0
+
+## 2. f x path length
+  line            length | f=0.2: s, after stop N  f=0.3: s, after stop N  f=0.4: s, after stop N  f=0.5: s, after stop N  f=0.6: s, after stop N
+  Sarı-Kırmızı     12579 |   2516 odtukentSpor (6)    3774 isaInbound (10)    5031 makine (13)       6289 ydyo (17)         7547 ziraat (20)   
+  Gri Sabah        16608 |   3322 isaOutbound (8)    4982 teknokentInbound (12)    6643 rektorluk (15)    8304 kkm (19)          9965 a1Kapisi (20) 
+  Gri Akşam        15507 |   3101 isaOutbound (8)    4652 yukselInbound (13)    6203 doguYurtlar (16)    7754 kkm (18)          9304 a1Kapisi (19) 
+  Kahverengi        4835 |    967 iibf (2)          1450 rektorluk (3)     1934 devrimKavsak (4)    2417 yuksel (6)        2901 makine (7)    
+  Mor              11455 |   2291 ziraat (4)        3436 kkm (7)           4582 makine (10)       5727 mimarlik (13)     6873 odtukentSpor (15)
+  Lacivert          8202 |   1640 yuksel (5)        2461 endustri (7)      3281 mimarlik (9)      4101 teknokent (10)    4921 isaOutbound (13)
+
+## 3. Where each path runs within 15 m / 80 m of the garage polygon (s ranges)
+  Sarı-Kırmızı   min 4 m | within 15 m: 295-310 (a2Metro..kolej), 11895-12325 (boteInbound..a2Metro)
+                          | within 80 m: 225-795 (a2Metro..boteOutbound), 11830-12395 (boteInbound..a2Metro)
+  Gri Sabah      min 4 m | within 15 m: 295-310 (a2Metro..kolej), 15925-16355 (boteInbound..a2Metro)
+                          | within 80 m: 225-795 (a2Metro..boteOutbound), 15860-16425 (boteInbound..a2Metro)
+  Gri Akşam      min 4 m | within 15 m: 295-310 (a2Metro..kolej), 14825-15255 (boteInbound..a2Metro)
+                          | within 80 m: 225-795 (a2Metro..boteOutbound), 14755-15325 (boteInbound..a2Metro)
+  Kahverengi     min 822 m | within 15 m: none
+                          | within 80 m: none
+  Mor            min 588 m | within 15 m: none
+                          | within 80 m: none
+  Lacivert       min 588 m | within 15 m: none
+                          | within 80 m: none
+
+  Garage interior (10 m grid, 986 points): the s a fix inside could take, nearest pass within 80 m
+  Sarı-Kırmızı    30% of the interior within 80 m; reachable s: 230-780 (after a2Metro), 11840-12390 (after boteInbound)
+  Gri Sabah       30% of the interior within 80 m; reachable s: 230-780 (after a2Metro), 15860-16420 (after boteInbound)
+  Gri Akşam       30% of the interior within 80 m; reachable s: 230-780 (after a2Metro), 14760-15310 (after boteInbound)
+  Kahverengi     none within 80 m
+  Mor            none within 80 m
+  Lacivert       none within 80 m
+
+## 4. Forks: where another line's path from this first stop leaves this line's path
+  'from s' is where the other line passes this first stop along its own path (its stop placement).
+  over 15 m = no longer the same road for the projection's pass; over 80 m = a fix there is off-route.
+  line           other            from s | first s over 15 m, next stop     | first s over 80 m, next stop     | back within 15 m later at s
+  Sarı-Kırmızı   Gri Sabah             0 | 4550, next makine (13) 4854      | 4615, next makine (13) 4854      | 5895 (after mimarlik)
+  Sarı-Kırmızı   Gri Akşam             0 | 4550, next makine (13) 4854      | 4615, next makine (13) 4854      | 6185 (after ydyo)
+  Gri Sabah      Sarı-Kırmızı          0 | 5255, next ydyo (13) 5437        | 8965, next a1Kapisi (20) 9646    | 10340 (after a1Kapisi)
+  Gri Sabah      Gri Akşam             0 | 4990, next ydyo (13) 5437        | 5055, next ydyo (13) 5437        | 5570 (after ydyo)
+  Gri Akşam      Sarı-Kırmızı          0 | 7780, next a1Kapisi (19) 8545    | 7865, next a1Kapisi (19) 8545    | 9240 (after a1Kapisi)
+  Gri Akşam      Gri Sabah             0 | never                            | never                            | -
+  Kahverengi     Gri Sabah          9646 | 2445, next makine (7) 2750       | 2510, next makine (7) 2750       | 4085 (after ydyo)
+  Kahverengi     Gri Akşam          8545 | 2445, next makine (7) 2750       | 2510, next makine (7) 2750       | 4085 (after ydyo)
+  Kahverengi     Mor                   0 | 3835, next ydyo (11) 3949        | 3900, next ydyo (11) 3949        | 4085 (after ydyo)
+  Mor            Gri Sabah          9646 | 1590, next ziraat (4) 1872       | 1660, next ziraat (4) 1872       | 3165 (after kkm)
+  Mor            Gri Akşam          8545 | 1590, next ziraat (4) 1872       | 1660, next ziraat (4) 1872       | 3165 (after kkm)
+  Mor            Kahverengi            0 | 1590, next ziraat (4) 1872       | 1660, next ziraat (4) 1872       | 3165 (after kkm)
+  Lacivert       Sarı-Kırmızı       7869 | 3420, next teknokent (10) 3748   | 3490, next teknokent (10) 3748   | 6560 (after jeoloji)
+  Lacivert       Gri Sabah          7254 | 1675, next makine (6) 1983       | 1745, next makine (6) 1983       | 3365 (after mimarlik)
+  Lacivert       Gri Akşam          6153 | 1675, next makine (6) 1983       | 1745, next makine (6) 1983       | 3365 (after mimarlik)
+  Lacivert       Mor                2379 | 7440, next ziraat (20) 7693      | 7545, next ziraat (20) 7693      | 7800 (after ziraat)
+
+## 5. main's data/ (gray stops fix bb59188) against this branch's
+  Sarı-Kırmızı identical
+  Kahverengi identical
+  Lacivert identical
+  Mor identical
+  Gri Sabah identical
+  Gri Akşam differs from stop 24 on (jeoloji vs gidaGray); stops 1-23 are identical

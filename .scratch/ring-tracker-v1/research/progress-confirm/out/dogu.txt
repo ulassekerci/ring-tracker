@@ -1,0 +1,87 @@
+# dogu.py: the Lacivert check alone at doguYurtlar (ticket 24)
+Leave-events at doguYurtlar on days with a timetable: 5719. The 87 (nightly sequencing refuses; asserted): 87.
+By upstream color family: SK 3852, MOR 821, LAC 557, GRAY 487, KAH 2
+Real Lacivert starts (nightly C/alt, with a departure): 555
+Lacivert stops (s along its path): 1 doguYurtlar 0, 2 isBank 334, 3 kkm 740, 4 insaat 1200, 5 yuksel 1574, 6 makine 1983, 7 endustri 2237, 8 yuva 2618, 9 mimarlik 2876, 10 teknokent 3748, 11 odtukentSpor 4235, 12 odtukentKavsak 4595
+
+## 1. How often the Lacivert check confirms, per set of leave-events
+  A confirm on a vehicle that is not driving Lacivert is what step 4 exists to stop.
+  real Lacivert = the check on nightly's real Lacivert starts (it should confirm all).
+  rule             2026-06-10 17:58:19         87 conf  real LAC        fam SK       fam MOR      fam GRAY       fam LAC         fam ?
+  N=2 isBank       confirms 0.1 min             87/87   555/555      3849/3852       821/821       487/487       557/557           0/0
+  N=3 kkm          confirms 1.9 min             87/87   555/555      3848/3852       813/821       487/487       557/557           0/0
+  N=5 yuksel       confirms 4.2 min             87/87   555/555      3843/3852       777/821       486/487       556/557           0/0
+  N=6 makine       confirms 4.7 min             87/87   555/555      3822/3852       774/821       482/487       556/557           0/0
+  N=7 endustri     confirms 5.2 min             87/87   555/555      3818/3852       774/821       482/487       556/557           0/0
+  N=9 mimarlik     confirms 6.5 min             87/87   553/555      3815/3852       772/821       482/487       554/557           0/0
+  N=10 teknokent   fails 25.0 min (25 min)       1/87   553/555      1498/3852       771/821       481/487       554/557           0/0
+  N=11 odtukentSpor fails 25.0 min (25 min)       1/87   552/555      1404/3852       771/821       481/487       553/557           0/0
+  f=0.2            confirms 4.2 min             87/87   555/555      3839/3852       775/821       485/487       556/557           0/0
+  f=0.3            confirms 5.8 min             87/87   553/555      3817/3852       772/821       482/487       554/557           0/0
+  f=0.4            confirms 7.8 min             87/87   553/555      3804/3852       771/821       482/487       554/557           0/0
+  f=0.5            fails 25.0 min (25 min)       1/87   553/555      1434/3852       771/821       481/487       554/557           0/0
+  f=0.6            fails 25.0 min (25 min)       1/87   551/555       868/3852       771/821       406/487       552/557           0/0
+  N=10, off 2      fails 8.7 min (off route)     1/87   553/555         2/3852       767/821         0/487       554/557           0/0
+  N=10, off 3      fails 9.1 min (off route)     1/87   553/555         2/3852       767/821         0/487       554/557           0/0
+  N=10, off 4      fails 9.5 min (off route)     1/87   553/555         2/3852       767/821         0/487       554/557           0/0
+  N=10, off 5      fails 10.0 min (off route)    1/87   553/555         3/3852       770/821         0/487       554/557           0/0
+  N=3, veto 2      confirms 1.9, back 8.7 min    1/87   555/555        35/3852       773/821         1/487       557/557           0/0
+  N=3, veto 3      confirms 1.9, back 9.1 min    1/87   555/555        35/3852       773/821         1/487       557/557           0/0
+  N=3, veto 4      confirms 1.9, back 9.5 min    1/87   555/555        37/3852       774/821        15/487       557/557           0/0
+  N=3, veto 5      confirms 1.9, back 10.0 min    1/87   555/555        46/3852       779/821        57/487       557/557           0/0
+  60%              confirms 5.2 min             87/87   555/555      3824/3852       816/821       486/487       556/557           0/0
+  60%+Q3           confirms 5.2 min             87/87   555/555      3824/3852       816/821       486/487       556/557           0/0
+
+## 2. The 87 and 2026-06-10 under N=10 (teknokent), without a trigger: progress reached, and how it ended
+  outcome: {'listing closes': 61, '25 min': 23, 'confirms': 1, 'enters the garage': 3}
+  the farthest s reached: 3406 / 3406 / 3831 m (fork where Kırmızı leaves Lacivert's path: s 3,420-3,490)
+  Confirms of non-Lacivert vehicles (upstream color) under N=10, by whether the vehicle left the path first:
+  on the path = no fix dropped from the leave-event to the confirm; left and came back = some fixes dropped
+  (s stalled), then a fix within 80 m of the path ahead of s (the window grows 30 m/s off the path);
+  jump = that first fix back already put s past teknokent.
+    fam GRAY left and came back     1, confirm min after the leave-event 9.2 / 9.2 / 9.2
+    fam GRAY left, jump           480, confirm min after the leave-event 12.9 / 15.3 / 18.6
+    fam KAH  on the path            1, confirm min after the leave-event 11.3 / 11.3 / 11.3
+    fam MOR  left and came back     1, confirm min after the leave-event 12.6 / 12.6 / 12.6
+    fam MOR  left, jump             3, confirm min after the leave-event 5.3 / 5.6 / 5.6
+    fam MOR  on the path          767, confirm min after the leave-event 8.4 / 9.9 / 17.2
+    fam SK   left and came back  1449, confirm min after the leave-event 21.1 / 23.7 / 25.0
+    fam SK   left, jump            47, confirm min after the leave-event 12.2 / 15.0 / 22.2
+    fam SK   on the path            2, confirm min after the leave-event 8.8 / 8.8 / 8.8
+  of them in a Lacivert window or among the 87 (each):
+    2025-12-23 20:00:53 06 DF 8064 fam KAH  87 no  confirms 11.3 min at s 3829; before it s 3658, 0 dropped fixes in a row (0.0 min)
+    2026-02-25 18:00:40 06 DF 8064 fam SK   87 yes confirms 8.8 min at s 3831; before it s 3689, 0 dropped fixes in a row (0.0 min)
+
+## 3. Take-back triggers: when they fire, and what they cost
+  off route = N=10 fails at k dropped fixes in a row; veto = N=3 is taken back at k dropped fixes in a row
+  after the confirm, before teknokent. Minutes are from the leave-event. Cost = real Lacivert starts the
+  trigger fails that the same rule without it confirms.
+  N=10, off 2  2026-06-10: fails 8.7 min (off route); fires on 87 of the 87 + 2026-06-10, min 9.2 / 10.7 / 12.7; fires by fam: {'SK': 3816, 'GRAY': 486, 'MOR': 47, 'KAH': 1}
+    cost: 0 of 555 real Lacivert starts
+  N=10, off 3  2026-06-10: fails 9.1 min (off route); fires on 87 of the 87 + 2026-06-10, min 9.6 / 11.0 / 12.9; fires by fam: {'SK': 3816, 'GRAY': 486, 'MOR': 47, 'KAH': 1}
+    cost: 0 of 555 real Lacivert starts
+  N=10, off 4  2026-06-10: fails 9.5 min (off route); fires on 87 of the 87 + 2026-06-10, min 9.9 / 11.5 / 13.4; fires by fam: {'SK': 3813, 'GRAY': 486, 'MOR': 47, 'KAH': 1}
+    cost: 0 of 555 real Lacivert starts
+  N=10, off 5  2026-06-10: fails 10.0 min (off route); fires on 87 of the 87 + 2026-06-10, min 10.3 / 11.8 / 13.9; fires by fam: {'SK': 3803, 'GRAY': 486, 'MOR': 44, 'KAH': 1}
+    cost: 0 of 555 real Lacivert starts
+  N=3, veto 2  2026-06-10: confirms 1.9, back 8.7 min; fires on 87 of the 87 + 2026-06-10, min 9.2 / 10.7 / 12.7; fires by fam: {'SK': 3813, 'GRAY': 486, 'MOR': 40, 'KAH': 1}
+    cost: 0 of 555 real Lacivert starts
+    fam SK / GRAY events it keeps, by why the veto did not fire: GRAY listing closes 1, SK listing closes 33, SK reached teknokent on the path 2
+    kept among the 87: 2026-02-25 18:00:40 06 DF 8064 fam SK: reached teknokent on the path
+  N=3, veto 3  2026-06-10: confirms 1.9, back 9.1 min; fires on 87 of the 87 + 2026-06-10, min 9.6 / 11.0 / 12.9; fires by fam: {'SK': 3813, 'GRAY': 486, 'MOR': 40, 'KAH': 1}
+    cost: 0 of 555 real Lacivert starts
+    fam SK / GRAY events it keeps, by why the veto did not fire: GRAY listing closes 1, SK listing closes 33, SK reached teknokent on the path 2
+    kept among the 87: 2026-02-25 18:00:40 06 DF 8064 fam SK: reached teknokent on the path
+  N=3, veto 4  2026-06-10: confirms 1.9, back 9.5 min; fires on 87 of the 87 + 2026-06-10, min 9.9 / 11.5 / 13.4; fires by fam: {'SK': 3811, 'GRAY': 472, 'MOR': 39, 'KAH': 1}
+    cost: 0 of 555 real Lacivert starts
+    fam SK / GRAY events it keeps, by why the veto did not fire: GRAY listing closes 1, GRAY reached teknokent after dropped fixes 14, SK listing closes 35, SK reached teknokent on the path 2
+    kept among the 87: 2026-02-25 18:00:40 06 DF 8064 fam SK: reached teknokent on the path
+  N=3, veto 5  2026-06-10: confirms 1.9, back 10.0 min; fires on 87 of the 87 + 2026-06-10, min 10.3 / 11.8 / 13.9; fires by fam: {'SK': 3802, 'GRAY': 430, 'MOR': 34, 'KAH': 1}
+    cost: 0 of 555 real Lacivert starts
+    fam SK / GRAY events it keeps, by why the veto did not fire: GRAY listing closes 1, GRAY reached teknokent after dropped fixes 56, SK listing closes 41, SK reached teknokent after dropped fixes 3, SK reached teknokent on the path 2
+    kept among the 87: 2026-02-25 18:00:40 06 DF 8064 fam SK: reached teknokent on the path
+
+## 4. Dropped fixes on real Lacivert starts before teknokent (N=10), and fix intervals
+  longest run of dropped fixes before the confirm: 0: 555
+  fix interval, leave-event to confirm: 16 / 30 / 218 s
+  interval buckets (s, 60 = 60+): 0: 3486, 10: 8513, 20: 3456, 30: 2576, 40: 43, 50: 16, 60: 16

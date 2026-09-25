@@ -1,0 +1,463 @@
+# progress.py: step 5 as progress along the line's own route (ticket 24)
+Scope: service days 2025-09-25..2026-09-13, ticket 08's import, sequencing cap 40 min.
+
+## 0. Baseline (all asserted)
+  ticket 19 B/live-alt 6388 / 1 / 6387 of 10061
+  ticket 19 C/alt      6387 / 0 / 6387 of 10061
+  model.py with the 60% rule: nightly with step 4 = C/alt, without = B/live-alt, start for start;
+  live publishes 6416, 28 fail step 5; confirmed 6388 / 1 / 6387 of 10061; the same published starts and outcomes as declined.py's live model (closing at take-back).
+  60%+Q3 fails the same 28, split garage 11 / back within 200 m 2 / listing closes 15 (declined.py §2).
+
+## Rules
+  Progress: s along the line's own path (ticket 17's projection, seeded with the fix before the leave-event)
+  reaches the target, within 25 min, before garage entry or back within 200 m (Q3), in the same listing.
+  60%                      today: ticket 18's drove_check. Targets: Sarı-Kırmızı 1735 m straight-line; Gri Sabah 1735 m straight-line; Gri Akşam 1735 m straight-line; Kahverengi 1321 m straight-line; Mor 1521 m straight-line; Lacivert 860 m straight-line
+  60%+Q3                   today's check, failing at garage entry or back within 200 m. Targets: Sarı-Kırmızı 1735 m straight-line; Gri Sabah 1735 m straight-line; Gri Akşam 1735 m straight-line; Kahverengi 1321 m straight-line; Mor 1521 m straight-line; Lacivert 860 m straight-line
+  N=2                      every line's Nth stop. Targets: Sarı-Kırmızı s 548 (stop 2 kolej); Gri Sabah s 548 (stop 2 kolej); Gri Akşam s 548 (stop 2 kolej); Kahverengi s 938 (stop 2 iibf); Mor s 938 (stop 2 iibf); Lacivert s 334 (stop 2 isBank)
+  N=3                      every line's Nth stop. Targets: Sarı-Kırmızı s 987 (stop 3 boteOutbound); Gri Sabah s 987 (stop 3 boteOutbound); Gri Akşam s 987 (stop 3 boteOutbound); Kahverengi s 1268 (stop 3 rektorluk); Mor s 1268 (stop 3 rektorluk); Lacivert s 740 (stop 3 kkm)
+  N=4                      every line's Nth stop. Targets: Sarı-Kırmızı s 1309 (stop 4 egitimOutbound); Gri Sabah s 1309 (stop 4 egitimOutbound); Gri Akşam s 1309 (stop 4 egitimOutbound); Kahverengi s 1537 (stop 4 devrimKavsak); Mor s 1872 (stop 4 ziraat); Lacivert s 1200 (stop 4 insaat)
+  N=5                      every line's Nth stop. Targets: Sarı-Kırmızı s 1700 (stop 5 teknokent); Gri Sabah s 1700 (stop 5 teknokent); Gri Akşam s 1700 (stop 5 teknokent); Kahverengi s 1968 (stop 5 insaat); Mor s 2379 (stop 5 doguYurtlar); Lacivert s 1574 (stop 5 yuksel)
+  N=6                      every line's Nth stop. Targets: Sarı-Kırmızı s 2186 (stop 6 odtukentSpor); Gri Sabah s 2186 (stop 6 odtukentSpor); Gri Akşam s 2186 (stop 6 odtukentSpor); Kahverengi s 2341 (stop 6 yuksel); Mor s 2714 (stop 6 isBank); Lacivert s 1983 (stop 6 makine)
+  N=3 unseeded             N=3 with the projection started at the leave-event fix (ticket 17's 1,500 m first window). Targets: Sarı-Kırmızı s 987 (stop 3 boteOutbound); Gri Sabah s 987 (stop 3 boteOutbound); Gri Akşam s 987 (stop 3 boteOutbound); Kahverengi s 1268 (stop 3 rektorluk); Mor s 1268 (stop 3 rektorluk); Lacivert s 740 (stop 3 kkm)
+  f=0.2                    f x the line's path length. Targets: Sarı-Kırmızı s 2516 (after stop 6 odtukentSpor); Gri Sabah s 3322 (after stop 8 isaOutbound); Gri Akşam s 3101 (after stop 8 isaOutbound); Kahverengi s 967 (after stop 2 iibf); Mor s 2291 (after stop 4 ziraat); Lacivert s 1640 (after stop 5 yuksel)
+  f=0.3                    f x the line's path length. Targets: Sarı-Kırmızı s 3774 (after stop 10 isaInbound); Gri Sabah s 4982 (after stop 12 teknokentInbound); Gri Akşam s 4652 (after stop 13 yukselInbound); Kahverengi s 1450 (after stop 3 rektorluk); Mor s 3436 (after stop 7 kkm); Lacivert s 2461 (after stop 7 endustri)
+  f=0.4                    f x the line's path length. Targets: Sarı-Kırmızı s 5031 (after stop 13 makine); Gri Sabah s 6643 (after stop 15 rektorluk); Gri Akşam s 6203 (after stop 16 doguYurtlar); Kahverengi s 1934 (after stop 4 devrimKavsak); Mor s 4582 (after stop 10 makine); Lacivert s 3281 (after stop 9 mimarlik)
+  f=0.5                    f x the line's path length. Targets: Sarı-Kırmızı s 6289 (after stop 17 ydyo); Gri Sabah s 8304 (after stop 19 kkm); Gri Akşam s 7754 (after stop 18 kkm); Kahverengi s 2417 (after stop 6 yuksel); Mor s 5727 (after stop 13 mimarlik); Lacivert s 4101 (after stop 10 teknokent)
+  f=0.6                    f x the line's path length. Targets: Sarı-Kırmızı s 7547 (after stop 20 ziraat); Gri Sabah s 9965 (after stop 20 a1Kapisi); Gri Akşam s 9304 (after stop 19 a1Kapisi); Kahverengi s 2901 (after stop 7 makine); Mor s 6873 (after stop 15 odtukentSpor); Lacivert s 4921 (after stop 13 isaOutbound)
+  N=3, Lac 5               Lacivert's Nth stop, others 3rd. Targets: Sarı-Kırmızı s 987 (stop 3 boteOutbound); Gri Sabah s 987 (stop 3 boteOutbound); Gri Akşam s 987 (stop 3 boteOutbound); Kahverengi s 1268 (stop 3 rektorluk); Mor s 1268 (stop 3 rektorluk); Lacivert s 1574 (stop 5 yuksel)
+  N=3, Lac 7               Lacivert's Nth stop, others 3rd. Targets: Sarı-Kırmızı s 987 (stop 3 boteOutbound); Gri Sabah s 987 (stop 3 boteOutbound); Gri Akşam s 987 (stop 3 boteOutbound); Kahverengi s 1268 (stop 3 rektorluk); Mor s 1268 (stop 3 rektorluk); Lacivert s 2237 (stop 7 endustri)
+  N=3, Lac 9               Lacivert's Nth stop, others 3rd. Targets: Sarı-Kırmızı s 987 (stop 3 boteOutbound); Gri Sabah s 987 (stop 3 boteOutbound); Gri Akşam s 987 (stop 3 boteOutbound); Kahverengi s 1268 (stop 3 rektorluk); Mor s 1268 (stop 3 rektorluk); Lacivert s 2876 (stop 9 mimarlik)
+  N=3, Lac 10              Lacivert's Nth stop, others 3rd. Targets: Sarı-Kırmızı s 987 (stop 3 boteOutbound); Gri Sabah s 987 (stop 3 boteOutbound); Gri Akşam s 987 (stop 3 boteOutbound); Kahverengi s 1268 (stop 3 rektorluk); Mor s 1268 (stop 3 rektorluk); Lacivert s 3748 (stop 10 teknokent)
+  N=3, Lac 11              Lacivert's Nth stop, others 3rd. Targets: Sarı-Kırmızı s 987 (stop 3 boteOutbound); Gri Sabah s 987 (stop 3 boteOutbound); Gri Akşam s 987 (stop 3 boteOutbound); Kahverengi s 1268 (stop 3 rektorluk); Mor s 1268 (stop 3 rektorluk); Lacivert s 4235 (stop 11 odtukentSpor)
+  N=3, Kah/Mor 2, Lac 10   Kahverengi and Mor at iibf. Targets: Sarı-Kırmızı s 987 (stop 3 boteOutbound); Gri Sabah s 987 (stop 3 boteOutbound); Gri Akşam s 987 (stop 3 boteOutbound); Kahverengi s 938 (stop 2 iibf); Mor s 938 (stop 2 iibf); Lacivert s 3748 (stop 10 teknokent)
+  N=3, Lac 10, off 3       C + Lacivert fails at 3 dropped fixes in a row. Targets: Sarı-Kırmızı s 987 (stop 3 boteOutbound); Gri Sabah s 987 (stop 3 boteOutbound); Gri Akşam s 987 (stop 3 boteOutbound); Kahverengi s 1268 (stop 3 rektorluk); Mor s 1268 (stop 3 rektorluk); Lacivert s 3748 (stop 10 teknokent)
+  N=3, Lac veto 2          N=3; a Lacivert start is taken back at 2 dropped fixes in a row before teknokent. Targets: Sarı-Kırmızı s 987 (stop 3 boteOutbound); Gri Sabah s 987 (stop 3 boteOutbound); Gri Akşam s 987 (stop 3 boteOutbound); Kahverengi s 1268 (stop 3 rektorluk); Mor s 1268 (stop 3 rektorluk); Lacivert s 740 (stop 3 kkm)
+  N=3, Lac veto 3          N=3; a Lacivert start is taken back at 3 dropped fixes in a row before teknokent. Targets: Sarı-Kırmızı s 987 (stop 3 boteOutbound); Gri Sabah s 987 (stop 3 boteOutbound); Gri Akşam s 987 (stop 3 boteOutbound); Kahverengi s 1268 (stop 3 rektorluk); Mor s 1268 (stop 3 rektorluk); Lacivert s 740 (stop 3 kkm)
+  N=3, Lac veto 5          N=3; a Lacivert start is taken back at 5 dropped fixes in a row before teknokent. Targets: Sarı-Kırmızı s 987 (stop 3 boteOutbound); Gri Sabah s 987 (stop 3 boteOutbound); Gri Akşam s 987 (stop 3 boteOutbound); Kahverengi s 1268 (stop 3 rektorluk); Mor s 1268 (stop 3 rektorluk); Lacivert s 740 (stop 3 kkm)
+  N=3, veto all 3          N=3; any start is taken back at 3 dropped fixes in a row before it arrives or 25 min. Targets: Sarı-Kırmızı s 987 (stop 3 boteOutbound); Gri Sabah s 987 (stop 3 boteOutbound); Gri Akşam s 987 (stop 3 boteOutbound); Kahverengi s 1268 (stop 3 rektorluk); Mor s 1268 (stop 3 rektorluk); Lacivert s 740 (stop 3 kkm)
+
+## 1. Starts / invented / departures tracked of 10,061
+  rule                     live                     fail | nightly with step 4    | nightly without step 4
+  60%                      6388 / 1 / 6387            28 | 6387 / 0 / 6387        | 6388 / 1 / 6387       
+  60%+Q3                   6388 / 1 / 6387            28 | 6387 / 0 / 6387        | 6388 / 1 / 6387       
+  N=2                      6400 / 2 / 6398            16 | 6399 / 1 / 6398        | 6400 / 2 / 6398       
+  N=3                      6394 / 2 / 6392            22 | 6393 / 1 / 6392        | 6394 / 2 / 6392       
+  N=4                      6394 / 2 / 6392            22 | 6393 / 1 / 6392        | 6394 / 2 / 6392       
+  N=5                      6384 / 2 / 6382            32 | 6384 / 1 / 6383        | 6385 / 2 / 6383       
+  N=6                      6383 / 1 / 6382            33 | 6383 / 0 / 6383        | 6384 / 1 / 6383       
+  N=3 unseeded             6392 / 2 / 6390            24 | 6391 / 1 / 6390        | 6392 / 2 / 6390       
+  f=0.2                    6381 / 2 / 6379            35 | 6381 / 1 / 6380        | 6382 / 2 / 6380       
+  f=0.3                    6358 / 1 / 6357            58 | 6358 / 0 / 6358        | 6359 / 1 / 6358       
+  f=0.4                    6285 / 1 / 6284           131 | 6285 / 0 / 6285        | 6286 / 1 / 6285       
+  f=0.5                    6243 / 0 / 6243           173 | 6244 / 0 / 6244        | 6244 / 0 / 6244       
+  f=0.6                    5946 / 0 / 5946           490 | 5947 / 0 / 5947        | 5947 / 0 / 5947       
+  N=3, Lac 5               6393 / 2 / 6391            23 | 6392 / 1 / 6391        | 6393 / 2 / 6391       
+  N=3, Lac 7               6392 / 1 / 6391            24 | 6391 / 0 / 6391        | 6392 / 1 / 6391       
+  N=3, Lac 9               6390 / 1 / 6389            26 | 6389 / 0 / 6389        | 6390 / 1 / 6389       
+  N=3, Lac 10              6389 / 0 / 6389            27 | 6389 / 0 / 6389        | 6389 / 0 / 6389       
+  N=3, Lac 11              6388 / 0 / 6388            28 | 6388 / 0 / 6388        | 6388 / 0 / 6388       
+  N=3, Kah/Mor 2, Lac 10   6389 / 0 / 6389            27 | 6389 / 0 / 6389        | 6389 / 0 / 6389       
+  N=3, Lac 10, off 3       6389 / 0 / 6389            27 | 6389 / 0 / 6389        | 6389 / 0 / 6389       
+  N=3, Lac veto 2          6393 / 1 / 6392            23 | 6393 / 1 / 6392        | 6393 / 1 / 6392       
+  N=3, Lac veto 3          6393 / 1 / 6392            23 | 6393 / 1 / 6392        | 6393 / 1 / 6392       
+  N=3, Lac veto 5          6393 / 1 / 6392            23 | 6393 / 1 / 6392        | 6393 / 1 / 6392       
+  N=3, veto all 3          6368 / 1 / 6367            49 | 6368 / 1 / 6367        | 6368 / 1 / 6367       
+
+  Per line: starts / invented / tracked (departures)
+  Sarı-Kırmızı (5404 departures)
+    60%                      live 3845 / 0 / 3845 | with 4: 3845 / 0 / 3845 | without 4: 3845 / 0 / 3845
+    60%+Q3                   live 3845 / 0 / 3845 | with 4: 3845 / 0 / 3845 | without 4: 3845 / 0 / 3845
+    N=2                      live 3853 / 0 / 3853 | with 4: 3853 / 0 / 3853 | without 4: 3853 / 0 / 3853
+    N=3                      live 3848 / 0 / 3848 | with 4: 3848 / 0 / 3848 | without 4: 3848 / 0 / 3848
+    N=4                      live 3848 / 0 / 3848 | with 4: 3848 / 0 / 3848 | without 4: 3848 / 0 / 3848
+    N=5                      live 3844 / 0 / 3844 | with 4: 3844 / 0 / 3844 | without 4: 3844 / 0 / 3844
+    N=6                      live 3844 / 0 / 3844 | with 4: 3844 / 0 / 3844 | without 4: 3844 / 0 / 3844
+    N=3 unseeded             live 3847 / 0 / 3847 | with 4: 3847 / 0 / 3847 | without 4: 3847 / 0 / 3847
+    f=0.2                    live 3843 / 0 / 3843 | with 4: 3843 / 0 / 3843 | without 4: 3843 / 0 / 3843
+    f=0.3                    live 3825 / 0 / 3825 | with 4: 3825 / 0 / 3825 | without 4: 3825 / 0 / 3825
+    f=0.4                    live 3761 / 0 / 3761 | with 4: 3761 / 0 / 3761 | without 4: 3761 / 0 / 3761
+    f=0.5                    live 3743 / 0 / 3743 | with 4: 3743 / 0 / 3743 | without 4: 3743 / 0 / 3743
+    f=0.6                    live 3609 / 0 / 3609 | with 4: 3609 / 0 / 3609 | without 4: 3609 / 0 / 3609
+    N=3, Lac 5               live 3848 / 0 / 3848 | with 4: 3848 / 0 / 3848 | without 4: 3848 / 0 / 3848
+    N=3, Lac 7               live 3848 / 0 / 3848 | with 4: 3848 / 0 / 3848 | without 4: 3848 / 0 / 3848
+    N=3, Lac 9               live 3848 / 0 / 3848 | with 4: 3848 / 0 / 3848 | without 4: 3848 / 0 / 3848
+    N=3, Lac 10              live 3848 / 0 / 3848 | with 4: 3848 / 0 / 3848 | without 4: 3848 / 0 / 3848
+    N=3, Lac 11              live 3848 / 0 / 3848 | with 4: 3848 / 0 / 3848 | without 4: 3848 / 0 / 3848
+    N=3, Kah/Mor 2, Lac 10   live 3848 / 0 / 3848 | with 4: 3848 / 0 / 3848 | without 4: 3848 / 0 / 3848
+    N=3, Lac 10, off 3       live 3848 / 0 / 3848 | with 4: 3848 / 0 / 3848 | without 4: 3848 / 0 / 3848
+    N=3, Lac veto 2          live 3848 / 0 / 3848 | with 4: 3848 / 0 / 3848 | without 4: 3848 / 0 / 3848
+    N=3, Lac veto 3          live 3848 / 0 / 3848 | with 4: 3848 / 0 / 3848 | without 4: 3848 / 0 / 3848
+    N=3, Lac veto 5          live 3848 / 0 / 3848 | with 4: 3848 / 0 / 3848 | without 4: 3848 / 0 / 3848
+    N=3, veto all 3          live 3843 / 0 / 3843 | with 4: 3843 / 0 / 3843 | without 4: 3843 / 0 / 3843
+  Gri Sabah (884 departures)
+    60%                      live  386 / 0 /  386 | with 4:  386 / 0 /  386 | without 4:  386 / 0 /  386
+    60%+Q3                   live  386 / 0 /  386 | with 4:  386 / 0 /  386 | without 4:  386 / 0 /  386
+    N=2                      live  386 / 0 /  386 | with 4:  386 / 0 /  386 | without 4:  386 / 0 /  386
+    N=3                      live  386 / 0 /  386 | with 4:  386 / 0 /  386 | without 4:  386 / 0 /  386
+    N=4                      live  386 / 0 /  386 | with 4:  386 / 0 /  386 | without 4:  386 / 0 /  386
+    N=5                      live  386 / 0 /  386 | with 4:  386 / 0 /  386 | without 4:  386 / 0 /  386
+    N=6                      live  386 / 0 /  386 | with 4:  386 / 0 /  386 | without 4:  386 / 0 /  386
+    N=3 unseeded             live  386 / 0 /  386 | with 4:  386 / 0 /  386 | without 4:  386 / 0 /  386
+    f=0.2                    live  383 / 0 /  383 | with 4:  383 / 0 /  383 | without 4:  383 / 0 /  383
+    f=0.3                    live  383 / 0 /  383 | with 4:  383 / 0 /  383 | without 4:  383 / 0 /  383
+    f=0.4                    live  380 / 0 /  380 | with 4:  380 / 0 /  380 | without 4:  380 / 0 /  380
+    f=0.5                    live  361 / 0 /  361 | with 4:  361 / 0 /  361 | without 4:  361 / 0 /  361
+    f=0.6                    live  237 / 0 /  237 | with 4:  237 / 0 /  237 | without 4:  237 / 0 /  237
+    N=3, Lac 5               live  386 / 0 /  386 | with 4:  386 / 0 /  386 | without 4:  386 / 0 /  386
+    N=3, Lac 7               live  386 / 0 /  386 | with 4:  386 / 0 /  386 | without 4:  386 / 0 /  386
+    N=3, Lac 9               live  386 / 0 /  386 | with 4:  386 / 0 /  386 | without 4:  386 / 0 /  386
+    N=3, Lac 10              live  386 / 0 /  386 | with 4:  386 / 0 /  386 | without 4:  386 / 0 /  386
+    N=3, Lac 11              live  386 / 0 /  386 | with 4:  386 / 0 /  386 | without 4:  386 / 0 /  386
+    N=3, Kah/Mor 2, Lac 10   live  386 / 0 /  386 | with 4:  386 / 0 /  386 | without 4:  386 / 0 /  386
+    N=3, Lac 10, off 3       live  386 / 0 /  386 | with 4:  386 / 0 /  386 | without 4:  386 / 0 /  386
+    N=3, Lac veto 2          live  386 / 0 /  386 | with 4:  386 / 0 /  386 | without 4:  386 / 0 /  386
+    N=3, Lac veto 3          live  386 / 0 /  386 | with 4:  386 / 0 /  386 | without 4:  386 / 0 /  386
+    N=3, Lac veto 5          live  386 / 0 /  386 | with 4:  386 / 0 /  386 | without 4:  386 / 0 /  386
+    N=3, veto all 3          live  375 / 0 /  375 | with 4:  375 / 0 /  375 | without 4:  375 / 0 /  375
+  Gri Akşam (405 departures)
+    60%                      live  184 / 0 /  184 | with 4:  184 / 0 /  184 | without 4:  184 / 0 /  184
+    60%+Q3                   live  184 / 0 /  184 | with 4:  184 / 0 /  184 | without 4:  184 / 0 /  184
+    N=2                      live  187 / 0 /  187 | with 4:  187 / 0 /  187 | without 4:  187 / 0 /  187
+    N=3                      live  186 / 0 /  186 | with 4:  186 / 0 /  186 | without 4:  186 / 0 /  186
+    N=4                      live  186 / 0 /  186 | with 4:  186 / 0 /  186 | without 4:  186 / 0 /  186
+    N=5                      live  184 / 0 /  184 | with 4:  184 / 0 /  184 | without 4:  184 / 0 /  184
+    N=6                      live  184 / 0 /  184 | with 4:  184 / 0 /  184 | without 4:  184 / 0 /  184
+    N=3 unseeded             live  186 / 0 /  186 | with 4:  186 / 0 /  186 | without 4:  186 / 0 /  186
+    f=0.2                    live  184 / 0 /  184 | with 4:  184 / 0 /  184 | without 4:  184 / 0 /  184
+    f=0.3                    live  184 / 0 /  184 | with 4:  184 / 0 /  184 | without 4:  184 / 0 /  184
+    f=0.4                    live  183 / 0 /  183 | with 4:  183 / 0 /  183 | without 4:  183 / 0 /  183
+    f=0.5                    live  182 / 0 /  182 | with 4:  182 / 0 /  182 | without 4:  182 / 0 /  182
+    f=0.6                    live  148 / 0 /  148 | with 4:  148 / 0 /  148 | without 4:  148 / 0 /  148
+    N=3, Lac 5               live  186 / 0 /  186 | with 4:  186 / 0 /  186 | without 4:  186 / 0 /  186
+    N=3, Lac 7               live  186 / 0 /  186 | with 4:  186 / 0 /  186 | without 4:  186 / 0 /  186
+    N=3, Lac 9               live  186 / 0 /  186 | with 4:  186 / 0 /  186 | without 4:  186 / 0 /  186
+    N=3, Lac 10              live  186 / 0 /  186 | with 4:  186 / 0 /  186 | without 4:  186 / 0 /  186
+    N=3, Lac 11              live  186 / 0 /  186 | with 4:  186 / 0 /  186 | without 4:  186 / 0 /  186
+    N=3, Kah/Mor 2, Lac 10   live  186 / 0 /  186 | with 4:  186 / 0 /  186 | without 4:  186 / 0 /  186
+    N=3, Lac 10, off 3       live  186 / 0 /  186 | with 4:  186 / 0 /  186 | without 4:  186 / 0 /  186
+    N=3, Lac veto 2          live  186 / 0 /  186 | with 4:  186 / 0 /  186 | without 4:  186 / 0 /  186
+    N=3, Lac veto 3          live  186 / 0 /  186 | with 4:  186 / 0 /  186 | without 4:  186 / 0 /  186
+    N=3, Lac veto 5          live  186 / 0 /  186 | with 4:  186 / 0 /  186 | without 4:  186 / 0 /  186
+    N=3, veto all 3          live  185 / 0 /  185 | with 4:  185 / 0 /  185 | without 4:  185 / 0 /  185
+  Kahverengi (996 departures)
+    60%                      live  636 / 0 /  636 | with 4:  636 / 0 /  636 | without 4:  636 / 0 /  636
+    60%+Q3                   live  636 / 0 /  636 | with 4:  636 / 0 /  636 | without 4:  636 / 0 /  636
+    N=2                      live  636 / 0 /  636 | with 4:  636 / 0 /  636 | without 4:  636 / 0 /  636
+    N=3                      live  636 / 0 /  636 | with 4:  636 / 0 /  636 | without 4:  636 / 0 /  636
+    N=4                      live  636 / 0 /  636 | with 4:  636 / 0 /  636 | without 4:  636 / 0 /  636
+    N=5                      live  635 / 0 /  635 | with 4:  635 / 0 /  635 | without 4:  635 / 0 /  635
+    N=6                      live  635 / 0 /  635 | with 4:  635 / 0 /  635 | without 4:  635 / 0 /  635
+    N=3 unseeded             live  635 / 0 /  635 | with 4:  635 / 0 /  635 | without 4:  635 / 0 /  635
+    f=0.2                    live  636 / 0 /  636 | with 4:  636 / 0 /  636 | without 4:  636 / 0 /  636
+    f=0.3                    live  636 / 0 /  636 | with 4:  636 / 0 /  636 | without 4:  636 / 0 /  636
+    f=0.4                    live  635 / 0 /  635 | with 4:  635 / 0 /  635 | without 4:  635 / 0 /  635
+    f=0.5                    live  634 / 0 /  634 | with 4:  634 / 0 /  634 | without 4:  634 / 0 /  634
+    f=0.6                    live  632 / 0 /  632 | with 4:  632 / 0 /  632 | without 4:  632 / 0 /  632
+    N=3, Lac 5               live  636 / 0 /  636 | with 4:  636 / 0 /  636 | without 4:  636 / 0 /  636
+    N=3, Lac 7               live  636 / 0 /  636 | with 4:  636 / 0 /  636 | without 4:  636 / 0 /  636
+    N=3, Lac 9               live  636 / 0 /  636 | with 4:  636 / 0 /  636 | without 4:  636 / 0 /  636
+    N=3, Lac 10              live  636 / 0 /  636 | with 4:  636 / 0 /  636 | without 4:  636 / 0 /  636
+    N=3, Lac 11              live  636 / 0 /  636 | with 4:  636 / 0 /  636 | without 4:  636 / 0 /  636
+    N=3, Kah/Mor 2, Lac 10   live  636 / 0 /  636 | with 4:  636 / 0 /  636 | without 4:  636 / 0 /  636
+    N=3, Lac 10, off 3       live  636 / 0 /  636 | with 4:  636 / 0 /  636 | without 4:  636 / 0 /  636
+    N=3, Lac veto 2          live  636 / 0 /  636 | with 4:  636 / 0 /  636 | without 4:  636 / 0 /  636
+    N=3, Lac veto 3          live  636 / 0 /  636 | with 4:  636 / 0 /  636 | without 4:  636 / 0 /  636
+    N=3, Lac veto 5          live  636 / 0 /  636 | with 4:  636 / 0 /  636 | without 4:  636 / 0 /  636
+    N=3, veto all 3          live  635 / 0 /  635 | with 4:  635 / 0 /  635 | without 4:  635 / 0 /  635
+  Mor (1542 departures)
+    60%                      live  781 / 0 /  781 | with 4:  781 / 0 /  781 | without 4:  781 / 0 /  781
+    60%+Q3                   live  781 / 0 /  781 | with 4:  781 / 0 /  781 | without 4:  781 / 0 /  781
+    N=2                      live  780 / 0 /  780 | with 4:  780 / 0 /  780 | without 4:  780 / 0 /  780
+    N=3                      live  780 / 0 /  780 | with 4:  780 / 0 /  780 | without 4:  780 / 0 /  780
+    N=4                      live  780 / 0 /  780 | with 4:  780 / 0 /  780 | without 4:  780 / 0 /  780
+    N=5                      live  778 / 0 /  778 | with 4:  778 / 0 /  778 | without 4:  778 / 0 /  778
+    N=6                      live  778 / 0 /  778 | with 4:  778 / 0 /  778 | without 4:  778 / 0 /  778
+    N=3 unseeded             live  780 / 0 /  780 | with 4:  780 / 0 /  780 | without 4:  780 / 0 /  780
+    f=0.2                    live  778 / 0 /  778 | with 4:  778 / 0 /  778 | without 4:  778 / 0 /  778
+    f=0.3                    live  776 / 0 /  776 | with 4:  776 / 0 /  776 | without 4:  776 / 0 /  776
+    f=0.4                    live  772 / 0 /  772 | with 4:  772 / 0 /  772 | without 4:  772 / 0 /  772
+    f=0.5                    live  770 / 0 /  770 | with 4:  770 / 0 /  770 | without 4:  770 / 0 /  770
+    f=0.6                    live  769 / 0 /  769 | with 4:  769 / 0 /  769 | without 4:  769 / 0 /  769
+    N=3, Lac 5               live  780 / 0 /  780 | with 4:  780 / 0 /  780 | without 4:  780 / 0 /  780
+    N=3, Lac 7               live  780 / 0 /  780 | with 4:  780 / 0 /  780 | without 4:  780 / 0 /  780
+    N=3, Lac 9               live  780 / 0 /  780 | with 4:  780 / 0 /  780 | without 4:  780 / 0 /  780
+    N=3, Lac 10              live  780 / 0 /  780 | with 4:  780 / 0 /  780 | without 4:  780 / 0 /  780
+    N=3, Lac 11              live  780 / 0 /  780 | with 4:  780 / 0 /  780 | without 4:  780 / 0 /  780
+    N=3, Kah/Mor 2, Lac 10   live  780 / 0 /  780 | with 4:  780 / 0 /  780 | without 4:  780 / 0 /  780
+    N=3, Lac 10, off 3       live  780 / 0 /  780 | with 4:  780 / 0 /  780 | without 4:  780 / 0 /  780
+    N=3, Lac veto 2          live  780 / 0 /  780 | with 4:  780 / 0 /  780 | without 4:  780 / 0 /  780
+    N=3, Lac veto 3          live  780 / 0 /  780 | with 4:  780 / 0 /  780 | without 4:  780 / 0 /  780
+    N=3, Lac veto 5          live  780 / 0 /  780 | with 4:  780 / 0 /  780 | without 4:  780 / 0 /  780
+    N=3, veto all 3          live  772 / 0 /  772 | with 4:  772 / 0 /  772 | without 4:  772 / 0 /  772
+  Lacivert (830 departures)
+    60%                      live  556 / 1 /  555 | with 4:  555 / 0 /  555 | without 4:  556 / 1 /  555
+    60%+Q3                   live  556 / 1 /  555 | with 4:  555 / 0 /  555 | without 4:  556 / 1 /  555
+    N=2                      live  558 / 2 /  556 | with 4:  557 / 1 /  556 | without 4:  558 / 2 /  556
+    N=3                      live  558 / 2 /  556 | with 4:  557 / 1 /  556 | without 4:  558 / 2 /  556
+    N=4                      live  558 / 2 /  556 | with 4:  557 / 1 /  556 | without 4:  558 / 2 /  556
+    N=5                      live  557 / 2 /  555 | with 4:  557 / 1 /  556 | without 4:  558 / 2 /  556
+    N=6                      live  556 / 1 /  555 | with 4:  556 / 0 /  556 | without 4:  557 / 1 /  556
+    N=3 unseeded             live  558 / 2 /  556 | with 4:  557 / 1 /  556 | without 4:  558 / 2 /  556
+    f=0.2                    live  557 / 2 /  555 | with 4:  557 / 1 /  556 | without 4:  558 / 2 /  556
+    f=0.3                    live  554 / 1 /  553 | with 4:  554 / 0 /  554 | without 4:  555 / 1 /  554
+    f=0.4                    live  554 / 1 /  553 | with 4:  554 / 0 /  554 | without 4:  555 / 1 /  554
+    f=0.5                    live  553 / 0 /  553 | with 4:  554 / 0 /  554 | without 4:  554 / 0 /  554
+    f=0.6                    live  551 / 0 /  551 | with 4:  552 / 0 /  552 | without 4:  552 / 0 /  552
+    N=3, Lac 5               live  557 / 2 /  555 | with 4:  556 / 1 /  555 | without 4:  557 / 2 /  555
+    N=3, Lac 7               live  556 / 1 /  555 | with 4:  555 / 0 /  555 | without 4:  556 / 1 /  555
+    N=3, Lac 9               live  554 / 1 /  553 | with 4:  553 / 0 /  553 | without 4:  554 / 1 /  553
+    N=3, Lac 10              live  553 / 0 /  553 | with 4:  553 / 0 /  553 | without 4:  553 / 0 /  553
+    N=3, Lac 11              live  552 / 0 /  552 | with 4:  552 / 0 /  552 | without 4:  552 / 0 /  552
+    N=3, Kah/Mor 2, Lac 10   live  553 / 0 /  553 | with 4:  553 / 0 /  553 | without 4:  553 / 0 /  553
+    N=3, Lac 10, off 3       live  553 / 0 /  553 | with 4:  553 / 0 /  553 | without 4:  553 / 0 /  553
+    N=3, Lac veto 2          live  557 / 1 /  556 | with 4:  557 / 1 /  556 | without 4:  557 / 1 /  556
+    N=3, Lac veto 3          live  557 / 1 /  556 | with 4:  557 / 1 /  556 | without 4:  557 / 1 /  556
+    N=3, Lac veto 5          live  557 / 1 /  556 | with 4:  557 / 1 /  556 | without 4:  557 / 1 /  556
+    N=3, veto all 3          live  558 / 1 /  557 | with 4:  558 / 1 /  557 | without 4:  558 / 1 /  557
+  all lines (10061 departures)
+    60%                      live 6388 / 1 / 6387 | with 4: 6387 / 0 / 6387 | without 4: 6388 / 1 / 6387
+    60%+Q3                   live 6388 / 1 / 6387 | with 4: 6387 / 0 / 6387 | without 4: 6388 / 1 / 6387
+    N=2                      live 6400 / 2 / 6398 | with 4: 6399 / 1 / 6398 | without 4: 6400 / 2 / 6398
+    N=3                      live 6394 / 2 / 6392 | with 4: 6393 / 1 / 6392 | without 4: 6394 / 2 / 6392
+    N=4                      live 6394 / 2 / 6392 | with 4: 6393 / 1 / 6392 | without 4: 6394 / 2 / 6392
+    N=5                      live 6384 / 2 / 6382 | with 4: 6384 / 1 / 6383 | without 4: 6385 / 2 / 6383
+    N=6                      live 6383 / 1 / 6382 | with 4: 6383 / 0 / 6383 | without 4: 6384 / 1 / 6383
+    N=3 unseeded             live 6392 / 2 / 6390 | with 4: 6391 / 1 / 6390 | without 4: 6392 / 2 / 6390
+    f=0.2                    live 6381 / 2 / 6379 | with 4: 6381 / 1 / 6380 | without 4: 6382 / 2 / 6380
+    f=0.3                    live 6358 / 1 / 6357 | with 4: 6358 / 0 / 6358 | without 4: 6359 / 1 / 6358
+    f=0.4                    live 6285 / 1 / 6284 | with 4: 6285 / 0 / 6285 | without 4: 6286 / 1 / 6285
+    f=0.5                    live 6243 / 0 / 6243 | with 4: 6244 / 0 / 6244 | without 4: 6244 / 0 / 6244
+    f=0.6                    live 5946 / 0 / 5946 | with 4: 5947 / 0 / 5947 | without 4: 5947 / 0 / 5947
+    N=3, Lac 5               live 6393 / 2 / 6391 | with 4: 6392 / 1 / 6391 | without 4: 6393 / 2 / 6391
+    N=3, Lac 7               live 6392 / 1 / 6391 | with 4: 6391 / 0 / 6391 | without 4: 6392 / 1 / 6391
+    N=3, Lac 9               live 6390 / 1 / 6389 | with 4: 6389 / 0 / 6389 | without 4: 6390 / 1 / 6389
+    N=3, Lac 10              live 6389 / 0 / 6389 | with 4: 6389 / 0 / 6389 | without 4: 6389 / 0 / 6389
+    N=3, Lac 11              live 6388 / 0 / 6388 | with 4: 6388 / 0 / 6388 | without 4: 6388 / 0 / 6388
+    N=3, Kah/Mor 2, Lac 10   live 6389 / 0 / 6389 | with 4: 6389 / 0 / 6389 | without 4: 6389 / 0 / 6389
+    N=3, Lac 10, off 3       live 6389 / 0 / 6389 | with 4: 6389 / 0 / 6389 | without 4: 6389 / 0 / 6389
+    N=3, Lac veto 2          live 6393 / 1 / 6392 | with 4: 6393 / 1 / 6392 | without 4: 6393 / 1 / 6392
+    N=3, Lac veto 3          live 6393 / 1 / 6392 | with 4: 6393 / 1 / 6392 | without 4: 6393 / 1 / 6392
+    N=3, Lac veto 5          live 6393 / 1 / 6392 | with 4: 6393 / 1 / 6392 | without 4: 6393 / 1 / 6392
+    N=3, veto all 3          live 6368 / 1 / 6367 | with 4: 6368 / 1 / 6367 | without 4: 6368 / 1 / 6367
+
+  Invented starts, candidate rules (live / with step 4 / without step 4):
+    60%                      live  2026-06-10 17:58:19 06 DN 6789 Lacivert     confirms 5.2 min; the group's starts within 30 min: 18:01:00 06 FZ 9974 -> 18:00
+    60%                      w/o4  2026-06-10 17:58:19 06 DN 6789 Lacivert     confirms 5.2 min; the group's starts within 30 min: 18:01:00 06 FZ 9974 -> 18:00
+    60%+Q3                   live  2026-06-10 17:58:19 06 DN 6789 Lacivert     confirms 5.2 min; the group's starts within 30 min: 18:01:00 06 FZ 9974 -> 18:00
+    60%+Q3                   w/o4  2026-06-10 17:58:19 06 DN 6789 Lacivert     confirms 5.2 min; the group's starts within 30 min: 18:01:00 06 FZ 9974 -> 18:00
+    N=2                      live  2026-06-01 18:07:56 06 DF 8064 Lacivert     confirms 0.0 min at s 337; the group's starts within 30 min: 17:57:17 06 DN 6789 -> 18:00, 18:31:13 06 DF 8064 -> 18:30
+    N=2                      live  2026-06-10 17:58:19 06 DN 6789 Lacivert     confirms 0.1 min at s 341; the group's starts within 30 min: 18:01:00 06 FZ 9974 -> 18:00
+    N=2                      with4 2026-06-01 18:07:56 06 DF 8064 Lacivert     confirms 0.0 min at s 337; the group's starts within 30 min: 17:57:17 06 DN 6789 -> 18:00, 18:31:13 06 DF 8064 -> 18:30
+    N=2                      w/o4  2026-06-01 18:07:56 06 DF 8064 Lacivert     confirms 0.0 min at s 337; the group's starts within 30 min: 17:57:17 06 DN 6789 -> 18:00, 18:31:13 06 DF 8064 -> 18:30
+    N=2                      w/o4  2026-06-10 17:58:19 06 DN 6789 Lacivert     confirms 0.1 min at s 341; the group's starts within 30 min: 18:01:00 06 FZ 9974 -> 18:00
+    N=3                      live  2026-06-01 18:07:56 06 DF 8064 Lacivert     confirms 1.4 min at s 741; the group's starts within 30 min: 17:57:17 06 DN 6789 -> 18:00, 18:31:13 06 DF 8064 -> 18:30
+    N=3                      live  2026-06-10 17:58:19 06 DN 6789 Lacivert     confirms 1.9 min at s 820; the group's starts within 30 min: 18:01:00 06 FZ 9974 -> 18:00
+    N=3                      with4 2026-06-01 18:07:56 06 DF 8064 Lacivert     confirms 1.4 min at s 741; the group's starts within 30 min: 17:57:17 06 DN 6789 -> 18:00, 18:31:13 06 DF 8064 -> 18:30
+    N=3                      w/o4  2026-06-01 18:07:56 06 DF 8064 Lacivert     confirms 1.4 min at s 741; the group's starts within 30 min: 17:57:17 06 DN 6789 -> 18:00, 18:31:13 06 DF 8064 -> 18:30
+    N=3                      w/o4  2026-06-10 17:58:19 06 DN 6789 Lacivert     confirms 1.9 min at s 820; the group's starts within 30 min: 18:01:00 06 FZ 9974 -> 18:00
+    N=3 unseeded             live  2026-06-01 18:07:56 06 DF 8064 Lacivert     confirms 1.4 min at s 741; the group's starts within 30 min: 17:57:17 06 DN 6789 -> 18:00, 18:31:13 06 DF 8064 -> 18:30
+    N=3 unseeded             live  2026-06-10 17:58:19 06 DN 6789 Lacivert     confirms 1.9 min at s 820; the group's starts within 30 min: 18:01:00 06 FZ 9974 -> 18:00
+    N=3 unseeded             with4 2026-06-01 18:07:56 06 DF 8064 Lacivert     confirms 1.4 min at s 741; the group's starts within 30 min: 17:57:17 06 DN 6789 -> 18:00, 18:31:13 06 DF 8064 -> 18:30
+    N=3 unseeded             w/o4  2026-06-01 18:07:56 06 DF 8064 Lacivert     confirms 1.4 min at s 741; the group's starts within 30 min: 17:57:17 06 DN 6789 -> 18:00, 18:31:13 06 DF 8064 -> 18:30
+    N=3 unseeded             w/o4  2026-06-10 17:58:19 06 DN 6789 Lacivert     confirms 1.9 min at s 820; the group's starts within 30 min: 18:01:00 06 FZ 9974 -> 18:00
+    N=3, Lac veto 3          live  2026-06-01 18:07:56 06 DF 8064 Lacivert     confirms 1.4 min at s 741; the group's starts within 30 min: 17:57:17 06 DN 6789 -> 18:00, 18:31:13 06 DF 8064 -> 18:30
+    N=3, Lac veto 3          with4 2026-06-01 18:07:56 06 DF 8064 Lacivert     confirms 1.4 min at s 741; the group's starts within 30 min: 17:57:17 06 DN 6789 -> 18:00, 18:31:13 06 DF 8064 -> 18:30
+    N=3, Lac veto 3          w/o4  2026-06-01 18:07:56 06 DF 8064 Lacivert     confirms 1.4 min at s 741; the group's starts within 30 min: 17:57:17 06 DN 6789 -> 18:00, 18:31:13 06 DF 8064 -> 18:30
+    N=3, veto all 3          live  2026-06-01 18:07:56 06 DF 8064 Lacivert     confirms 1.4 min at s 741; the group's starts within 30 min: 17:57:17 06 DN 6789 -> 18:00, 18:31:13 06 DF 8064 -> 18:30
+    N=3, veto all 3          with4 2026-06-01 18:07:56 06 DF 8064 Lacivert     confirms 1.4 min at s 741; the group's starts within 30 min: 17:57:17 06 DN 6789 -> 18:00, 18:31:13 06 DF 8064 -> 18:30
+    N=3, veto all 3          w/o4  2026-06-01 18:07:56 06 DF 8064 Lacivert     confirms 1.4 min at s 741; the group's starts within 30 min: 17:57:17 06 DN 6789 -> 18:00, 18:31:13 06 DF 8064 -> 18:30
+    f=0.2                    live  2026-06-01 18:07:56 06 DF 8064 Lacivert     confirms 3.7 min at s 1736; the group's starts within 30 min: 17:57:17 06 DN 6789 -> 18:00, 18:31:13 06 DF 8064 -> 18:30
+    f=0.2                    live  2026-06-10 17:58:19 06 DN 6789 Lacivert     confirms 4.2 min at s 1743; the group's starts within 30 min: 18:01:00 06 FZ 9974 -> 18:00
+    f=0.2                    with4 2026-06-01 18:07:56 06 DF 8064 Lacivert     confirms 3.7 min at s 1736; the group's starts within 30 min: 17:57:17 06 DN 6789 -> 18:00, 18:31:13 06 DF 8064 -> 18:30
+    f=0.2                    w/o4  2026-06-01 18:07:56 06 DF 8064 Lacivert     confirms 3.7 min at s 1736; the group's starts within 30 min: 17:57:17 06 DN 6789 -> 18:00, 18:31:13 06 DF 8064 -> 18:30
+    f=0.2                    w/o4  2026-06-10 17:58:19 06 DN 6789 Lacivert     confirms 4.2 min at s 1743; the group's starts within 30 min: 18:01:00 06 FZ 9974 -> 18:00
+
+## 2. Starts gained (+) and lost (-) against the 60% check, same mode. Every case: out/changes.txt
+  rule                     live           with step 4    without step 4
+  60%+Q3                   +0 -0          +0 -0          +0 -0         
+  N=2                      +13 -1         +13 -1         +13 -1        
+  N=3                      +7 -1          +7 -1          +7 -1         
+  N=4                      +7 -1          +7 -1          +7 -1         
+  N=5                      +1 -5          +2 -5          +2 -5         
+  N=6                      +0 -5          +1 -5          +1 -5         
+  N=3 unseeded             +7 -3          +7 -3          +7 -3         
+  f=0.2                    +1 -8          +2 -8          +2 -8         
+  f=0.3                    +0 -30         +1 -30         +1 -30        
+  f=0.4                    +0 -103        +1 -103        +1 -103       
+  f=0.5                    +0 -145        +1 -144        +1 -145       
+  f=0.6                    +0 -442        +1 -441        +1 -442       
+  N=3, Lac 5               +6 -1          +6 -1          +6 -1         
+  N=3, Lac 7               +5 -1          +5 -1          +5 -1         
+  N=3, Lac 9               +5 -3          +5 -3          +5 -3         
+  N=3, Lac 10              +5 -4          +5 -3          +5 -4         
+  N=3, Lac 11              +5 -5          +5 -4          +5 -5         
+  N=3, Kah/Mor 2, Lac 10   +5 -4          +5 -3          +5 -4         
+  N=3, Lac 10, off 3       +5 -4          +5 -3          +5 -4         
+  N=3, Lac veto 2          +7 -2          +7 -1          +7 -2         
+  N=3, Lac veto 3          +7 -2          +7 -1          +7 -2         
+  N=3, Lac veto 5          +7 -2          +7 -1          +7 -2         
+  N=3, veto all 3          +8 -28         +8 -27         +8 -28        
+
+## 3. Live: published starts that fail, by what ends the check, and minutes from the leave-event to then
+  (60% without Q3 knows a failure only by back within 150 m, the listing closing, or 25 min.)
+  rule                      fails | enters the garage            | back within 200 m            | back within 150 m            | listing closes               | 25 min                       | off route                    | off route after confirm     
+  60%                          28 | 0                            | 0                            | 3: 1.5 / 17.5 / 17.5         | 18: 4.4 / 15.3 / 18.4        | 7: 25.0 / 25.0 / 25.0        | 0                            | 0                           
+                                  all: 7.0 / 25.0 / 25.0
+  60%+Q3                       28 | 11: 2.5 / 3.6 / 3.8          | 2: 1.5 / 1.5 / 1.5           | 0                            | 15: 2.9 / 7.0 / 9.4          | 0                            | 0                            | 0                           
+                                  all: 2.8 / 7.0 / 9.4
+  N=2                          16 | 9: 3.0 / 3.8 / 3.8           | 2: 1.5 / 1.5 / 1.5           | 0                            | 5: 4.4 / 5.7 / 5.7           | 0                            | 0                            | 0                           
+                                  all: 3.1 / 4.7 / 5.7
+  N=3                          22 | 11: 2.5 / 3.6 / 3.8          | 2: 1.5 / 1.5 / 1.5           | 0                            | 9: 4.4 / 7.0 / 7.0           | 0                            | 0                            | 0                           
+                                  all: 3.0 / 4.7 / 7.0
+  N=4                          22 | 11: 2.5 / 3.6 / 3.8          | 2: 1.5 / 1.5 / 1.5           | 0                            | 9: 4.4 / 7.0 / 7.0           | 0                            | 0                            | 0                           
+                                  all: 3.0 / 4.7 / 7.0
+  N=5                          32 | 11: 2.5 / 3.6 / 3.8          | 2: 1.5 / 1.5 / 1.5           | 0                            | 18: 3.4 / 7.0 / 7.0          | 1: 25.0 / 25.0 / 25.0        | 0                            | 0                           
+                                  all: 2.9 / 5.7 / 25.0
+  N=6                          33 | 11: 2.5 / 3.6 / 3.8          | 2: 1.5 / 1.5 / 1.5           | 0                            | 19: 3.4 / 7.0 / 9.4          | 1: 25.0 / 25.0 / 25.0        | 0                            | 0                           
+                                  all: 2.9 / 7.0 / 25.0
+  N=3 unseeded                 24 | 11: 2.5 / 3.6 / 3.8          | 2: 1.5 / 1.5 / 1.5           | 0                            | 11: 4.4 / 5.7 / 7.0          | 0                            | 0                            | 0                           
+                                  all: 3.0 / 5.0 / 7.0
+  f=0.2                        35 | 11: 2.5 / 3.6 / 3.8          | 2: 1.5 / 1.5 / 1.5           | 0                            | 21: 4.6 / 9.0 / 10.8         | 1: 25.0 / 25.0 / 25.0        | 0                            | 0                           
+                                  all: 3.1 / 9.0 / 25.0
+  f=0.3                        58 | 11: 2.5 / 3.6 / 3.8          | 3: 1.5 / 9.9 / 9.9           | 0                            | 42: 9.0 / 13.7 / 14.4        | 2: 25.0 / 25.0 / 25.0        | 0                            | 0                           
+                                  all: 5.7 / 13.7 / 25.0
+  f=0.4                       131 | 11: 2.5 / 3.6 / 3.8          | 3: 1.5 / 9.9 / 9.9           | 0                            | 114: 14.2 / 17.5 / 23.2      | 3: 25.0 / 25.0 / 25.0        | 0                            | 0                           
+                                  all: 13.8 / 17.7 / 25.0
+  f=0.5                       173 | 11: 2.5 / 3.6 / 3.8          | 3: 1.5 / 9.9 / 9.9           | 0                            | 130: 14.4 / 18.2 / 23.2      | 29: 25.0 / 25.0 / 25.0       | 0                            | 0                           
+                                  all: 15.1 / 25.0 / 25.0
+  f=0.6                       490 | 11: 2.5 / 3.6 / 3.8          | 3: 1.5 / 9.9 / 9.9           | 0                            | 188: 15.1 / 19.2 / 23.2      | 288: 25.0 / 25.0 / 25.0      | 0                            | 0                           
+                                  all: 25.0 / 25.0 / 25.0
+  N=3, Lac 5                   23 | 11: 2.5 / 3.6 / 3.8          | 2: 1.5 / 1.5 / 1.5           | 0                            | 10: 4.4 / 7.0 / 7.0          | 0                            | 0                            | 0                           
+                                  all: 2.9 / 4.7 / 7.0
+  N=3, Lac 7                   24 | 11: 2.5 / 3.6 / 3.8          | 2: 1.5 / 1.5 / 1.5           | 0                            | 11: 4.4 / 7.0 / 9.4          | 0                            | 0                            | 0                           
+                                  all: 3.0 / 5.7 / 9.4
+  N=3, Lac 9                   26 | 11: 2.5 / 3.6 / 3.8          | 2: 1.5 / 1.5 / 1.5           | 0                            | 13: 4.6 / 10.5 / 11.0        | 0                            | 0                            | 0                           
+                                  all: 3.1 / 9.4 / 11.0
+  N=3, Lac 10                  27 | 11: 2.5 / 3.6 / 3.8          | 2: 1.5 / 1.5 / 1.5           | 0                            | 13: 4.6 / 10.5 / 11.0        | 1: 25.0 / 25.0 / 25.0        | 0                            | 0                           
+                                  all: 3.1 / 10.5 / 25.0
+  N=3, Lac 11                  28 | 11: 2.5 / 3.6 / 3.8          | 2: 1.5 / 1.5 / 1.5           | 0                            | 14: 4.7 / 10.9 / 11.0        | 1: 25.0 / 25.0 / 25.0        | 0                            | 0                           
+                                  all: 3.4 / 10.9 / 25.0
+  N=3, Kah/Mor 2, Lac 10       27 | 11: 2.5 / 3.6 / 3.8          | 2: 1.5 / 1.5 / 1.5           | 0                            | 13: 4.6 / 10.5 / 11.0        | 1: 25.0 / 25.0 / 25.0        | 0                            | 0                           
+                                  all: 3.1 / 10.5 / 25.0
+  N=3, Lac 10, off 3           27 | 11: 2.5 / 3.6 / 3.8          | 2: 1.5 / 1.5 / 1.5           | 0                            | 13: 4.6 / 10.5 / 11.0        | 0                            | 1: 9.1 / 9.1 / 9.1           | 0                           
+                                  all: 3.1 / 9.4 / 11.0
+  N=3, Lac veto 2              23 | 11: 2.5 / 3.6 / 3.8          | 2: 1.5 / 1.5 / 1.5           | 0                            | 9: 4.4 / 7.0 / 7.0           | 0                            | 0                            | 1: 8.7 / 8.7 / 8.7          
+                                  all: 3.0 / 5.7 / 8.7
+  N=3, Lac veto 3              23 | 11: 2.5 / 3.6 / 3.8          | 2: 1.5 / 1.5 / 1.5           | 0                            | 9: 4.4 / 7.0 / 7.0           | 0                            | 0                            | 1: 9.1 / 9.1 / 9.1          
+                                  all: 3.0 / 5.7 / 9.1
+  N=3, Lac veto 5              23 | 11: 2.5 / 3.6 / 3.8          | 2: 1.5 / 1.5 / 1.5           | 0                            | 9: 4.4 / 7.0 / 7.0           | 0                            | 0                            | 1: 10.0 / 10.0 / 10.0       
+                                  all: 3.0 / 5.7 / 10.0
+  N=3, veto all 3              49 | 11: 2.5 / 3.6 / 3.8          | 2: 1.5 / 1.5 / 1.5           | 0                            | 9: 4.4 / 7.0 / 7.0           | 0                            | 0                            | 27: 10.2 / 21.7 / 23.6      
+                                  all: 6.0 / 19.4 / 23.6
+  By line, candidate rules (failures: garage / back / listing closes / 25 min / off route):
+    60%                      Sarı-Kırmızı 13 (0/0/6/6/0), Gri Sabah 0 (0/0/0/0/0), Gri Akşam 4 (0/0/3/0/0), Kahverengi 2 (0/0/1/0/0), Mor 7 (0/0/6/1/0), Lacivert 2 (0/0/2/0/0)
+    60%+Q3                   Sarı-Kırmızı 13 (6/1/6/0/0), Gri Sabah 0 (0/0/0/0/0), Gri Akşam 4 (0/1/3/0/0), Kahverengi 2 (1/0/1/0/0), Mor 7 (4/0/3/0/0), Lacivert 2 (0/0/2/0/0)
+    N=2                      Sarı-Kırmızı 5 (4/1/0/0/0), Gri Sabah 0 (0/0/0/0/0), Gri Akşam 1 (0/1/0/0/0), Kahverengi 2 (1/0/1/0/0), Mor 8 (4/0/4/0/0), Lacivert 0 (0/0/0/0/0)
+    N=3                      Sarı-Kırmızı 10 (6/1/3/0/0), Gri Sabah 0 (0/0/0/0/0), Gri Akşam 2 (0/1/1/0/0), Kahverengi 2 (1/0/1/0/0), Mor 8 (4/0/4/0/0), Lacivert 0 (0/0/0/0/0)
+    N=3 unseeded             Sarı-Kırmızı 11 (6/1/4/0/0), Gri Sabah 0 (0/0/0/0/0), Gri Akşam 2 (0/1/1/0/0), Kahverengi 3 (1/0/2/0/0), Mor 8 (4/0/4/0/0), Lacivert 0 (0/0/0/0/0)
+    N=3, Lac 10              Sarı-Kırmızı 10 (6/1/3/0/0), Gri Sabah 0 (0/0/0/0/0), Gri Akşam 2 (0/1/1/0/0), Kahverengi 2 (1/0/1/0/0), Mor 8 (4/0/4/0/0), Lacivert 5 (0/0/4/1/0)
+    N=3, Lac 10, off 3       Sarı-Kırmızı 10 (6/1/3/0/0), Gri Sabah 0 (0/0/0/0/0), Gri Akşam 2 (0/1/1/0/0), Kahverengi 2 (1/0/1/0/0), Mor 8 (4/0/4/0/0), Lacivert 5 (0/0/4/0/1)
+    N=3, Lac veto 3          Sarı-Kırmızı 10 (6/1/3/0/0), Gri Sabah 0 (0/0/0/0/0), Gri Akşam 2 (0/1/1/0/0), Kahverengi 2 (1/0/1/0/0), Mor 8 (4/0/4/0/0), Lacivert 1 (0/0/0/0/0)
+    N=3, veto all 3          Sarı-Kırmızı 15 (6/1/3/0/0), Gri Sabah 11 (0/0/0/0/0), Gri Akşam 3 (0/1/1/0/0), Kahverengi 3 (1/0/1/0/0), Mor 16 (4/0/4/0/0), Lacivert 1 (0/0/0/0/0)
+    f=0.2                    Sarı-Kırmızı 15 (6/1/7/1/0), Gri Sabah 3 (0/0/3/0/0), Gri Akşam 4 (0/1/3/0/0), Kahverengi 2 (1/0/1/0/0), Mor 10 (4/0/6/0/0), Lacivert 1 (0/0/1/0/0)
+
+## 4. Live: minutes from the leave-event to the confirm point, p50 / p90 / max
+  rule                     Sarı-Kırmızı       Gri Sabah          Gri Akşam          Kahverengi         Mor                Lacivert           all               
+  60%                      4.2 / 4.9 / 15.3   3.3 / 3.9 / 4.8    3.2 / 3.8 / 5.2    2.7 / 3.4 / 4.4    2.9 / 3.5 / 4.7    5.4 / 6.3 / 8.0    3.9 / 5.1 / 15.3  
+  60%+Q3                   4.2 / 4.9 / 15.3   3.3 / 3.9 / 4.8    3.2 / 3.8 / 5.2    2.7 / 3.4 / 4.4    2.9 / 3.5 / 4.7    5.4 / 6.3 / 8.0    3.9 / 5.1 / 15.3  
+  N=2                      0.6 / 0.9 / 6.4    0.5 / 0.8 / 2.1    0.5 / 0.8 / 1.4    1.5 / 2.1 / 3.3    1.2 / 1.8 / 2.5    0.2 / 0.6 / 1.6    0.6 / 1.4 / 6.4   
+  N=3                      1.6 / 2.2 / 12.5   1.4 / 1.8 / 3.0    1.4 / 1.7 / 2.5    2.3 / 3.1 / 4.3    1.9 / 2.6 / 3.6    1.5 / 2.2 / 3.0    1.6 / 2.4 / 12.5  
+  N=4                      2.4 / 3.0 / 13.3   2.0 / 2.5 / 3.4    2.0 / 2.4 / 3.5    3.1 / 4.0 / 11.4   4.1 / 4.9 / 6.8    3.3 / 4.1 / 5.3    2.6 / 4.0 / 13.3  
+  N=5                      3.7 / 4.4 / 14.9   2.9 / 3.4 / 4.2    2.9 / 3.3 / 4.7    5.1 / 6.1 / 12.0   5.1 / 5.9 / 8.9    4.0 / 5.0 / 6.6    3.9 / 5.2 / 14.9  
+  N=6                      4.6 / 5.4 / 15.8   3.8 / 4.6 / 5.7    3.7 / 4.4 / 5.8    5.8 / 7.0 / 12.9   6.8 / 7.8 / 11.1   4.9 / 5.7 / 7.4    4.8 / 6.6 / 15.8  
+  N=3 unseeded             1.6 / 2.2 / 12.5   1.4 / 1.8 / 3.0    1.4 / 1.7 / 2.5    2.3 / 3.1 / 4.3    1.9 / 2.6 / 3.6    1.5 / 2.2 / 3.0    1.6 / 2.4 / 12.5  
+  f=0.2                    5.4 / 6.3 / 16.6   7.1 / 8.2 / 9.5    6.5 / 7.1 / 9.7    1.7 / 2.3 / 3.3    4.8 / 5.7 / 7.5    4.4 / 5.2 / 6.6    5.2 / 6.5 / 16.6  
+  f=0.3                    9.6 / 11.1 / 21.7  11.3 / 13.1 / 15.8 10.4 / 11.7 / 15.9 2.9 / 3.6 / 5.7    8.7 / 10.2 / 13.9  6.2 / 7.3 / 9.0    9.3 / 11.2 / 21.7 
+  f=0.4                    12.9 / 15.2 / 24.4 15.2 / 17.8 / 20.6 14.9 / 16.4 / 22.2 4.4 / 5.3 / 11.6   11.3 / 13.2 / 20.2 8.1 / 9.6 / 11.6   12.4 / 15.2 / 24.4
+  f=0.5                    16.4 / 19.3 / 24.9 20.4 / 23.2 / 25.0 18.2 / 20.0 / 23.1 6.2 / 7.4 / 13.5   13.9 / 16.3 / 22.8 10.1 / 11.8 / 14.2 15.6 / 19.4 / 25.0
+  f=0.6                    19.4 / 22.4 / 25.0 22.9 / 24.5 / 25.0 22.1 / 23.9 / 24.8 7.3 / 8.7 / 14.6   16.4 / 19.1 / 24.2 12.8 / 15.1 / 18.2 18.3 / 22.3 / 25.0
+  N=3, Lac 5               1.6 / 2.2 / 12.5   1.4 / 1.8 / 3.0    1.4 / 1.7 / 2.5    2.3 / 3.1 / 4.3    1.9 / 2.6 / 3.6    4.0 / 5.0 / 6.6    1.7 / 3.2 / 12.5  
+  N=3, Lac 7               1.6 / 2.2 / 12.5   1.4 / 1.8 / 3.0    1.4 / 1.7 / 2.5    2.3 / 3.1 / 4.3    1.9 / 2.6 / 3.6    5.4 / 6.4 / 8.0    1.7 / 3.4 / 12.5  
+  N=3, Lac 9               1.6 / 2.2 / 12.5   1.4 / 1.8 / 3.0    1.4 / 1.7 / 2.5    2.3 / 3.1 / 4.3    1.9 / 2.6 / 3.6    7.0 / 8.4 / 10.2   1.7 / 3.4 / 12.5  
+  N=3, Lac 10              1.6 / 2.2 / 12.5   1.4 / 1.8 / 3.0    1.4 / 1.7 / 2.5    2.3 / 3.1 / 4.3    1.9 / 2.6 / 3.6    9.3 / 11.0 / 13.2  1.7 / 3.4 / 13.2  
+  N=3, Lac 11              1.6 / 2.2 / 12.5   1.4 / 1.8 / 3.0    1.4 / 1.7 / 2.5    2.3 / 3.1 / 4.3    1.9 / 2.6 / 3.6    10.3 / 12.0 / 14.5 1.7 / 3.4 / 14.5  
+  N=3, Kah/Mor 2, Lac 10   1.6 / 2.2 / 12.5   1.4 / 1.8 / 3.0    1.4 / 1.7 / 2.5    1.5 / 2.1 / 3.3    1.2 / 1.8 / 2.5    9.3 / 11.0 / 13.2  1.5 / 3.0 / 13.2  
+  N=3, Lac 10, off 3       1.6 / 2.2 / 12.5   1.4 / 1.8 / 3.0    1.4 / 1.7 / 2.5    2.3 / 3.1 / 4.3    1.9 / 2.6 / 3.6    9.3 / 11.0 / 13.2  1.7 / 3.4 / 13.2  
+  N=3, Lac veto 2          1.6 / 2.2 / 12.5   1.4 / 1.8 / 3.0    1.4 / 1.7 / 2.5    2.3 / 3.1 / 4.3    1.9 / 2.6 / 3.6    1.5 / 2.2 / 3.0    1.6 / 2.4 / 12.5  
+  N=3, Lac veto 3          1.6 / 2.2 / 12.5   1.4 / 1.8 / 3.0    1.4 / 1.7 / 2.5    2.3 / 3.1 / 4.3    1.9 / 2.6 / 3.6    1.5 / 2.2 / 3.0    1.6 / 2.4 / 12.5  
+  N=3, Lac veto 5          1.6 / 2.2 / 12.5   1.4 / 1.8 / 3.0    1.4 / 1.7 / 2.5    2.3 / 3.1 / 4.3    1.9 / 2.6 / 3.6    1.5 / 2.2 / 3.0    1.6 / 2.4 / 12.5  
+  N=3, veto all 3          1.6 / 2.2 / 12.5   1.4 / 1.8 / 3.0    1.4 / 1.7 / 2.5    2.3 / 3.1 / 4.3    1.9 / 2.6 / 3.6    1.5 / 2.2 / 3.0    1.6 / 2.4 / 12.5  
+
+## 5. Robustness: real trips the rule fails live that the 60% check confirms, and the other way
+  real = nightly C/alt tracks it today (6,387), or one of the 11 lost-listing real trips.
+  physically past = a fix within 80 m of the line's path between the target and 1 km beyond it, before
+  the check ended: the vehicle got there but the projection did not credit it.
+  60%+Q3                   real trips lost   0 (-); gained 0
+  N=2                      real trips lost   1 (listing closes (not past) 1); gained 11
+  N=3                      real trips lost   1 (listing closes (not past) 1); gained 7
+  N=4                      real trips lost   1 (listing closes (not past) 1); gained 7
+  N=5                      real trips lost   5 (listing closes (not past) 2, listing closes (physically past: projection) 2, 25 min (not past) 1); gained 1
+  N=6                      real trips lost   5 (listing closes (not past) 2, listing closes (physically past: projection) 2, 25 min (not past) 1); gained 0
+  N=3 unseeded             real trips lost   3 (listing closes (not past) 2, listing closes (physically past: projection) 1); gained 7
+  f=0.2                    real trips lost   8 (listing closes (physically past: projection) 5, listing closes (not past) 2, 25 min (not past) 1); gained 1
+  f=0.3                    real trips lost  30 (listing closes (physically past: projection) 18, listing closes (not past) 9, 25 min (physically past: projection) 2, back within 200 m (not past) 1); gained 0
+  f=0.4                    real trips lost 103 (listing closes (not past) 96, listing closes (physically past: projection) 3, 25 min (not past) 2, back within 200 m (not past) 1, 25 min (physically past: projection) 1); gained 0
+  f=0.5                    real trips lost 144 (listing closes (not past) 109, 25 min (physically past: projection) 20, 25 min (not past) 8, listing closes (physically past: projection) 6, back within 200 m (not past) 1); gained 0
+  f=0.6                    real trips lost 441 (25 min (physically past: projection) 237, listing closes (not past) 120, 25 min (not past) 45, listing closes (physically past: projection) 38, back within 200 m (not past) 1); gained 0
+  N=3, Lac 5               real trips lost   1 (listing closes (not past) 1); gained 6
+  N=3, Lac 7               real trips lost   1 (listing closes (not past) 1); gained 5
+  N=3, Lac 9               real trips lost   3 (listing closes (not past) 3); gained 5
+  N=3, Lac 10              real trips lost   3 (listing closes (not past) 3); gained 5
+  N=3, Lac 11              real trips lost   4 (listing closes (not past) 3, listing closes (physically past: projection) 1); gained 5
+  N=3, Kah/Mor 2, Lac 10   real trips lost   3 (listing closes (not past) 3); gained 5
+  N=3, Lac 10, off 3       real trips lost   3 (listing closes (not past) 3); gained 5
+  N=3, Lac veto 2          real trips lost   1 (listing closes (not past) 1); gained 7
+  N=3, Lac veto 3          real trips lost   1 (listing closes (not past) 1); gained 7
+  N=3, Lac veto 5          real trips lost   1 (listing closes (not past) 1); gained 7
+  N=3, veto all 3          real trips lost  27 (off route after confirm (physically past: projection) 26, listing closes (not past) 1); gained 7
+
+  The 11 lost-listing real trips (live-start-declined item 6): progress along the line before the listing
+  closed, and the rules that confirm them.
+    2025-10-05 23:32:06 06 DF 8063 Gri Akşam    23:30: 2 fixes, dropped 0; s 619 = past stop 2 kolej (505 m straight-line); listing closes 0.3 min | confirmed by: N=2
+    2025-11-27 11:01:03 06 DV 5326 Sarı-Kırmızı 11:00: 8 fixes, dropped 0; s 1312 = past stop 4 egitimOutbound (1182 m straight-line); listing closes 7.0 min | confirmed by: N=2, N=3, N=4, N=3 unseeded, N=3, Lac 5, N=3, Lac 7, N=3, Lac 9, N=3, Lac 10, N=3, Lac 11, N=3, Kah/Mor 2, Lac 10, N=3, Lac 10, off 3, N=3, Lac veto 2, N=3, Lac veto 3, N=3, Lac veto 5, N=3, veto all 3
+    2025-12-09 15:41:14 06 DV 5326 Sarı-Kırmızı 15:40: 39 fixes, dropped 0; s 744 = past stop 2 kolej (630 m straight-line); listing closes 7.0 min | confirmed by: N=2
+    2026-01-09 11:44:00 06 DF 8063 Sarı-Kırmızı 11:40: 1 fixes, dropped 0; s 1518 = past stop 4 egitimOutbound (1324 m straight-line); listing closes 0.7 min | confirmed by: N=2, N=3, N=4, N=3 unseeded, N=3, Lac 5, N=3, Lac 7, N=3, Lac 9, N=3, Lac 10, N=3, Lac 11, N=3, Kah/Mor 2, Lac 10, N=3, Lac 10, off 3, N=3, Lac veto 2, N=3, Lac veto 3, N=3, Lac veto 5, N=3, veto all 3
+    2026-01-09 13:02:30 06 DF 8063 Sarı-Kırmızı 13:00: 3 fixes, dropped 0; s 1508 = past stop 4 egitimOutbound (1346 m straight-line); listing closes 2.8 min | confirmed by: N=2, N=3, N=4, N=3 unseeded, N=3, Lac 5, N=3, Lac 7, N=3, Lac 9, N=3, Lac 10, N=3, Lac 11, N=3, Kah/Mor 2, Lac 10, N=3, Lac 10, off 3, N=3, Lac veto 2, N=3, Lac veto 3, N=3, Lac veto 5, N=3, veto all 3
+    2026-01-16 15:41:01 06 DV 5326 Sarı-Kırmızı 15:40: 17 fixes, dropped 0; s 659 = past stop 2 kolej (546 m straight-line); listing closes 4.6 min | confirmed by: N=2
+    2026-01-17 23:31:08 06 DN 6789 Gri Akşam    23:30: 7 fixes, dropped 0; s 1430 = past stop 4 egitimOutbound (1284 m straight-line); listing closes 1.9 min | confirmed by: N=2, N=3, N=4, N=3 unseeded, N=3, Lac 5, N=3, Lac 7, N=3, Lac 9, N=3, Lac 10, N=3, Lac 11, N=3, Kah/Mor 2, Lac 10, N=3, Lac 10, off 3, N=3, Lac veto 2, N=3, Lac veto 3, N=3, Lac veto 5, N=3, veto all 3
+    2026-02-08 20:33:36 06 DF 8063 Gri Akşam    20:30: 4 fixes, dropped 0; s 1310 = past stop 4 egitimOutbound (1181 m straight-line); listing closes 0.9 min | confirmed by: N=2, N=3, N=4, N=3 unseeded, N=3, Lac 5, N=3, Lac 7, N=3, Lac 9, N=3, Lac 10, N=3, Lac 11, N=3, Kah/Mor 2, Lac 10, N=3, Lac 10, off 3, N=3, Lac veto 2, N=3, Lac veto 3, N=3, Lac veto 5, N=3, veto all 3
+    2026-04-03 18:02:01 06 DV 5326 Lacivert     18:00: 4 fixes, dropped 0; s 1534 = past stop 4 insaat (689 m straight-line); listing closes 2.9 min | confirmed by: N=2, N=3, N=4, N=3 unseeded, N=3, Lac veto 2, N=3, Lac veto 3, N=3, Lac veto 5, N=3, veto all 3
+    2026-06-01 17:57:17 06 DN 6789 Lacivert     18:00: 19 fixes, dropped 0; s 1945 = past stop 5 yuksel (808 m straight-line); listing closes 9.4 min | confirmed by: N=2, N=3, N=4, N=5, N=3 unseeded, f=0.2, N=3, Lac 5, N=3, Lac veto 2, N=3, Lac veto 3, N=3, Lac veto 5, N=3, veto all 3
+    2026-07-27 11:30:50 06 DF 8064 Sarı-Kırmızı 11:30: 4 fixes, dropped 0; s 832 = past stop 2 kolej (710 m straight-line); listing closes 0.8 min | confirmed by: N=2
+
+  Dropped fixes (over 80 m from the path in the projection's window) before the confirm, real starts,
+  N=3, Lac 10: longest run of dropped fixes, and starts with any
+    Sarı-Kırmızı   3845 starts; longest run 0: 3845, 1: 0, 2: 0, 3: 0, 4: 0, 5+: 0
+    Gri Sabah       386 starts; longest run 0: 386, 1: 0, 2: 0, 3: 0, 4: 0, 5+: 0
+    Gri Akşam       184 starts; longest run 0: 184, 1: 0, 2: 0, 3: 0, 4: 0, 5+: 0
+    Kahverengi      636 starts; longest run 0: 636, 1: 0, 2: 0, 3: 0, 4: 0, 5+: 0
+    Mor             780 starts; longest run 0: 780, 1: 0, 2: 0, 3: 0, 4: 0, 5+: 0
+    Lacivert        553 starts; longest run 0: 553, 1: 0, 2: 0, 3: 0, 4: 0, 5+: 0
+
+## 6. The garage hole: the same rules without the explicit garage rule (back within 200 m kept)
+  Starts whose outcome changes when garage entry no longer fails the check, live.
+  60%+Q3                   without the garage rule: 6388 / 1 / 6387; changes 0
+  N=2                      without the garage rule: 6400 / 2 / 6398; changes 0
+  N=3                      without the garage rule: 6396 / 2 / 6394; changes 2
+    2026-06-10 11:41:02 06 DF 8063 Sarı-Kırmızı 11:40: with the rule fails 2.0 min, enters the garage; reached s 593 of 987 (stop 2) | without: confirms 12.6 min at s 12132; garage entry 2.0 min
+    2026-06-29 11:26:35 06 FZ 9974 Sarı-Kırmızı 11:20: with the rule fails 0.7 min, enters the garage; reached s 591 of 987 (stop 2) | without: confirms 17.1 min at s 12137; garage entry 0.7 min
+  N=3, Lac 10              without the garage rule: 6391 / 0 / 6391; changes 2
+    2026-06-10 11:41:02 06 DF 8063 Sarı-Kırmızı 11:40: with the rule fails 2.0 min, enters the garage; reached s 593 of 987 (stop 2) | without: confirms 12.6 min at s 12132; garage entry 2.0 min
+    2026-06-29 11:26:35 06 FZ 9974 Sarı-Kırmızı 11:20: with the rule fails 0.7 min, enters the garage; reached s 591 of 987 (stop 2) | without: confirms 17.1 min at s 12137; garage entry 0.7 min
+  f=0.2                    without the garage rule: 6383 / 2 / 6381; changes 2
+    2026-06-10 11:41:02 06 DF 8063 Sarı-Kırmızı 11:40: with the rule fails 2.0 min, enters the garage; reached s 593 of 2516 (stop 2) | without: confirms 12.6 min at s 12132; garage entry 2.0 min
+    2026-06-29 11:26:35 06 FZ 9974 Sarı-Kırmızı 11:20: with the rule fails 0.7 min, enters the garage; reached s 591 of 2516 (stop 2) | without: confirms 17.1 min at s 12137; garage entry 0.7 min
+
+  Confirmed live starts whose next event is garage entry, not arrival (lost = garage), by rule and line:
+    60%                      13 (Gri Sabah 2, Sarı-Kırmızı 9, Kahverengi 1, Mor 1); garage entry within 5 min of the confirm: 0
+    60%+Q3                   13 (Gri Sabah 2, Sarı-Kırmızı 9, Kahverengi 1, Mor 1); garage entry within 5 min of the confirm: 0
+    N=2                      15 (Gri Sabah 2, Sarı-Kırmızı 11, Kahverengi 1, Mor 1); garage entry within 5 min of the confirm: 2
+      2026-06-10 11:41:02 06 DF 8063 Sarı-Kırmızı confirms 0.5 min, garage 1.6 min after it, Sarı-Kırmızı 11:40
+      2026-06-29 11:26:35 06 FZ 9974 Sarı-Kırmızı confirms 0.4 min, garage 0.3 min after it, Sarı-Kırmızı 11:20
+    N=3                      13 (Gri Sabah 2, Sarı-Kırmızı 9, Kahverengi 1, Mor 1); garage entry within 5 min of the confirm: 0
+    N=3, Lac 10              13 (Gri Sabah 2, Sarı-Kırmızı 9, Kahverengi 1, Mor 1); garage entry within 5 min of the confirm: 0
