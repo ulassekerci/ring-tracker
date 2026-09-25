@@ -1,0 +1,453 @@
+# declined.py: live starts that step 5 or step 4 later declines (ticket 24)
+Scope: service days 2025-09-25..2026-09-13, ticket 08's import. Sequencing cap 40 min.
+Reproduced ticket 19 (asserted): starts / invented / tracked of departures
+  B/live-alt  6388 / 1 / 6387 of 10061
+  B/all       6387 / 1 / 6386 of 10061
+  C/all       6387 / 0 / 6387 of 10061
+  C/alt       6387 / 0 / 6387 of 10061
+live_publish(open_at='confirm') gives B/live-alt's starts exactly (asserted).
+
+## 0. The live model: trips opened at the leave-event
+  published starts (steps 1-3 pass): 6416; of them confirm (step 5): 6388; fail: 28
+  confirmed published starts as starts: 6388 / 1 invented / 6387 of 10061 tracked
+  against B/live-alt (trip opened at the confirm point): 6,388 / 1 / 6,387
+  'back within 200 m' read naively (any later fix within 200 m) would close the trip at the very next
+  fix for 96 of 6416 published starts (95 of them confirm): the leave-event fix is 150-200 m out and so is
+  the next one. This model counts 'back' only within 150 m, or within 200 m after being over 200 m out.
+  successes whose live trip closes before their confirm point: garage 0, back within 200 m 0
+
+## 1. Published starts that fail step 5, per line and semester status
+  line           published      fail  fail % |   in: pub  in: fail |  out: pub out: fail
+  Sarı-Kırmızı        3858        13    0.3% |      3145         9 |       713         4
+  Gri Sabah            386         0    0.0% |       313         0 |        73         0
+  Gri Akşam            188         4    2.1% |       147         2 |        41         2
+  Kahverengi           638         2    0.3% |       613         1 |        25         1
+  Mor                  788         7    0.9% |       594         7 |       194         0
+  Lacivert             558         2    0.4% |       531         2 |        27         0
+  all                 6416        28    0.4% |      5343        21 |      1073         7
+  published starts with no departure window around them (should be 0): 0
+  failures by timetable block: {'default': 24, 'Semester Break 2026': 2, 'Summer School 2026': 2}
+
+  Step 4 (nightly geometry) rejects 1 of the 6388 published starts that pass step 5, and 0 failures.
+    2026-06-10 17:58:19 06 DN 6789 Lacivert at doguYurtlar: the fixes fit SK 8.5 min after the leave-event; confirm came at 5.2 min; claims Lacivert 18:00
+
+## 2. What each failure looks like after the leave-event (first of, within 25 min)
+  enters the garage            11   minutes after the leave-event: p50 2.5 / p90 3.6 / max 3.8
+  back within 200 m             2   minutes after the leave-event: p50 1.5 / p90 1.5 / max 1.5
+  listing closes               15   minutes after the leave-event: p50 2.9 / p90 7.0 / max 9.4
+  none of these by 25 min       0   minutes after the leave-event: -
+  By line:
+    Sarı-Kırmızı   enters the garage 6, back within 200 m 1, listing closes 6
+    Gri Sabah      
+    Gri Akşam      back within 200 m 1, listing closes 3
+    Kahverengi     enters the garage 1, listing closes 1
+    Mor            enters the garage 4, listing closes 3
+    Lacivert       listing closes 2
+  Where the 'none by 25 min' failures sit at 25 min (their last fix by then):
+
+## 3. When the failure could be known, per trigger
+  Each trigger alone: failures it fires on, minutes after the leave-event, whether that is before the
+  departure's +3 min point and whether the departure's window is still open. False take-backs: successes
+  on which the trigger fires before their confirm point (they would be taken back wrongly).
+  trigger                 fires  minutes after the leave-event      < +3    >= +3  win open  win shut   false
+  (a) garage entry           11  p50 2.5 / p90 3.6 / max 3.8           3        8        10         1       0
+  (b) back within 200 m       3  p50 1.5 / p90 17.5 / max 17.5         2        1         2         1       0
+  (c) listing close          28  p50 9.4 / p90 45.5 / max 98.1         3       25        16        12       0
+  (d) 25 min                 28  p50 25.0 / p90 25.0 / max 25.0        0       28         0        28       0
+  (e) first of a-d           28  p50 2.8 / p90 7.0 / max 9.4           8       20        27         1       0
+  (c) cannot fire before a success's confirm point: the 60% check needs the same listing. (d) fires only
+  once 25 min pass unconfirmed. So (e)'s false take-backs are those of (a) and (b).
+  (e) fires first by: {'(a) garage entry': 11, '(b) back within 200 m': 2, '(c) listing close': 15}
+  (e), by line: minutes after the leave-event, and after the departure time
+    Sarı-Kırmızı    13  after leave-event p50 1.5 / p90 7.0 / max 7.0  after departure time p50 5.0 / p90 8.2 / max 8.8
+    Gri Akşam        4  after leave-event p50 0.9 / p90 1.9 / max 1.9  after departure time p50 3.0 / p90 4.5 / max 4.5
+    Kahverengi       2  after leave-event p50 4.4 / p90 4.4 / max 4.4  after departure time p50 12.9 / p90 12.9 / max 12.9
+    Mor              7  after leave-event p50 3.5 / p90 4.7 / max 4.7  after departure time p50 6.9 / p90 14.1 / max 14.1
+    Lacivert         2  after leave-event p50 9.4 / p90 9.4 / max 9.4  after departure time p50 6.7 / p90 6.7 / max 6.7
+  Minutes the map shows 'departed' for a failure under (e), from the leave-event: p50 2.8 / p90 7.0 / max 9.4
+  The 15 failures (e) takes back at the listing close: the listing's last fix to its close p50 0.2 / p90 4.7 / max 5.0;
+    the leave-event to 60 s after the last fix (the map's stale-fix rule) p50 1.9 / p90 5.8 / max 7.1
+  Leave-event against the departure time, failures: p50 2.0 / p90 8.3 / max 10.5; successes: p50 1.1 / p90 1.9 / max 10.6
+
+## 4. What the failure's departure ends up as
+  Nightly (rule C, Lacivert opens no trip): who started the departure whose window holds the leave-event.
+                                  nightly     live
+  another vehicle, later                2        2
+  no start: ghost bus                  23       23
+  same vehicle, earlier                 1        1
+  same vehicle, later                   2        2
+  By line (nightly):
+    Sarı-Kırmızı   no start: ghost bus 12, same vehicle, later 1
+    Gri Sabah      
+    Gri Akşam      no start: ghost bus 3, same vehicle, later 1
+    Kahverengi     no start: ghost bus 1, same vehicle, earlier 1
+    Mor            another vehicle, later 1, no start: ghost bus 6
+    Lacivert       another vehicle, later 1, no start: ghost bus 1
+  Later start after the failed leave-event, minutes: p50 3.2 / p90 10.7 / max 10.7
+  ... and against (e), the moment the failure is known: start before (e) 0, after 4
+
+  Refusals by a failed start's live-opened trip (trip rules only: garage, back, listing end, 40 min):
+    trip rules only: 0 leave-events refused by a failed start's trip
+    with the trip also closed at (e): 0 refused
+    confirmed published starts, trip closed at (e) as well: 6388 / 1 / 6387 of 10061
+
+## 5. Where the vehicle is when the failure becomes known (trigger e)
+  unlisted                           15
+  in the garage                      11
+  within 150 m of the first stop      2
+  By line:
+    Sarı-Kırmızı   unlisted 6, in the garage 6, within 150 m of the first stop 1
+    Gri Sabah      
+    Gri Akşam      unlisted 3, within 150 m of the first stop 1
+    Kahverengi     unlisted 1, in the garage 1
+    Mor            unlisted 3, in the garage 4
+    Lacivert       unlisted 2
+  Unlisted failures, where their last fix was: {'elsewhere on campus': 15}
+
+## 6. Failures whose listing closes before 60% (first of within 25 min: listing closes)
+  15 failures; 15 whose listing closes inside 25 min with no garage entry or return at all.
+  real: followed the route past its second stop       8
+  unclear: on the route, listing closed before the second stop    3
+  real: listed again ahead                            3
+  off the route (under 90% of fixes within 80 m)      1
+  Real trips the 60% check declines this way: 11. Nightly stores each as no start; its departure:
+    {'no start: ghost bus': 10, 'another vehicle, later': 1}
+  Of those listed again ahead, the 60% check would confirm if it carried on into the next listing (within 25 min): 3 of 3
+  By line: {('Gri Akşam', 'real'): 3, ('Mor', 'unclear'): 2, ('Sarı-Kırmızı', 'real'): 6, ('Mor', 'off the route'): 1, ('Kahverengi', 'unclear'): 1, ('Lacivert', 'real'): 2}
+
+## 7. How long a success is unconfirmed: leave-event to the 60% point
+  Sarı-Kırmızı    3845  p50 4.2 / p90 4.9 / max 15.3   (60% = 1735 m)
+  Gri Sabah        386  p50 3.3 / p90 3.9 / max 4.8   (60% = 1735 m)
+  Gri Akşam        184  p50 3.2 / p90 3.8 / max 5.2   (60% = 1735 m)
+  Kahverengi       636  p50 2.7 / p90 3.4 / max 4.4   (60% = 1321 m)
+  Mor              781  p50 2.9 / p90 3.5 / max 4.7   (60% = 1521 m)
+  Lacivert         556  p50 5.4 / p90 6.3 / max 8.0   (60% = 860 m)
+  all             6388  p50 3.9 / p90 5.1 / max 15.3
+  in semester     5322  p50 4.0 / p90 5.2 / max 15.3
+  out semester    1066  p50 3.6 / p90 4.5 / max 6.7
+
+## 8. The 40-min sequencing cap against trip length (nightly starts, rule C)
+  line           starts start -> arrival, minutes       arr<=40    arr>40  lost<=40   lost>40
+  Sarı-Kırmızı     3845 p50 32.1 / p90 37.4 / max 51.0     3551       135        33       126
+  Gri Sabah         386 p50 38.2 / p90 43.3 / max 51.0      247       116         3        20
+  Gri Akşam         184 p50 36.2 / p90 40.4 / max 51.9      125        18         1        40
+  Kahverengi        636 p50 11.5 / p90 13.4 / max 19.8      630         0         0         6
+  Mor               781 p50 26.8 / p90 30.6 / max 37.8      765         0         3        13
+  Lacivert          555 p50 20.5 / p90 24.1 / max 39.6      547         0         0         8
+    arrived after 40 min: 2025-09-27 12:31:44 06 DN 6789 Gri Sabah 12:30, 42.3 min
+    arrived after 40 min: 2025-09-27 18:31:30 06 GE 5355 Gri Sabah 18:30, 41.5 min
+    arrived after 40 min: 2025-09-27 19:30:53 06 GE 5355 Gri Akşam 19:30, 43.7 min
+    arrived after 40 min: 2025-09-27 21:31:26 06 GE 5355 Gri Akşam 21:30, 41.5 min
+    arrived after 40 min: 2025-09-28 10:31:52 06 GE 5355 Gri Sabah 10:30, 40.5 min
+    arrived after 40 min: 2025-09-28 11:31:04 06 GE 5355 Gri Sabah 11:30, 45.7 min
+    arrived after 40 min: 2025-09-28 12:32:14 06 GE 5355 Gri Sabah 12:30, 46.4 min
+    arrived after 40 min: 2025-09-28 13:31:34 06 DN 6789 Gri Sabah 13:30, 46.8 min
+    arrived after 40 min: 2025-09-28 15:31:13 06 DN 6789 Gri Sabah 15:30, 43.5 min
+    arrived after 40 min: 2025-09-28 16:32:42 06 DF 8063 Gri Sabah 16:30, 42.2 min
+    arrived after 40 min: 2025-09-28 17:31:57 06 DN 6789 Gri Sabah 17:30, 45.6 min
+    arrived after 40 min: 2025-09-28 18:30:51 06 BR 2698 Gri Sabah 18:30, 44.4 min
+    arrived after 40 min: 2025-09-28 19:31:29 06 BR 2698 Gri Akşam 19:30, 51.9 min
+    arrived after 40 min: 2025-09-28 20:32:14 06 BR 2698 Gri Akşam 20:30, 41.8 min
+    arrived after 40 min: 2025-09-28 21:34:42 06 BR 2698 Gri Akşam 21:30, 44.2 min
+    arrived after 40 min: 2025-09-28 22:32:26 06 BR 2698 Gri Akşam 22:30, 42.4 min
+    arrived after 40 min: 2025-09-29 10:00:35 06 GE 5351 Sarı-Kırmızı 10:00, 41.3 min
+    arrived after 40 min: 2025-09-29 11:21:25 06 GE 5352 Sarı-Kırmızı 11:20, 40.8 min
+    arrived after 40 min: 2025-09-29 12:04:11 06 GE 5352 Sarı-Kırmızı 12:00, 43.2 min
+    arrived after 40 min: 2025-09-29 12:49:20 06 GE 5352 Sarı-Kırmızı 12:40, 42.1 min
+    arrived after 40 min: 2025-09-29 14:40:44 06 GE 5351 Sarı-Kırmızı 14:40, 40.1 min
+    arrived after 40 min: 2025-09-29 15:21:22 06 GE 5352 Sarı-Kırmızı 15:20, 41.0 min
+    arrived after 40 min: 2025-09-29 17:36:23 06 BR 2698 Sarı-Kırmızı 17:35, 42.2 min
+    arrived after 40 min: 2025-09-30 12:00:34 06 GE 5352 Sarı-Kırmızı 12:00, 42.4 min
+    arrived after 40 min: 2025-09-30 16:02:51 06 GE 5352 Sarı-Kırmızı 16:00, 41.9 min
+    arrived after 40 min: 2025-10-01 10:01:58 06 GE 5352 Sarı-Kırmızı 10:00, 43.0 min
+    arrived after 40 min: 2025-10-02 09:21:49 06 GE 5351 Sarı-Kırmızı 09:20, 40.8 min
+    arrived after 40 min: 2025-10-02 10:04:02 06 GE 5351 Sarı-Kırmızı 10:00, 45.1 min
+    arrived after 40 min: 2025-10-02 13:21:54 06 GE 5351 Sarı-Kırmızı 13:20, 40.3 min
+    arrived after 40 min: 2025-10-02 15:42:31 06 FZ 9974 Sarı-Kırmızı 15:40, 48.1 min
+    arrived after 40 min: 2025-10-03 10:00:52 06 GE 5351 Sarı-Kırmızı 10:00, 43.1 min
+    arrived after 40 min: 2025-10-03 12:00:55 06 GE 5352 Sarı-Kırmızı 12:00, 41.1 min
+    arrived after 40 min: 2025-10-04 11:31:45 06 DF 8063 Gri Sabah 11:30, 43.0 min
+    arrived after 40 min: 2025-10-04 12:31:56 06 DF 8063 Gri Sabah 12:30, 43.5 min
+    arrived after 40 min: 2025-10-04 13:30:59 06 DF 8063 Gri Sabah 13:30, 43.3 min
+    arrived after 40 min: 2025-10-04 14:31:15 06 DF 8063 Gri Sabah 14:30, 43.3 min
+    arrived after 40 min: 2025-10-04 17:31:16 06 DF 8063 Gri Sabah 17:30, 42.3 min
+    arrived after 40 min: 2025-10-04 18:31:28 06 DF 8063 Gri Sabah 18:30, 40.4 min
+    arrived after 40 min: 2025-10-04 22:32:08 06 DF 8063 Gri Akşam 22:30, 42.0 min
+    arrived after 40 min: 2025-10-05 11:32:30 06 DF 8063 Gri Sabah 11:30, 42.4 min
+    arrived after 40 min: 2025-10-05 12:31:13 06 DF 8063 Gri Sabah 12:30, 43.5 min
+    arrived after 40 min: 2025-10-05 17:31:19 06 DF 8063 Gri Sabah 17:30, 44.9 min
+    arrived after 40 min: 2025-10-05 18:31:19 06 DF 8063 Gri Sabah 18:30, 42.8 min
+    arrived after 40 min: 2025-10-06 12:41:32 06 BR 2698 Sarı-Kırmızı 12:40, 42.4 min
+    arrived after 40 min: 2025-10-06 13:23:11 06 GE 5351 Sarı-Kırmızı 13:20, 44.1 min
+    arrived after 40 min: 2025-10-07 12:23:30 06 GE 5354 Sarı-Kırmızı 12:20, 40.2 min
+    arrived after 40 min: 2025-10-07 14:03:23 06 GE 5351 Sarı-Kırmızı 14:00, 40.1 min
+    arrived after 40 min: 2025-10-07 15:40:46 06 GE 5354 Sarı-Kırmızı 15:40, 40.8 min
+    arrived after 40 min: 2025-10-09 10:00:54 06 GE 5351 Sarı-Kırmızı 10:00, 42.0 min
+    arrived after 40 min: 2025-10-09 13:22:27 06 GE 5351 Sarı-Kırmızı 13:20, 43.4 min
+    arrived after 40 min: 2025-10-09 15:21:05 06 BR 2698 Sarı-Kırmızı 15:20, 41.8 min
+    arrived after 40 min: 2025-10-09 16:05:00 06 BR 2698 Sarı-Kırmızı 16:00, 40.2 min
+    arrived after 40 min: 2025-10-10 10:00:57 06 GE 5351 Sarı-Kırmızı 10:00, 42.2 min
+    arrived after 40 min: 2025-10-10 12:00:48 06 DF 8064 Sarı-Kırmızı 12:00, 40.2 min
+    arrived after 40 min: 2025-10-10 17:05:10 06 BR 2698 Sarı-Kırmızı 17:05, 41.0 min
+    arrived after 40 min: 2025-10-11 11:31:29 06 DF 8063 Gri Sabah 11:30, 44.0 min
+    arrived after 40 min: 2025-10-11 12:32:15 06 DF 8063 Gri Sabah 12:30, 44.5 min
+    arrived after 40 min: 2025-10-11 14:32:32 06 DF 8063 Gri Sabah 14:30, 40.3 min
+    arrived after 40 min: 2025-10-11 15:31:40 06 DF 8063 Gri Sabah 15:30, 45.9 min
+    arrived after 40 min: 2025-10-11 16:31:27 06 DF 8063 Gri Sabah 16:30, 42.7 min
+    arrived after 40 min: 2025-10-11 17:31:58 06 DF 8063 Gri Sabah 17:30, 41.4 min
+    arrived after 40 min: 2025-10-11 18:34:13 06 DF 8063 Gri Sabah 18:30, 40.2 min
+    arrived after 40 min: 2025-10-11 19:31:59 06 DF 8063 Gri Akşam 19:30, 40.4 min
+    arrived after 40 min: 2025-10-12 10:30:24 06 GE 5354 Gri Sabah 10:30, 40.9 min
+    arrived after 40 min: 2025-10-13 10:01:36 06 GE 5351 Sarı-Kırmızı 10:00, 41.7 min
+    arrived after 40 min: 2025-10-13 12:00:48 06 GE 5352 Sarı-Kırmızı 12:00, 42.2 min
+    arrived after 40 min: 2025-10-13 17:36:21 06 DN 6789 Sarı-Kırmızı 17:35, 40.8 min
+    arrived after 40 min: 2025-10-14 12:01:29 06 GE 5352 Sarı-Kırmızı 12:00, 42.2 min
+    arrived after 40 min: 2025-10-14 12:45:43 06 GE 5352 Sarı-Kırmızı 12:40, 46.5 min
+    arrived after 40 min: 2025-10-14 15:20:41 06 GE 5352 Sarı-Kırmızı 15:20, 41.5 min
+    arrived after 40 min: 2025-10-14 16:22:30 06 GE 5354 Sarı-Kırmızı 16:20, 41.0 min
+    arrived after 40 min: 2025-10-14 17:36:01 06 DF 8064 Sarı-Kırmızı 17:35, 41.9 min
+    arrived after 40 min: 2025-10-15 12:00:59 06 GE 5352 Sarı-Kırmızı 12:00, 42.2 min
+    arrived after 40 min: 2025-10-15 15:21:29 06 GE 5352 Sarı-Kırmızı 15:20, 40.4 min
+    arrived after 40 min: 2025-10-15 16:03:43 06 GE 5352 Sarı-Kırmızı 16:00, 41.1 min
+    arrived after 40 min: 2025-10-16 12:00:57 06 GE 5352 Sarı-Kırmızı 12:00, 45.5 min
+    arrived after 40 min: 2025-10-16 12:47:51 06 GE 5352 Sarı-Kırmızı 12:40, 43.6 min
+    arrived after 40 min: 2025-10-16 15:21:01 06 GE 5352 Sarı-Kırmızı 15:20, 42.7 min
+    arrived after 40 min: 2025-10-16 16:05:28 06 GE 5352 Sarı-Kırmızı 16:00, 43.2 min
+    arrived after 40 min: 2025-10-16 17:36:03 06 DF 8063 Sarı-Kırmızı 17:35, 45.4 min
+    arrived after 40 min: 2025-10-17 12:01:01 06 GE 5352 Sarı-Kırmızı 12:00, 42.4 min
+    arrived after 40 min: 2025-10-17 16:02:02 06 GE 5352 Sarı-Kırmızı 16:00, 41.7 min
+    arrived after 40 min: 2025-10-19 11:31:04 06 DN 6789 Gri Sabah 11:30, 41.4 min
+    arrived after 40 min: 2025-10-19 12:31:12 06 DN 6789 Gri Sabah 12:30, 42.5 min
+    arrived after 40 min: 2025-10-19 18:31:30 06 DN 6789 Gri Sabah 18:30, 41.9 min
+    arrived after 40 min: 2025-10-19 20:32:17 06 DN 6789 Gri Akşam 20:30, 40.2 min
+    arrived after 40 min: 2025-10-20 12:00:59 06 GE 5352 Sarı-Kırmızı 12:00, 42.2 min
+    arrived after 40 min: 2025-10-21 12:00:44 06 GE 5352 Sarı-Kırmızı 12:00, 41.5 min
+    arrived after 40 min: 2025-10-21 16:48:36 06 GE 5352 Sarı-Kırmızı 16:40, 40.6 min
+    arrived after 40 min: 2025-10-22 12:21:31 06 GE 5354 Sarı-Kırmızı 12:20, 41.5 min
+    arrived after 40 min: 2025-10-22 17:36:03 06 DN 6789 Sarı-Kırmızı 17:35, 40.6 min
+    arrived after 40 min: 2025-10-23 12:41:06 06 GE 5352 Sarı-Kırmızı 12:40, 40.4 min
+    arrived after 40 min: 2025-10-25 12:31:00 06 DF 8063 Gri Sabah 12:30, 42.8 min
+    arrived after 40 min: 2025-10-25 13:31:12 06 DF 8063 Gri Sabah 13:30, 40.6 min
+    arrived after 40 min: 2025-10-25 14:31:23 06 DF 8063 Gri Sabah 14:30, 40.2 min
+    arrived after 40 min: 2025-10-25 18:31:16 06 DF 8064 Gri Sabah 18:30, 46.1 min
+    arrived after 40 min: 2025-10-26 14:31:42 06 DF 8063 Gri Sabah 14:30, 40.9 min
+    arrived after 40 min: 2025-10-26 19:32:16 06 DF 8063 Gri Akşam 19:30, 40.6 min
+    arrived after 40 min: 2025-11-01 09:31:32 06 DF 8064 Gri Sabah 09:30, 42.1 min
+    arrived after 40 min: 2025-11-01 12:32:13 06 DF 8064 Gri Sabah 12:30, 41.6 min
+    arrived after 40 min: 2025-11-01 13:31:03 06 DF 8063 Gri Sabah 13:30, 42.5 min
+    arrived after 40 min: 2025-11-02 17:30:42 06 DN 6789 Gri Sabah 17:30, 43.4 min
+    arrived after 40 min: 2025-11-02 18:31:14 06 DN 6789 Gri Sabah 18:30, 43.6 min
+    arrived after 40 min: 2025-11-04 13:01:21 06 DF 8063 Sarı-Kırmızı 13:00, 42.7 min
+    arrived after 40 min: 2025-11-09 11:31:07 06 DF 8064 Gri Sabah 11:30, 43.0 min
+    arrived after 40 min: 2025-11-09 12:31:17 06 DF 8064 Gri Sabah 12:30, 43.3 min
+    arrived after 40 min: 2025-11-09 13:30:55 06 DF 8064 Gri Sabah 13:30, 41.1 min
+    arrived after 40 min: 2025-11-12 12:20:26 06 GE 5355 Sarı-Kırmızı 12:20, 45.7 min
+    arrived after 40 min: 2025-11-15 09:31:34 06 BR 2698 Gri Sabah 09:30, 40.4 min
+    arrived after 40 min: 2025-11-15 10:32:35 06 BR 2698 Gri Sabah 10:30, 44.7 min
+    arrived after 40 min: 2025-11-15 11:31:27 06 BR 2698 Gri Sabah 11:30, 46.7 min
+    arrived after 40 min: 2025-11-15 12:30:59 06 BR 2698 Gri Sabah 12:30, 50.0 min
+    arrived after 40 min: 2025-11-15 13:31:20 06 BR 2698 Gri Sabah 13:30, 45.8 min
+    arrived after 40 min: 2025-11-15 14:31:16 06 BR 2698 Gri Sabah 14:30, 44.0 min
+    arrived after 40 min: 2025-11-15 15:31:15 06 BR 2698 Gri Sabah 15:30, 47.4 min
+    arrived after 40 min: 2025-11-15 16:31:17 06 BR 2698 Gri Sabah 16:30, 41.6 min
+    arrived after 40 min: 2025-11-15 17:30:50 06 BR 2698 Gri Sabah 17:30, 50.1 min
+    arrived after 40 min: 2025-11-15 18:33:22 06 BR 2698 Gri Sabah 18:30, 51.0 min
+    arrived after 40 min: 2025-11-15 19:32:37 06 BR 2698 Gri Akşam 19:30, 43.5 min
+    arrived after 40 min: 2025-11-15 21:31:25 06 BR 2698 Gri Akşam 21:30, 43.1 min
+    arrived after 40 min: 2025-11-15 22:31:45 06 BR 2698 Gri Akşam 22:30, 43.6 min
+    arrived after 40 min: 2025-11-16 08:30:57 06 BR 2698 Gri Sabah 08:30, 40.8 min
+    arrived after 40 min: 2025-11-16 11:31:37 06 BR 2698 Gri Sabah 11:30, 45.3 min
+    arrived after 40 min: 2025-11-16 12:31:07 06 BR 2698 Gri Sabah 12:30, 45.3 min
+    arrived after 40 min: 2025-11-16 13:31:29 06 BR 2698 Gri Sabah 13:30, 41.1 min
+    arrived after 40 min: 2025-11-16 14:31:48 06 BR 2698 Gri Sabah 14:30, 40.8 min
+    arrived after 40 min: 2025-11-16 17:31:15 06 DF 8064 Gri Sabah 17:30, 40.5 min
+    arrived after 40 min: 2025-11-17 17:05:59 06 DF 8063 Sarı-Kırmızı 17:05, 42.1 min
+    arrived after 40 min: 2025-11-18 17:36:15 06 BR 2698 Sarı-Kırmızı 17:35, 40.6 min
+    arrived after 40 min: 2025-11-19 10:01:00 06 DF 8064 Sarı-Kırmızı 10:00, 40.1 min
+    arrived after 40 min: 2025-11-22 10:33:08 06 DF 8064 Gri Sabah 10:30, 40.2 min
+    arrived after 40 min: 2025-11-22 19:31:54 06 GE 5351 Gri Akşam 19:30, 40.5 min
+    arrived after 40 min: 2025-11-24 10:01:10 06 GE 5352 Sarı-Kırmızı 10:00, 43.9 min
+    arrived after 40 min: 2025-11-26 09:00:05 06 GE 5354 Sarı-Kırmızı 09:00, 41.0 min
+    arrived after 40 min: 2025-11-26 13:00:48 06 GE 5354 Sarı-Kırmızı 13:00, 40.1 min
+    arrived after 40 min: 2025-11-28 13:00:54 06 GE 5352 Sarı-Kırmızı 13:00, 40.7 min
+    arrived after 40 min: 2025-11-29 11:31:03 06 DV 5326 Gri Sabah 11:30, 40.8 min
+    arrived after 40 min: 2025-11-29 12:31:32 06 DV 5326 Gri Sabah 12:30, 41.3 min
+    arrived after 40 min: 2025-11-29 14:31:12 06 DV 5326 Gri Sabah 14:30, 40.0 min
+    arrived after 40 min: 2025-11-29 15:31:03 06 DV 5326 Gri Sabah 15:30, 43.3 min
+    arrived after 40 min: 2025-11-30 13:31:00 06 DV 5326 Gri Sabah 13:30, 41.4 min
+    arrived after 40 min: 2025-11-30 16:31:18 06 DV 5326 Gri Sabah 16:30, 45.6 min
+    arrived after 40 min: 2025-11-30 17:32:14 06 DV 5326 Gri Sabah 17:30, 48.0 min
+    arrived after 40 min: 2025-11-30 18:32:39 06 DV 5326 Gri Sabah 18:30, 40.2 min
+    arrived after 40 min: 2025-12-01 13:00:56 06 FZ 9974 Sarı-Kırmızı 13:00, 40.6 min
+    arrived after 40 min: 2025-12-06 11:31:43 06 DF 8064 Gri Sabah 11:30, 40.5 min
+    arrived after 40 min: 2025-12-06 12:31:06 06 DF 8064 Gri Sabah 12:30, 43.2 min
+    arrived after 40 min: 2025-12-06 13:31:33 06 DF 8064 Gri Sabah 13:30, 41.2 min
+    arrived after 40 min: 2025-12-06 14:32:10 06 DF 8064 Gri Sabah 14:30, 47.6 min
+    arrived after 40 min: 2025-12-06 15:31:21 06 DF 8064 Gri Sabah 15:30, 49.0 min
+    arrived after 40 min: 2025-12-06 16:31:09 06 DF 8064 Gri Sabah 16:30, 42.7 min
+    arrived after 40 min: 2025-12-06 17:30:53 06 DF 8064 Gri Sabah 17:30, 42.9 min
+    arrived after 40 min: 2025-12-06 21:30:54 06 DF 8064 Gri Akşam 21:30, 41.0 min
+    arrived after 40 min: 2025-12-07 11:31:01 06 DF 8064 Gri Sabah 11:30, 40.1 min
+    arrived after 40 min: 2025-12-10 12:00:39 06 DF 8064 Sarı-Kırmızı 12:00, 40.6 min
+    arrived after 40 min: 2025-12-12 16:01:00 06 DN 6789 Sarı-Kırmızı 16:00, 40.6 min
+    arrived after 40 min: 2025-12-13 12:32:11 06 DF 8064 Gri Sabah 12:30, 40.8 min
+    arrived after 40 min: 2025-12-13 13:31:18 06 DF 8064 Gri Sabah 13:30, 43.9 min
+    arrived after 40 min: 2025-12-13 14:32:03 06 DF 8064 Gri Sabah 14:30, 41.8 min
+    arrived after 40 min: 2025-12-13 15:30:55 06 DF 8064 Gri Sabah 15:30, 42.5 min
+    arrived after 40 min: 2025-12-14 13:31:15 06 DN 6789 Gri Sabah 13:30, 41.5 min
+    arrived after 40 min: 2025-12-14 14:31:49 06 DN 6789 Gri Sabah 14:30, 41.8 min
+    arrived after 40 min: 2025-12-14 17:31:03 06 DN 6789 Gri Sabah 17:30, 40.8 min
+    arrived after 40 min: 2025-12-15 12:01:04 06 DF 8064 Sarı-Kırmızı 12:00, 41.1 min
+    arrived after 40 min: 2025-12-16 13:01:12 06 FZ 9974 Sarı-Kırmızı 13:00, 40.1 min
+    arrived after 40 min: 2025-12-20 08:31:12 06 DV 5326 Gri Sabah 08:30, 44.4 min
+    arrived after 40 min: 2025-12-20 11:31:43 06 DV 5326 Gri Sabah 11:30, 42.8 min
+    arrived after 40 min: 2025-12-20 12:31:05 06 DV 5326 Gri Sabah 12:30, 42.7 min
+    arrived after 40 min: 2025-12-22 15:21:13 06 DF 8064 Sarı-Kırmızı 15:20, 42.9 min
+    arrived after 40 min: 2025-12-23 13:01:11 06 FZ 9974 Sarı-Kırmızı 13:00, 41.7 min
+    arrived after 40 min: 2025-12-23 17:36:17 06 FZ 9974 Sarı-Kırmızı 17:35, 41.9 min
+    arrived after 40 min: 2025-12-24 12:00:15 06 DF 8064 Sarı-Kırmızı 12:00, 40.3 min
+    arrived after 40 min: 2025-12-25 13:01:08 06 FZ 9974 Sarı-Kırmızı 13:00, 42.3 min
+    arrived after 40 min: 2025-12-26 12:00:41 06 DF 8064 Sarı-Kırmızı 12:00, 41.5 min
+    arrived after 40 min: 2025-12-27 13:31:53 06 DN 6789 Gri Sabah 13:30, 42.3 min
+    arrived after 40 min: 2025-12-29 17:06:11 06 GE 5354 Sarı-Kırmızı 17:05, 40.5 min
+    arrived after 40 min: 2025-12-30 17:36:21 06 DV 5326 Sarı-Kırmızı 17:35, 44.8 min
+    arrived after 40 min: 2026-01-08 12:00:24 06 DF 8064 Sarı-Kırmızı 12:00, 43.4 min
+    arrived after 40 min: 2026-01-17 08:31:39 06 DN 6789 Gri Sabah 08:30, 41.0 min
+    arrived after 40 min: 2026-01-17 13:31:15 06 DN 6789 Gri Sabah 13:30, 40.2 min
+    arrived after 40 min: 2026-01-17 14:31:10 06 DN 6789 Gri Sabah 14:30, 40.7 min
+    arrived after 40 min: 2026-02-17 09:21:58 06 FZ 6305 Sarı-Kırmızı 09:20, 40.8 min
+    arrived after 40 min: 2026-02-17 10:04:18 06 FZ 6305 Sarı-Kırmızı 10:00, 42.7 min
+    arrived after 40 min: 2026-02-17 12:01:18 06 FZ 6305 Sarı-Kırmızı 12:00, 43.9 min
+    arrived after 40 min: 2026-02-18 10:02:42 06 FZ 6305 Sarı-Kırmızı 10:00, 42.3 min
+    arrived after 40 min: 2026-02-18 12:01:46 06 FZ 6305 Sarı-Kırmızı 12:00, 43.0 min
+    arrived after 40 min: 2026-02-18 15:21:02 06 FZ 6305 Sarı-Kırmızı 15:20, 44.9 min
+    arrived after 40 min: 2026-02-19 10:02:13 06 FZ 6305 Sarı-Kırmızı 10:00, 43.5 min
+    arrived after 40 min: 2026-02-19 12:00:51 06 FZ 6305 Sarı-Kırmızı 12:00, 45.5 min
+    arrived after 40 min: 2026-02-19 15:21:56 06 FZ 6305 Sarı-Kırmızı 15:20, 40.4 min
+    arrived after 40 min: 2026-02-19 17:06:00 06 DV 5326 Sarı-Kırmızı 17:05, 44.3 min
+    arrived after 40 min: 2026-02-19 17:36:00 06 BR 2698 Sarı-Kırmızı 17:35, 43.0 min
+    arrived after 40 min: 2026-02-21 12:31:08 06 DV 5326 Gri Sabah 12:30, 43.1 min
+    arrived after 40 min: 2026-02-21 17:31:23 06 DV 5326 Gri Sabah 17:30, 44.0 min
+    arrived after 40 min: 2026-02-22 13:31:34 06 DV 5326 Gri Sabah 13:30, 40.7 min
+    arrived after 40 min: 2026-02-22 16:31:22 06 DV 5326 Gri Sabah 16:30, 43.0 min
+    arrived after 40 min: 2026-02-23 10:01:33 06 FZ 6305 Sarı-Kırmızı 10:00, 42.5 min
+    arrived after 40 min: 2026-02-23 12:00:00 06 FZ 6305 Sarı-Kırmızı 12:00, 47.9 min
+    arrived after 40 min: 2026-02-23 15:21:07 06 FZ 6305 Sarı-Kırmızı 15:20, 40.4 min
+    arrived after 40 min: 2026-02-24 12:02:48 06 DF 8064 Sarı-Kırmızı 12:00, 41.4 min
+    arrived after 40 min: 2026-02-25 12:02:32 06 DF 8064 Sarı-Kırmızı 12:00, 45.0 min
+    arrived after 40 min: 2026-02-25 15:40:41 06 DV 5326 Sarı-Kırmızı 15:40, 48.1 min
+    arrived after 40 min: 2026-02-26 12:00:57 06 DF 8064 Sarı-Kırmızı 12:00, 42.8 min
+    arrived after 40 min: 2026-02-26 13:20:15 06 FZ 6305 Sarı-Kırmızı 13:20, 40.6 min
+    arrived after 40 min: 2026-02-26 15:20:27 06 FZ 6305 Sarı-Kırmızı 15:20, 41.2 min
+    arrived after 40 min: 2026-02-26 17:36:04 06 BR 2698 Sarı-Kırmızı 17:35, 40.8 min
+    arrived after 40 min: 2026-02-27 15:20:43 06 DF 8064 Sarı-Kırmızı 15:20, 41.6 min
+    arrived after 40 min: 2026-03-02 16:00:48 06 GE 5352 Sarı-Kırmızı 16:00, 51.0 min
+    arrived after 40 min: 2026-03-02 16:40:37 06 FZ 9974 Sarı-Kırmızı 16:40, 43.9 min
+    arrived after 40 min: 2026-03-02 17:36:34 06 DF 8064 Sarı-Kırmızı 17:35, 41.2 min
+    arrived after 40 min: 2026-03-04 13:00:47 06 FZ 6305 Sarı-Kırmızı 13:00, 41.2 min
+    arrived after 40 min: 2026-03-04 17:36:45 06 DN 6789 Sarı-Kırmızı 17:35, 42.3 min
+    arrived after 40 min: 2026-03-05 13:01:37 06 FZ 6305 Sarı-Kırmızı 13:00, 44.4 min
+    arrived after 40 min: 2026-03-05 15:20:49 06 DF 8064 Sarı-Kırmızı 15:20, 41.2 min
+    arrived after 40 min: 2026-03-06 16:21:05 06 DV 5326 Sarı-Kırmızı 16:20, 40.1 min
+    arrived after 40 min: 2026-03-06 16:41:00 06 GE 5352 Sarı-Kırmızı 16:40, 40.2 min
+    arrived after 40 min: 2026-03-07 09:32:34 06 BR 2698 Gri Sabah 09:30, 40.8 min
+    arrived after 40 min: 2026-03-08 23:31:55 06 GE 5351 Gri Akşam 23:30, 40.4 min
+    arrived after 40 min: 2026-03-11 12:01:07 06 DF 8064 Sarı-Kırmızı 12:00, 40.2 min
+    arrived after 40 min: 2026-03-11 13:01:14 06 FZ 9974 Sarı-Kırmızı 13:00, 42.5 min
+    arrived after 40 min: 2026-03-11 17:06:02 06 BR 2698 Sarı-Kırmızı 17:05, 41.4 min
+    arrived after 40 min: 2026-03-12 15:21:02 06 DF 8064 Sarı-Kırmızı 15:20, 42.3 min
+    arrived after 40 min: 2026-03-23 15:20:16 06 DF 8064 Sarı-Kırmızı 15:20, 41.4 min
+    arrived after 40 min: 2026-03-24 12:00:53 06 DF 8064 Sarı-Kırmızı 12:00, 41.2 min
+    arrived after 40 min: 2026-04-02 14:01:43 06 DN 6789 Sarı-Kırmızı 14:00, 44.6 min
+    arrived after 40 min: 2026-04-03 15:00:55 06 FZ 9974 Sarı-Kırmızı 15:00, 42.5 min
+    arrived after 40 min: 2026-04-04 16:30:49 06 DV 5326 Gri Sabah 16:30, 40.9 min
+    arrived after 40 min: 2026-04-04 18:31:02 06 DV 5326 Gri Sabah 18:30, 41.2 min
+    arrived after 40 min: 2026-04-05 17:31:13 06 DF 8064 Gri Sabah 17:30, 41.4 min
+    arrived after 40 min: 2026-04-05 22:31:46 06 DF 8064 Gri Akşam 22:30, 40.0 min
+    arrived after 40 min: 2026-04-08 12:00:55 06 DF 8064 Sarı-Kırmızı 12:00, 43.4 min
+    arrived after 40 min: 2026-04-08 13:00:50 06 DF 8063 Sarı-Kırmızı 13:00, 40.5 min
+    arrived after 40 min: 2026-04-09 15:40:58 06 DV 5326 Sarı-Kırmızı 15:40, 40.1 min
+    arrived after 40 min: 2026-04-16 09:01:26 06 DF 8063 Sarı-Kırmızı 09:00, 41.8 min
+    arrived after 40 min: 2026-04-16 15:20:52 06 GE 5355 Sarı-Kırmızı 15:20, 42.4 min
+    arrived after 40 min: 2026-04-18 11:32:25 06 DN 6789 Gri Sabah 11:30, 47.3 min
+    arrived after 40 min: 2026-04-18 12:32:43 06 DN 6789 Gri Sabah 12:30, 44.8 min
+    arrived after 40 min: 2026-04-18 13:32:53 06 DN 6789 Gri Sabah 13:30, 41.1 min
+    arrived after 40 min: 2026-04-18 17:32:30 06 DN 6789 Gri Sabah 17:30, 50.0 min
+    arrived after 40 min: 2026-04-18 18:31:15 06 DN 6789 Gri Sabah 18:30, 40.8 min
+    arrived after 40 min: 2026-04-19 17:30:33 06 DN 6789 Gri Sabah 17:30, 40.5 min
+    arrived after 40 min: 2026-04-21 15:21:12 06 DF 8064 Sarı-Kırmızı 15:20, 41.0 min
+    arrived after 40 min: 2026-04-26 11:31:17 06 DF 8064 Gri Sabah 11:30, 40.6 min
+    arrived after 40 min: 2026-04-29 09:21:13 06 FZ 6305 Sarı-Kırmızı 09:20, 42.5 min
+    arrived after 40 min: 2026-04-29 12:00:49 06 FZ 6305 Sarı-Kırmızı 12:00, 42.0 min
+    arrived after 40 min: 2026-04-30 12:01:05 06 FZ 6305 Sarı-Kırmızı 12:00, 44.8 min
+    arrived after 40 min: 2026-05-04 16:01:07 06 DN 6789 Sarı-Kırmızı 16:00, 49.1 min
+    arrived after 40 min: 2026-05-05 12:01:31 06 DF 8064 Sarı-Kırmızı 12:00, 40.2 min
+    arrived after 40 min: 2026-05-06 16:01:50 06 DN 6789 Sarı-Kırmızı 16:00, 40.5 min
+    arrived after 40 min: 2026-05-07 16:00:55 06 DN 6789 Sarı-Kırmızı 16:00, 40.1 min
+    arrived after 40 min: 2026-05-07 16:40:44 06 DF 8064 Sarı-Kırmızı 16:40, 41.9 min
+    arrived after 40 min: 2026-05-07 17:36:31 06 DF 8064 Sarı-Kırmızı 17:35, 40.2 min
+    arrived after 40 min: 2026-05-08 16:01:49 06 DN 6789 Sarı-Kırmızı 16:00, 44.3 min
+    arrived after 40 min: 2026-05-16 11:30:34 06 DF 8064 Gri Sabah 11:30, 42.1 min
+    arrived after 40 min: 2026-05-16 12:30:57 06 DF 8064 Gri Sabah 12:30, 41.0 min
+    arrived after 40 min: 2026-05-16 15:30:59 06 DN 6789 Gri Sabah 15:30, 40.7 min
+    arrived after 40 min: 2026-05-16 17:31:40 06 DN 6789 Gri Sabah 17:30, 41.5 min
+    arrived after 40 min: 2026-05-16 18:31:03 06 DN 6789 Gri Sabah 18:30, 42.4 min
+    arrived after 40 min: 2026-05-17 11:31:01 06 DN 6789 Gri Sabah 11:30, 40.4 min
+    arrived after 40 min: 2026-05-17 13:31:02 06 DN 6789 Gri Sabah 13:30, 40.1 min
+    arrived after 40 min: 2026-05-17 17:31:44 06 DN 6789 Gri Sabah 17:30, 40.5 min
+    arrived after 40 min: 2026-05-17 21:32:55 06 DN 6789 Gri Akşam 21:30, 40.1 min
+    arrived after 40 min: 2026-05-21 12:40:23 06 DN 6789 Sarı-Kırmızı 12:40, 41.4 min
+    arrived after 40 min: 2026-05-21 16:01:21 06 GE 5355 Sarı-Kırmızı 16:00, 40.3 min
+    arrived after 40 min: 2026-05-21 16:41:03 06 DF 8063 Sarı-Kırmızı 16:40, 40.8 min
+    arrived after 40 min: 2026-06-02 12:40:51 06 GE 5352 Sarı-Kırmızı 12:40, 41.0 min
+    arrived after 40 min: 2026-06-03 12:40:53 06 GE 5352 Sarı-Kırmızı 12:40, 41.0 min
+    arrived after 40 min: 2026-07-19 12:31:45 06 FZ 9974 Gri Sabah 12:30, 44.6 min
+    arrived after 40 min: 2026-07-26 12:30:56 06 DF 8064 Gri Sabah 12:30, 42.8 min
+
+  Does the cap let a leave-event through that would otherwise be refused? Starts with a 40-min cap
+  against no cap at all:
+    C/alt: no cap gives 6383 / 0 / 6383 of 10061; leave-events decided differently: 4
+      2026-02-25 18:30:52 06 DF 8064 LAC at doguYurtlar: 40-min cap LAC, no cap refused; START LAC (schedule: in window)
+      2026-02-25 19:01:02 06 DF 8064 LAC at doguYurtlar: 40-min cap LAC, no cap refused; START LAC (schedule: in window)
+      2026-02-25 19:31:29 06 DF 8064 LAC at doguYurtlar: 40-min cap LAC, no cap refused; START LAC (schedule: in window)
+      2026-02-25 20:01:23 06 DF 8064 LAC at doguYurtlar: 40-min cap LAC, no cap refused; START LAC (schedule: in window)
+    B/live-alt: no cap gives 6384 / 1 / 6383 of 10061; leave-events decided differently: 4
+      2026-02-25 18:30:52 06 DF 8064 LAC at doguYurtlar: 40-min cap LAC, no cap refused; START LAC (schedule: in window)
+      2026-02-25 19:01:02 06 DF 8064 LAC at doguYurtlar: 40-min cap LAC, no cap refused; START LAC (schedule: in window)
+      2026-02-25 19:31:29 06 DF 8064 LAC at doguYurtlar: 40-min cap LAC, no cap refused; START LAC (schedule: in window)
+      2026-02-25 20:01:23 06 DF 8064 LAC at doguYurtlar: 40-min cap LAC, no cap refused; START LAC (schedule: in window)
+    live model (trip opened at the leave-event): no cap gives 6384 / 1 / 6383 of 10061; leave-events published differently: 4
+      2026-02-25 18:30:52 06 DF 8064 LAC at doguYurtlar: 40-min cap published, confirms, no cap sequencing by the SK confirmed start at 17:41:16 (50 min earlier)
+      2026-02-25 19:01:02 06 DF 8064 LAC at doguYurtlar: 40-min cap published, confirms, no cap sequencing by the SK confirmed start at 17:41:16 (80 min earlier)
+      2026-02-25 19:31:29 06 DF 8064 LAC at doguYurtlar: 40-min cap published, confirms, no cap sequencing by the SK confirmed start at 17:41:16 (110 min earlier)
+      2026-02-25 20:01:23 06 DF 8064 LAC at doguYurtlar: 40-min cap published, confirms, no cap sequencing by the SK confirmed start at 17:41:16 (140 min earlier)
+
+## 9. Direction at the leave-event: on the first section's first 1,000 m (within 80 m), heading away
+  first fix after the leave-event, against the leave-event fix:
+                                    failures successes
+    on route, heading away                21      6253
+    on route, not heading away             3       124
+    off route                              2        10
+    no next fix                            2         1
+    a rule 'not on route heading away -> do not publish' would hold back 7 of 28 failures and 135 of 6388 successes
+      Sarı-Kırmızı   failures on route heading away 9 of 13; successes 3756 of 3845
+      Gri Sabah      failures on route heading away 0 of 0; successes 379 of 386
+      Gri Akşam      failures on route heading away 2 of 4; successes 184 of 184
+      Kahverengi     failures on route heading away 2 of 2; successes 633 of 636
+      Mor            failures on route heading away 6 of 7; successes 756 of 781
+      Lacivert       failures on route heading away 2 of 2; successes 545 of 556
+  the leave-event fix, against the fix before it:
+                                    failures successes
+    on route, heading away                27      6378
+    on route, not heading away             0         0
+    off route                              1        10
+    no next fix                            0         0
+    a rule 'not on route heading away -> do not publish' would hold back 1 of 28 failures and 10 of 6388 successes
+      Sarı-Kırmızı   failures on route heading away 12 of 13; successes 3842 of 3845
+      Gri Sabah      failures on route heading away 0 of 0; successes 384 of 386
+      Gri Akşam      failures on route heading away 4 of 4; successes 184 of 184
+      Kahverengi     failures on route heading away 2 of 2; successes 634 of 636
+      Mor            failures on route heading away 7 of 7; successes 778 of 781
+      Lacivert       failures on route heading away 2 of 2; successes 556 of 556
+
+  Geometry take-back for the live/nightly disagreements: see item 1's list (minutes after the leave-event).

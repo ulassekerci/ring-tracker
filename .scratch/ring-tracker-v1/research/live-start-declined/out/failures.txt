@@ -1,0 +1,33 @@
+# Every published start that fails step 5 (declined.py), service days 2025-09-25..2026-09-13
+# min = minutes after the leave-event. trig = trigger (e): which of a garage / b back / c listing close / d 25 min fired first.
+# dep+ = the trigger's moment against the departure time, in minutes; win = departure window still open then.
+# night = who starts the departure nightly. far = farthest distance from the first stop reached before the trigger, of the 60% needed.
+date       leave    plate      line         dep   sem  shape (within 25 min)           min trig   dep+  win where at (e)                     far/need    night
+2025-09-28 20:30:01 06 BR 2698 Gri Akşam    20:30 out  back within 200 m               0.5    b   +0.5  yes within 150 m of the first stop     226/1735  same vehicle, later 06 BR 2698 20:32:14
+2025-10-05 23:32:06 06 DF 8063 Gri Akşam    23:30 in   listing closes                  0.3    c   +2.4  yes unlisted                           505/1735  no start: ghost bus
+2025-10-08 23:07:33 06 GE 5354 Mor          23:10 in   listing closes                  0.0    c   -2.5  yes unlisted                           297/1521  another vehicle, later 06 DF 8064 23:10:17
+2025-11-24 17:35:59 06 DF 8064 Sarı-Kırmızı 17:35 in   enters the garage               2.5    a   +3.5  yes in the garage                      450/1735  no start: ghost bus
+2025-11-27 11:01:03 06 DV 5326 Sarı-Kırmızı 11:00 in   listing closes                  7.0    c   +8.1  yes unlisted                          1182/1735  no start: ghost bus
+2025-12-05 22:37:29 06 DF 8064 Mor          22:30 in   listing closes                  3.4    c  +10.9  yes unlisted                          1216/1521  no start: ghost bus
+2025-12-09 15:41:14 06 DV 5326 Sarı-Kırmızı 15:40 in   listing closes                  7.0    c   +8.2  yes unlisted                           630/1735  no start: ghost bus
+2026-01-09 11:44:00 06 DF 8063 Sarı-Kırmızı 11:40 in   listing closes                  0.7    c   +4.7  yes unlisted                          1324/1735  no start: ghost bus
+2026-01-09 13:02:30 06 DF 8063 Sarı-Kırmızı 13:00 in   listing closes                  2.8    c   +5.3  yes unlisted                          1346/1735  no start: ghost bus
+2026-01-16 15:41:01 06 DV 5326 Sarı-Kırmızı 15:40 in   listing closes                  4.6    c   +5.6  yes unlisted                           546/1735  no start: ghost bus
+2026-01-17 23:31:08 06 DN 6789 Gri Akşam    23:30 in   listing closes                  1.9    c   +3.0  yes unlisted                          1284/1735  no start: ghost bus
+2026-02-08 20:33:36 06 DF 8063 Gri Akşam    20:30 out  listing closes                  0.9    c   +4.5  yes unlisted                          1181/1735  no start: ghost bus
+2026-02-12 14:28:29 06 DF 8063 Sarı-Kırmızı 14:30 out  enters the garage               0.7    a   -0.8  yes in the garage                      425/1735  no start: ghost bus
+2026-02-16 21:48:22 06 DN 6789 Mor          21:50 in   enters the garage               3.8    a   +2.2  yes in the garage                     1300/1521  no start: ghost bus
+2026-02-19 18:25:34 06 BR 2698 Kahverengi   18:20 in   listing closes                  4.4    c  +10.0  yes unlisted                           401/1321  no start: ghost bus
+2026-03-03 20:34:58 06 DN 6789 Mor          20:30 in   enters the garage               3.5    a   +8.4  yes in the garage                     1247/1521  no start: ghost bus
+2026-03-13 15:57:28 06 DF 8064 Sarı-Kırmızı 16:00 in   back within 200 m               1.5    b   -1.1  yes within 150 m of the first stop     411/1735  same vehicle, later 06 DF 8064 16:00:42
+2026-04-03 18:02:01 06 DV 5326 Lacivert     18:00 in   listing closes                  2.9    c   +4.9  yes unlisted                           689/860   no start: ghost bus
+2026-04-10 21:49:49 06 DF 8063 Mor          21:50 in   enters the garage               3.0    a   +2.8  yes in the garage                     1286/1521  no start: ghost bus
+2026-04-14 22:00:28 06 DF 8064 Mor          21:50 in   enters the garage               3.6    a  +14.1  yes in the garage                     1236/1521  no start: ghost bus
+2026-06-01 17:57:17 06 DN 6789 Lacivert     18:00 in   listing closes                  9.4    c   +6.7  yes unlisted                           808/860   another vehicle, later 06 DF 8064 18:07:56
+2026-06-10 11:41:02 06 DF 8063 Sarı-Kırmızı 11:40 in   enters the garage               2.0    a   +3.1  yes in the garage                      486/1735  no start: ghost bus
+2026-06-16 16:48:18 06 DN 6789 Sarı-Kırmızı 16:40 in   enters the garage               0.5    a   +8.8  yes in the garage                      426/1735  no start: ghost bus
+2026-06-19 21:52:12 06 DV 5326 Mor          21:50 in   listing closes                  4.7    c   +6.9  yes unlisted                           571/1521  no start: ghost bus
+2026-06-29 11:26:35 06 FZ 9974 Sarı-Kırmızı 11:20 out  enters the garage               0.7    a   +7.3  yes in the garage                      478/1735  no start: ghost bus
+2026-06-29 20:09:48 06 DF 8064 Kahverengi   20:00 out  enters the garage               3.1    a  +12.9   no in the garage                     1292/1321  same vehicle, earlier 06 DF 8064 20:01:35
+2026-07-27 11:30:50 06 DF 8064 Sarı-Kırmızı 11:30 out  listing closes                  0.8    c   +1.6  yes unlisted                           710/1735  no start: ghost bus
+2026-08-17 13:04:33 06 BR 2698 Sarı-Kırmızı 13:00 out  enters the garage               0.4    a   +5.0  yes in the garage                      402/1735  no start: ghost bus
