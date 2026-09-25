@@ -25,7 +25,7 @@ From [What should the new logger store?](05-logger-storage.md):
 - **What history looks like.** Trips are derived nightly, one per departure, with a status: tracked, ghost bus or blind.
   - Blind departures overlapped a logger or upstream outage, so they aren't evidence of a ghost bus.
   - Tracked trips have `plate`, `started_at`, `finished_at` and an end (arrived or lost).
-  - Stop passages give when each trip reached and left each stop, interpolated along the route. That's the stop timing this ticket needs.
+  - Stop passages give when each trip reached and departed each stop, interpolated along the route; at the first stop only when it departed ([What is a trip's stop passage at its first stop?](26-first-stop-passage.md)). That's the stop timing this ticket needs.
   - Nothing derived exists for today until the nightly run.
 - **Holidays and `unknown` days have no trips.** Their observations are kept, and the derivation can be extended if the predictor wants them.
 - **Assigned buses (live only, draft rules, not decided).** Upstream lists a vehicle about 8 min before the departure it expects it to drive, so a departure can be known to have a working bus before it leaves.

@@ -100,7 +100,7 @@ Measured without the dwell, against the adopted rule plus the open changes (55 f
 
 Whatever misleading state is left after the departure time is for [How should the map show a waiting or continuing bus once its departure time has passed?](16-waiting-bus-after-departure-time.md) to soften on the map.
 
-Live closes a listing after 10 polls without the plate, so a tracker that goes quiet briefly could fire check 3. That stays with the quick re-listing question under Live serving.
+Live closes a listing after 10 polls without the plate, so a tracker that goes quiet briefly could fire check 3. That stays with the quick re-listing question in [How long do the new and legacy loggers overlap, and what must hold before the legacy one stops?](34-cutover.md).
 
 ### Terms
 

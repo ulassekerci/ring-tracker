@@ -42,7 +42,7 @@ From [Which ghost-bus predictor, and what accuracy is good enough?](06-ghost-bus
   - Checked against `fix_ts`, 99.8% of those repeats are the same fix served again, its age growing up to 300 s. In Nov–Jan the same fix was rewritten every 11 s.
   - Merge repeats into one fix, timed at its first row, before deriving anything. Otherwise fix gaps look shorter than they are.
 - **Stop passages from imported trips follow the predictor's rules.** Drop a passage whose fix gap is over 60 s after merging, and take the last stop from the trip's arrival.
-- **`ring_history` trips start already past their line's first stop**, so a "left first stop" passage can't be derived for them.
+- **`ring_history` trips start already past their line's first stop**, so their first-stop passage comes from the vehicle's earlier rows ([What is a trip's stop passage at its first stop?](26-first-stop-passage.md)).
 - **Off-route fixes.** Many Sarı-Kırmızı fixes near `isBank` and `havacilik` sit about 190 m off the route: [Is Sarı-Kırmızı's route geometry wrong near isBank and havacilik?](12-sari-kirmizi-geometry.md).
 
 From [Did the Sarı-Kırmızı 17:05 departure leave at 17:00 in winter?](09-sari-kirmizi-1705-winter.md):
@@ -131,12 +131,12 @@ Derived by ticket 05's nightly code over the imported range, with no legacy-spec
 
 - **Starts** use ticket 13's strict 150 m rule, judged on all of a vehicle's rows across the union. That is what cuts Sep 2025–Jan 2026 rejections from 334 to 3 and rejects all 17 positioning runs.
 - **Lines** use ticket 18's five steps. The import runs all five, geometry included, since it has no live deadline to meet.
-- **The first-stop passage is now derivable.** Ticket 06 noted that `ring_history` trips begin already past their first stop; with the union that no longer holds — 97–100% of trips have a poll within 150 m of their first stop before leaving.
+- **The first-stop passage is now derivable.** `ring_history` trips begin already past their first stop, but with the union 97–100% of trips have a poll within 150 m of their first stop before departing, and the vehicle's rows before the trip's hold the departed passage ([What is a trip's stop passage at its first stop?](26-first-stop-passage.md)).
 - **Days with no known timetable get no trips**, their observations imported all the same: every holiday, 2026-07-01..07-12 and 2026-09-14 onward, both `unknown` temporary schedules.
 
 ### Re-running
 
-Re-runnable and incremental, keyed on `legacy_id`, so a re-run only appends and never duplicates. It keeps importing while the legacy logger keeps running, and stops at the instant the new logger's own record begins — for any moment the new logger covers, its observations win, so the two never write the same period. The wider cutover plan stays on the map.
+Re-runnable and incremental, keyed on `legacy_id`, so a re-run only appends and never duplicates. It keeps importing while the legacy logger keeps running, and stops at the instant the new logger's own record begins — for any moment the new logger covers, its observations win, so the two never write the same period. The wider cutover plan is [How long do the new and legacy loggers overlap, and what must hold before the legacy one stops?](34-cutover.md).
 
 ### Terminology
 

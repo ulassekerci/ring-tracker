@@ -49,7 +49,7 @@ Yes. A start needs a fix within 150 m of the line's first stop before the vehicl
 
 - Same entry requirement. The new logger records every listed plate from the moment upstream lists it, about 8 min ahead and usually while the vehicle is still in the garage, so the approach is observed.
 - The start moment stays **leaving the 150 m radius**, not the 60%-of-farthest-distance check. [How often does the expected-vehicle rule get ghost buses wrong?](10-expected-vehicle-accuracy.md) measured the cost of waiting: a false ghost bus goes from p50 1.1 min to p50 5.1 min.
-- The 60% check is nightly-only, so live can commit to a start the nightly run later declines: a vehicle that leaves the radius and turns back to the garage without getting 60% of the way. Accepted, as the cheaper error. How the map reverts a departure from tracked back to a ghost bus mid-window is live state, left to Live serving.
+- The 60% check is nightly-only, so live can commit to a start the nightly run later declines: a vehicle that leaves the radius and turns back to the garage without getting 60% of the way. Accepted, as the cheaper error. How the map reverts a departure from tracked back to a ghost bus mid-window is [Does the live side confirm a start, and what does the map show when a start turns out not to be a trip?](24-live-start-declined.md).
 
 ### Legacy import
 

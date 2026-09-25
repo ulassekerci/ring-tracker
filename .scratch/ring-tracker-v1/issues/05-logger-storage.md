@@ -66,7 +66,8 @@ The logger writes three things as they happen and keeps them forever: observatio
   - **Line**: always the departure's line. `clr`, `key` and `addr` are stored raw and never used to decide a line or a stop.
   - A start that matches no departure isn't stored as a trip (21 of 5,590 default-schedule legacy trips). Its observations are.
 - **Stop passages**: one per trip and position in the line's stop sequence, so Sarı-Kırmızı's repeated stops stay apart.
-  - Each stores when the vehicle reached and left the stop, interpolated along the route geometry between fixes, using `data/stops.json`. Upstream's stop detection is never trusted.
+  - Each stores when the vehicle reached and departed the stop, interpolated along the route geometry between fixes, using `data/stops.json`. Upstream's stop detection is never trusted.
+  - The first stop's passage is departed only: when the bus gets 40 m from the stop's point, straight-line ([What is a trip's stop passage at its first stop?](26-first-stop-passage.md)).
   - While driving, fixes are about 160 m and 19 s apart, and 9–15% of stop visits have no fix within 50 m ([passages.py](../assets/logger-storage/passages.py)).
 - **When it runs**: nightly after 06:00 for the service day that just ended, and by hand for any date range (after a `schedule.json` edit, a rule change or the legacy import).
   - A missed night isn't caught up automatically.
@@ -77,7 +78,7 @@ The logger writes three things as they happen and keeps them forever: observatio
 ### Live only, not stored
 
 - **Assigned buses** help the live map but aren't the logger's concern. Their draft rules went to [Which ghost-bus predictor, and what accuracy is good enough?](06-ghost-bus-predictor.md) and [How should ghost buses and arrival estimates look on the map?](07-ghost-bus-map-ux.md).
-- Departure states in progress (not due yet, bus waiting, driving) are live state, and so is getting them back after a restart. See Live serving on the map.
+- Departure states in progress (not due yet, bus waiting, driving) are live state, and so is getting them back after a restart: [What does the live side load at start-up and after each nightly run?](31-live-side-loading.md).
 
 ### Facts behind it
 

@@ -127,7 +127,7 @@ Each measured against the adopted rule (55 false, 137 missed, 82 + 556):
 
 Under 0–9, a listing that opens in the 9 min before a departure is assigned it. The new logger closes a listing after 10 polls without the plate, so a tracker that goes quiet briefly opens a new listing. That new listing can now be assigned a departure its vehicle won't drive. The far and garage checks take it away by +3 min.
 
-The quick re-listing question under Live serving on the map covers this, and it now matters more.
+The quick re-listing question in [How long do the new and legacy loggers overlap, and what must hold before the legacy one stops?](34-cutover.md) covers this, and it now matters more.
 
 ### Terms
 

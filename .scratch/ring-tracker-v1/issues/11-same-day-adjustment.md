@@ -31,7 +31,7 @@ The v1 predictor from [Which ghost-bus predictor, and what accuracy is good enou
   - Starts follow ticket 18's start rule: schedule window, then sequencing, then geometry.
   - Rows are the union of `ring_history`, `ring_archive` and the 2026-01-18 backup (`extract.sh`).
 - **Stop passages** follow this ticket's rules and the projection from [Should the projection follow a bus through an out-and-back?](17-turnaround-projection.md) (`passages.py`).
-  - On the legacy logs the first stop's passage is the leave-event. A trip's rows start at its last fix within 150 m of the first stop, and on 74–91% of trips per line that fix is already past the stop.
+  - On the legacy logs the first stop's passage is the leave-event. A trip's rows start at its last fix within 150 m of the first stop, and on 92–100% of trips per line that fix is already past the stop.
 - **Baseline**: ticket 06's predictor as written, walked forward. 6,256 trips are scored as ghost buses from their departure time (`baseline.py`).
 - **Adjustment** (`sdlib.py`):
   - The profile after the leave time is stretched by `pace = (Σ w·o + K) / (Σ w·p + K)`.

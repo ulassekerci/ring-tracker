@@ -24,7 +24,7 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
   - The stop minutes that used to be in `lines.json` were the user's guesses, so stop timing has to come from the logs.
   - Gri Ring Sabah and Gri Ring Akşam share `#737373` but are separated by schedule. The upstream color itself is unreliable, though:
     - On summer weekends gray trips carried Sarı-Kırmızı or Mor colors (see [How accurately does the timetable alone place a bus?](issues/03-timetable-baseline-accuracy.md)).
-      - In Summer School 2026 every Gri Akşam row carried Mor's color, and upstream ended each listing at `a1Kapisi` (see Losing tracking mid-trip under Not yet specified).
+      - In Summer School 2026 every Gri Akşam row carried Mor's color, and upstream ended each listing at `a1Kapisi` (see [How should the map show a tracked bus that loses its tracking mid-trip?](issues/23-tracking-lost-mid-trip.md)).
     - On 2026-02-12 Mor trips carried Lacivert's color.
     - In Nov 2025–Jan 2026 a ring bus on a temporary extra service with its own route carried Sarı-Kırmızı's color (see [Did the Sarı-Kırmızı 17:05 departure leave at 17:00 in winter?](issues/09-sari-kirmizi-1705-winter.md)).
     - On 2026-05-08, 05-13 and 06-01 Kahverengi and Mor buses at A1 Kapısı carried Lacivert's color on default weekdays, where Lacivert does run, so the color rule threw them out as mid-route passes. This is the only pattern where a wrong color changed a decision (see [How is a start's line decided without upstream colors?](issues/18-start-line-without-colors.md)).
@@ -38,7 +38,7 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
   - Some rows were deleted outright. On 2026-01-28 the user re-segmented the trips (the old trip detection was bad) and deleted odd ones with a script. Broken trips were also fixed or deleted by hand at times. Apart from that script, ids are missing only on 2025-09-25..26 and 2026-02-08..16 ([deleted_rows.py](assets/jan-18-backup/deleted_rows.py) → [output](assets/jan-18-backup/out/deleted_rows.txt)).
   - A 2026-01-18 backup is restored at `RESTORED_DATABASE_URL`, also read-only: `ring_history` only, 2025-09-25 to 2026-01-17, with the old trip_ids. It has 57K rows the tables no longer do, including every garage and off-campus row of those months.
   - One `trip_id` is one trip by one vehicle. `service_time` is seconds since 06:00 Europe/Istanbul. `timestamp` is poll time in UTC. `fix_ts` exists only from 2026-08-03. `lat`/`lng` are strings.
-  - Stale fixes aren't a concern: upstream drops a dead tracker within a few minutes.
+  - Upstream keeps serving a dead tracker's last fix for 2–5 min before it drops the bus (see [How should the map show a tracked bus that loses its tracking mid-trip?](issues/23-tracking-lost-mid-trip.md)).
 
 ## Decisions so far
 
@@ -84,31 +84,15 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
   - 1.8% of departures show a ghost bus that a start then replaces, for about a minute each. No ghost bus is missed. The expected-vehicle rule now decides only what rows say up to +3.
   - Rows say where the expected bus is and never name another line's departure. Kırmızı rows read "departs 17:05 as Sarı Ring". Two pins for one bus stay.
   - Prototype on branch `prototype/waiting-bus-after-departure`.
+- [How should the map show a tracked bus that loses its tracking mid-trip?](issues/23-tracking-lost-mid-trip.md): as a ghost bus like any other, carried on from its last fix, once that fix is over 60 s old or the listing closes. Tracked pins glide between fixes.
+  - Its estimate is the tracked one made at the last fix. Whether it shows follows the ghost-bus bar, so where a line shows no ghost buses it disappears: Summer School Gri Akşam buses vanish at `a1Kapisi`.
+  - A new fix, or being listed again on the route ahead within 15 min, makes it tracked again. Listed anywhere else, the trip is over.
+  - A standing or briefly silent bus shows as a ghost for a minute or two, then tracked again. Prototype on branch `prototype/tracking-lost-mid-trip`.
+- [What is a trip's stop passage at its first stop?](issues/26-first-stop-passage.md): a departed passage only, the moment the bus gets 40 m from the stop's point straight-line, interpolated between fixes and dropped over 60 s like any other. Bracketed on 98–99% of trips, about 40 s before the leave-event; live, nightly and the import place it the same way. Tracked-bus arrival p90 gains 0.7% through a cleaner first pace step. The 40 m rests on where buses stand today (within 16 m), which `waits.py` re-measures.
 
 ## Not yet specified
 
-- **Live serving**: how the server polls upstream and pushes positions and estimates to phones; caching; expected client load.
-  - Nothing derived is stored during the day, so the live side keeps today's state in memory: trips in progress, assigned buses, departures not yet due, and each vehicle's stop passages so far today, which the pace from [Does a tracked bus's own pace improve its arrival estimates?](issues/20-own-vehicle-pace.md) reads. How does it get that back from stored observations and listings after a restart?
-  - The range reads each past trip's stop passages trip by trip, not only a median curve ([What window, trip minimum and range should the predictor's profile use?](issues/21-profile-tuning.md)). What the live side loads from the nightly derivation, and when, is open.
-  - A live start is committed when the vehicle leaves the 150 m radius, and two nightly-only checks can later decline it: the 60%-of-farthest-distance check and the trajectory geometry that decides a start's line. How the map takes a departure back from tracked to ghost bus mid-window is open.
-  - The new logger closes a listing after 10 polls without the plate, but the expected-vehicle replay inferred listings with a 330 s split. A tracker that goes quiet for a few minutes may open a new listing live. Its vehicle can then lose the departure it was expected to drive, or be assigned one due in the next 9 minutes that it won't drive. Should a quick re-listing count as the same listing? The 40-min cap that closes an unfinished trip is tuned on the same 330 s inference. Both are measurable once the new logger runs.
-- **Frontend**: framework and map library. The map prototype ran on MapLibre GL with the user's OpenFreeMap style and the user reviewed five rounds on it, but no ticket has chosen either.
-- **Deployment**: service layout on Dokploy (logger, API, web, Postgres).
-- **Repo layout**: the pnpm monorepo's packages, and where `data/` moves.
-- **Losing tracking mid-trip**: how a tracked trip that upstream stops listing hands over to a ghost bus. Rare, but it happens. The predictor can carry on from the trip's latest fix. What's open is when the map switches, and how that reads.
-  - Gri Akşam is the exception: 41 of its 184 tracked trips (22%) lose their listing before they arrive, against 1–6% on other lines. 23 of the 41 are every scored Summer School 2026 trip. Upstream listed those buses in Mor's color and closed each listing at `a1Kapisi`, Mor's first stop, halfway round the loop. The buses drive the full route untracked and are listed again near `garajlar` before their next departure ([export.py](assets/gri-aksam-summer/export.py) → [gri-aksam-summer.geojson](assets/gri-aksam-summer/gri-aksam-summer.geojson)). So on those evenings tracking is lost halfway through every trip, not rarely.
-- **First stop's passage**: on the legacy logs a trip's rows start at its last fix within 150 m of the first stop, and on 74–91% of trips that fix is already past the stop, so [Do today's tracked trips improve ghost-bus estimates?](issues/11-same-day-adjustment.md) used the leave-event instead. The new logger's fixes every second can place the passage. What the predictor learns and uses at the first stop, and whether trips from the import and from the new logger agree there, is open.
-- **Arrival estimate scope**: which stops show arrival estimates. How many departures ahead is settled by [How should ghost buses and arrival estimates look on the map?](issues/07-ghost-bus-map-ux.md): every remaining departure of the service day is listed at the stop. The predictor already covers tracked trips, ghost buses and departures that haven't started.
-- **Keeping the replay current**: the replay decides per line and semester status which estimates show. History keeps growing, so a line that fails now may pass later. Does the check rerun, how often, and where do its results live for the live side to read?
-  - The same replay fits the range's 72 factors, per line, status, horizon and end ([What window, trip minimum and range should the predictor's profile use?](issues/21-profile-tuning.md)). They need refitting whenever the profile rule changes or history grows.
-  - Gri Sabah sits on the bars: out of semester it passes tracked beyond 10 min by 0.05 min, and in semester its ghost-bus arrival p90 is 3.7 min over all weeks but 4.2 min on tuning weeks. A rerun can flip either.
-  - A line and semester status under 30 scored trips shows no estimates ([Should a ghost bus that passes the arrival bar but fails the position bar show its arrival estimates?](issues/22-split-ghost-bus-bar.md)). Kahverengi, Lacivert and Gri Akşam out of semester have 17–29 today. A rerun judges them once they reach 30.
-  - The research replays split the tracked horizon by ticket 06's unpaced estimate. Split by the paced estimate the map shows, Gri Sabah out beyond 10 min fails at 4.06 min.
-  - The 3-min grace before a ghost bus shows was measured on spring and Summer School 2026 start delays ([How should the map show a waiting or continuing bus once its departure time has passed?](issues/16-waiting-bus-after-departure-time.md)). `departure_delay.py` in its asset re-measures it as drivers' habits change.
-- **Cutover**: running the new logger alongside the legacy one, then retiring the legacy one. The data boundary is settled ([How do the legacy logs get into the new schema?](issues/08-legacy-import.md)): the import stops at the instant the new logger's own record begins, so the two never write the same period. What's open is the operational side — how long both run, what gets compared while they overlap, and what has to hold before the legacy one is switched off.
-- **Holiday experience**: how the map tells riders there are no predictions today, on holidays and on days whose timetable is unknown.
-- **Missing temporary schedules**: when a break gets no announcement, the map keeps using the default. It shows ghost buses for departures that aren't driven until the user adds an entry. How does the user notice the drift?
-- **Spec assembly**: pulling the decisions into `spec.md`.
+- **Spec assembly**: pulling the decisions into `spec.md`, once no open tickets remain.
 
 ## Out of scope
 

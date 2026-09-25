@@ -35,7 +35,7 @@ A vehicle driving out of the garage to park somewhere on campus, without serving
 _Avoid_: deadhead, empty run
 
 **Stop passage**:
-When a trip reached and left one stop on its line. A trip has one per stop in its line's order, so a stop the line visits twice gets two.
+When a trip reached and departed one stop on its line. A trip has one per stop in its line's order, so a stop the line visits twice gets two. At the first stop it has only a departed time: when the bus gets 40 m from the stop, straight-line.
 _Avoid_: stop visit, stop event
 
 ### Schedules
@@ -99,7 +99,7 @@ A listed vehicle that is neither driving a departure nor expected for one, such 
 _Avoid_: unidentified trip, stray
 
 **Ghost bus**:
-A trip upstream never lists, usually because its vehicle's tracker is dead. Some departures are ghost buses every time: Mor Ring's 00:30 runs but upstream never lists it. Usually we can't tell which vehicle it is. Live, a departure no vehicle has started is due for its first 3 min past the departure time, and taken as a ghost bus after that; a later start makes it a tracked trip again.
+A trip upstream never lists, usually because its vehicle's tracker is dead. Some departures are ghost buses every time: Mor Ring's 00:30 runs but upstream never lists it. Usually we can't tell which vehicle it is. Live, a departure no vehicle has started is due for its first 3 min past the departure time, and taken as a ghost bus after that; a later start makes it a tracked trip again. A tracked trip also shows as a ghost bus while its latest fix is over 60 s old or its listing is closed, until a new fix comes; nightly it stays a tracked trip, lost or resumed.
 _Avoid_: outage, dead bus, missing bus
 
 ### The record

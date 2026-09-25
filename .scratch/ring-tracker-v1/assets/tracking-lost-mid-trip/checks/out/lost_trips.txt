@@ -1,0 +1,101 @@
+# lost_trips.py
+tracked trips 6387; lost when the listing ended 240; lost to a garage stay 13
+
+## Lost trips by line and semester status: share of tracked trips, where on the route (share of the path)
+## and minutes after the departure time at the last fix (p10 / p50 / p90)
+  Lacivert     in  lost   5 of  528 ( 0.9%)   route  28 /  66 /  75 %   minutes 12.3 / 20.3 / 23.3
+  Lacivert     out lost   3 of   27 (11.1%)   route  52 /  52 /  66 %   minutes 11.9 / 12.0 / 15.3
+  Kahverengi   in  lost   5 of  612 ( 0.8%)   route  20 /  50 /  78 %   minutes  7.0 / 11.7 / 12.8
+  Kahverengi   out lost   0 of   24 ( 0.0%)   route nan / nan / nan %   minutes  nan /  nan /  nan
+  Gri Sabah    in  lost  11 of  313 ( 3.5%)   route  17 /  38 /  73 %   minutes 11.7 / 19.8 / 36.6
+  Gri Sabah    out lost  10 of   73 (13.7%)   route  57 /  57 /  75 %   minutes 19.6 / 21.4 / 36.7
+  Gri Akşam    in  lost  15 of  145 (10.3%)   route  82 /  91 /  97 %   minutes 32.0 / 43.9 / 47.1
+  Gri Akşam    out lost  26 of   39 (66.7%)   route  54 /  54 /  70 %   minutes 17.1 / 18.8 / 31.2
+  Mor          in  lost  11 of  587 ( 1.9%)   route  19 /  41 /  81 %   minutes  5.5 / 17.9 / 28.2
+  Mor          out lost   4 of  194 ( 2.1%)   route  24 /  36 /  40 %   minutes  9.5 / 12.8 / 15.0
+  Sarı-Kırmızı in  lost 121 of 3136 ( 3.9%)   route  28 /  39 /  85 %   minutes 14.3 / 18.5 / 31.5
+  Sarı-Kırmızı out lost  29 of  709 ( 4.1%)   route  30 /  39 /  78 %   minutes 14.4 / 16.6 / 33.3
+
+## What came next, by line (the plate's first row after the gap)
+                  resumed  ahead late    at first      garage   elsewhere        none
+  Lacivert              0           0           1           0           0           7
+  Kahverengi            0           0           0           0           0           5
+  Gri Sabah             1           1           0          10           0           9
+  Gri Akşam             0           1           3          11           4          22
+  Mor                   0           1           2           1           0          11
+  Sarı-Kırmızı         14          14           9          12           6          95
+  all                  15          17          15          34          10         149
+
+  Gri Akşam, Summer School 2026 only: {'garage': 11, 'none': 8, 'elsewhere': 1, 'at first': 2, 'ahead late': 1}
+  Gri Akşam, everything else: {'none': 14, 'elsewhere': 3, 'at first': 1}
+
+## Gap until listed again (min), p10 / p50 / p90, by class
+  resumed    n= 15    6.5 /   9.0 /  11.0
+  ahead late n= 17   34.1 /  55.2 /  99.4
+  at first   n= 15    9.6 /  41.3 / 134.5
+  garage     n= 34   32.2 /  88.5 / 124.4
+  elsewhere  n= 10   13.0 /  31.2 / 117.7
+
+## Resumed trips: metres driven during the gap and implied speed
+  2026-03-26 Sarı-Kırmızı in  lost at  35% (min 16.8)  gap   6.3 min  + 3232 m  ( 516 m/min)
+  2025-11-25 Sarı-Kırmızı in  lost at  56% (min 31.7)  gap   6.5 min  +  224 m  (  35 m/min)
+  2026-02-24 Sarı-Kırmızı in  lost at  29% (min 14.4)  gap   6.6 min  + 4098 m  ( 619 m/min)
+  2026-02-16 Sarı-Kırmızı in  lost at  26% (min 14.0)  gap   8.1 min  +   52 m  (   6 m/min)
+  2026-04-04 Gri Sabah    in  lost at  15% (min  5.8)  gap   8.4 min  + 3648 m  ( 432 m/min)
+  2025-11-07 Sarı-Kırmızı in  lost at  96% (min 30.3)  gap   9.0 min  +  176 m  (  20 m/min)
+  2026-04-21 Sarı-Kırmızı in  lost at  34% (min 15.9)  gap   9.0 min  + 4641 m  ( 517 m/min)
+  2026-01-07 Sarı-Kırmızı in  lost at   0% (min 11.8)  gap   9.0 min  + 7264 m  ( 807 m/min)
+  2025-11-12 Sarı-Kırmızı in  lost at  95% (min 29.7)  gap   9.3 min  +  334 m  (  36 m/min)
+  2026-04-21 Sarı-Kırmızı in  lost at  54% (min 23.3)  gap   9.3 min  + 4822 m  ( 517 m/min)
+  2025-10-30 Sarı-Kırmızı in  lost at  63% (min 23.5)  gap   9.9 min  + 3310 m  ( 333 m/min)
+  2025-10-09 Sarı-Kırmızı in  lost at  26% (min 11.4)  gap  10.2 min  +   37 m  (   4 m/min)
+  2025-11-06 Sarı-Kırmızı in  lost at  95% (min 27.6)  gap  10.8 min  +  274 m  (  25 m/min)
+  2025-11-18 Sarı-Kırmızı in  lost at  94% (min 29.0)  gap  11.1 min  +  282 m  (  25 m/min)
+  2026-02-20 Sarı-Kırmızı in  lost at  24% (min 12.1)  gap  13.7 min  + 1529 m  ( 111 m/min)
+
+## Fix age at the last row of lost trips (s): row time minus upstream's fix time, trips whose rows carry it (August 2026 on)
+  2026-08-02 Gri Sabah    out lost at  57%  age    0 s  then garage
+  2026-08-08 Gri Sabah    out lost at  57%  age    0 s  then garage
+  2026-08-22 Gri Sabah    out lost at  57%  age    0 s  then garage
+  2026-08-29 Gri Sabah    out lost at  57%  age    0 s  then garage
+  2026-09-12 Gri Sabah    out lost at  57%  age    0 s  then garage
+  2026-09-13 Gri Sabah    out lost at  57%  age    0 s  then garage
+  2026-08-08 Gri Akşam    out lost at  54%  age    0 s  then garage
+  2026-08-08 Gri Akşam    out lost at  55%  age    0 s  then elsewhere
+  2026-08-08 Gri Akşam    out lost at  54%  age    0 s  then none
+  2026-08-22 Gri Akşam    out lost at  55%  age    0 s  then garage
+  2026-08-22 Gri Akşam    out lost at  55%  age    0 s  then at first
+  2026-08-22 Gri Akşam    out lost at  54%  age    0 s  then none
+  2026-08-29 Gri Akşam    out lost at  55%  age    0 s  then garage
+  2026-08-29 Gri Akşam    out lost at  54%  age    0 s  then garage
+  2026-08-29 Gri Akşam    out lost at  55%  age    0 s  then none
+  2026-09-12 Gri Akşam    out lost at  54%  age    0 s  then at first
+  2026-09-12 Gri Akşam    out lost at  54%  age    0 s  then ahead late
+  2026-09-12 Gri Akşam    out lost at  55%  age    0 s  then none
+  2026-09-13 Gri Akşam    out lost at  54%  age    0 s  then garage
+  2026-09-13 Gri Akşam    out lost at  54%  age    0 s  then garage
+  2026-09-13 Gri Akşam    out lost at  54%  age    0 s  then none
+  2026-08-13 Mor          out lost at  35%  age  282 s  then none
+  2026-08-04 Sarı-Kırmızı out lost at  76%  age  282 s  then none
+  2026-08-05 Sarı-Kırmızı out lost at  37%  age  216 s  then none
+  2026-08-10 Sarı-Kırmızı out lost at  37%  age  252 s  then none
+  2026-08-11 Sarı-Kırmızı out lost at  35%  age  276 s  then none
+  2026-08-26 Sarı-Kırmızı out lost at  31%  age  246 s  then none
+  2026-09-03 Sarı-Kırmızı out lost at  76%  age  276 s  then none
+  2026-09-07 Sarı-Kırmızı out lost at  35%  age  282 s  then none
+  2026-09-07 Sarı-Kırmızı out lost at  35%  age  282 s  then none
+  2026-09-08 Sarı-Kırmızı out lost at  94%  age    0 s  then garage
+  2026-09-08 Sarı-Kırmızı out lost at  76%  age  282 s  then none
+  arrived trips, every row: n=48474  p50 0 s  p99 18 s  max 156 s  over 60 s 0.02%
+  arrived trips with a fix over 60 s old: 4 of 494: 2026-08-03 Sarı-Kırmızı 06 DF 8064 156 s, next fix 3 m away; 2026-08-06 Sarı-Kırmızı 06 DF 8064 126 s, next fix 2 m away; 2026-08-12 Sarı-Kırmızı 06 GE 5352 156 s, next fix 3 m away; 2026-09-04 Sarı-Kırmızı 06 GE 5352 96 s, next fix 3 m away
+
+## Silent stretches while listed, on trips not lost: gaps between consecutive kept fixes where the bus
+## moved at least 200 m along the route. Share of trips with at least one gap over X s, by line
+                trips   >45s    >60s    >90s   >120s   >180s   >300s
+  Lacivert        547   3.5%    1.8%    1.3%    1.3%    1.1%    0.4%
+  Kahverengi      630   1.9%    1.7%    0.8%    0.8%    0.5%    0.0%
+  Gri Sabah       363   6.6%    5.0%    3.0%    2.8%    2.2%    0.0%
+  Gri Akşam       143   4.9%    2.8%    2.8%    0.7%    0.0%    0.0%
+  Mor             765   4.6%    2.1%    1.0%    0.8%    0.4%    0.1%
+  Sarı-Kırmızı   3686   6.4%    3.2%    1.6%    1.0%    0.6%    0.3%
+  all            6134   5.4%    2.9%    1.5%    1.1%    0.7%    0.2%
