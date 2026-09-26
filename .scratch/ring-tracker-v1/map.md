@@ -8,7 +8,7 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
 
 ## Notes
 
-- **Domain**: use the vocabulary in `CONTEXT.md` (Line, Section, Stop, Out-and-back, Departure, Trip, Start, Stop passage, Service day, Service time, Default schedule, Temporary schedule, Holiday, Semester, Vehicle, Tracker, Upstream, Listing, Assigned bus, Continuing bus, Expected vehicle, Unmatched vehicle, Ghost bus, Positioning run, Fix, Observation, Blind spot, Arrival estimate).
+- **Domain**: use the vocabulary in `CONTEXT.md` (Line, Section, Stop, Out-and-back, Departure, Trip, Start, Stop passage, Headsign, Service day, Service time, Default schedule, Temporary schedule, Holiday, Semester, Vehicle, Tracker, Upstream, Listing, Assigned bus, Continuing bus, Expected vehicle, Unmatched vehicle, Ghost bus, Positioning run, Fix, Observation, Blind spot, Arrival estimate).
 - **Skills**: grilling tickets call `grilling` and `domain-modeling`; research tickets call `research`; prototype tickets call `prototype`.
 - **Stack**: TypeScript, Hono, pnpm, luxon, turf, postgres.js, Postgres. Deployed with Dokploy on the user's Oracle server.
 - **Settled while charting**
@@ -93,6 +93,11 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
   - Evidence: the bus enters the garage or comes back to the first stop before the start confirms, or the geometry rejects it. That is 13 a year, known within 9 min. A start whose listing ends is left to the lost-tracking rules; nightly it becomes a ghost bus if it never resumes.
   - Step 5 confirms when the bus's progress along the route passes the line's 3rd stop, not at 60% in a straight line. That tracks 5 more departures a year, and starts confirm at p50 1.6 min.
   - After a take-back the departure is unstarted again: due, then a ghost bus. A departure can't be started twice. The 40-min cap never ends a trip on the map.
+- [Which stops and passages get an arrival row?](issues/25-arrival-estimate-stops.md): every stop passage a rider can board, up to the end of its bus's trip.
+  - No row for a trip's end. Two rows where a trip passes a stop twice. One at `doguYurtlar`, and one at `havacilik`, timed to the way back.
+  - A row is named by the section the bus departs the stop on, so `doguYurtlar` reads "Kırmızı Ring … departed 16:40 as Sarı Ring".
+  - Where one section passes a stop twice (Gri), rows add a headsign from the section's `headsigns` in `lines.json`: "to Doğu Yurtlar", then "to A2 Metro Çıkışı".
+  - Tracked rows drop at the departed stop passage, ghost rows at their p90 arrival.
 
 ## Not yet specified
 

@@ -39,8 +39,12 @@ A vehicle driving out of the garage to park somewhere on campus, without serving
 _Avoid_: deadhead, empty run
 
 **Stop passage**:
-When a trip reached and departed one stop on its line. A trip has one per stop in its line's order, so a stop the line visits twice gets two. At the first stop it has only a departed time: when the bus gets 40 m from the stop, straight-line.
+When a trip reached and departed one stop on its line. A trip has one per stop in its line's order, so a stop the line visits twice gets two. Where two sections meet, their shared stop is one stop passage. At the first stop it has only a departed time: when the bus gets 40 m from the stop, straight-line.
 _Avoid_: stop visit, stop event
+
+**Headsign**:
+Where a bus is heading from a stop, as riders are told. Only a stop that one section passes twice needs one, because its two stop passages go different ways: Gri's first goes to Doğu Yurtlar, its second to A2 Metro Çıkışı. A section's headsigns are listed in order, ending with its last stop.
+_Avoid_: destination, direction, via
 
 ### Schedules
 

@@ -132,7 +132,7 @@ A full-screen map that stays quiet until touched: stop dots and vehicle pins, no
 
 ### The stop sheet
 
-Tap a stop dot or find it by name. One row per arrival, in time order, named by section ("Kırmızı Ring") with a status icon that matches the pin:
+Tap a stop dot or find it by name. One row per arrival, in time order ([Which stops and passages get an arrival row?](25-arrival-estimate-stops.md)), named by the section the bus departs the stop on ("Kırmızı Ring") with a status icon that matches the pin:
 
 - **Tracked**: one number, "2 min", with "usually 2–3 min" under it, and "2 stops away · departed 16:40". Beyond the horizon the replay allows: "N stops away" and "Minutes aren't shown this far ahead on Mor Ring."
 - **Ghost bus**: the range leads, "10–13 min", with "most likely 12 min" under it, and "Departure 17:05, no signal. Probably between BÖTE Karşısı and ODTÜKENT Spor Salonu." Where the replay hides ghost estimates: "running · position unknown" and "Estimates for Mor Ring aren't reliable enough to show."
