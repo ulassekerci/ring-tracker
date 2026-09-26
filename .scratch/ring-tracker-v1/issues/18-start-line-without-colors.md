@@ -83,7 +83,7 @@ These are exactly the cases the dropped 350 m allowance used to cover: ticket 13
 - **Steps 1–3 and 5 are instant**; the schedule is static and the open-trip state is something the live logger already holds.
 - **Step 4 cannot arrive in time.** The Lacivert confirm point comes p50 5.4 / max 8.0 min after the leave-event; the geometry answers p50 9.0 / max 12.2 min. In all 75 cases where both exist the geometry is later, by p50 3.7 / max 5.1 min. This is structural: the confirm threshold (860 m) sits behind the Kırmızı/Lacivert fork (1,292 m) by construction.
 - **So the live logger runs 1–3 and 5; the nightly derivation and the legacy import run all five.** They agree on 5,897 starts and differ on 6 a year — the 5 false Lacivert starts above, plus one Kahverengi start the live rule suppresses behind one of them. The nightly run corrects all six the same night.
-- A live geometry check would need a hold of about 5 min past the confirm point, delaying every Lacivert start 4.5 min to fix 5 a year. Rejected. Nothing is published before the confirm point anyway, and under steps 1–3 the line is always known by then.
+- A live geometry check would need a hold of about 5 min past the confirm point, delaying every Lacivert start 4.5 min to fix 5 a year. Rejected. Under steps 1–3 the line is always known at the leave-event.
 
 ### No fallback for out-of-window events
 
@@ -129,3 +129,12 @@ From [Can a geometrically undecided start open a sequencing trip?](19-undecided-
   - Live and nightly differ on 2 leave-events a year, not 6. With a Lacivert start opening no trip, they differ on 1.
 - **Step 4 has to read observations, not rows.** On rows, 497 of 6,177 scans stop at the leave-event's own fix served again, because it counts as coming back within 200 m.
 - The comparison against the color rule wasn't rerun on the import.
+
+From [Does the live side confirm a start, and what does the map show when a start turns out not to be a trip?](24-live-start-declined.md):
+
+- **Step 5 now confirms at the line's 3rd stop, along the route.** A start confirms when the bus's progress along its line's route passes the 3rd stop, within 25 min, and before it enters the garage or comes back within 200 m of the first stop.
+  - The progress starts at the bus's last fix within 150 m of the first stop, and follows a trip across a resume.
+  - Over the year: 6,393 starts, 1 invented trip, 6,392 departures tracked, against 6,387, 0 and 6,387 under the 60% check.
+- **Live runs all five steps, including the geometry.** It says "departed" at the leave-event and takes the start back if the geometry rejects it, about 9 min in, or if the bus enters the garage or comes back within 200 m before confirming. Live and nightly now agree on every start.
+- **A departure that already has a start isn't a candidate**, unless that start was taken back.
+- **The geometry stays.** Dropping it would take a Lacivert-only rule that leans on where drivers go.

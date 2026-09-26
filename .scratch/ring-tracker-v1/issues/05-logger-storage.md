@@ -101,3 +101,9 @@ From [How is a start's line decided without upstream colors?](18-start-line-with
 - **Nothing reads `clr` any more.** A start's line group is decided by the departure window, then by whether the vehicle already has an open trip, then — nightly and in the import only — by plain distance from the following fixes to each running group's continuation sections. Live runs the first two and the 60% confirm; the geometry answers about 4 min too late to help live, and they differ on 6 starts a year.
 - **An out-of-window leave-event is a positioning run**, never a trip. There is no fallback to "the only line that starts here".
 - **The loader guard needs one fix**: compare departure windows by *service* time, not by clock string. Mor runs 20:30 → 00:30, which string order renders as 00:30..23:50 and turns a 17-minute gap into a fake overlap. The guard is otherwise confirmed necessary and sufficient — 0 ambiguous starts in 354 days, tightest same-stop gap 17.0 min (Kahverengi 20:00 against Mor 20:30).
+
+From [Does the live side confirm a start, and what does the map show when a start turns out not to be a trip?](24-live-start-declined.md):
+
+- **Start is amended again.** Step 5 confirms a start when its progress along the line's route passes the line's 3rd stop, within 25 min, and before it enters the garage or comes back within 200 m. It follows a trip across a resume.
+- **A start that loses tracking before it confirms, and never resumes, isn't a trip.** Its departure is stored as a ghost bus.
+- **Live runs every step of the start rule**, so live and nightly agree on every start. Live shows a start at the leave-event and takes it back on evidence.

@@ -64,3 +64,8 @@ A rejected trip is a real vehicle, listed and moving, so the map shows two pins 
 ### What it does not settle
 
 This rule says which fixes count as being *at* a first stop. It does not say which *line* a start belongs to, and only `a2Metro` is geometrically clean. Measured from `data/geojson/` against `data/stops.json`, `a1Kapisi` and `doguYurtlar` are crossed mid-route by lines that do not start there, so the start rule still needs something to drop mid-route passes: [How is a start's line decided without upstream colors?](18-start-line-without-colors.md).
+
+From [Does the live side confirm a start, and what does the map show when a start turns out not to be a trip?](24-live-start-declined.md):
+
+- **Live now takes a start back** when the bus enters the garage or comes back within 200 m of the first stop before the start confirms, or when the geometry rejects it. That is 13 a year. A vehicle that turns back to the garage is caught live about 4 min after "departed", not just by the nightly run.
+- **The confirm is no longer the 60% check.** A start confirms when its progress along the line's route passes the line's 3rd stop.

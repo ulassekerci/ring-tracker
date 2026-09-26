@@ -50,3 +50,7 @@ From [Did the Sarı-Kırmızı 17:05 departure leave at 17:00 in winter?](09-sar
   - Whether starts should require a fix near the first stop: [Should a trip's start require a fix within 150 m of the first stop?](13-trip-start-near-first-stop.md).
 - **The 350 m first-poll allowance is dropped** ([Should a trip's start require a fix within 150 m of the first stop?](13-trip-start-near-first-stop.md)). A start now needs a fix within 150 m of the first stop. That removes 16 of the 21 unmatched starts above, taking the unmatched rate to about 0.09%.
   - Step 3's color-family line grouping is still open: [How is a start's line decided without upstream colors?](18-start-line-without-colors.md).
+
+From [Does the live side confirm a start, and what does the map show when a start turns out not to be a trip?](24-live-start-declined.md):
+
+- **The 60% check is replaced.** A trip now counts once its progress along the line's route passes the line's 3rd stop, within 25 min, and before the vehicle enters the garage or comes back within 200 m of the first stop. That tracks 5 more departures a year, and a start confirms at p50 1.6 min instead of 3.9.

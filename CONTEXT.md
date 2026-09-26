@@ -30,6 +30,10 @@ _Avoid_: slot, scheduled trip
 One vehicle driving one departure, from the line's first stop to its last.
 _Avoid_: run, ring, tour
 
+**Start**:
+When a vehicle leaves a line's first stop to drive a departure. The map shows it at once. Until the vehicle is well on its way, a start can be taken back: when the vehicle goes into the garage or back to the first stop instead, or turns out to be another line's bus passing through. The departure is then as if no vehicle had started it.
+_Avoid_: pull-out, leave (for the moment), departure (that is the timetable entry)
+
 **Positioning run**:
 A vehicle driving out of the garage to park somewhere on campus, without serving a line. It is not a trip, even when it carries a line's color and ends on that line's route.
 _Avoid_: deadhead, empty run
@@ -99,7 +103,7 @@ A listed vehicle that is neither driving a departure nor expected for one, such 
 _Avoid_: unidentified trip, stray
 
 **Ghost bus**:
-A trip upstream never lists, usually because its vehicle's tracker is dead. Some departures are ghost buses every time: Mor Ring's 00:30 runs but upstream never lists it. Usually we can't tell which vehicle it is. Live, a departure no vehicle has started is due for its first 3 min past the departure time, and taken as a ghost bus after that; a later start makes it a tracked trip again. A tracked trip also shows as a ghost bus while its latest fix is over 60 s old or its listing is closed, until a new fix comes; nightly it stays a tracked trip, lost or resumed.
+A trip upstream never lists, usually because its vehicle's tracker is dead. Some departures are ghost buses every time: Mor Ring's 00:30 runs but upstream never lists it. Usually we can't tell which vehicle it is. Live, a departure no vehicle has started is due for its first 3 min past the departure time, and taken as a ghost bus after that; a later start makes it a tracked trip again. A tracked trip also shows as a ghost bus while its latest fix is over 60 s old or its listing is closed, until a new fix comes; nightly it stays a tracked trip, lost or resumed, if it was well on its way.
 _Avoid_: outage, dead bus, missing bus
 
 ### The record

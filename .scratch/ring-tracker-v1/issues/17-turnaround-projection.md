@@ -79,3 +79,10 @@ A stop passage is still dropped when the fixes around it are over 60 s apart. Wi
 - **One wait each at A1 Kapısı and Doğu Yurtları** still lands on the wrong pass, of 473 and 3,979.
 - **Losing the bus.** Most of the remaining 929 dropped fixes are away from the out-and-backs: on 39 trips where the projection lost the bus, or back at the first stop (579 and 192 fixes, counted with the 25 m variant).
 - **Not measured**: which pass the bus was really on (a lookahead rule and the waits stand in for it), and upstream's `dir`.
+
+## Comments
+
+From [Does the live side confirm a start, and what does the map show when a start turns out not to be a trip?](24-live-start-declined.md):
+
+- **A trip's projection starts at its vehicle's last fix within 150 m of the first stop**, not at the leave-event. Otherwise a leave-event fix that follows a gap is dropped. This saves 2 real starts a year.
+- **The projection now also decides whether a start confirms.** Step 5 checks that the bus's progress passes its line's 3rd stop. A parked fix beside the garage can land on the route near the end of Sarı-Kırmızı, so step 5 fails once the bus enters the garage.
