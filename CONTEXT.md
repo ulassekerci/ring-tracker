@@ -103,7 +103,7 @@ A vehicle expected to drive a departure before it leaves: its assigned bus or a 
 _Avoid_: likely bus
 
 **Unmatched vehicle**:
-A listed vehicle that is neither driving a departure nor expected for one, such as a vehicle on a positioning run, on another service, or one that lost its departure. It gets no arrival estimate and belongs to no line.
+A listed vehicle that is neither driving a departure nor expected for one, such as a vehicle on a positioning run, on another service, or one that lost its departure. It gets no arrival estimate and belongs to no line. On a holiday, or a day an unknown temporary schedule covers, every listed vehicle is one.
 _Avoid_: unidentified trip, stray
 
 **Ghost bus**:

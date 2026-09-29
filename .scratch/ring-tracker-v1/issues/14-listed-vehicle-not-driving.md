@@ -112,7 +112,7 @@ Live closes a listing after 10 polls without the plate, so a tracker that goes q
 
 ### On the map
 
-An **unmatched vehicle** is a neutral grey "?" pin, shown while it is outside the garage and inside the campus polygon. All 36 stops are inside campus, so a listed bus outside it is going somewhere riders can't use it.
+An **unmatched vehicle** is a dark "?" pin, shown while it is outside the garage and inside the campus polygon. All 36 stops are inside campus, so a listed bus outside it is going somewhere riders can't use it.
 
 - The pin names no line and carries no upstream colour. It appears in no stop sheet.
 - Its sheet is titled "Unknown Ring" with the "?" icon, and has these rows: Departure: Unknown, Plate, Bus, Doors, Listed at. Under them: "No arrival estimate."

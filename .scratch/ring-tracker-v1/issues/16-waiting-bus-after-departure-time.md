@@ -51,7 +51,7 @@ From [What should the expected-vehicle rule do with a listed vehicle that doesn'
   - Open changes: the 0–9 min offset and idle vehicle still open in [What should the expected-vehicle rule do with a vehicle that drives a departure it wasn't expected for?](15-unexpected-vehicle-drives-departure.md).
   - The counts shrink fast. At +3:30 the adopted rule still shows 60 spring and 24 Summer School departures as waiting or continuing. At +5:30 it's 31 and 3.
   - The first-minute flicker the 2-min hold question is about: a ghost bus shown at +0:30 is wrong 13.0% / 10.0% of the time under the draft and the adopted rule, and 4.1% / 3.3% with the open changes.
-- **An unmatched vehicle** is a neutral grey "?" pin, shown while it is outside the garage and inside campus.
+- **An unmatched vehicle** is a dark "?" pin, shown while it is outside the garage and inside campus.
   - It names no line, carries no upstream colour and appears in no stop sheet.
   - Its sheet is titled "Unknown Ring". Rows: Departure: Unknown, Plate, Bus, Doors, Listed at, then "No arrival estimate."
   - A vehicle that loses its departure while out of the garage on campus becomes one. It then shows as a "?" alongside that departure's ghost bus pin: the same double pin as above, reached another way.
@@ -98,7 +98,7 @@ Rows on a line's later section name the departure by its first section: "departs
 ### From +3 min
 
 - **No start**: the departure is a ghost bus, with the row, pin and sheet from [How should ghost buses and arrival estimates look on the map?](07-ghost-bus-map-ux.md), placed as if it had departed on time.
-- **The expected vehicle loses the departure at +3.** If it is still listed, outside the garage and on campus, it becomes an unmatched vehicle: a grey "?" beside the ghost bus. While the departure's window is open, its sheet reads "Listed, waiting at A1 Kapısı" and "No arrival estimate. It was due to drive the 20:30 Mor Ring and hasn't departed."
+- **The expected vehicle loses the departure at +3.** If it is still listed, outside the garage and on campus, it becomes an unmatched vehicle: a dark "?" beside the ghost bus. While the departure's window is open, its sheet reads "Listed, waiting at A1 Kapısı" and "No arrival estimate. It was due to drive the 20:30 Mor Ring and hasn't departed."
 - **A start always wins.** If that bus departs late, its "?" becomes the tracked pin, the ghost bus goes, and the row reads "departed 20:34, 4 min late". A ghost bus turning back into a tracked one is fine: riders are glad to see the real bus.
 - **Two pins for one bus stay**, with no rule to hide either. This covers the case from [Should a trip's start require a fix within 150 m of the first stop?](13-trip-start-near-first-stop.md): when the start rule rejects a real trip (4 of 3,763), a ghost bus and a "?" run the whole trip.
 

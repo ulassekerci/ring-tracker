@@ -1,0 +1,147 @@
+# days.py: the scenario days, and how soon the route names a trip's line group
+
+## 1. Scenario days
+
+### 2026-03-19 Thu · holiday · Ramazan Bayramı
+  06 DF 8064 listed 09:12:03–10:30:19 (209 fixes) from garage to a2Metro
+    trip 09:21:03–09:53:21 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000 → SK/#FFFF57
+    trip 10:00:24–10:30:19 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000
+  06 DF 8064 listed 11:52:02–12:29:27 (99 fixes) from garage to a2Metro
+    trip 12:00:39–12:29:27 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000
+  06 DF 8064 listed 13:12:03–14:28:11 (212 fixes) from garage to 39.90617,32.76740
+    trip 13:20:48–14:00:29 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000 → SK/#FFFF57
+    trip 14:02:25–14:28:11 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000 (ends at 39.90617,32.76740)
+  06 DN 6789 listed 10:32:02–11:44:53 (212 fixes) from garage to a2Metro
+    trip 10:40:39–11:07:32 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000
+    trip 11:20:41–11:44:53 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000
+  06 DN 6789 listed 12:32:02–13:06:31 (100 fixes) from garage to a2Metro
+    trip 12:40:29–13:06:31 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000
+
+### 2026-03-20 Fri · holiday · Ramazan Bayramı
+  no listing all day
+
+### 2026-04-23 Thu · holiday · Ulusal Egemenlik ve Çocuk Bayramı
+  06 DF 8063 listed 10:22:03–11:09:24 (138 fixes) from garage to a2Metro
+    trip 10:30:50–11:09:24 from a2Metro     GRAY      colors GRAY
+  06 DF 8063 listed 11:22:02–12:06:03 (129 fixes) from garage to 39.90618,32.76747
+    trip 11:30:51–12:06:03 from a2Metro     GRAY      colors GRAY (ends at 39.90618,32.76747)
+  06 DF 8063 listed 12:22:03–13:08:50 (126 fixes) from garage to a2Metro
+    trip 12:30:41–13:08:50 from a2Metro     GRAY      colors GRAY
+  06 DF 8063 listed 13:22:02–14:10:17 (131 fixes) from garage to 39.90615,32.76760
+    trip 13:31:20–14:10:17 from a2Metro     GRAY      colors GRAY (ends at 39.90615,32.76760)
+  06 DF 8063 listed 14:22:02–15:06:32 (129 fixes) from garage to 39.90619,32.76756
+    trip 14:30:39–15:06:32 from a2Metro     GRAY      colors GRAY (ends at 39.90619,32.76756)
+  06 DF 8063 listed 15:22:03–16:06:30 (130 fixes) from garage to a2Metro
+    trip 15:30:39–16:06:30 from a2Metro     GRAY      colors GRAY
+  06 DF 8063 listed 16:22:02–17:05:52 (122 fixes) from garage to a2Metro
+    trip 16:30:35–17:05:52 from a2Metro     GRAY      colors GRAY
+  06 DF 8063 listed 17:22:01–18:07:28 (133 fixes) from garage to 39.90610,32.76734
+    trip 17:30:31–18:07:28 from a2Metro     GRAY      colors GRAY (ends at 39.90610,32.76734)
+  06 DF 8063 listed 18:22:02–19:06:31 (124 fixes) from garage to a2Metro
+    trip 18:30:22–19:06:31 from a2Metro     GRAY      colors GRAY
+  06 DF 8063 listed 19:22:02–20:04:10 (122 fixes) from garage to a2Metro
+    trip 19:31:30–20:04:10 from a2Metro     GRAY      colors GRAY
+  06 DF 8063 listed 20:22:03–21:05:43 (112 fixes) from garage to a2Metro
+    trip 20:30:42–21:05:43 from a2Metro     GRAY      colors GRAY
+  06 DF 8063 listed 21:22:02–22:03:30 (113 fixes) from garage to 39.90619,32.76760
+    trip 21:31:14–22:03:30 from a2Metro     GRAY      colors GRAY (ends at 39.90619,32.76760)
+  06 DF 8063 listed 22:22:02–23:08:49 (121 fixes) from garage to a2Metro
+    trip 22:30:38–23:08:49 from a2Metro     GRAY      colors GRAY
+  06 DF 8063 listed 23:22:02–00:09:46 (121 fixes) from garage to 39.92088,32.77756
+    trip 23:30:26–00:09:46 from a2Metro     GRAY      colors GRAY (ends at 39.92088,32.77756)
+  06 GE 5351 listed 09:22:02–09:37:18 (6 fixes) from garage to garage
+
+### 2026-08-30 Sun · holiday · Zafer Bayramı
+  06 DF 8063 listed 10:22:03–11:06:44 (137 fixes) from garage to a2Metro
+    trip 10:30:44–11:06:44 from a2Metro     GRAY      colors SK/#FFFF57 → SK/#FF0000
+  06 DF 8063 listed 12:22:02–13:06:17 (156 fixes) from a2Metro to a2Metro
+    trip 12:31:19–13:06:17 from a2Metro     GRAY      colors SK/#FFFF57 → SK/#FF0000
+  06 DF 8063 listed 14:22:02–15:06:12 (131 fixes) from garage to a2Metro
+    trip 14:30:23–15:06:12 from a2Metro     GRAY      colors SK/#FFFF57 → SK/#FF0000
+  06 DF 8063 listed 16:22:03–17:06:23 (140 fixes) from garage to a2Metro
+    trip 16:31:15–17:06:23 from a2Metro     GRAY      colors SK/#FFFF57 → SK/#FF0000
+  06 DF 8063 listed 18:22:03–18:50:39 (79 fixes) from garage to a1Kapisi
+    trip 18:30:44–18:50:39 from a2Metro     GRAY      colors MOR (ends at a1Kapisi)
+  06 DF 8063 listed 20:22:03–20:49:12 (82 fixes) from garage to a1Kapisi
+    trip 20:30:25–20:49:12 from a2Metro     GRAY      colors MOR (ends at a1Kapisi)
+  06 DF 8063 listed 22:22:03–22:46:12 (68 fixes) from garage to a1Kapisi
+    trip 22:30:07–22:46:12 from a2Metro     GRAY      colors MOR (ends at a1Kapisi)
+  06 DF 8063 listed 23:22:02–23:48:50 (73 fixes) from garage to a1Kapisi
+    trip 23:30:31–23:48:50 from a2Metro     GRAY      colors MOR (ends at a1Kapisi)
+
+### 2026-09-24 Thu · unknown · September 2026
+  06 BR 2698 listed 14:33:04–15:55:10 (267 fixes) from garage to 39.90613,32.76724
+    trip 14:41:00–15:12:58 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000 → SK/#FFFF57
+    trip 15:20:21–15:55:10 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000 (ends at 39.90613,32.76724)
+  06 DF 8064 listed 12:52:02–14:08:43 (247 fixes) from garage to a2Metro
+    trip 13:00:33–13:28:19 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000
+    trip 13:40:16–14:08:43 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000
+  06 DN 6789 listed 10:32:02–11:49:34 (254 fixes) from garage to 39.90616,32.76751
+    trip 10:41:07–11:12:02 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000 → SK/#FFFF57
+    trip 11:20:21–11:49:34 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000 (ends at 39.90616,32.76751)
+  06 DN 6789 listed 17:34:42–20:10:13 (481 fixes) from 39.90543,32.76882 to a1Kapisi
+    trip 17:36:53–18:13:16 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000
+    run  18:14:24–19:44:37 from a2Metro     off-route colors KAH (ends at 39.89443,32.78472)
+    trip 20:00:42–20:09:11 from a1Kapisi    KAH       colors KAH
+  06 DN 6789 listed 20:25:45–21:35:11 (216 fixes) from 39.90072,32.78257 to a1Kapisi
+    trip 20:30:53–20:58:05 from a1Kapisi    MOR       colors MOR
+    trip 21:10:34–21:35:11 from a1Kapisi    MOR       colors MOR
+  06 DN 6789 listed 21:42:02–22:14:47 (112 fixes) from a1Kapisi to a1Kapisi
+    trip 21:51:02–22:14:47 from a1Kapisi    MOR       colors MOR
+  06 DV 5326 listed 10:12:03–10:44:23 (107 fixes) from garage to 39.90617,32.76752
+    trip 10:20:35–10:44:23 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000 (ends at 39.90617,32.76752)
+  06 DV 5326 listed 10:52:03–11:27:44 (128 fixes) from a2Metro to a2Metro
+    trip 11:00:32–11:27:44 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000
+  06 DV 5326 listed 14:12:02–14:46:28 (117 fixes) from garage to a2Metro
+    trip 14:20:37–14:46:28 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000
+  06 DV 5326 listed 14:52:03–15:30:07 (136 fixes) from a2Metro to a2Metro
+    trip 15:00:36–15:30:07 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000
+  06 DV 5326 listed 17:05:41–17:32:33 (105 fixes) from 39.89606,32.77703 to 39.90617,32.76750
+    run  17:22:45–17:32:33 from doguYurtlar off-route colors SK/#FF0000 (ends at 39.90617,32.76750)
+  06 DV 5326 listed 17:52:02–20:18:19 (405 fixes) from garage to doguYurtlar
+    trip 18:31:18–18:48:06 from doguYurtlar LAC       colors LAC
+    trip 19:00:46–19:18:54 from doguYurtlar LAC       colors LAC
+    trip 19:31:32–19:48:49 from doguYurtlar LAC       colors LAC
+    trip 20:00:46–20:18:19 from doguYurtlar LAC       colors LAC
+  06 DV 5326 listed 22:22:03–22:55:56 (125 fixes) from garage to a1Kapisi
+    trip 22:32:32–22:55:56 from a1Kapisi    MOR       colors MOR
+  06 DV 5326 listed 23:02:03–23:34:38 (108 fixes) from a1Kapisi to a1Kapisi
+    trip 23:11:04–23:34:38 from a1Kapisi    MOR       colors MOR
+  06 DV 5326 listed 23:42:02–00:13:09 (106 fixes) from a1Kapisi to a1Kapisi
+    trip 23:53:24–00:13:09 from a1Kapisi    MOR       colors MOR
+  06 FZ 6305 listed 08:52:03–10:09:06 (245 fixes) from garage to 39.90611,32.76720
+    trip 09:01:58–09:32:34 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000
+    trip 09:40:12–10:09:06 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000 (ends at 39.90611,32.76720)
+  06 FZ 6305 listed 13:22:02–14:11:39 (99 fixes) from garage to garage
+  06 FZ 6305 listed 14:17:59–15:07:48 (92 fixes) from garage to garage
+  06 FZ 9974 listed 11:52:03–13:08:35 (258 fixes) from garage to 39.90619,32.76757
+    trip 12:00:22–12:28:31 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000
+    trip 12:40:17–13:08:35 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000 (ends at 39.90619,32.76757)
+  06 FZ 9974 listed 15:52:03–16:03:53 (74 fixes) from a2Metro to 39.90625,32.76801
+    run  15:59:27–16:03:53 from a2Metro     off-route colors SK/#FFFF57 (ends at 39.90625,32.76801)
+  06 FZ 9974 listed 16:10:59–16:24:42 (41 fixes) from 39.90149,32.77294 to 39.88842,32.78145
+  06 GE 5351 listed 09:12:02–10:31:47 (276 fixes) from garage to a2Metro
+    trip 09:22:30–09:54:40 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000 → SK/#FFFF57
+    trip 10:01:23–10:31:47 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000
+  06 GE 5351 listed 12:22:03–12:51:48 (60 fixes) from garage to garage
+  06 GE 5351 listed 12:57:29–14:33:40 (294 fixes) from garage to 39.90613,32.76732
+    trip 13:21:19–13:54:06 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000 → SK/#FFFF57
+    trip 14:00:44–14:33:40 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000 (ends at 39.90613,32.76732)
+  06 GE 5351 listed 15:22:02–16:21:34 (143 fixes) from garage to garage
+  06 GE 5352 listed 10:22:02–11:09:37 (88 fixes) from garage to garage
+  06 GE 5352 listed 11:22:03–12:48:00 (278 fixes) from garage to a2Metro
+    trip 11:41:40–12:09:36 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000
+    trip 12:20:17–12:48:00 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000
+  06 GE 5352 listed 15:32:03–16:51:51 (262 fixes) from garage to 39.90611,32.76717
+    trip 15:40:54–16:13:35 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000 → SK/#FFFF57
+    trip 16:20:55–16:51:51 from a2Metro     SK        colors SK/#FFFF57 → SK/#FF0000 (ends at 39.90611,32.76717)
+
+## 2. How soon the route names the group, every classified trip
+  first stop   group  trips min after leave p50/p90  share of trip p50/p90 not named right
+  a1Kapisi     KAH      514           4.3 /  5.3              38% /  44% never 2
+  a1Kapisi     MOR      768           3.4 /  4.0              14% /  17% wrong: KAH 3
+  a2Metro      GRAY     356          20.4 / 24.5              54% /  57% 0
+  a2Metro      SK      3199          12.1 / 14.2              37% /  41% 0
+  doguYurtlar  LAC      570           0.0 /  0.0               1% /   2% 0
+  A trip leaving doguYurtlar is always Lacivert here: an open Sarı-Kırmızı or Mor trip passing it is
+  sequencing's business (ticket 18 step 3), and colors.py's trips never start there mid-trip.

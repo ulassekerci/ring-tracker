@@ -13,3 +13,9 @@ When a break gets no announcement, the map keeps the default schedule. It shows 
   - Or the live side also stops showing ghost buses and estimates by itself once the signal fires, and says why. Can a rule do that without hiding real ghost-bus days? Ghost buses are 31% of departures, and a dead tracker can take a whole day ([How common are ghost buses, and are they whole days or scattered trips?](02-ghost-bus-frequency.md)).
 - **After the fact.** Once an `unknown` entry is added, the nightly run can rebuild the range to drop its trips. Does the user need anything beyond that?
 - Lean on upstream's behaviour, which won't change, rather than on driver habits, which can. [How should the map show a waiting or continuing bus once its departure time has passed?](16-waiting-bus-after-departure-time.md) rejected a rule for resting on where drivers wait.
+
+## Comments
+
+From [What does the map show on a holiday or a day with no known timetable?](27-no-timetable-day.md):
+
+- **The user adds each temporary schedule as soon as its email arrives.** This ticket is left with the breaks no email announces.
