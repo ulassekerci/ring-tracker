@@ -1,0 +1,74 @@
+# colors.py: upstream color against the line group a trip's geometry shows
+Rows: rows.csv, history_late.csv, archive_late.csv
+
+## 1. By kind of day
+  kind         days  trips off-route    trips wrong        obs wrong  any wrong
+  timetable     273   6082       361      102  1.7%       9183  1.5%    110
+  holiday         7     82         2        8  9.8%        682  7.8%      8
+  unknown        16    315        29        0  0.0%          0  0.0%      0
+  trips wrong: the trip's majority color names another line group. obs wrong: observations whose color
+  names another group (Sarı and Kırmızı both count as Sarı-Kırmızı). any wrong: trips with at least one.
+
+## 2. Driven group (rows) against majority color (columns), trips
+  timetable
+              GRAY     KAH     LAC     MOR      SK
+    SK           0       0       1       1    3716
+    KAH          0     491       4       0       2
+    LAC          0       1     547       6       1
+    MOR          1       0       3     748       0
+    GRAY       478       0       0      33      49
+  holiday
+              GRAY     KAH     LAC     MOR      SK
+    SK           0       0       0       0      16
+    GRAY        58       0       0       4       4
+  unknown
+              GRAY     KAH     LAC     MOR      SK
+    SK           0       0       0       0     212
+    KAH          0      23       0       0       0
+    LAC          0       0      28       0       0
+    MOR          0       0       0      37       0
+    GRAY        15       0       0       0       0
+
+## 3. Every holiday and unknown service day with a trip
+  day        dow kind     name                                       trips wrong  off plates first–last  driven group: trips (colors wrong)
+  2025-10-28 Tue holiday  Cumhuriyet Bayramı                             8     0    0     2 09:21–14:00 SK 8
+  2026-03-19 Thu holiday  Ramazan Bayramı                                8     0    0     2 09:21–14:02 SK 8
+  2026-03-21 Sat holiday  Ramazan Bayramı                               15     0    0     2 08:31–23:30 GRAY 15
+  2026-03-22 Sun holiday  Ramazan Bayramı                               14     0    2     1 08:30–22:31 GRAY 14
+  2026-04-23 Thu holiday  Ulusal Egemenlik ve Çocuk Bayramı             14     0    0     1 10:30–23:30 GRAY 14
+  2026-05-31 Sun holiday  Kurban Bayramı                                15     0    0     1 09:30–23:31 GRAY 15
+  2026-07-01 Wed unknown  July 2026                                      6     0    1     4 09:01–14:00 SK 6
+  2026-07-02 Thu unknown  July 2026                                      9     0    0     4 09:00–17:03 SK 9
+  2026-07-03 Fri unknown  July 2026                                     10     0    0     3 09:00–17:35 SK 10
+  2026-07-04 Sat unknown  July 2026                                      5     0    2     2 08:30–23:32 GRAY 5
+  2026-07-05 Sun unknown  July 2026                                      8     0    1     1 08:30–23:30 GRAY 8
+  2026-08-30 Sun holiday  Zafer Bayramı                                  8     8    0     1 10:30–23:30 GRAY 8 (4 SK+4 MOR)
+  2026-09-14 Mon unknown  September 2026                                 4     0    0     4 09:04–13:59 SK 4
+  2026-09-15 Tue unknown  September 2026                                39     0    5     7 09:00–23:50 KAH 6, LAC 4, MOR 5, SK 24
+  2026-09-16 Wed unknown  September 2026                                34     0    3     6 09:00–23:50 KAH 5, LAC 5, MOR 6, SK 18
+  2026-09-17 Thu unknown  September 2026                                21     0    3     5 09:20–20:01 LAC 5, SK 16
+  2026-09-18 Fri unknown  September 2026                                30     0    3     5 09:20–23:50 KAH 6, MOR 6, SK 18
+  2026-09-19 Sat unknown  September 2026                                 2     0    0     1 09:30–10:32 GRAY 2
+  2026-09-21 Mon unknown  September 2026                                27     0    1     6 09:21–23:50 LAC 5, MOR 3, SK 19
+  2026-09-22 Tue unknown  September 2026                                25     0    1     6 09:01–20:30 KAH 3, MOR 1, SK 21
+  2026-09-23 Wed unknown  September 2026                                28     0    4     6 09:02–23:50 KAH 1, MOR 4, SK 23
+  2026-09-24 Thu unknown  September 2026                                34     0    3     8 09:01–23:53 KAH 1, LAC 4, MOR 6, SK 23
+  2026-09-25 Fri unknown  September 2026                                33     0    2     6 09:00–23:50 KAH 1, LAC 5, MOR 6, SK 21
+
+## 4. Timetable days with the most trips in a wrong color
+  2026-09-13 Sun Summer School 2026   9 of   9  GRAY→SK 5, GRAY→MOR 4
+  2026-08-29 Sat Summer School 2026   9 of   9  GRAY→SK 5, GRAY→MOR 4
+  2026-08-22 Sat Summer School 2026   9 of   9  GRAY→SK 5, GRAY→MOR 4
+  2026-08-08 Sat Summer School 2026   9 of   9  GRAY→SK 5, GRAY→MOR 4
+  2026-08-01 Sat Summer School 2026   9 of   9  GRAY→SK 5, SK→MOR 1, GRAY→MOR 3
+  2026-09-12 Sat Summer School 2026   8 of   8  GRAY→SK 4, GRAY→MOR 4
+  2026-07-26 Sun Summer School 2026   8 of   8  GRAY→SK 4, GRAY→MOR 4
+  2026-08-02 Sun Summer School 2026   6 of   6  GRAY→SK 5, GRAY→MOR 1
+  2026-07-25 Sat Summer School 2026   4 of   4  GRAY→SK 2, GRAY→MOR 2
+  2026-07-19 Sun Summer School 2026   4 of   4  GRAY→SK 4
+  2026-06-01 Mon default              2 of  31  KAH→LAC 2
+  2026-05-13 Wed default              2 of  28  KAH→LAC 2
+  2026-02-12 Thu Semester Break 202   2 of   2  MOR→LAC 2
+  2025-12-16 Tue default              2 of  24  KAH→SK 2
+  2026-09-05 Sat Summer School 2026   1 of   1  GRAY→SK 1
+  timetable days with a trip: 272; with any trip in a wrong color: 33

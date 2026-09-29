@@ -1,0 +1,207 @@
+<!-- PROTOTYPE, throwaway. Ticket 27: what the map shows on a holiday or a day with no known timetable.
+     The map and sheets are ticket 07's settled design; three variants (?variant=A|B|C) differ in how a bus without a
+     departure reads, where the day is announced and what a stop shows. The yellow bar picks a real day and the time.
+     Built by build.py from src/; don't edit prototype.html. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>No Timetable Days</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.6.0/maplibre-gl.min.js"></script>
+<style>
+/*__MAPLIBRE_CSS__*/
+</style>
+<style>
+:root {
+  --bg: #eef0f2;          /* cool off-white, biased toward the teal accent */
+  --surface: #ffffff;
+  --surface-2: #f5f6f8;
+  --ink: #172026;
+  --ink-2: #4f5d68;
+  --ink-3: #8592a0;
+  --line: #d6dbe0;
+  --accent: #0e6f7a;      /* deep teal: UI accent, never a line color */
+  --accent-ink: #ffffff;
+  --ghost: #6b7a88;       /* ghost bus neutral */
+  --warn: #b7791f;
+  --ok: #2e7d4f;
+  --map-bg: #e6e9ec;
+  --map-campus: #f2f4f6;
+  --map-garage: #dfe3e7;
+  --shadow: 0 6px 24px rgba(23, 32, 38, 0.16);
+  --radius: 14px;
+  --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101417; --surface: #181d21; --surface-2: #1f262b;
+    --ink: #e9edf0; --ink-2: #b2bcc5; --ink-3: #7b8791; --line: #2c353c;
+    --accent: #3fb3bf; --accent-ink: #0b1315; --ghost: #9aa7b3;
+    --warn: #e0a83f; --ok: #5cc48a;
+    --map-bg: #14191d; --map-campus: #1a2024; --map-garage: #232b31;
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101417; --surface: #181d21; --surface-2: #1f262b;
+  --ink: #e9edf0; --ink-2: #b2bcc5; --ink-3: #7b8791; --line: #2c353c;
+  --accent: #3fb3bf; --accent-ink: #0b1315; --ghost: #9aa7b3;
+  --warn: #e0a83f; --ok: #5cc48a;
+  --map-bg: #14191d; --map-campus: #1a2024; --map-garage: #232b31;
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--sans); font-size: 15px; line-height: 1.35;
+  -webkit-font-smoothing: antialiased; overscroll-behavior: none;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.plate { font-family: var(--mono); font-weight: 600; font-size: 12px; letter-spacing: 0.02em;
+  padding: 1px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface-2); white-space: nowrap; }
+
+/* phone frame: the whole page is the phone */
+#app { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
+.map { flex: 1 1 auto; min-height: 0; background: var(--map-bg); }
+.maplibregl-map { font-family: var(--sans); }
+.maplibregl-ctrl-group { background: var(--surface); box-shadow: var(--shadow); }
+.maplibregl-ctrl-group button + button { border-top-color: var(--line); }
+.maplibregl-ctrl-attrib { display: none; }
+.maplibregl-marker { will-change: transform; }
+.map-unavailable { height: 100%; display: grid; place-items: center; padding: 16px; text-align: center; color: var(--ink-2); font-size: 13px; }
+[hidden] { display: none !important; }
+.mapwrap { position: relative; flex: 1 1 auto; min-height: 0; display: flex; }
+.mapwrap .map { flex: 1 1 auto; }
+.findpill { position: absolute; left: 10px; top: 10px; z-index: 10; display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 16px; border-radius: 999px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: var(--shadow);
+  font-size: 14px; font-weight: 600; white-space: nowrap; }
+.findpill small { font-size: 11.5px; font-weight: 600; color: var(--warn); padding-left: 8px; border-left: 1px solid var(--line); }
+.mapwrap.has-banner .findpill { top: 74px; }
+/* A: the day, named on the map */
+.daybanner { position: absolute; left: 10px; right: 52px; top: 10px; z-index: 11; padding: 9px 12px; border-radius: 12px;
+  background: var(--surface); color: var(--ink-2); border: 1px solid var(--line); border-left: 4px solid var(--warn); box-shadow: var(--shadow);
+  font-size: 12.5px; line-height: 1.35; text-wrap: pretty; }
+.daybanner b { color: var(--ink); }
+/* B: the day, under the stop name */
+.daystrip { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 600;
+  color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); }
+/* C: the day, at the foot of the stop sheet */
+.section-h.day { text-transform: none; letter-spacing: 0; font-size: 12.5px; color: var(--ink-2); }
+.dayinfo { margin-top: 6px; text-wrap: pretty; }
+.dayback { margin-top: 8px; line-height: 1.5; }
+
+/* vehicle pins (shared drawing, variants may restyle) */
+.pin { position: relative; width: 30px; height: 30px; }
+.pin .body { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--surface); box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+  display: grid; place-items: center; color: #fff; font-size: 14px; }
+.pin .heading { position: absolute; left: 50%; top: -7px; width: 0; height: 0; margin-left: -6px;
+  border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 8px solid var(--surface); transform-origin: 6px 22px; }
+.pin.ghost .body { border: 3px dashed var(--surface); box-shadow: 0 0 0 1.5px var(--ghost), 0 2px 6px rgba(0,0,0,0.3); font-size: 15px; }
+.pin.ghost.faint, .pin.waiting.faint { opacity: 0.5; }
+.pin.nosignal .body { opacity: 0.55; border-style: dashed; box-shadow: 0 0 0 1.5px var(--ghost), 0 2px 6px rgba(0,0,0,0.25); }
+.pin.nosignal .heading { opacity: 0.4; }
+.pin.nosignal .tag { color: var(--ghost); border: 1px dashed var(--ghost); box-shadow: none; }
+.pin.waiting .body { background: var(--surface); color: var(--ink-2); border-color: var(--ink-3); }
+.pin.unassigned .body { background: var(--surface); color: var(--ink-3); border: 3px dotted var(--ink-3); box-shadow: none; }
+.pin .tag { position: absolute; left: 50%; top: 32px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 600;
+  background: var(--surface); color: var(--ink); padding: 1px 6px; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,0.25); }
+.pin.ghost .tag { color: var(--ghost); border: 1px dashed var(--ghost); box-shadow: none; }
+.pin-hit { padding: 6px; } /* finger-sized target around a 30px pin (A: pins are tapped, not labelled) */
+.pin.sel .body { box-shadow: 0 0 0 3px var(--accent), 0 2px 6px rgba(0,0,0,0.35); }
+.stop-hit { width: 28px; height: 28px; display: grid; place-items: center; } /* finger-sized target around a small dot */
+.stop-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--surface); border: 2px solid var(--ink-2); }
+.stop-dot.dim { opacity: 0.45; }
+.stop-dot.mine { width: 18px; height: 18px; border: 4px solid var(--accent); box-shadow: 0 0 0 3px rgba(14,111,122,0.25); opacity: 1; }
+.stop-label { font-size: 11px; font-weight: 600; color: var(--ink-2); white-space: nowrap; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 4px #fff; color: #2b333a; }
+
+/* status chips */
+.chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); background: var(--surface-2); white-space: nowrap; }
+.chip.tracked { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); background: color-mix(in srgb, var(--ok) 10%, transparent); }
+.chip.ghost { color: var(--ghost); border-style: dashed; }
+.chip.waiting { color: var(--ink-2); }
+.chip.unknown { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+.chip.notyet { color: var(--ink-3); }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.25); }
+.sicon { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 12px; line-height: 1; flex: 0 0 auto; box-sizing: border-box; }
+.sicon.tracked, .sicon.stops { background: var(--c); color: #fff; border: 2px solid var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,0.35); }
+.sicon.ghost { border: 2px dashed var(--ghost); color: var(--ghost); }
+.sicon.unknown, .sicon.unidentified { border: 2px dotted var(--warn); color: var(--warn); font-weight: 700; font-size: 13px; }
+.sicon.waiting { border: 2px solid var(--ink-3); color: var(--ink-2); }
+.sicon.due { border: 2px dotted var(--ink-3); color: var(--ink-2); }
+.sicon.ghost { background: var(--c); border: 2px dashed var(--surface); box-shadow: 0 0 0 1px var(--ghost); color: inherit; }
+.note { margin-top: 10px; }
+.sicon.nosignal { background: var(--c); border: 2px dashed var(--surface); box-shadow: 0 0 0 1px var(--ghost); opacity: 0.6; }
+.sicon.notyet { border: 2px dotted var(--line); }
+
+/* generic sheet / panel */
+.sheet { background: var(--surface); border-top-left-radius: 18px; border-top-right-radius: 18px; box-shadow: var(--shadow); padding: 10px 16px 16px;
+  max-height: 58%; overflow-y: auto; flex: 0 0 auto; }
+.sheet .grab { width: 36px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 10px; }
+.sheet h2 { font-size: 16px; margin: 0 0 2px; text-wrap: balance; }
+.sheet .head { display: flex; align-items: flex-start; gap: 10px; }
+.sheet .head > :first-child { flex: 1 1 auto; min-width: 0; }
+.sheet .close { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); color: var(--ink-2); display: grid; place-items: center; font-size: 20px; line-height: 1; }
+.sheet .tail { height: 190px; } /* room for the yellow prototype bar */
+.sheet.finding { height: 58%; } /* the finder keeps its height so the input doesn't jump as the list filters */
+.sheet .head .close + .close { margin-left: -2px; }
+.sheet h2.vt { display: flex; align-items: center; gap: 8px; } /* vehicle sheet title: swatch, section, status icon */
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; margin: 12px 0 0; font-size: 14px; }
+.kv dt { color: var(--ink-3); margin: 0; }
+.kv dd { margin: 0; font-weight: 500; }
+.section-h { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); margin: 14px 0 0; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+.picker input { width: 100%; font: inherit; font-size: 17px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink); }
+.picker .opts { margin-top: 6px; }
+.picker .opt { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 4px; border-top: 1px solid var(--line); text-align: left; font-size: 15px; }
+.picker .opt:first-child { border-top: 0; }
+.picker .opt .sw { margin-left: auto; display: inline-flex; gap: 3px; }
+.muted { color: var(--ink-2); font-size: 13px; }
+.faint { color: var(--ink-3); font-size: 12px; }
+.row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.row:first-of-type { border-top: 0; }
+.row .eta { font-size: 22px; font-weight: 600; text-align: right; line-height: 1; }
+.row .eta small { display: block; font-size: 11px; font-weight: 500; color: var(--ink-3); margin-top: 3px; }
+.row .eta.ghost { color: var(--ghost); }
+.row .eta.dim { color: var(--ink-3); font-size: 15px; }
+.row .title { display: flex; align-items: center; gap: 8px; font-weight: 600; flex-wrap: wrap; }
+.row.later { padding: 7px 0; }
+.row.later .title { font-weight: 500; color: var(--ink-2); }
+.row.later .eta.dim { font-size: 14px; }
+.row .sub { color: var(--ink-2); font-size: 12.5px; grid-column: 1 / -1; }
+.empty { padding: 14px 0; color: var(--ink-2); font-size: 13.5px; }
+
+/* topbar */
+.topbar { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--line); z-index: 5; }
+.topbar .clock { margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); font-size: 12.5px; font-weight: 600; color: var(--ink-2); background: var(--surface); }
+.tab.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.tab .n { font-family: var(--mono); font-size: 11px; opacity: 0.8; }
+
+/* prototype bar (not part of the design) */
+#switcher { position: fixed; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 2000; width: min(560px, calc(100vw - 12px));
+  display: grid; gap: 4px; background: #ffd84d; color: #1a1a1a; border: 2px solid #1a1a1a; border-radius: 16px; padding: 6px 8px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.35); font-size: 12px; font-weight: 700; }
+#switcher .r { display: flex; align-items: center; gap: 6px; min-width: 0; }
+#switcher button { padding: 3px 8px; border-radius: 999px; font-weight: 700; border: 1px solid #1a1a1a; background: #fff3b0; }
+#switcher button:hover { background: #ffe680; }
+#switcher select { font: inherit; font-weight: 600; border: 1px solid #1a1a1a; border-radius: 999px; padding: 3px 6px; background: #fff3b0; color: #1a1a1a; min-width: 0; flex: 1 1 0; }
+#switcher #vlabel { white-space: nowrap; }
+#switcher input[type=range] { flex: 1 1 auto; min-width: 0; accent-color: #1a1a1a; }
+#switcher #clock { font-family: var(--mono); white-space: nowrap; }
+#switcher #rule { font-weight: 500; font-size: 11.5px; line-height: 1.3; max-height: 88px; overflow-y: auto; }
+#switcher #rule .note { font-weight: 400; opacity: 0.8; margin-top: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+<div id="app"></div>
+<div id="switcher" role="toolbar" aria-label="Prototype controls">
+  <div class="r"><button id="prev" aria-label="Previous variant">◀</button><span id="vlabel"></span><button id="next" aria-label="Next variant">▶</button><select id="scenario" aria-label="Scenario"></select></div>
+  <div class="r"><button id="play" aria-label="Play">▶</button><input id="time" type="range" aria-label="Time"><span id="clock"></span></div>
+  <div id="rule"></div>
+</div>

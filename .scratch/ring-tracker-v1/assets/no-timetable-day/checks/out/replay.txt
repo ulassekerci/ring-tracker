@@ -1,0 +1,74 @@
+wrote ../src/replay.json (290 KB)
+  B took back a right color    1
+  C named right                64
+  C not named right            3
+  C took back a right name     1
+  runs                         3
+  trips                        64
+  2026-03-19 06 DF 8064 09:21 a2Metro     yellow-red B 09:21→yellow-red  C 09:33→yellow-red
+  2026-03-19 06 DF 8064 10:00 a2Metro     yellow-red B 10:00→yellow-red  C 10:12→yellow-red
+  2026-03-19 06 DF 8064 12:01 a2Metro     yellow-red B 12:01→yellow-red  C 12:12→yellow-red
+  2026-03-19 06 DF 8064 13:21 a2Metro     yellow-red B 13:21→yellow-red  C 13:30→yellow-red
+  2026-03-19 06 DF 8064 14:02 a2Metro     yellow-red B 14:02→yellow-red  C 14:12→yellow-red
+  2026-03-19 06 DN 6789 10:41 a2Metro     yellow-red B 10:41→yellow-red  C 10:51→yellow-red
+  2026-03-19 06 DN 6789 11:20 a2Metro     yellow-red B 11:20→yellow-red  C 11:29→yellow-red
+  2026-03-19 06 DN 6789 12:40 a2Metro     yellow-red B 12:40→yellow-red  C 12:51→yellow-red
+  2026-04-23 06 DF 8063 10:31 a2Metro     gray-day   B 10:31→gray-day  C 10:52→gray-day
+  2026-04-23 06 DF 8063 11:31 a2Metro     gray-day   B 11:31→gray-day  C 11:49→gray-day
+  2026-04-23 06 DF 8063 12:30 a2Metro     gray-day   B 12:30→gray-day  C 12:52→gray-day
+  2026-04-23 06 DF 8063 13:31 a2Metro     gray-day   B 13:31→gray-day  C 13:53→gray-day
+  2026-04-23 06 DF 8063 14:31 a2Metro     gray-day   B 14:31→gray-day  C 14:51→gray-day
+  2026-04-23 06 DF 8063 15:30 a2Metro     gray-day   B 15:30→gray-day  C 15:50→gray-day
+  2026-04-23 06 DF 8063 16:30 a2Metro     gray-day   B 16:30→gray-day  C 16:50→gray-day
+  2026-04-23 06 DF 8063 17:30 a2Metro     gray-day   B 17:30→gray-day  C 17:51→gray-day
+  2026-04-23 06 DF 8063 18:30 a2Metro     gray-day   B 18:30→gray-day  C 18:50→gray-day
+  2026-04-23 06 DF 8063 19:31 a2Metro     gray-day   B 19:31→gray-day  C 19:48→gray-day
+  2026-04-23 06 DF 8063 20:31 a2Metro     gray-day   B 20:31→gray-day  C 20:48→gray-day
+  2026-04-23 06 DF 8063 21:31 a2Metro     gray-day   B 21:31→gray-day  C 21:47→gray-day
+  2026-04-23 06 DF 8063 22:30 a2Metro     gray-day   B 22:30→gray-day  C 22:48→gray-day
+  2026-04-23 06 DF 8063 23:30 a2Metro     gray-day   B 23:30→gray-day 24:07→?  C 23:49→gray-day 24:07→?
+  2026-08-30 06 DF 8063 10:30 a2Metro     gray-day   B 10:30→yellow-red 10:50→gray-day  C 10:50→gray-day
+  2026-08-30 06 DF 8063 12:31 a2Metro     gray-day   B 12:31→yellow-red 12:50→gray-day  C 12:50→gray-day
+  2026-08-30 06 DF 8063 14:30 a2Metro     gray-day   B 14:30→yellow-red 14:50→gray-day  C 14:50→gray-day
+  2026-08-30 06 DF 8063 16:31 a2Metro     gray-day   B 16:31→yellow-red 16:50→gray-day  C 16:50→gray-day
+  2026-08-30 06 DF 8063 18:31 a2Metro     gray-day   B 18:50→gray-day  C 18:50→gray-day
+  2026-08-30 06 DF 8063 20:30 a2Metro     gray-day   B 20:48→gray-day  C 20:48→gray-day
+  2026-08-30 06 DF 8063 22:30 a2Metro     gray-day   B 22:45→gray-day  C 22:45→gray-day
+  2026-08-30 06 DF 8063 23:31 a2Metro     gray-day   B 23:48→gray-day  C 23:48→gray-day
+  2026-09-24 06 BR 2698 14:41 a2Metro     yellow-red B 14:41→yellow-red  C 14:53→yellow-red
+  2026-09-24 06 BR 2698 15:20 a2Metro     yellow-red B 15:20→yellow-red  C 15:33→yellow-red
+  2026-09-24 06 DF 8064 13:00 a2Metro     yellow-red B 13:00→yellow-red  C 13:11→yellow-red
+  2026-09-24 06 DF 8064 13:40 a2Metro     yellow-red B 13:40→yellow-red  C 13:49→yellow-red
+  2026-09-24 06 DN 6789 10:41 a2Metro     yellow-red B 10:41→yellow-red  C 10:52→yellow-red
+  2026-09-24 06 DN 6789 11:20 a2Metro     yellow-red B 11:20→yellow-red  C 11:32→yellow-red
+  2026-09-24 06 DN 6789 17:37 a2Metro     yellow-red B 17:37→yellow-red  C 17:50→yellow-red
+  2026-09-24 06 DN 6789 18:14 a2Metro     off-route  B 18:20→gray-day 18:28→?  C 18:20→gray-day 18:28→?
+  2026-09-24 06 DN 6789 20:01 a1Kapisi    brown      B 20:01→brown  C 20:04→brown
+  2026-09-24 06 DN 6789 20:30 a1Kapisi    purple     B 20:30→purple  C 20:33→purple
+  2026-09-24 06 DN 6789 21:11 a1Kapisi    purple     B 21:11→purple  C 21:14→purple
+  2026-09-24 06 DN 6789 21:51 a1Kapisi    purple     B 21:51→purple  C 21:54→purple
+  2026-09-24 06 DV 5326 10:20 a2Metro     yellow-red B 10:20→yellow-red  C 10:29→yellow-red
+  2026-09-24 06 DV 5326 11:00 a2Metro     yellow-red B 11:00→yellow-red  C 11:10→yellow-red
+  2026-09-24 06 DV 5326 14:21 a2Metro     yellow-red B 14:21→yellow-red  C 14:30→yellow-red
+  2026-09-24 06 DV 5326 15:00 a2Metro     yellow-red B 15:00→yellow-red  C 15:12→yellow-red
+  2026-09-24 06 DV 5326 17:23 doguYurtlar off-route  B ?  C 17:23→blue 17:31→?
+  2026-09-24 06 DV 5326 18:31 doguYurtlar blue       B 18:31→blue  C 18:31→blue
+  2026-09-24 06 DV 5326 19:01 doguYurtlar blue       B 19:01→blue  C 19:01→blue
+  2026-09-24 06 DV 5326 19:32 doguYurtlar blue       B 19:32→blue  C 19:32→blue
+  2026-09-24 06 DV 5326 20:01 doguYurtlar blue       B 20:01→blue  C 20:01→blue
+  2026-09-24 06 DV 5326 22:32 a1Kapisi    purple     B 22:32→purple  C 22:35→purple
+  2026-09-24 06 DV 5326 23:11 a1Kapisi    purple     B 23:11→purple  C 23:13→purple
+  2026-09-24 06 DV 5326 23:53 a1Kapisi    purple     B 23:53→purple  C 23:55→purple
+  2026-09-24 06 FZ 6305 09:02 a2Metro     yellow-red B 09:02→yellow-red  C 09:13→yellow-red
+  2026-09-24 06 FZ 6305 09:40 a2Metro     yellow-red B 09:40→yellow-red  C 09:52→yellow-red
+  2026-09-24 06 FZ 9974 12:00 a2Metro     yellow-red B 12:00→yellow-red  C 12:11→yellow-red
+  2026-09-24 06 FZ 9974 12:40 a2Metro     yellow-red B 12:40→yellow-red  C 12:51→yellow-red
+  2026-09-24 06 FZ 9974 15:59 a2Metro     off-route  B 15:59→yellow-red  C ?
+  2026-09-24 06 GE 5351 09:22 a2Metro     yellow-red B 09:22→yellow-red  C 09:34→yellow-red
+  2026-09-24 06 GE 5351 10:01 a2Metro     yellow-red B 10:01→yellow-red  C 10:14→yellow-red
+  2026-09-24 06 GE 5351 13:21 a2Metro     yellow-red B 13:21→yellow-red  C 13:33→yellow-red
+  2026-09-24 06 GE 5351 14:00 a2Metro     yellow-red B 14:00→yellow-red  C 14:14→yellow-red
+  2026-09-24 06 GE 5352 11:41 a2Metro     yellow-red B 11:41→yellow-red  C 11:51→yellow-red
+  2026-09-24 06 GE 5352 12:20 a2Metro     yellow-red B 12:20→yellow-red  C 12:32→yellow-red
+  2026-09-24 06 GE 5352 15:41 a2Metro     yellow-red B 15:41→yellow-red  C 15:52→yellow-red
+  2026-09-24 06 GE 5352 16:21 a2Metro     yellow-red B 16:21→yellow-red  C 16:33→yellow-red
