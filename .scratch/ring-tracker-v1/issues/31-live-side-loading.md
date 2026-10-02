@@ -2,7 +2,7 @@
 
 Type: grilling
 Status: open
-Blocked by: 29
+Blocked by: 29, 35
 
 ## Question
 
@@ -12,4 +12,4 @@ Nothing derived is stored during the day ([What should the new logger store?](05
 - **History.** The profile reads past trips' stop passages trip by trip, for the p10–p90 range, not only a median curve ([What window, trip minimum and range should the predictor's profile use?](21-profile-tuning.md)). The pace reads each vehicle's last 7 service days. Does the live side load these per line and status once a night, precompute profiles per departure, or query Postgres per estimate?
 - **The replay's results**: the bars, the 30-trip counts, the range factors and the grace, from wherever [When does the replay rerun, and how does a line near a bar stay put?](29-replay-reruns.md) puts them.
 - **The switch at 06:00.** When the nightly run finishes, how does the live side pick up the new history without a restart? What does it use if the nightly run fails or is late?
-- **`data/` edits.** A change to `schedule.json` (an `unknown` period added mid-day) or `vehicles.json`: reloaded live, or on restart?
+- **Timetables and vehicles.** Read from wherever [How does the user change a timetable without disrupting service?](35-timetable-editing.md) puts them, and picked up when they change, such as an entry added mid-day.

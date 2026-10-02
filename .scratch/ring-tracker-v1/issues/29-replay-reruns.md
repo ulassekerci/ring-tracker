@@ -19,3 +19,10 @@ Questions:
 - **Which window does a rerun score?** All history, the last 182 days the profile reads, or the last semester of the same status?
 - **Which estimate sets the horizon?** The research replays split tracked estimates at 10 min by ticket 06's unpaced estimate. Split by the paced estimate the map shows, Gri Sabah out beyond 10 min fails at 4.06 min.
 - **Where do the results live** for the live side to read: a table the nightly run writes, a file in `data/`, or the code?
+
+## Comments
+
+From [How does the user find out the map is on the wrong timetable?](28-unannounced-schedule.md):
+
+- **History can change under the replay.** A late timetable edit re-derives the past days it touches, and the trips the replay scored on them change or go.
+- **2025-09-25..09-28 leave the history.** They are out of semester with no entry, so they are treated as unknown. 2026-06-20..06-30 stays, on a `default: true` entry.

@@ -1,0 +1,156 @@
+# upstream.py: ticket 28, do upstream's listing openings follow the service that ran or the default?
+Service days 2026-02-16..2026-09-28 + Semester Break days in the extract. U = implied upstream departure (open + 8 min).
+
+## 0. How upstream opens listings on negative days (default schedule in force)
+  listings (not post-gap) opened: 1876; aligned (first row at hh:mm:00-05): 1674 (89%); timetable-shaped (aligned, minute ending 2 or 7): 1649 (88%)
+  aligned opens by minute mod 5: 0: 6, 1: 6, 2: 1649, 3: 6, 4: 7
+  aligned opens by whole minutes to the next departure in force: 0: 4, 1: 2, 2: 2, 3: 5, 4: 3, 5: 1, 6: 2, 7: 1584, 8: 1, 9: 1, 10: 2, 11: 2, 12: 61, 14: 1, 18: 1, 19: 1, none within 30: 1
+
+## 1. Timetable-shaped opens per class: U tagged D (default) / S (Summer School) / B (Semester Break)
+  counts are opens; 'D only' = U is a default time and not an S/B time, etc. driven = the listed plate left a first stop in [U-3, U+20]
+  class         days  opens   /day     U=D   driven    D:drv notD:drv  tags
+  neg     wkday   88   1471   16.7     96%      93%      96%      35%  - 3, D 980, DSB 428, SB 60
+  neg     wkend   18    178    9.9     99%      97%      97%     100%  - 2, D 66, DB 10, DSB 100
+  real    wkday   13    197   15.2     82%      80%      94%      14%  - 1, D 85, DSB 77, SB 34
+  real    wkend    4     21    5.2    100%      95%      95%        -  D 3, DB 1, DSB 17
+  sim-SB  wkday    3     17    5.7     65%       6%       9%       0%  B 2, D 6, DSB 5, SB 4
+  sim-SB  wkend    3     14    4.7     93%      14%       8%     100%  - 1, DB 1, DSB 12
+  sim-SS  wkday   44    397    9.0     67%      97%      98%      96%  DSB 266, SB 131
+  sim-SS  wkend   13     77    5.9    100%      94%      94%        -  DSB 77
+
+## 2. Departures with a timetable-shaped open at U = T (any plate), by whether a start was matched
+  default = the default departures (default view); correct = the schedule in force on sim days (S / B)
+  class         deps         n    opened  driven:opened  undriven:opened
+  neg     wkday default   3859       36%            48%               4%
+  neg     wkend default    288       61%            91%               5%
+  real    wkday default    572       28%            47%               4%
+  real    wkend default     64       33%            91%               2%
+  sim-SB  wkday correct     75       15%            25%              14%
+  sim-SB  wkday default    132        8%              -               8%
+  sim-SB  wkend correct     30       43%           100%              41%
+  sim-SB  wkend default     48       27%           100%              26%
+  sim-SS  wkday correct    968       41%            55%               3%
+  sim-SS  wkday default   1936       14%            68%               2%
+  sim-SS  wkend correct    117       66%            94%              10%
+  sim-SS  wkend default    208       37%            94%               3%
+
+## 3. Real (unknown) days: every timetable-shaped open, and the default departures without one
+  U[tags] then '+' driven (run at HH:MM, start/shape, group, first stop) or '.' undriven; plate = last 4
+
+  2026-07-01 Wed: 7 opens; U at a default time 7 (driven 7); U not a default time 0 (driven 0); U at a Summer School time 7
+    09:00[DSB]6305+09:02 start SK a2Metro | 10:00[DSB]8064+10:02 start SK a2Metro | 11:00[DSB]5352+11:01 start SK a2Metro | 12:00[DSB]8064+12:01 start SK a2Metro
+    13:00[DSB]6305+13:01 start SK a2Metro | 14:00[DSB]8064+14:01 start SK a2Metro | 15:00[DSB]9974+15:01 start SK/GRAY a2Metro
+    default departures with no open at U = T: KAH 18:20 18:40 19:20 19:40; KAH/LAC 19:00 20:00; LAC 18:00 18:30 19:30; MOR 20:30 21:10 21:50 22:30 23:10 23:50 00:30; SK 09:20 09:40 10:20 10:40 11:20 11:40 12:20 12:40 13:20 13:40 14:20 14:40 15:20 15:40 16:00 16:20 16:40 17:05 17:35
+
+  2026-07-02 Thu: 9 opens; U at a default time 9 (driven 9); U not a default time 0 (driven 0); U at a Summer School time 8
+    09:00[DSB]6305+09:01 start SK a2Metro | 10:00[DSB]5326+10:01 start SK a2Metro | 11:00[DSB]5352+11:02 start SK a2Metro | 12:00[DSB]5326+12:01 start SK a2Metro
+    13:00[DSB]6305+13:01 start SK a2Metro | 14:00[DSB]5326+14:01 start SK a2Metro | 15:00[DSB]9974+15:01 start SK a2Metro | 16:00[DSB]9974+16:01 start SK a2Metro
+    17:05[D]5352+17:03 start SK a2Metro
+    default departures with no open at U = T: KAH 18:20 18:40 19:20 19:40; KAH/LAC 19:00 20:00; LAC 18:00 18:30 19:30; MOR 20:30 21:10 21:50 22:30 23:10 23:50 00:30; SK 09:20 09:40 10:20 10:40 11:20 11:40 12:20 12:40 13:20 13:40 14:20 14:40 15:20 15:40 16:20 16:40 17:35
+
+  2026-07-03 Fri: 10 opens; U at a default time 10 (driven 10); U not a default time 0 (driven 0); U at a Summer School time 8
+    09:00[DSB]6305+09:01 start SK a2Metro | 10:00[DSB]5326+10:01 start SK a2Metro | 11:00[DSB]5352+11:01 start SK a2Metro | 12:00[DSB]6305+12:01 start SK a2Metro
+    13:00[DSB]6305+13:01 start SK a2Metro | 14:00[DSB]5326+14:02 start SK a2Metro | 15:00[DSB]5326+15:01 start SK a2Metro | 16:00[DSB]5326+16:01 start SK a2Metro
+    17:05[D]5352+17:06 start SK a2Metro | 17:35[D]5326+17:36 start SK a2Metro
+    default departures with no open at U = T: KAH 18:20 18:40 19:20 19:40; KAH/LAC 19:00 20:00; LAC 18:00 18:30 19:30; MOR 20:30 21:10 21:50 22:30 23:10 23:50 00:30; SK 09:20 09:40 10:20 10:40 11:20 11:40 12:20 12:40 13:20 13:40 14:20 14:40 15:20 15:40 16:20 16:40
+
+  2026-07-04 Sat: 5 opens; U at a default time 5 (driven 5); U not a default time 0 (driven 0); U at a Summer School time 5
+    08:30[DSB]5352+08:31 start GRAY a2Metro | 16:30[DSB]5326+16:31 start GRAY a2Metro | 18:30[DSB]5326+18:31 start GRAY a2Metro | 20:30[DSB]5326+20:33 start GRAY a2Metro
+    22:30[DSB]5326+22:30 start GRAY a2Metro
+    default departures with no open at U = T: GRAY 09:30 10:30 11:30 12:30 13:30 14:30 15:30 17:30 19:30 21:30 23:30
+
+  2026-07-05 Sun: 8 opens; U at a default time 8 (driven 8); U not a default time 0 (driven 0); U at a Summer School time 8
+    08:30[DSB]5326+08:31 start GRAY a2Metro | 10:30[DSB]5326+10:33 start GRAY a2Metro | 12:30[DSB]5326+12:31 start GRAY a2Metro | 14:30[DSB]5326+14:31 start GRAY a2Metro
+    16:30[DSB]5326+16:30 start GRAY a2Metro | 18:30[DSB]5326+18:33 start GRAY a2Metro | 20:30[DSB]5326+20:32 start GRAY a2Metro | 22:30[DSB]5326+22:31 start GRAY a2Metro
+    default departures with no open at U = T: GRAY 09:30 11:30 13:30 15:30 17:30 19:30 21:30 23:30
+
+  2026-09-14 Mon: 6 opens; U at a default time 6 (driven 4); U not a default time 0 (driven 0); U at a Summer School time 6
+    09:00[DSB]6305+09:05 start SK a2Metro | 10:00[DSB]5352+10:01 start SK a2Metro | 11:00[DSB]2698+11:01 start SK a2Metro | 13:00[DSB]8063.
+    14:00[DSB]5355+14:00 start SK a2Metro | 15:00[DSB]5352.
+    default departures with no open at U = T: KAH 18:20 18:40 19:20 19:40; KAH/LAC 19:00 20:00; LAC 18:00 18:30 19:30; MOR 20:30 21:10 21:50 22:30 23:10 23:50 00:30; SK 09:20 09:40 10:20 10:40 11:20 11:40 12:00 12:20 12:40 13:20 13:40 14:20 14:40 15:20 15:40 16:00 16:20 16:40 17:05 17:35
+
+  2026-09-15 Tue: 24 opens; U at a default time 19 (driven 19); U not a default time 5 (driven 2); U at a Summer School time 11
+    09:00[DSB]6305+09:01 start SK a2Metro | 10:00[DSB]6789+10:01 start SK a2Metro | 10:20[D]5326+10:21 start SK a2Metro | 11:00[DSB]5326+11:01 start SK a2Metro
+    11:20[D]8064+11:20 start SK a2Metro | 11:30[SB]5352+11:41 start SK a2Metro | 12:00[DSB]8063+12:03 start SK a2Metro | 12:30[SB]5351.
+    13:00[DSB]6305+13:02 start SK a2Metro | 13:20[D]8064+13:26 start SK a2Metro | 14:20[D]5326+14:21 start SK a2Metro | 14:30[SB]6305.
+    14:40[D]6789+14:41 start SK a2Metro | 15:00[DSB]5326+15:01 start SK a2Metro | 15:30[SB]5351. | 15:40[D]5352+15:41 start SK a2Metro
+    16:25[-]9974+16:43 start SK a2Metro | 17:35[D]8063+17:36 start SK a2Metro | 18:00[D]5326+18:01 start LAC/MOR doguYurtlar | 21:10[D]5326+21:11 start MOR a1Kapisi
+    21:50[D]5326+21:51 start MOR a1Kapisi | 22:30[DSB]5326+22:31 start MOR a1Kapisi | 23:10[D]5326+23:11 start MOR a1Kapisi | 23:50[D]5326+23:51 start MOR a1Kapisi
+    default departures with no open at U = T: KAH 18:20 18:40 19:20 19:40; KAH/LAC 19:00 20:00; LAC 18:30 19:30; MOR 20:30 00:30; SK 09:20 09:40 10:40 11:40 12:20 12:40 13:40 14:00 15:20 16:00 16:20 16:40 17:05
+
+  2026-09-16 Wed: 21 opens; U at a default time 18 (driven 17); U not a default time 3 (driven 0); U at a Summer School time 7
+    09:00[DSB]6305+09:01 start SK a2Metro | 09:20[D]5355+09:20 start SK a2Metro | 10:20[D]5326+10:21 start SK a2Metro | 10:30[SB]5352.
+    10:40[D]5355. | 12:30[SB]5351. | 13:00[DSB]6305+13:01 start SK a2Metro | 13:20[D]5355+13:20 start SK a2Metro
+    14:00[DSB]5355+14:01 start SK a2Metro | 14:20[D]5326+14:21 start SK a2Metro | 14:40[D]6789+14:41 start SK a2Metro | 15:20[D]6789+15:21 start SK a2Metro
+    15:30[SB]5351. | 15:40[D]5352+15:41 start SK a2Metro | 18:00[D]5355+18:01 start LAC/MOR doguYurtlar | 18:20[D]6789+18:20 start KAH/MOR a1Kapisi
+    21:10[D]5355+21:11 start MOR a1Kapisi | 21:50[D]5355+21:51 start MOR a1Kapisi | 22:30[DSB]5355+22:31 start MOR a1Kapisi | 23:10[D]5355+23:11 start MOR a1Kapisi
+    23:50[D]5355+23:51 start MOR a1Kapisi
+    default departures with no open at U = T: KAH 18:40 19:20 19:40; KAH/LAC 19:00 20:00; LAC 18:30 19:30; MOR 20:30 00:30; SK 09:40 10:00 11:00 11:20 11:40 12:00 12:20 12:40 13:40 15:00 16:00 16:20 16:40 17:05 17:35
+
+  2026-09-17 Thu: 12 opens; U at a default time 11 (driven 10); U not a default time 1 (driven 0); U at a Summer School time 5
+    10:30[SB]5352. | 10:40[D]6789+10:41 start SK a2Metro | 11:20[D]6789+11:21 start SK a2Metro | 12:00[DSB]9974+12:01 start SK a2Metro
+    12:20[D]5352+12:21 start SK a2Metro | 13:00[DSB]6305+13:01 start SK/GRAY a2Metro | 13:20[D]5354+13:21 start SK a2Metro | 14:00[DSB]5354+14:01 start SK a2Metro
+    14:40[D]6789+14:41 start SK a2Metro | 15:20[D]6789+15:21 start SK a2Metro | 15:40[D]5352+15:41 start SK a2Metro | 16:00[DSB]9974.
+    default departures with no open at U = T: KAH 18:20 18:40 19:20 19:40; KAH/LAC 19:00 20:00; LAC 18:00 18:30 19:30; MOR 20:30 21:10 21:50 22:30 23:10 23:50 00:30; SK 09:00 09:20 09:40 10:00 10:20 11:00 11:40 12:40 13:40 14:20 15:00 16:20 16:40 17:05 17:35
+
+  2026-09-18 Fri: 16 opens; U at a default time 15 (driven 15); U not a default time 1 (driven 0); U at a Summer School time 6
+    09:20[D]5354+09:21 start SK a2Metro | 10:00[DSB]5354+10:00 start SK a2Metro | 10:30[SB]5352. | 10:40[D]6789+10:41 start SK a2Metro
+    11:20[D]6789+11:21 start SK a2Metro | 12:00[DSB]9974+12:01 start SK a2Metro | 13:00[DSB]6305+13:00 start SK a2Metro | 13:20[D]5354+13:21 start SK a2Metro
+    14:00[DSB]5354+14:00 start SK a2Metro | 14:20[D]6789+14:21 start SK a2Metro | 15:00[DSB]6789+15:01 start SK a2Metro | 15:40[D]5352+15:41 start SK a2Metro
+    21:10[D]6789+21:11 start MOR a1Kapisi | 21:50[D]6789+21:51 start MOR a1Kapisi | 23:10[D]6789+23:11 start MOR a1Kapisi | 23:50[D]6789+23:51 start MOR a1Kapisi
+    default departures with no open at U = T: KAH 18:20 18:40 19:20 19:40; KAH/LAC 19:00 20:00; LAC 18:00 18:30 19:30; MOR 20:30 22:30 00:30; SK 09:00 09:40 10:20 11:00 11:40 12:20 12:40 13:40 14:40 15:20 16:00 16:20 16:40 17:05 17:35
+
+  2026-09-19 Sat: 3 opens; U at a default time 3 (driven 2); U not a default time 0 (driven 0); U at a Summer School time 1
+    09:30[DB]6789+09:31 start GRAY a2Metro | 10:30[DSB]6789+10:32 start GRAY a2Metro | 11:30[D]6789.
+    default departures with no open at U = T: GRAY 08:30 12:30 13:30 14:30 15:30 16:30 17:30 18:30 19:30 20:30 21:30 22:30 23:30
+
+  2026-09-21 Mon: 16 opens; U at a default time 12 (driven 11); U not a default time 4 (driven 0); U at a Summer School time 9
+    09:20[D]5355. | 10:00[DSB]5354+10:01 start SK a2Metro | 10:30[SB]5352. | 10:40[D]6789+10:41 start SK a2Metro
+    11:20[D]6789+11:21 start SK a2Metro | 12:00[DSB]9974+12:00 start SK a2Metro | 12:30[SB]5351. | 13:00[DSB]6305+13:01 start SK a2Metro
+    14:30[SB]6305. | 14:40[D]6789+14:41 start SK a2Metro | 15:30[SB]5351. | 15:40[D]5352+15:41 start SK a2Metro
+    16:00[DSB]9974+16:01 start SK a2Metro | 17:05[D]6789+17:02 start SK a2Metro | 22:30[DSB]6789+22:31 start MOR a1Kapisi | 23:10[D]6789+23:11 start MOR a1Kapisi
+    default departures with no open at U = T: KAH 18:20 18:40 19:20 19:40; KAH/LAC 19:00 20:00; LAC 18:00 18:30 19:30; MOR 20:30 21:10 21:50 23:50 00:30; SK 09:00 09:40 10:20 11:00 11:40 12:20 12:40 13:20 13:40 14:00 14:20 15:00 15:20 16:20 16:40 17:35
+
+  2026-09-22 Tue: 15 opens; U at a default time 10 (driven 10); U not a default time 5 (driven 1); U at a Summer School time 10
+    09:00[DSB]6305+09:02 start SK a2Metro | 09:20[D]5351+09:21 start SK a2Metro | 10:30[SB]5352. | 10:40[D]6789+10:41 start SK a2Metro
+    11:30[SB]5352+11:41 start SK a2Metro | 12:00[DSB]9974+12:01 start SK a2Metro | 12:30[SB]5351. | 13:00[DSB]6305+13:01 start SK a2Metro
+    14:30[SB]6305. | 14:40[D]6789+14:40 start SK a2Metro | 15:30[SB]5351. | 15:40[D]5352+15:41 start SK a2Metro
+    16:00[DSB]9974+16:01 start SK a2Metro | 17:35[D]5355+17:36 start SK a2Metro | 20:30[DSB]5355+20:31 start MOR a1Kapisi
+    default departures with no open at U = T: KAH 18:20 18:40 19:20 19:40; KAH/LAC 19:00 20:00; LAC 18:00 18:30 19:30; MOR 21:10 21:50 22:30 23:10 23:50 00:30; SK 09:40 10:00 10:20 11:00 11:20 11:40 12:20 12:40 13:20 13:40 14:00 14:20 15:00 15:20 16:20 16:40 17:05
+
+  2026-09-23 Wed: 21 opens; U at a default time 16 (driven 13); U not a default time 5 (driven 1); U at a Summer School time 11
+    09:00[DSB]6305+09:03 start SK a2Metro | 09:20[D]5351+09:21 start SK a2Metro | 10:30[SB]5352. | 10:40[D]6789+10:45 start SK a2Metro
+    11:30[SB]5352+11:41 start SK a2Metro | 12:00[DSB]9974+12:00 start SK a2Metro | 12:30[SB]5351. | 13:00[DSB]6305+13:01 start SK a2Metro
+    14:20[D]5326+14:21 start SK a2Metro | 14:30[SB]6305. | 14:40[D]6789+14:43 start SK a2Metro | 15:30[SB]5351.
+    15:40[D]5352+15:41 start SK a2Metro | 16:00[DSB]9974+16:02 start SK a2Metro | 17:35[D]5326+17:37 start SK a2Metro | 18:00[D]6789.
+    20:30[DSB]5326. | 21:10[D]5326. | 22:30[DSB]5326+22:31 start MOR a1Kapisi | 23:10[D]5326+23:11 start MOR a1Kapisi
+    23:50[D]5326+23:51 start MOR a1Kapisi
+    default departures with no open at U = T: KAH 18:20 18:40 19:20 19:40; KAH/LAC 19:00 20:00; LAC 18:30 19:30; MOR 21:50 00:30; SK 09:40 10:00 10:20 11:00 11:20 11:40 12:20 12:40 13:20 13:40 14:00 15:00 15:20 16:20 16:40 17:05
+
+  2026-09-24 Thu: 21 opens; U at a default time 16 (driven 14); U not a default time 5 (driven 1); U at a Summer School time 12
+    09:00[DSB]6305+09:02 start SK a2Metro | 09:20[D]5351+09:23 start SK a2Metro | 10:20[D]5326+10:21 start SK a2Metro | 10:30[SB]5352.
+    10:40[D]6789+10:41 start SK a2Metro | 11:00[DSB]5326+11:01 start SK a2Metro | 11:30[SB]5352+11:42 start SK a2Metro | 12:00[DSB]9974+12:01 start SK a2Metro
+    12:30[SB]5351. | 13:00[DSB]8064+13:01 start SK a2Metro | 13:30[SB]6305. | 14:20[D]5326+14:21 start SK a2Metro
+    15:00[DSB]5326+15:01 start SK a2Metro | 15:30[SB]5351. | 15:40[D]5352+15:41 start SK a2Metro | 16:00[DSB]9974.
+    18:00[D]5326. | 21:50[D]6789+21:51 start MOR a1Kapisi | 22:30[DSB]5326+22:33 start MOR a1Kapisi | 23:10[D]5326+23:11 start MOR a1Kapisi
+    23:50[D]5326+23:53 start MOR a1Kapisi
+    default departures with no open at U = T: KAH 18:20 18:40 19:20 19:40; KAH/LAC 19:00 20:00; LAC 18:30 19:30; MOR 20:30 21:10 00:30; SK 09:40 10:00 11:20 11:40 12:20 12:40 13:20 13:40 14:00 14:40 15:20 16:20 16:40 17:05 17:35
+
+  2026-09-25 Fri: 19 opens; U at a default time 13 (driven 13); U not a default time 6 (driven 0); U at a Summer School time 11
+    09:00[DSB]8063+09:01 start SK a2Metro | 09:20[D]5351+09:22 start SK a2Metro | 09:30[SB]6305. | 10:20[D]5326+10:21 start SK a2Metro
+    10:30[SB]5352. | 12:00[DSB]9974+12:02 start SK a2Metro | 12:30[SB]5351. | 13:00[DSB]8063+13:01 start SK a2Metro
+    13:30[SB]6305. | 14:20[D]5326+14:21 start SK a2Metro | 14:30[SB]6305. | 15:30[SB]5351.
+    15:40[D]8064+15:41 start SK a2Metro | 16:00[DSB]9974+16:04 start SK a2Metro | 17:05[D]8064+17:02 start SK a2Metro | 17:35[D]5326+17:36 start SK a2Metro
+    18:00[D]8064+18:07 start LAC/MOR doguYurtlar | 20:30[DSB]5326+20:31 start MOR a1Kapisi | 23:50[D]5326+23:51 start MOR a1Kapisi
+    default departures with no open at U = T: KAH 18:20 18:40 19:20 19:40; KAH/LAC 19:00 20:00; LAC 18:30 19:30; MOR 21:10 21:50 22:30 23:10 00:30; SK 09:40 10:00 10:40 11:00 11:20 11:40 12:20 12:40 13:20 13:40 14:00 14:40 15:00 15:20 16:20 16:40
+
+  2026-09-27 Sun: 5 opens; U at a default time 5 (driven 5); U not a default time 0 (driven 0); U at a Summer School time 3
+    19:30[D]5326+19:31 start GRAY a2Metro | 20:30[DSB]5326+20:32 start GRAY a2Metro | 21:30[D]5326+21:32 start GRAY a2Metro | 22:30[DSB]5326+22:31 start GRAY a2Metro
+    23:30[DSB]5326+23:31 start GRAY a2Metro
+    default departures with no open at U = T: GRAY 08:30 09:30 10:30 11:30 12:30 13:30 14:30 15:30 16:30 17:30 18:30
+
+## 4. The 16:52 open (U 17:00) on default weekdays
+  days: 88
+  driven: 21
+  run start SK at 17:0x: 21
+  with 16:52 open: 60

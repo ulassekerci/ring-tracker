@@ -116,11 +116,11 @@ The backup fills everything through 2026-01-17, so only two permanent holes surv
 
 - **2026-02-08..16 is deletion, not downtime.** The logger was up and consuming ids: daily row counts are 933, 52, 83, 1,582, 95, 135 and 120 against roughly 4,000 on either side, and 02-12 alone jumps id 519,850 → 523,365. The backup ends 01-17, so these are unrecoverable. The id holes produce the blind spots without anyone listing them.
 - **2026-01-18..02-07 is downtime.** `2026-01-17 20:09` is id 515112 and the very next row is id **515113**, three weeks later on 2026-02-08. Zero ids consumed across three weeks of wall clock.
-- **The July blank is not downtime.** Across 2026-07-06..13, id 914296 → **914297** — same signature as the downtime, which is exactly why ids alone can't decide. It reads as genuine no-service, and it sits inside the `unknown` July schedule, so it gets no trips either way.
+- **2026-07-06..07-12 is downtime too.** The last row of 07-05 is id 914296 and the first of 07-13 is id **914297** — the same signature. Service always runs, and buses were listed on 07-01..05 and from 07-13, so a week without a row is the logger down ([How does the user find out the map is on the wrong timetable?](28-unannounced-schedule.md)). It sits inside the `unknown` July schedule, so it gets no trips either way.
 
 **The hand list lives in `data/`**, next to `schedule.json`: it is a fact about history in the way `holidays` is, `data/` is already defined as everything the code reads, and re-runs must be reproducible rather than depending on a side effect of an earlier run.
 
-**It holds exactly one range: 2026-01-18..02-07.** No further hunt for outages — the user does not have the dates and the cost of missing one is bounded and reversible:
+**It holds two ranges: 2026-01-18..02-07 and 2026-07-06..07-12.** No further hunt for outages — the user does not have the dates and the cost of missing one is bounded and reversible:
 
 - A missing range means some departures in it are labelled ghost buses when in truth nobody was watching. The predictor never reads them (it learns from tracked trips only), so it is a blemish on the honesty of history, not something v1 serves to a rider.
 - The import is re-runnable, so adding a range later and re-deriving fixes it completely.
@@ -132,7 +132,7 @@ Derived by ticket 05's nightly code over the imported range, with no legacy-spec
 - **Starts** use ticket 13's strict 150 m rule, judged on all of a vehicle's rows across the union. That is what cuts Sep 2025–Jan 2026 rejections from 334 to 3 and rejects all 17 positioning runs.
 - **Lines** use ticket 18's five steps. The import runs all five, geometry included, since it has no live deadline to meet.
 - **The first-stop passage is now derivable.** `ring_history` trips begin already past their first stop, but with the union 97–100% of trips have a poll within 150 m of their first stop before departing, and the vehicle's rows before the trip's hold the departed passage ([What is a trip's stop passage at its first stop?](26-first-stop-passage.md)).
-- **Days with no known timetable get no trips**, their observations imported all the same: every holiday, 2026-07-01..07-12 and 2026-09-14 onward, both `unknown` temporary schedules.
+- **Days with no known timetable get no trips**, their observations imported all the same: every holiday, 2026-07-01..07-12 and 2026-09-14 onward, both `unknown` temporary schedules, and the out-of-semester days with no entry, 2025-09-25..09-28 and 2026-01-18.
 
 ### Re-running
 

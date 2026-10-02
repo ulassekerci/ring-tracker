@@ -1,0 +1,301 @@
+# unknown_days.py: ticket 28, the unknown days against the default schedule, per group
+
+## Negative-day reference (default schedule days with rows, against it)
+  wkday: ghost share at +3 p10/p50/p90 5/27/57% over 88 days
+    SK   driven share (matched start at any time) p10/p25/p50/p90 54/69/81/100%; wholly undriven on 0 of 88 days
+    KAH  driven share (matched start at any time) p10/p25/p50/p90 0/0/100/100%; wholly undriven on 24 of 88 days
+    LAC  driven share (matched start at any time) p10/p25/p50/p90 0/40/100/100%; wholly undriven on 20 of 88 days
+    MOR  driven share (matched start at any time) p10/p25/p50/p90 0/14/71/86%; wholly undriven on 22 of 88 days
+  wkend: ghost share at +3 p10/p50/p90 0/19/81% over 18 days
+    GRAY driven share (matched start at any time) p10/p25/p50/p90 19/25/88/100%; wholly undriven on 0 of 18 days
+
+## 2026-07-01 Wed (875 rows; first-last row 08:52-15:13)
+  default departures 44, blind 0; ghost buses at +3 37 (84%); oow-c runs 0; listed idle minutes 27 over 4 plates
+  SK   Sarı-Kırmızı default 26, driven  7 ( 27%; neg p25 69%), ghost at +3 19 (never started 19, late 0)
+       driven:   09:00 10:00 11:00 12:00 13:00 14:00 15:00
+       undriven: 09:20 09:40 10:20 10:40 11:20 11:40 12:20 12:40 13:20 13:40 14:20 14:40 15:20 15:40 16:00 16:20 16:40 17:05 17:35
+  KAH  Kahverengi   default  6, driven  0 (  0%; neg p25 0%), ghost at +3  6 (never started 6, late 0)
+       driven:   -
+       undriven: 18:20 18:40 19:00 19:20 19:40 20:00
+  LAC  Lacivert     default  5, driven  0 (  0%; neg p25 40%), ghost at +3  5 (never started 5, late 0)
+       driven:   -
+       undriven: 18:00 18:30 19:00 19:30 20:00
+  MOR  Mor          default  7, driven  0 (  0%; neg p25 14%), ghost at +3  7 (never started 7, late 0)
+       driven:   -
+       undriven: 20:30 21:10 21:50 22:30 23:10 23:50 00:30
+  listed idle minutes by plate: DF 8064 12, FZ 6305 10, FZ 9974 4, GE 5352 1
+  => differs from default
+
+## 2026-07-02 Thu (1168 rows; first-last row 08:52-17:34)
+  default departures 44, blind 0; ghost buses at +3 35 (80%); oow-c runs 0; listed idle minutes 32 over 4 plates
+  SK   Sarı-Kırmızı default 26, driven  9 ( 35%; neg p25 69%), ghost at +3 17 (never started 17, late 0)
+       driven:   09:00 10:00 11:00 12:00 13:00 14:00 15:00 16:00 17:05
+       undriven: 09:20 09:40 10:20 10:40 11:20 11:40 12:20 12:40 13:20 13:40 14:20 14:40 15:20 15:40 16:20 16:40 17:35
+  KAH  Kahverengi   default  6, driven  0 (  0%; neg p25 0%), ghost at +3  6 (never started 6, late 0)
+       driven:   -
+       undriven: 18:20 18:40 19:00 19:20 19:40 20:00
+  LAC  Lacivert     default  5, driven  0 (  0%; neg p25 40%), ghost at +3  5 (never started 5, late 0)
+       driven:   -
+       undriven: 18:00 18:30 19:00 19:30 20:00
+  MOR  Mor          default  7, driven  0 (  0%; neg p25 14%), ghost at +3  7 (never started 7, late 0)
+       driven:   -
+       undriven: 20:30 21:10 21:50 22:30 23:10 23:50 00:30
+  listed idle minutes by plate: DV 5326 20, GE 5352 4, FZ 9974 4, FZ 6305 3
+  => differs from default
+
+## 2026-07-03 Fri (1232 rows; first-last row 08:52-18:03)
+  default departures 44, blind 0; ghost buses at +3 34 (77%); oow-c runs 0; listed idle minutes 31 over 3 plates
+  SK   Sarı-Kırmızı default 26, driven 10 ( 38%; neg p25 69%), ghost at +3 16 (never started 16, late 0)
+       driven:   09:00 10:00 11:00 12:00 13:00 14:00 15:00 16:00 17:05 17:35
+       undriven: 09:20 09:40 10:20 10:40 11:20 11:40 12:20 12:40 13:20 13:40 14:20 14:40 15:20 15:40 16:20 16:40
+  KAH  Kahverengi   default  6, driven  0 (  0%; neg p25 0%), ghost at +3  6 (never started 6, late 0)
+       driven:   -
+       undriven: 18:20 18:40 19:00 19:20 19:40 20:00
+  LAC  Lacivert     default  5, driven  0 (  0%; neg p25 40%), ghost at +3  5 (never started 5, late 0)
+       driven:   -
+       undriven: 18:00 18:30 19:00 19:30 20:00
+  MOR  Mor          default  7, driven  0 (  0%; neg p25 14%), ghost at +3  7 (never started 7, late 0)
+       driven:   -
+       undriven: 20:30 21:10 21:50 22:30 23:10 23:50 00:30
+  listed idle minutes by plate: FZ 6305 13, DV 5326 13, GE 5352 5
+  => differs from default
+
+## 2026-07-04 Sat (736 rows; first-last row 08:22-00:04)
+  default departures 16, blind 0; ghost buses at +3 10 (62%); oow-c runs 1; listed idle minutes 5 over 2 plates
+  GRAY Gri          default 16, driven  6 ( 38%; neg p25 25%), ghost at +3 10 (never started 10, late 0)
+       driven:   08:30 16:30 18:30 20:30(+3) 22:30 23:30(+3)
+       undriven: 09:30 10:30 11:30 12:30 13:30 14:30 15:30 17:30 19:30 21:30
+  trip-shaped runs outside every window (each an unmatched "?" for the run):
+    22:22 06 DV 5326 from a1Kapisi    along GRAY         10.6 km, 24 min
+  listed idle minutes by plate: DV 5326 4, GE 5352 1
+  => differs from default
+
+## 2026-07-05 Sun (1177 rows; first-last row 08:22-00:14)
+  default departures 16, blind 0; ghost buses at +3 8 (50%); oow-c runs 0; listed idle minutes 12 over 1 plates
+  GRAY Gri          default 16, driven  9 ( 56%; neg p25 25%), ghost at +3  8 (never started 7, late 1)
+       driven:   08:30 10:30(+3) 12:30 14:30 16:30 18:30(+3) 20:30 22:30 23:30
+       undriven: 09:30 11:30 13:30 15:30 17:30 19:30 21:30
+  listed idle minutes by plate: DV 5326 12
+  => differs from default
+
+## 2026-09-14 Mon (738 rows; first-last row 08:52-15:39)
+  default departures 44, blind 0; ghost buses at +3 41 (93%); oow-c runs 0; listed idle minutes 34 over 4 plates
+  SK   Sarı-Kırmızı default 26, driven  4 ( 15%; neg p25 69%), ghost at +3 23 (never started 22, late 1)
+       driven:   09:00(+5) 10:00 11:00 14:00
+       undriven: 09:20 09:40 10:20 10:40 11:20 11:40 12:00 12:20 12:40 13:00 13:20 13:40 14:20 14:40 15:00 15:20 15:40 16:00 16:20 16:40 17:05 17:35
+  KAH  Kahverengi   default  6, driven  0 (  0%; neg p25 0%), ghost at +3  6 (never started 6, late 0)
+       driven:   -
+       undriven: 18:20 18:40 19:00 19:20 19:40 20:00
+  LAC  Lacivert     default  5, driven  0 (  0%; neg p25 40%), ghost at +3  5 (never started 5, late 0)
+       driven:   -
+       undriven: 18:00 18:30 19:00 19:30 20:00
+  MOR  Mor          default  7, driven  0 (  0%; neg p25 14%), ghost at +3  7 (never started 7, late 0)
+       driven:   -
+       undriven: 20:30 21:10 21:50 22:30 23:10 23:50 00:30
+  listed idle minutes by plate: FZ 6305 11, GE 5352 8, BR 2698 8, GE 5355 7
+  => differs from default
+
+## 2026-09-15 Tue (11112 rows; first-last row 08:52-00:09)
+  default departures 44, blind 0; ghost buses at +3 6 (14%); oow-c runs 0; listed idle minutes 346 over 7 plates
+  SK   Sarı-Kırmızı default 26, driven 24 ( 92%; neg p25 69%), ghost at +3  3 (never started 2, late 1)
+       driven:   09:00 09:40 10:00 10:20 10:40 11:00 11:20 11:40 12:00(+3) 12:20 12:40 13:00 13:20(+6) 13:40(+3) 14:00 14:20 14:40 15:00 15:20 15:40 16:20 16:40(+3) 17:05(-3) 17:35
+       undriven: 09:20 16:00
+  KAH  Kahverengi   default  6, driven  6 (100%; neg p25 0%), ghost at +3  0 (never started 0, late 0)
+       driven:   18:20 18:40 19:00 19:20 19:40 20:00
+       undriven: -
+  LAC  Lacivert     default  5, driven  4 ( 80%; neg p25 40%), ghost at +3  1 (never started 1, late 0)
+       driven:   18:00 18:30 19:00 19:30
+       undriven: 20:00
+  MOR  Mor          default  7, driven  6 ( 86%; neg p25 14%), ghost at +3  2 (never started 1, late 1)
+       driven:   20:30(+4) 21:10 21:50 22:30 23:10 23:50
+       undriven: 00:30
+  starts not matched to a default departure: 20:09 KAH 8063
+  listed idle minutes by plate: DV 5326 134, DF 8063 68, FZ 6305 51, FZ 9974 34, GE 5352 24, DN 6789 19, DF 8064 17
+  => looks like default service (measured)
+
+## 2026-09-16 Wed (3904 rows; first-last row 08:52-00:12)
+  default departures 44, blind 0; ghost buses at +3 8 (18%); oow-c runs 0; listed idle minutes 306 over 6 plates
+  SK   Sarı-Kırmızı default 26, driven 19 ( 73%; neg p25 69%), ghost at +3  7 (never started 7, late 0)
+       driven:   09:00 09:20 09:40 10:00 10:20 11:40 12:00 12:20 12:40 13:00 13:20 13:40 14:00 14:20 14:40 15:20 15:40 16:20 16:40
+       undriven: 10:40 11:00 11:20 15:00 16:00 17:05 17:35
+  KAH  Kahverengi   default  6, driven  6 (100%; neg p25 0%), ghost at +3  0 (never started 0, late 0)
+       driven:   18:20 18:40 19:00 19:20(+3) 19:40 20:00
+       undriven: -
+  LAC  Lacivert     default  5, driven  5 (100%; neg p25 40%), ghost at +3  0 (never started 0, late 0)
+       driven:   18:00 18:30 19:00 19:30 20:00
+       undriven: -
+  MOR  Mor          default  7, driven  6 ( 86%; neg p25 14%), ghost at +3  1 (never started 1, late 0)
+       driven:   20:30 21:10 21:50 22:30 23:10 23:50
+       undriven: 00:30
+  listed idle minutes by plate: GE 5355 125, DN 6789 59, FZ 9974 56, FZ 6305 36, GE 5352 22, DV 5326 8
+  => looks like default service (measured)
+
+## 2026-09-17 Thu (2853 rows; first-last row 09:17-20:18)
+  default departures 44, blind 0; ghost buses at +3 21 (48%); oow-c runs 1; listed idle minutes 177 over 5 plates
+  SK   Sarı-Kırmızı default 26, driven 18 ( 69%; neg p25 69%), ghost at +3  8 (never started 8, late 0)
+       driven:   09:20 09:40 10:00 10:40 11:20 11:40 12:00 12:20 12:40 13:00 13:20 14:00 14:40 15:20 15:40 16:20 16:40 17:05(+3)
+       undriven: 09:00 10:20 11:00 13:40 14:20 15:00 16:00 17:35
+  KAH  Kahverengi   default  6, driven  0 (  0%; neg p25 0%), ghost at +3  6 (never started 6, late 0)
+       driven:   -
+       undriven: 18:20 18:40 19:00 19:20 19:40 20:00
+  LAC  Lacivert     default  5, driven  5 (100%; neg p25 40%), ghost at +3  0 (never started 0, late 0)
+       driven:   18:00 18:30 19:00 19:30 20:00
+       undriven: -
+  MOR  Mor          default  7, driven  0 (  0%; neg p25 14%), ghost at +3  7 (never started 7, late 0)
+       driven:   -
+       undriven: 20:30 21:10 21:50 22:30 23:10 23:50 00:30
+  trip-shaped runs outside every window (each an unmatched "?" for the run):
+    14:43 06 GE 5354 from a1Kapisi    along GRAY         2.3 km,  3 min
+  listed idle minutes by plate: DN 6789 66, FZ 9974 53, GE 5354 34, GE 5352 17, FZ 6305 8
+  => differs from default
+
+## 2026-09-18 Fri (3545 rows; first-last row 09:12-00:09)
+  default departures 44, blind 0; ghost buses at +3 14 (32%); oow-c runs 0; listed idle minutes 239 over 5 plates
+  SK   Sarı-Kırmızı default 26, driven 19 ( 73%; neg p25 69%), ghost at +3  8 (never started 7, late 1)
+       driven:   09:20 09:40 10:00 10:40 11:20 11:40 12:00 12:20 12:40 13:00 13:20 13:40 14:00 14:20 15:00 15:40 16:20 16:40 17:35(+4)
+       undriven: 09:00 10:20 11:00 14:40 15:20 16:00 17:05
+  KAH  Kahverengi   default  6, driven  6 (100%; neg p25 0%), ghost at +3  0 (never started 0, late 0)
+       driven:   18:20 18:40 19:00 19:20 19:40 20:00
+       undriven: -
+  LAC  Lacivert     default  5, driven  0 (  0%; neg p25 40%), ghost at +3  5 (never started 5, late 0)
+       driven:   -
+       undriven: 18:00 18:30 19:00 19:30 20:00
+  MOR  Mor          default  7, driven  6 ( 86%; neg p25 14%), ghost at +3  1 (never started 1, late 0)
+       driven:   20:30 21:10 21:50 22:30 23:10 23:50
+       undriven: 00:30
+  starts not matched to a default departure: 20:08 KAH 6789
+  listed idle minutes by plate: DN 6789 129, FZ 9974 50, FZ 6305 24, GE 5354 20, GE 5352 16
+  => differs from default
+
+## 2026-09-19 Sat (325 rows; first-last row 09:22-11:23)
+  default departures 16, blind 0; ghost buses at +3 14 (88%); oow-c runs 0; listed idle minutes 3 over 1 plates
+  GRAY Gri          default 16, driven  2 ( 12%; neg p25 25%), ghost at +3 14 (never started 14, late 0)
+       driven:   09:30 10:30
+       undriven: 08:30 11:30 12:30 13:30 14:30 15:30 16:30 17:30 18:30 19:30 20:30 21:30 22:30 23:30
+  listed idle minutes by plate: DN 6789 3
+  => differs from default
+
+## 2026-09-21 Mon (3616 rows; first-last row 09:12-00:15)
+  default departures 44, blind 0; ghost buses at +3 17 (39%); oow-c runs 1; listed idle minutes 156 over 6 plates
+  SK   Sarı-Kırmızı default 26, driven 19 ( 73%; neg p25 69%), ghost at +3  7 (never started 7, late 0)
+       driven:   09:20 10:00 10:40 11:20 11:40 12:00 12:20 12:40 13:00 13:20 13:40 14:00 14:40 15:20 15:40 16:00 16:20 16:40 17:05(-3)
+       undriven: 09:00 09:40 10:20 11:00 14:20 15:00 17:35
+  KAH  Kahverengi   default  6, driven  0 (  0%; neg p25 0%), ghost at +3  6 (never started 6, late 0)
+       driven:   -
+       undriven: 18:20 18:40 19:00 19:20 19:40 20:00
+  LAC  Lacivert     default  5, driven  5 (100%; neg p25 40%), ghost at +3  0 (never started 0, late 0)
+       driven:   18:00 18:30 19:00 19:30 20:00
+       undriven: -
+  MOR  Mor          default  7, driven  3 ( 43%; neg p25 14%), ghost at +3  4 (never started 4, late 0)
+       driven:   22:30 23:10 23:50
+       undriven: 20:30 21:10 21:50 00:30
+  trip-shaped runs outside every window (each an unmatched "?" for the run):
+    20:16 06 DN 6789 from doguYurtlar along GRAY         3.0 km,  9 min
+  listed idle minutes by plate: DN 6789 81, GE 5352 22, FZ 9974 19, FZ 6305 13, GE 5351 11, GE 5354 9
+  => differs from default
+
+## 2026-09-22 Tue (3689 rows; first-last row 08:52-20:54)
+  default departures 44, blind 0; ghost buses at +3 16 (36%); oow-c runs 1; listed idle minutes 195 over 6 plates
+  SK   Sarı-Kırmızı default 26, driven 21 ( 81%; neg p25 69%), ghost at +3  5 (never started 5, late 0)
+       driven:   09:00 09:20 09:40 10:00 10:40 11:20 11:40 12:00 12:20 12:40 13:00 13:20 13:40 14:00 14:40 15:20 15:40 16:00 16:20 16:40 17:35
+       undriven: 10:20 11:00 14:20 15:00 17:05
+  KAH  Kahverengi   default  6, driven  6 (100%; neg p25 0%), ghost at +3  0 (never started 0, late 0)
+       driven:   18:20 18:40 19:00 19:20 19:40 20:00
+       undriven: -
+  LAC  Lacivert     default  5, driven  0 (  0%; neg p25 40%), ghost at +3  5 (never started 5, late 0)
+       driven:   -
+       undriven: 18:00 18:30 19:00 19:30 20:00
+  MOR  Mor          default  7, driven  1 ( 14%; neg p25 14%), ghost at +3  6 (never started 6, late 0)
+       driven:   20:30
+       undriven: 21:10 21:50 22:30 23:10 23:50 00:30
+  trip-shaped runs outside every window (each an unmatched "?" for the run):
+    17:01 06 DN 6789 from a2Metro     along SK           7.8 km, 29 min
+  listed idle minutes by plate: GE 5355 63, FZ 6305 31, GE 5352 28, DN 6789 27, GE 5351 24, FZ 9974 22
+  => differs from default
+
+## 2026-09-23 Wed (4704 rows; first-last row 08:52-00:12)
+  default departures 44, blind 0; ghost buses at +3 12 (27%); oow-c runs 2; listed idle minutes 218 over 6 plates
+  SK   Sarı-Kırmızı default 26, driven 24 ( 92%; neg p25 69%), ghost at +3  4 (never started 2, late 2)
+       driven:   09:00(+3) 09:20 09:40 10:00 10:40(+5) 11:20 11:40 12:00 12:20 12:40 13:00 13:20 13:40 14:00 14:20 14:40(+3) 15:00 15:20 15:40 16:00 16:20 16:40 17:05 17:35
+       undriven: 10:20 11:00
+  KAH  Kahverengi   default  6, driven  6 (100%; neg p25 0%), ghost at +3  0 (never started 0, late 0)
+       driven:   18:20 18:40 19:00 19:20 19:40 20:00
+       undriven: -
+  LAC  Lacivert     default  5, driven  0 (  0%; neg p25 40%), ghost at +3  5 (never started 5, late 0)
+       driven:   -
+       undriven: 18:00 18:30 19:00 19:30 20:00
+  MOR  Mor          default  7, driven  4 ( 57%; neg p25 14%), ghost at +3  3 (never started 3, late 0)
+       driven:   21:50 22:30 23:10 23:50
+       undriven: 20:30 21:10 00:30
+  trip-shaped runs outside every window (each an unmatched "?" for the run):
+    11:18 06 DV 5326 from doguYurtlar along SK           4.3 km,  9 min
+    18:12 06 DV 5326 from a2Metro     along GRAY         4.7 km, 40 min
+  listed idle minutes by plate: DV 5326 106, FZ 6305 35, FZ 9974 23, GE 5352 22, GE 5351 18, DN 6789 14
+  => looks like default service (measured)
+
+## 2026-09-24 Thu (5139 rows; first-last row 08:52-00:13)
+  default departures 44, blind 0; ghost buses at +3 6 (14%); oow-c runs 2; listed idle minutes 286 over 8 plates
+  SK   Sarı-Kırmızı default 26, driven 23 ( 88%; neg p25 69%), ghost at +3  3 (never started 3, late 0)
+       driven:   09:00 09:20(+3) 09:40 10:00 10:20 10:40 11:00 11:20 11:40 12:00 12:20 12:40 13:00 13:20 13:40 14:00 14:20 14:40 15:00 15:20 15:40 16:20 17:35
+       undriven: 16:00 16:40 17:05
+  KAH  Kahverengi   default  6, driven  6 (100%; neg p25 0%), ghost at +3  0 (never started 0, late 0)
+       driven:   18:20 18:40 19:00 19:20 19:40 20:00
+       undriven: -
+  LAC  Lacivert     default  5, driven  4 ( 80%; neg p25 40%), ghost at +3  1 (never started 1, late 0)
+       driven:   18:30 19:00 19:30 20:00
+       undriven: 18:00
+  MOR  Mor          default  7, driven  6 ( 86%; neg p25 14%), ghost at +3  2 (never started 1, late 1)
+       driven:   20:30 21:10 21:50 22:30(+3) 23:10 23:50(+3)
+       undriven: 00:30
+  trip-shaped runs outside every window (each an unmatched "?" for the run):
+    17:23 06 DV 5326 from doguYurtlar along SK           4.4 km,  9 min
+    18:14 06 DN 6789 from a2Metro     along GRAY         4.9 km, 40 min
+  listed idle minutes by plate: DV 5326 103, DN 6789 61, FZ 9974 38, GE 5351 34, GE 5352 19, FZ 6305 12, DF 8064 10, BR 2698 8
+  => looks like default service (measured, named by the user)
+
+## 2026-09-25 Fri (5089 rows; first-last row 08:52-00:18)
+  default departures 44, blind 0; ghost buses at +3 7 (16%); oow-c runs 1; listed idle minutes 261 over 6 plates
+  SK   Sarı-Kırmızı default 26, driven 22 ( 85%; neg p25 69%), ghost at +3  5 (never started 4, late 1)
+       driven:   09:00 09:20 09:40 10:00 10:20 11:00 11:40 12:00 12:20 12:40 13:00 13:20 13:40 14:00 14:20 15:00 15:40 16:00(+4) 16:20 16:40 17:05(-3) 17:35
+       undriven: 10:40 11:20 14:40 15:20
+  KAH  Kahverengi   default  6, driven  6 (100%; neg p25 0%), ghost at +3  0 (never started 0, late 0)
+       driven:   18:20 18:40 19:00 19:20 19:40 20:00
+       undriven: -
+  LAC  Lacivert     default  5, driven  5 (100%; neg p25 40%), ghost at +3  1 (never started 0, late 1)
+       driven:   18:00(+7) 18:30 19:00 19:30 20:00
+       undriven: -
+  MOR  Mor          default  7, driven  6 ( 86%; neg p25 14%), ghost at +3  1 (never started 1, late 0)
+       driven:   20:30 21:10 21:50 22:30 23:10 23:50
+       undriven: 00:30
+  trip-shaped runs outside every window (each an unmatched "?" for the run):
+    18:12 06 DV 5326 from a2Metro     along GRAY         4.9 km, 40 min
+  listed idle minutes by plate: DV 5326 104, DF 8064 49, GE 5352 32, DF 8063 28, FZ 9974 27, GE 5351 21
+  => looks like default service (measured, named by the user)
+
+## 2026-09-27 Sun (673 rows; first-last row 19:22-00:04)
+  default departures 16, blind 0; ghost buses at +3 11 (69%); oow-c runs 0; listed idle minutes 17 over 1 plates
+  GRAY Gri          default 16, driven  5 ( 31%; neg p25 25%), ghost at +3 11 (never started 11, late 0)
+       driven:   19:30 20:30 21:30 22:30 23:30
+       undriven: 08:30 09:30 10:30 11:30 12:30 13:30 14:30 15:30 16:30 17:30 18:30
+  listed idle minutes by plate: DV 5326 17
+  => differs from default
+
+## Summary
+  day            flag                         why                      deps ghost ghost% oowc   idle
+  2026-07-01 Wed differs from default         -                          44    37   84%    0     27
+  2026-07-02 Thu differs from default         -                          44    35   80%    0     32
+  2026-07-03 Fri differs from default         -                          44    34   77%    0     31
+  2026-07-04 Sat differs from default         -                          16    10   62%    1      5
+  2026-07-05 Sun differs from default         -                          16     8   50%    0     12
+  2026-09-14 Mon differs from default         -                          44    41   93%    0     34
+  2026-09-15 Tue looks like default service   measured                   44     6   14%    0    346
+  2026-09-16 Wed looks like default service   measured                   44     8   18%    0    306
+  2026-09-17 Thu differs from default         -                          44    21   48%    1    177
+  2026-09-18 Fri differs from default         -                          44    14   32%    0    239
+  2026-09-19 Sat differs from default         -                          16    14   88%    0      3
+  2026-09-21 Mon differs from default         -                          44    17   39%    1    156
+  2026-09-22 Tue differs from default         -                          44    16   36%    1    195
+  2026-09-23 Wed looks like default service   measured                   44    12   27%    2    218
+  2026-09-24 Thu looks like default service   measured, named by the user   44     6   14%    2    286
+  2026-09-25 Fri looks like default service   measured, named by the user   44     7   16%    1    261
+  2026-09-27 Sun differs from default         -                          16    11   69%    0     17

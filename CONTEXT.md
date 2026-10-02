@@ -57,11 +57,11 @@ A moment placed on its service day, counted from 06:00, so 00:30 comes after 23:
 _Avoid_: time of day, clock time
 
 **Default schedule**:
-The term timetable of departures for every line. It applies on any service day that no temporary schedule or holiday covers, including outside semesters.
+The term timetable of departures for every line. In semester it applies on any service day that no temporary schedule or holiday covers. Out of semester it applies only where a temporary schedule says it runs.
 _Avoid_: term schedule, normal schedule
 
 **Temporary schedule**:
-A timetable that fully replaces the default schedule for a date range, e.g. summer school or a semester break. A line it doesn't list doesn't run. When service ran on a timetable nobody has, the temporary schedule is marked unknown, and its days are treated like holidays.
+A timetable that fully replaces the default schedule for a date range, e.g. summer school or a semester break. A line it doesn't list doesn't run. It can instead say that the default schedule runs over its range. When service ran on a timetable nobody has, the temporary schedule is marked unknown, and its days are treated like holidays. Out of semester, a service day that no temporary schedule or holiday covers is treated as if an unknown one covered it.
 _Avoid_: special schedule
 
 **Holiday**:

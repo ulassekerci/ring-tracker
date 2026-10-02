@@ -34,16 +34,17 @@ Route data and the schedule live in separate files under `data/`, which moves in
   - **`temporary`**:
     - Entries of `{ name, start, end, weekdays, weekends }`, sorted by start and never overlapping. An entry fully replaces the default.
     - `{ name, start, end, unknown: true }` marks service that ran on a timetable nobody has. Those days get holiday handling: live positions only, no ghost buses or estimates, and the replay skips them. Use it for past gaps, and for a future break when no email arrives.
+    - `{ name, start, end, default: true }` says the default schedule runs over the range. Out of semester it is the only way the default applies ([How does the user find out the map is on the wrong timetable?](28-unannounced-schedule.md)).
     - A date with no service would be an empty temporary schedule. There has never been one: service always runs, and gaps in the logs are logger or upstream failures.
   - **`holidays`**:
     - Entries of `{ name, start, end }`. An arife counts as a whole holiday and is folded into its bayram's entry.
     - The user updates the list by hand, for example when a holiday is extended.
-- **Precedence**: a service day's timetable comes from its holiday first, then a temporary schedule, then the default. All dates are service days, and both `start` and `end` are included.
+- **Precedence**: a service day's timetable comes from its holiday first, then a temporary schedule, then the default. Out of semester the default doesn't apply by itself: a day with no holiday and no temporary schedule is treated as `unknown`. All dates are service days, and both `start` and `end` are included.
 - **Times**:
   - Files and UI use HH:MM. Code uses service time, counted from 06:00.
   - Mor Ring's Friday 00:30 departure is a weekday departure.
 - **Entries so far**:
-  - **Semester Break 2026** (2026-01-19 to 02-15): the announcement said 02-13, but the logs show the break timetable ran through that weekend. 01-17 and 01-18 stay on the default because there are no logs.
+  - **Semester Break 2026** (2026-01-19 to 02-15): the announcement said 02-13, but the logs show the break timetable ran through that weekend. 01-17 is Fall's last day, on the default. 01-18 has no entry, so it is treated as `unknown`. Neither has logs.
   - **Summer Break 2026** (07-01 to 07-12): `unknown`.
   - **Summer School 2026** (07-13 to 09-13): as announced.
   - **Holidays**: from Cumhuriyet Bayramı 2025 (the logs start on 2025-09-25) through 2027.

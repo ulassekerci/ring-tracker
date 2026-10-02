@@ -1,0 +1,1316 @@
+# signals.py: ticket 28, signals that the map is on the wrong timetable
+Service days 2026-02-16..2026-09-28 (+ Semester Break 02-08..02-15, id holes). * = a Summer School day against its own schedule (neg-SS).
+
+## Day classes (days)
+  neg                          wkday   88
+  neg                          wkend   18
+  real                         wkday   13
+  real                         wkend    4
+  sim-SB                       wkday    3
+  sim-SB                       wkend    3
+  sim-SS                       wkday   44
+  sim-SS                       wkend   13
+  skip: holiday                wkday   11
+  skip: holiday                wkend    7
+  skip: no rows (blind spot)   wkday    7
+  skip: no rows (blind spot)   wkend   23
+  skip: holiday: 03-19 03-20 03-21 03-22 04-23 05-01 05-19 05-23 05-24 05-25 05-26 05-27 05-28 05-29 05-30 05-31 07-15 08-30
+  skip: no rows (blind spot): 02-07 02-09 02-10 02-28 03-01 03-14 03-15 03-28 03-29 04-12 05-02 05-03 05-09 06-07 06-14 06-20 06-21 07-06 07-07 07-08 07-09 07-10 07-11 07-12 07-18 08-09 08-16 09-06 09-20 09-26
+
+## End-of-day totals per day class (min / p50 / p90 / max over days)
+  class          days      n  deps                    ghost                   ghost%                  oow-a                   oow-b                   oow-c                   lst-a                   lst-b                   lst-c                   lst-cx                  late                    start                   ratio%                
+  real           wkday    13   44/ 44/ 44/ 44           6/ 16/ 37/ 41          14/ 36/ 84/ 93           4/ 23/ 30/ 32           0/  1/  2/  3           0/  0/  2/  2           0/  5/  7/  9           0/  3/  5/  6           0/  3/  5/  6           0/  3/  5/  6           0/  0/  1/  1           4/ 28/ 39/ 41           0/  0/  5/  6       
+  real           wkend     4   16/ 16/ 16/ 16           8/ 11/ 14/ 14          50/ 69/ 88/ 88           4/ 13/ 19/ 19           0/  0/  1/  1           0/  0/  1/  1           0/  0/  1/  1           0/  0/  0/  0           0/  0/  0/  0           0/  0/  0/  0           0/  0/  0/  0           2/  6/  9/  9           0/  0/ 14/ 14       
+  sim-SS         wkday    44   44/ 44/ 44/ 44          33/ 36/ 39/ 42          75/ 82/ 89/ 95           3/ 26/ 31/ 33           0/ 17/ 21/ 23           0/  9/ 11/ 12           0/  4/  5/  8           0/  3/  5/  6           0/  3/  4/  5           0/  3/  4/  5           0/  0/  0/  1           2/  8/ 10/ 11           0/ 53/ 59/ 78       
+  sim-SS         wkend    13   16/ 16/ 16/ 16           7/  9/ 15/ 15          44/ 56/ 94/ 94           2/ 12/ 14/ 14           0/  0/  0/  0           0/  0/  0/  0           0/  0/  0/  1           0/  0/  0/  0           0/  0/  0/  0           0/  0/  0/  0           0/  0/  0/  0           1/  8/  9/  9           0/  0/  0/  0       
+  neg            wkday    88   40/ 44/ 44/ 44           1/ 12/ 25/ 36           2/ 27/ 57/ 82           6/ 25/ 31/ 33           0/  1/  2/  4           0/  0/  2/  4           0/  1/  3/  6           0/  1/  1/  3           0/  1/  1/  1           0/  0/  0/  1           0/  0/  0/  1           8/ 33/ 42/ 43           0/  0/  6/ 11       
+  neg            wkend    18   16/ 16/ 16/ 16           0/  3/ 13/ 14           0/ 19/ 81/ 88           2/ 28/ 32/ 33           0/  0/  1/  2           0/  0/  1/  1           0/  0/  0/  2           0/  0/  0/  1           0/  0/  0/  0           0/  0/  0/  0           0/  0/  0/  1           2/ 14/ 16/ 16           0/  0/  6/  7       
+  neg-SS         wkday    44   22/ 22/ 22/ 22           0/  5/ 14/ 19           0/ 23/ 64/ 86           3/ 18/ 21/ 23           0/  0/  1/  2           0/  0/  1/  2           0/  0/  1/  2           0/  0/  0/  2           0/  0/  0/  0           0/  0/  0/  0           0/  0/  0/  1           3/ 18/ 21/ 22           0/  0/  5/ 11       
+  neg-SS         wkend    13    9/  9/  9/  9           0/  2/  8/  8           0/ 22/ 89/ 89           2/ 12/ 14/ 14           0/  0/  0/  0           0/  0/  0/  0           0/  0/  0/  1           0/  0/  0/  0           0/  0/  0/  0           0/  0/  0/  0           0/  0/  0/  0           1/  8/  9/  9           0/  0/  0/  0       
+  sim-SB         wkday     3   44/ 44/ 44/ 44          44/ 44/ 44/ 44         100/100/100/100           0/  2/  5/  5           0/  2/  5/  5           0/  1/  4/  4           2/  3/  7/  7           0/  2/  4/  4           0/  2/  4/  4           0/  2/  4/  4           0/  0/  0/  0           0/  0/  0/  0           0/100/100/100       
+  sim-SB         wkend     3   16/ 16/ 16/ 16          15/ 16/ 16/ 16          94/100/100/100           0/  0/  6/  6           0/  0/  3/  3           0/  0/  2/  2           0/  0/  7/  7           0/  0/  1/  1           0/  0/  1/  1           0/  0/  1/  1           0/  0/  0/  0           0/  0/  1/  1           0/  0/ 67/ 67       
+  neg-SB         wkday     3   25/ 25/ 25/ 25          23/ 24/ 25/ 25          92/ 96/100/100           0/  1/  6/  6           0/  0/  4/  4           0/  0/  3/  3           1/  1/  8/  8           0/  0/  6/  6           0/  0/  6/  6           0/  0/  6/  6           0/  0/  0/  0           0/  1/  3/  3           0/  0/ 50/ 50       
+  neg-SB         wkend     3   10/ 10/ 10/ 10           9/ 10/ 10/ 10          90/100/100/100           0/  0/  6/  6           0/  0/  3/  3           0/  0/  2/  2           0/  0/  7/  7           0/  0/  1/  1           0/  0/  1/  1           0/  0/  1/  1           0/  0/  0/  0           0/  0/  1/  1           0/  0/ 67/ 67       
+
+## Per day, real: end-of-day counts
+  day             rows deps blind  ghost ghost%  oowa  oowb  oowc  lsta  lstb lstcx  late starts
+  2026-07-01 Wed   875   44     0     37    84%     6     0     0     0     0     0     0      7
+  2026-07-02 Thu  1168   44     0     35    80%     9     0     0     0     0     0     0      9
+  2026-07-03 Fri  1232   44     0     34    77%    10     0     0     0     0     0     0     10
+  2026-07-04 Sat   736   16     0     10    62%    13     1     1     1     0     0     0      6
+  2026-07-05 Sun  1177   16     0      8    50%    19     0     0     0     0     0     0      9
+  2026-09-14 Mon   738   44     0     41    93%     4     0     0     0     0     0     0      4
+  2026-09-15 Tue 11112   44     0      6    14%    32     2     0     5     4     4     1     41  looks like default service
+  2026-09-16 Wed  3904   44     0      8    18%    24     0     0     6     3     3     0     36  looks like default service
+  2026-09-17 Thu  2853   44     0     21    48%    18     1     1     2     2     1     0     23
+  2026-09-18 Fri  3545   44     0     14    32%    24     0     0     2     2     1     0     32
+  2026-09-19 Sat   325   16     0     14    88%     4     0     0     0     0     0     0      2
+  2026-09-21 Mon  3616   44     0     17    39%    23     1     1     5     4     4     0     27
+  2026-09-22 Tue  3689   44     0     16    36%    23     2     1     5     5     5     0     28
+  2026-09-23 Wed  4704   44     0     12    27%    30     3     2     9     5     5     0     34  looks like default service
+  2026-09-24 Thu  5139   44     0      6    14%    30     2     2     7     5     5     0     39  looks like default service
+  2026-09-25 Fri  5089   44     0      7    16%    27     1     1     6     6     6     1     39  looks like default service
+  2026-09-27 Sun   673   16     0     11    69%    10     0     0     0     0     0     0      5
+
+## Per day, sim-SB: end-of-day counts
+  day             rows deps blind  ghost ghost%  oowa  oowb  oowc  lsta  lstb lstcx  late starts
+  2026-02-08 Sun   985   16     0     15    94%     6     3     2     7     1     1     0      1
+  2026-02-11 Wed    83   44     0     44   100%     2     2     1     2     0     0     0      0
+  2026-02-12 Thu  1582   44     0     44   100%     5     5     4     7     4     4     0      0
+  2026-02-13 Fri    95   44     0     44   100%     0     0     0     3     2     2     0      0
+  2026-02-14 Sat   135   16     0     16   100%     0     0     0     0     0     0     0      0
+  2026-02-15 Sun   120   16     0     16   100%     0     0     0     0     0     0     0      0
+
+## 1. Undriven departures (ghost buses at +3 min)
+
+### ghost count >= 3 so far
+  real days, first fired: 07-01We 10:23  07-02Th 10:23  07-03Fr 10:23  07-04Sa 11:33  07-05Su 13:33  09-14Mo 09:43  09-15Tu~ 16:03  09-16We~ 11:23  09-17Th 11:03  09-18Fr 11:03  09-19Sa 12:33  09-21Mo 10:23  09-22Tu 14:23  09-23We~ 10:43  09-24Th~ 17:08  09-25Fr~ 14:43  09-27Su 10:33
+  real fired: 17 of 17; of the 12 not default-like: 12
+  sim-SS wkday fired  44 of  44  earliest 09:43 (07-14)  median 10:23  latest 10:23
+  sim-SS wkend fired  13 of  13  earliest 11:33 (07-25)  median 13:33  latest 13:33
+  neg    wkday fired  79 of  88  earliest 09:43 (09-28)  median 12:23  latest 00:33
+  neg    wkend fired  10 of  18  earliest 10:33 (04-11)  median 13:33  latest 22:33
+  neg-SS wkday fired  38 of  44  earliest 10:03 (07-21)  median 11:33  latest 18:33
+  neg-SS wkend fired   6 of  13  earliest 14:33 (08-15)  median 16:33  latest 23:33
+  sim-SB wkday fired   3 of   3  earliest 09:43 (02-11)  median 09:43  latest 09:43
+  sim-SB wkend fired   3 of   3  earliest 10:33 (02-08)  median 10:33  latest 10:33
+  neg-SB wkday fired   3 of   3  earliest 10:03 (02-11)  median 10:03  latest 10:03
+  neg-SB wkend fired   3 of   3  earliest 10:33 (02-08)  median 10:33  latest 10:33
+  negative days fired (earliest first): 09-28 09:43, 02-16 10:03, 03-26 10:03, 07-21* 10:03, 09-03* 10:03, 09-04* 10:03, 03-17 10:23, 03-18 10:23, 03-23 10:23, 03-25 10:23, 04-21 10:23, 04-27 10:23, 05-04 10:23, 04-11 10:33, 06-27 10:33, 07-13* 10:33, 07-14* 10:33, 07-22* 10:33, 08-19* 10:33, 02-24 10:43, 03-09 10:43, 03-10 10:43, 05-14 10:43, 06-08 10:43, 02-17 11:03 ... +108
+
+### ghost count >= 5 so far
+  real days, first fired: 07-01We 11:23  07-02Th 11:23  07-03Fr 11:23  07-04Sa 13:33  07-05Su 17:33  09-14Mo 10:43  09-15Tu~ 20:33  09-16We~ 16:03  09-17Th 14:23  09-18Fr 15:23  09-19Sa 14:33  09-21Mo 14:23  09-22Tu 17:08  09-23We~ 18:03  09-24Th~ 23:53  09-25Fr~ 16:03  09-27Su 12:33
+  real fired: 17 of 17; of the 12 not default-like: 12
+  sim-SS wkday fired  44 of  44  earliest 10:23 (07-21)  median 11:03  latest 11:23
+  sim-SS wkend fired  13 of  13  earliest 13:33 (08-15)  median 15:33  latest 17:33
+  neg    wkday fired  69 of  88  earliest 10:23 (09-28)  median 14:23  latest 00:33
+  neg    wkend fired   7 of  18  earliest 12:33 (04-11)  median 14:33  latest 16:33
+  neg-SS wkday fired  27 of  44  earliest 11:33 (07-22)  median 14:03  latest 23:33
+  neg-SS wkend fired   5 of  13  earliest 18:33 (08-15)  median 18:33  latest 23:33
+  sim-SB wkday fired   3 of   3  earliest 10:23 (02-11)  median 10:23  latest 10:23
+  sim-SB wkend fired   3 of   3  earliest 12:33 (02-08)  median 12:33  latest 12:33
+  neg-SB wkday fired   3 of   3  earliest 11:03 (02-11)  median 11:03  latest 11:03
+  neg-SB wkend fired   3 of   3  earliest 14:33 (02-08)  median 14:33  latest 14:33
+  negative days fired (earliest first): 09-28 10:23, 03-26 11:03, 06-08 11:23, 07-22* 11:33, 08-19* 11:33, 03-09 11:43, 03-10 11:43, 03-17 11:43, 03-18 11:43, 03-23 11:43, 03-25 11:43, 05-04 11:43, 07-14* 12:03, 08-28* 12:03, 04-01 12:23, 04-17 12:23, 04-21 12:23, 04-24 12:23, 05-20 12:23, 04-11 12:33, 06-27 12:33, 07-13* 12:33, 07-21* 12:33, 08-14* 12:33, 08-17* 12:33 ... +83
+
+### ghost count >= 8 so far
+  real days, first fired: 07-01We 12:43  07-02Th 12:43  07-03Fr 12:43  07-04Sa 17:33  07-05Su 21:33  09-14Mo 12:03  09-15Tu~   -    09-16We~ 00:33  09-17Th 17:38  09-18Fr 17:38  09-19Sa 17:33  09-21Mo 18:23  09-22Tu 19:03  09-23We~ 19:33  09-24Th~   -    09-25Fr~   -    09-27Su 15:33
+  real fired: 14 of 17; of the 12 not default-like: 12
+  sim-SS wkday fired  44 of  44  earliest 11:43 (07-21)  median 12:23  latest 12:43
+  sim-SS wkend fired   9 of  13  earliest 16:33 (08-15)  median 19:33  latest 21:33
+  neg    wkday fired  59 of  88  earliest 12:23 (06-08)  median 17:38  latest 00:33
+  neg    wkend fired   7 of  18  earliest 15:33 (06-27)  median 18:33  latest 19:33
+  neg-SS wkday fired  17 of  44  earliest 13:33 (07-14)  median 16:33  latest 22:33
+  neg-SS wkend fired   3 of  13  earliest 23:33 (08-15)  median 23:33  latest 23:33
+  sim-SB wkday fired   3 of   3  earliest 11:23 (02-11)  median 11:23  latest 11:23
+  sim-SB wkend fired   3 of   3  earliest 15:33 (02-08)  median 15:33  latest 15:33
+  neg-SB wkday fired   3 of   3  earliest 12:33 (02-11)  median 12:33  latest 12:33
+  neg-SB wkend fired   3 of   3  earliest 20:33 (02-08)  median 20:33  latest 20:33
+  negative days fired (earliest first): 06-08 12:23, 09-28 12:43, 03-25 13:03, 05-04 13:03, 07-14* 13:33, 03-17 13:43, 03-18 13:43, 04-17 13:43, 03-09 14:03, 09-04* 14:03, 04-01 14:23, 04-24 14:23, 07-21* 14:33, 08-19* 14:33, 03-24 15:03, 03-30 15:03, 02-16 15:23, 05-20 15:23, 06-09 15:23, 06-27 15:33, 07-13* 15:33, 08-27* 15:33, 08-28* 15:33, 09-03* 15:33, 03-23 15:43 ... +61
+
+### ghost count >= 10 so far
+  real days, first fired: 07-01We 13:43  07-02Th 13:43  07-03Fr 13:43  07-04Sa 21:33  07-05Su   -    09-14Mo 12:43  09-15Tu~   -    09-16We~   -    09-17Th 18:43  09-18Fr 18:33  09-19Sa 19:33  09-21Mo 19:03  09-22Tu 20:03  09-23We~ 20:33  09-24Th~   -    09-25Fr~   -    09-27Su 17:33
+  real fired: 12 of 17; of the 12 not default-like: 11
+  sim-SS wkday fired  44 of  44  earliest 12:23 (07-21)  median 13:23  latest 13:43
+  sim-SS wkend fired   6 of  13  earliest 18:33 (08-15)  median 19:33  latest 23:33
+  neg    wkday fired  51 of  88  earliest 13:03 (06-08)  median 19:03  latest 00:33
+  neg    wkend fired   7 of  18  earliest 17:33 (06-27)  median 20:33  latest 21:33
+  neg-SS wkday fired  12 of  44  earliest 15:03 (07-14)  median 18:33  latest 23:33
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   3 of   3  earliest 12:03 (02-11)  median 12:03  latest 12:03
+  sim-SB wkend fired   3 of   3  earliest 17:33 (02-08)  median 17:33  latest 17:33
+  neg-SB wkday fired   3 of   3  earliest 13:33 (02-11)  median 13:33  latest 13:33
+  neg-SB wkend fired   2 of   3  earliest 23:33 (02-14)  median 23:33  latest 23:33
+  negative days fired (earliest first): 06-08 13:03, 03-25 13:43, 05-04 13:43, 03-09 15:03, 03-17 15:03, 03-18 15:03, 07-14* 15:03, 09-04* 15:03, 07-21* 15:33, 04-01 15:43, 04-17 15:43, 04-24 15:43, 09-28 16:03, 03-24 16:23, 09-03* 16:33, 02-18 16:43, 03-11 16:43, 05-14 16:43, 07-13* 17:03, 03-23 17:08, 06-27 17:33, 08-19* 17:33, 03-30 17:38, 04-21 17:38, 05-22 18:23 ... +45
+
+### ghost count >= 12 so far
+  real days, first fired: 07-01We 14:43  07-02Th 14:43  07-03Fr 14:43  07-04Sa   -    07-05Su   -    09-14Mo 13:23  09-15Tu~   -    09-16We~   -    09-17Th 19:23  09-18Fr 19:33  09-19Sa 21:33  09-21Mo 19:43  09-22Tu 21:53  09-23We~ 00:33  09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 10 of 17; of the 12 not default-like: 9
+  sim-SS wkday fired  44 of  44  earliest 13:03 (09-04)  median 14:23  latest 14:43
+  sim-SS wkend fired   5 of  13  earliest 20:33 (08-15)  median 20:33  latest 23:33
+  neg    wkday fired  45 of  88  earliest 14:23 (06-08)  median 19:33  latest 00:33
+  neg    wkend fired   6 of  18  earliest 20:33 (04-25)  median 22:33  latest 23:33
+  neg-SS wkday fired   6 of  44  earliest 16:03 (07-14)  median 18:33  latest 20:33
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   3 of   3  earliest 12:43 (02-11)  median 12:43  latest 12:43
+  sim-SB wkend fired   3 of   3  earliest 19:33 (02-08)  median 19:33  latest 19:33
+  neg-SB wkday fired   3 of   3  earliest 14:33 (02-11)  median 14:33  latest 14:33
+  neg-SB wkend fired   0 of   3
+  negative days fired (earliest first): 06-08 14:23, 03-25 14:43, 05-04 14:43, 07-14* 16:03, 09-04* 16:03, 03-17 16:23, 03-18 16:23, 04-17 16:23, 03-09 16:43, 09-28 16:43, 04-24 17:08, 04-01 17:38, 03-24 18:03, 02-18 18:23, 03-23 18:23, 04-21 18:23, 05-14 18:23, 07-13* 18:33, 09-03* 18:33, 03-30 18:43, 05-21 19:03, 05-22 19:03, 06-25 19:03, 02-19 19:23, 04-20 19:23 ... +32
+
+### ghost count >= 15 so far
+  real days, first fired: 07-01We 16:03  07-02Th 16:23  07-03Fr 16:23  07-04Sa   -    07-05Su   -    09-14Mo 14:43  09-15Tu~   -    09-16We~   -    09-17Th 20:33  09-18Fr   -    09-19Sa   -    09-21Mo 21:13  09-22Tu 23:53  09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 7 of 17; of the 12 not default-like: 7
+  sim-SS wkday fired  44 of  44  earliest 14:03 (09-04)  median 15:43  latest 16:23
+  sim-SS wkend fired   3 of  13  earliest 23:33 (08-15)  median 23:33  latest 23:33
+  neg    wkday fired  32 of  88  earliest 15:43 (03-25)  median 20:03  latest 00:33
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   3 of  44  earliest 17:33 (07-14)  median 23:33  latest 23:33
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   3 of   3  earliest 13:43 (02-11)  median 13:43  latest 13:43
+  sim-SB wkend fired   3 of   3  earliest 22:33 (02-08)  median 22:33  latest 22:33
+  neg-SB wkday fired   3 of   3  earliest 16:03 (02-11)  median 16:03  latest 16:03
+  neg-SB wkend fired   0 of   3
+  negative days fired (earliest first): 03-25 15:43, 05-04 15:43, 07-14* 17:33, 06-08 17:38, 03-18 18:03, 09-28 18:23, 03-17 18:33, 03-24 18:43, 04-24 18:43, 02-18 19:03, 04-01 19:03, 05-14 19:03, 03-23 19:23, 04-21 19:23, 03-30 19:33, 02-19 20:03, 05-08 20:03, 05-21 20:03, 05-22 20:03, 06-25 20:03, 04-20 20:33, 03-16 21:13, 06-16 21:53, 02-16 22:33, 02-27 22:33 ... +10
+
+### ghost count >= 20 so far
+  real days, first fired: 07-01We 18:03  07-02Th 18:33  07-03Fr 18:43  07-04Sa   -    07-05Su   -    09-14Mo 16:23  09-15Tu~   -    09-16We~   -    09-17Th 23:53  09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 5 of 17; of the 12 not default-like: 5
+  sim-SS wkday fired  44 of  44  earliest 15:43 (09-04)  median 17:38  latest 18:33
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired  17 of  88  earliest 18:23 (03-25)  median 21:13  latest 00:33
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   3 of   3  earliest 15:23 (02-11)  median 15:23  latest 15:23
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   3 of   3  earliest 19:33 (02-11)  median 19:33  latest 21:33
+  neg-SB wkend fired   0 of   3
+  negative days fired (earliest first): 03-25 18:23, 05-04 18:23, 03-18 19:03, 03-24 19:43, 06-08 19:43, 02-18 20:03, 05-14 20:03, 04-24 20:33, 03-17 21:13, 03-30 21:13, 03-23 21:53, 04-21 21:53, 02-19 22:33, 05-08 23:13, 06-25 23:13, 04-20 23:53, 03-16 00:33
+
+### ghost >= 3 in the last 60 min
+  real days, first fired: 07-01We 10:23  07-02Th 10:23  07-03Fr 10:23  07-04Sa   -    07-05Su   -    09-14Mo 09:43  09-15Tu~   -    09-16We~ 11:23  09-17Th 19:03  09-18Fr 18:03  09-19Sa   -    09-21Mo 19:03  09-22Tu 19:03  09-23We~ 11:03  09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 10 of 17; of the 12 not default-like: 8
+  sim-SS wkday fired  44 of  44  earliest 09:43 (07-14)  median 10:23  latest 10:23
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired  51 of  88  earliest 09:43 (09-28)  median 18:23  latest 20:03
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired  27 of  44  earliest 10:03 (07-21)  median 11:33  latest 17:33
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   3 of   3  earliest 09:43 (02-11)  median 09:43  latest 09:43
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   3 of   3  earliest 10:03 (02-11)  median 10:03  latest 10:03
+  neg-SB wkend fired   0 of   3
+  negative days fired (earliest first): 09-28 09:43, 02-16 10:03, 03-26 10:03, 07-21* 10:03, 09-03* 10:03, 09-04* 10:03, 03-25 10:23, 05-04 10:23, 07-13* 10:33, 06-08 10:43, 02-17 11:03, 06-29 11:03, 08-17* 11:03, 08-21* 11:03, 09-08* 11:03, 04-17 11:23, 05-22 11:23, 06-09 11:23, 06-12 11:23, 07-22* 11:33, 08-04* 11:33, 08-05* 11:33, 08-11* 11:33, 08-13* 11:33, 08-14* 11:33 ... +53
+
+### ghost >= 4 in the last 60 min
+  real days, first fired: 07-01We 16:23  07-02Th 18:33  07-03Fr 18:43  07-04Sa   -    07-05Su   -    09-14Mo 12:23  09-15Tu~   -    09-16We~   -    09-17Th 19:23  09-18Fr   -    09-19Sa   -    09-21Mo 19:23  09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 6 of 17; of the 12 not default-like: 6
+  sim-SS wkday fired  44 of  44  earliest 10:03 (07-21)  median 11:23  latest 18:33
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired  31 of  88  earliest 10:03 (09-28)  median 19:03  latest 19:23
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   3 of   3  earliest 10:03 (02-11)  median 10:03  latest 10:03
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   0 of   3
+  neg-SB wkend fired   0 of   3
+  negative days fired (earliest first): 09-28 10:03, 06-08 11:03, 06-29 11:23, 03-25 15:23, 03-30 15:23, 05-04 15:23, 03-11 16:43, 04-17 16:43, 03-18 18:33, 05-08 18:33, 02-18 18:43, 02-19 18:43, 03-24 18:43, 05-07 18:43, 03-23 19:03, 04-21 19:03, 05-14 19:03, 05-21 19:03, 06-01 19:03, 06-26 19:03, 02-27 19:23, 03-12 19:23, 03-13 19:23, 04-20 19:23, 04-24 19:23 ... +6
+
+### ghost >= 5 in the last 60 min
+  real days, first fired: 07-01We 19:03  07-02Th 19:03  07-03Fr 19:03  07-04Sa   -    07-05Su   -    09-14Mo 19:03  09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 4 of 17; of the 12 not default-like: 4
+  sim-SS wkday fired  44 of  44  earliest 19:03 (07-13)  median 19:03  latest 19:03
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired  12 of  88  earliest 19:03 (02-18)  median 19:03  latest 19:43
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   3 of   3  earliest 19:03 (02-11)  median 19:03  latest 19:03
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   0 of   3
+  neg-SB wkend fired   0 of   3
+  negative days fired (earliest first): 02-18 19:03, 02-19 19:03, 03-18 19:03, 03-24 19:03, 03-25 19:03, 05-04 19:03, 05-07 19:03, 05-08 19:03, 05-14 19:03, 06-26 19:23, 03-30 19:43, 06-16 19:43
+
+### ghost >= 6 in the last 60 min
+  real days, first fired: 07-01We 19:03  07-02Th 19:03  07-03Fr 19:03  07-04Sa   -    07-05Su   -    09-14Mo 19:03  09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 4 of 17; of the 12 not default-like: 4
+  sim-SS wkday fired  44 of  44  earliest 19:03 (07-13)  median 19:03  latest 19:03
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired  12 of  88  earliest 19:03 (02-18)  median 19:03  latest 20:03
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   3 of   3  earliest 19:03 (02-11)  median 19:03  latest 19:03
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   0 of   3
+  neg-SB wkend fired   0 of   3
+  negative days fired (earliest first): 02-18 19:03, 02-19 19:03, 03-18 19:03, 03-24 19:03, 03-25 19:03, 05-04 19:03, 05-07 19:03, 05-14 19:23, 06-26 19:43, 03-30 20:03, 05-08 20:03, 06-16 20:03
+
+### ghost share >= 50% with >= 6 departures past +3
+  real days, first fired: 07-01We 10:43  07-02Th 10:43  07-03Fr 10:43  07-04Sa 13:33  07-05Su 13:33  09-14Mo 10:43  09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa 13:33  09-21Mo 10:43  09-22Tu   -    09-23We~ 10:43  09-24Th~   -    09-25Fr~   -    09-27Su 13:33
+  real fired: 10 of 17; of the 12 not default-like: 9
+  sim-SS wkday fired  44 of  44  earliest 10:43 (07-13)  median 10:43  latest 10:43
+  sim-SS wkend fired  13 of  13  earliest 13:33 (07-19)  median 13:33  latest 13:33
+  neg    wkday fired  24 of  88  earliest 10:43 (02-16)  median 10:43  latest 00:33
+  neg    wkend fired   7 of  18  earliest 13:33 (04-11)  median 13:33  latest 15:33
+  neg-SS wkday fired  24 of  44  earliest 11:33 (07-13)  median 11:33  latest 16:33
+  neg-SS wkend fired   5 of  13  earliest 18:33 (07-25)  median 18:33  latest 22:33
+  sim-SB wkday fired   3 of   3  earliest 10:43 (02-11)  median 10:43  latest 10:43
+  sim-SB wkend fired   3 of   3  earliest 13:33 (02-08)  median 13:33  latest 13:33
+  neg-SB wkday fired   3 of   3  earliest 11:33 (02-11)  median 11:33  latest 11:33
+  neg-SB wkend fired   3 of   3  earliest 16:33 (02-08)  median 16:33  latest 16:33
+  negative days fired (earliest first): 02-16 10:43, 02-24 10:43, 03-09 10:43, 03-10 10:43, 03-17 10:43, 03-18 10:43, 03-23 10:43, 03-25 10:43, 03-26 10:43, 04-21 10:43, 04-27 10:43, 05-04 10:43, 05-14 10:43, 06-08 10:43, 09-28 10:43, 06-29 11:23, 07-13* 11:33, 07-14* 11:33, 07-21* 11:33, 07-22* 11:33, 08-04* 11:33, 08-05* 11:33, 08-11* 11:33, 08-13* 11:33, 08-14* 11:33 ... +35
+
+### ghost share >= 60% with >= 6 departures past +3
+  real days, first fired: 07-01We 10:43  07-02Th 10:43  07-03Fr 10:43  07-04Sa 13:33  07-05Su   -    09-14Mo 10:43  09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa 13:33  09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su 13:33
+  real fired: 7 of 17; of the 12 not default-like: 7
+  sim-SS wkday fired  44 of  44  earliest 10:43 (07-13)  median 10:43  latest 10:43
+  sim-SS wkend fired   9 of  13  earliest 13:33 (07-25)  median 13:33  latest 22:33
+  neg    wkday fired   9 of  88  earliest 10:43 (03-26)  median 12:03  latest 21:53
+  neg    wkend fired   7 of  18  earliest 13:33 (04-11)  median 13:33  latest 17:33
+  neg-SS wkday fired  12 of  44  earliest 11:33 (07-13)  median 11:33  latest 16:03
+  neg-SS wkend fired   4 of  13  earliest 18:33 (07-25)  median 18:33  latest 18:33
+  sim-SB wkday fired   3 of   3  earliest 10:43 (02-11)  median 10:43  latest 10:43
+  sim-SB wkend fired   3 of   3  earliest 13:33 (02-08)  median 13:33  latest 13:33
+  neg-SB wkday fired   3 of   3  earliest 11:33 (02-11)  median 11:33  latest 11:33
+  neg-SB wkend fired   3 of   3  earliest 16:33 (02-08)  median 16:33  latest 16:33
+  negative days fired (earliest first): 03-26 10:43, 09-28 10:43, 06-08 11:23, 07-13* 11:33, 07-14* 11:33, 07-22* 11:33, 08-17* 11:33, 08-19* 11:33, 08-21* 11:33, 08-28* 11:33, 03-25 12:03, 05-04 12:03, 07-21* 12:33, 08-14* 12:33, 08-27* 12:33, 09-04* 12:33, 04-11 13:33, 04-25 13:33, 06-13 13:33, 06-27 13:33, 06-06 15:33, 06-28 15:33, 09-03* 16:03, 04-26 17:33, 07-25* 18:33 ... +7
+
+### ghost share >= 70% with >= 6 departures past +3
+  real days, first fired: 07-01We 16:43  07-02Th 18:43  07-03Fr 19:33  07-04Sa 13:33  07-05Su   -    09-14Mo 10:43  09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa 14:33  09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su 13:33
+  real fired: 7 of 17; of the 12 not default-like: 7
+  sim-SS wkday fired  44 of  44  earliest 10:43 (07-13)  median 11:03  latest 18:43
+  sim-SS wkend fired   5 of  13  earliest 13:33 (08-15)  median 13:33  latest 21:33
+  neg    wkday fired   5 of  88  earliest 10:43 (09-28)  median 12:03  latest 15:23
+  neg    wkend fired   7 of  18  earliest 13:33 (04-11)  median 14:33  latest 21:33
+  neg-SS wkday fired   7 of  44  earliest 11:33 (07-22)  median 12:03  latest 15:33
+  neg-SS wkend fired   4 of  13  earliest 18:33 (08-15)  median 18:33  latest 20:33
+  sim-SB wkday fired   3 of   3  earliest 10:43 (02-11)  median 10:43  latest 10:43
+  sim-SB wkend fired   3 of   3  earliest 13:33 (02-08)  median 13:33  latest 13:33
+  neg-SB wkday fired   3 of   3  earliest 11:33 (02-11)  median 11:33  latest 11:33
+  neg-SB wkend fired   3 of   3  earliest 16:33 (02-08)  median 16:33  latest 16:33
+  negative days fired (earliest first): 09-28 10:43, 03-26 11:03, 07-22* 11:33, 08-19* 11:33, 06-08 12:03, 07-14* 12:03, 08-28* 12:03, 04-11 13:33, 04-25 13:33, 06-27 13:33, 08-17* 13:33, 09-04* 13:33, 06-13 14:33, 03-25 15:23, 05-04 15:23, 07-21* 15:33, 06-06 17:33, 06-28 17:33, 08-15* 18:33, 08-23* 18:33, 09-05* 18:33, 07-25* 20:33, 04-26 21:33
+
+### ghost share >= 80% with >= 6 departures past +3
+  real days, first fired: 07-01We 19:43  07-02Th   -    07-03Fr   -    07-04Sa 13:33  07-05Su   -    09-14Mo 10:43  09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa 17:33  09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su 13:33
+  real fired: 5 of 17; of the 12 not default-like: 5
+  sim-SS wkday fired  37 of  44  earliest 10:43 (07-13)  median 15:23  latest 21:53
+  sim-SS wkend fired   4 of  13  earliest 13:33 (08-15)  median 13:33  latest 17:33
+  neg    wkday fired   3 of  88  earliest 10:43 (09-28)  median 21:53  latest 21:53
+  neg    wkend fired   6 of  18  earliest 13:33 (04-11)  median 17:33  latest 22:33
+  neg-SS wkday fired   4 of  44  earliest 11:33 (07-22)  median 13:33  latest 16:03
+  neg-SS wkend fired   3 of  13  earliest 18:33 (08-15)  median 18:33  latest 18:33
+  sim-SB wkday fired   3 of   3  earliest 10:43 (02-11)  median 10:43  latest 10:43
+  sim-SB wkend fired   3 of   3  earliest 13:33 (02-08)  median 13:33  latest 13:33
+  neg-SB wkday fired   3 of   3  earliest 11:33 (02-11)  median 11:33  latest 11:33
+  neg-SB wkend fired   3 of   3  earliest 16:33 (02-08)  median 16:33  latest 16:33
+  negative days fired (earliest first): 09-28 10:43, 07-22* 11:33, 08-19* 11:33, 04-11 13:33, 04-25 13:33, 06-27 13:33, 07-14* 13:33, 09-04* 16:03, 06-13 17:33, 08-15* 18:33, 08-23* 18:33, 09-05* 18:33, 03-25 21:53, 05-04 21:53, 06-06 22:33, 06-28 22:33
+
+### ghost share >= 60% with >= 10 departures past +3
+  real days, first fired: 07-01We 12:03  07-02Th 12:03  07-03Fr 12:03  07-04Sa 17:33  07-05Su   -    09-14Mo 12:03  09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa 17:33  09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su 17:33
+  real fired: 7 of 17; of the 12 not default-like: 7
+  sim-SS wkday fired  44 of  44  earliest 12:03 (07-13)  median 12:03  latest 12:03
+  sim-SS wkend fired   9 of  13  earliest 17:33 (07-19)  median 17:33  latest 22:33
+  neg    wkday fired   9 of  88  earliest 12:03 (03-25)  median 12:03  latest 21:53
+  neg    wkend fired   7 of  18  earliest 17:33 (04-11)  median 17:33  latest 17:33
+  neg-SS wkday fired   8 of  44  earliest 13:33 (07-13)  median 13:33  latest 16:03
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   3 of   3  earliest 12:03 (02-11)  median 12:03  latest 12:03
+  sim-SB wkend fired   3 of   3  earliest 17:33 (02-08)  median 17:33  latest 17:33
+  neg-SB wkday fired   3 of   3  earliest 13:33 (02-11)  median 13:33  latest 13:33
+  neg-SB wkend fired   3 of   3  earliest 23:33 (02-08)  median 23:33  latest 23:33
+  negative days fired (earliest first): 03-25 12:03, 03-26 12:03, 05-04 12:03, 06-08 12:03, 09-28 12:03, 07-13* 13:33, 07-14* 13:33, 07-21* 13:33, 08-17* 13:33, 08-19* 13:33, 08-28* 13:33, 09-04* 13:33, 09-03* 16:03, 04-11 17:33, 04-25 17:33, 04-26 17:33, 06-06 17:33, 06-13 17:33, 06-27 17:33, 06-28 17:33, 03-18 18:43, 03-24 20:33, 02-18 21:53, 05-14 21:53
+
+### ghost share >= 70% with >= 10 departures past +3
+  real days, first fired: 07-01We 16:43  07-02Th 18:43  07-03Fr 19:33  07-04Sa 17:33  07-05Su   -    09-14Mo 12:03  09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa 17:33  09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su 17:33
+  real fired: 7 of 17; of the 12 not default-like: 7
+  sim-SS wkday fired  44 of  44  earliest 12:03 (07-13)  median 12:03  latest 18:43
+  sim-SS wkend fired   5 of  13  earliest 17:33 (07-25)  median 17:33  latest 21:33
+  neg    wkday fired   3 of  88  earliest 12:03 (06-08)  median 15:23  latest 15:23
+  neg    wkend fired   7 of  18  earliest 17:33 (04-11)  median 17:33  latest 21:33
+  neg-SS wkday fired   4 of  44  earliest 13:33 (07-14)  median 13:33  latest 15:33
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   3 of   3  earliest 12:03 (02-11)  median 12:03  latest 12:03
+  sim-SB wkend fired   3 of   3  earliest 17:33 (02-08)  median 17:33  latest 17:33
+  neg-SB wkday fired   3 of   3  earliest 13:33 (02-11)  median 13:33  latest 13:33
+  neg-SB wkend fired   3 of   3  earliest 23:33 (02-08)  median 23:33  latest 23:33
+  negative days fired (earliest first): 06-08 12:03, 07-14* 13:33, 08-17* 13:33, 09-04* 13:33, 03-25 15:23, 05-04 15:23, 07-21* 15:33, 04-11 17:33, 04-25 17:33, 06-06 17:33, 06-13 17:33, 06-27 17:33, 06-28 17:33, 04-26 21:33
+
+## 2. Out-of-window leave-events
+
+### oow-a count >= 1 so far
+  real days, first fired: 07-01We 09:22  07-02Th 09:19  07-03Fr 09:18  07-04Sa 08:45  07-05Su 08:45  09-14Mo 09:23  09-15Tu~ 09:19  09-16We~ 09:20  09-17Th 09:38  09-18Fr 09:38  09-19Sa 09:45  09-21Mo 09:38  09-22Tu 09:22  09-23We~ 09:22  09-24Th~ 09:22  09-25Fr~ 09:24  09-27Su 19:48
+  real fired: 17 of 17; of the 12 not default-like: 12
+  sim-SS wkday fired  44 of  44  earliest 09:18 (07-13)  median 09:21  latest 10:32
+  sim-SS wkend fired  13 of  13  earliest 08:44 (09-13)  median 08:47  latest 10:47
+  neg    wkday fired  88 of  88  earliest 08:55 (03-30)  median 09:22  latest 11:18
+  neg    wkend fired  18 of  18  earliest 08:46 (04-19)  median 08:50  latest 19:44
+  neg-SS wkday fired  44 of  44  earliest 09:18 (07-13)  median 09:21  latest 10:50
+  neg-SS wkend fired  13 of  13  earliest 08:44 (09-13)  median 08:47  latest 10:47
+  sim-SB wkday fired   2 of   3  earliest 11:17 (02-12)  median 23:32  latest 23:32
+  sim-SB wkend fired   1 of   3  earliest 18:48 (02-08)  median 18:48  latest 18:48
+  neg-SB wkday fired   2 of   3  earliest 11:17 (02-12)  median 23:36  latest 23:36
+  neg-SB wkend fired   1 of   3  earliest 18:48 (02-08)  median 18:48  latest 18:48
+  negative days fired (earliest first): 09-13* 08:44, 08-02* 08:45, 09-05* 08:45, 08-23* 08:46, 08-29* 08:46, 04-19 08:46, 03-07 08:46, 08-08* 08:46, 02-22 08:46, 05-17 08:47, 08-22* 08:47, 02-21 08:47, 04-26 08:47, 08-15* 08:48, 07-19* 08:48, 06-13 08:49, 04-18 08:49, 04-04 08:50, 05-16 08:50, 08-01* 08:50, 04-25 08:50, 06-06 08:50, 03-30 08:55, 06-26 09:17, 07-13* 09:18 ... +138
+
+### oow-a count >= 2 so far
+  real days, first fired: 07-01We 10:19  07-02Th 10:21  07-03Fr 10:18  07-04Sa 08:50  07-05Su 08:49  09-14Mo 10:17  09-15Tu~ 09:57  09-16We~ 09:39  09-17Th 09:58  09-18Fr 09:57  09-19Sa 09:50  09-21Mo 10:19  09-22Tu 09:41  09-23We~ 09:42  09-24Th~ 09:44  09-25Fr~ 09:44  09-27Su 19:55
+  real fired: 17 of 17; of the 12 not default-like: 12
+  sim-SS wkday fired  44 of  44  earliest 09:30 (07-30)  median 09:32  latest 12:21
+  sim-SS wkend fired  13 of  13  earliest 08:47 (09-13)  median 08:52  latest 10:53
+  neg    wkday fired  88 of  88  earliest 09:24 (03-30)  median 09:45  latest 11:42
+  neg    wkend fired  18 of  18  earliest 08:50 (04-19)  median 08:55  latest 19:48
+  neg-SS wkday fired  44 of  44  earliest 09:48 (07-24)  median 09:51  latest 12:21
+  neg-SS wkend fired  13 of  13  earliest 08:47 (09-13)  median 08:52  latest 10:53
+  sim-SB wkday fired   2 of   3  earliest 13:14 (02-12)  median 23:36  latest 23:36
+  sim-SB wkend fired   1 of   3  earliest 18:53 (02-08)  median 18:53  latest 18:53
+  neg-SB wkday fired   1 of   3  earliest 13:14 (02-12)  median 13:14  latest 13:14
+  neg-SB wkend fired   1 of   3  earliest 18:53 (02-08)  median 18:53  latest 18:53
+  negative days fired (earliest first): 09-13* 08:47, 08-02* 08:49, 09-05* 08:49, 08-08* 08:50, 08-29* 08:50, 08-23* 08:50, 04-19 08:50, 03-07 08:51, 05-17 08:51, 02-22 08:51, 02-21 08:51, 04-26 08:52, 08-22* 08:52, 07-19* 08:53, 08-15* 08:53, 06-13 08:54, 04-04 08:54, 08-01* 08:54, 05-16 08:55, 04-18 08:55, 06-06 08:55, 04-25 08:56, 03-30 09:24, 06-30 09:36, 06-29 09:37 ... +138
+
+### oow-a count >= 3 so far
+  real days, first fired: 07-01We 11:19  07-02Th 11:19  07-03Fr 11:19  07-04Sa 16:45  07-05Su 10:45  09-14Mo 11:19  09-15Tu~ 10:19  09-16We~ 10:01  09-17Th 10:17  09-18Fr 10:16  09-19Sa 10:46  09-21Mo 10:58  09-22Tu 09:59  09-23We~ 10:00  09-24Th~ 10:00  09-25Fr~ 10:00  09-27Su 20:47
+  real fired: 17 of 17; of the 12 not default-like: 12
+  sim-SS wkday fired  44 of  44  earliest 09:48 (07-24)  median 09:51  latest 14:19
+  sim-SS wkend fired  10 of  13  earliest 10:45 (09-13)  median 10:48  latest 12:50
+  neg    wkday fired  88 of  88  earliest 09:52 (06-01)  median 10:04  latest 13:04
+  neg    wkend fired  17 of  18  earliest 09:46 (02-21)  median 10:46  latest 21:44
+  neg-SS wkday fired  44 of  44  earliest 10:18 (07-30)  median 10:21  latest 14:19
+  neg-SS wkend fired  10 of  13  earliest 10:45 (09-13)  median 10:48  latest 12:50
+  sim-SB wkday fired   1 of   3  earliest 17:36 (02-12)  median 17:36  latest 17:36
+  sim-SB wkend fired   1 of   3  earliest 23:44 (02-08)  median 23:44  latest 23:44
+  neg-SB wkday fired   1 of   3  earliest 18:37 (02-12)  median 18:37  latest 18:37
+  neg-SB wkend fired   1 of   3  earliest 23:44 (02-08)  median 23:44  latest 23:44
+  negative days fired (earliest first): 02-21 09:46, 04-19 09:47, 04-26 09:48, 04-04 09:49, 02-22 09:49, 04-18 09:49, 03-07 09:50, 06-01 09:52, 06-15 09:52, 06-04 09:53, 06-29 09:57, 06-26 09:58, 06-23 09:59, 06-30 09:59, 02-27 09:59, 06-22 09:59, 05-12 10:00, 03-16 10:00, 02-23 10:00, 06-11 10:00, 05-22 10:00, 02-25 10:00, 05-08 10:00, 04-30 10:00, 04-22 10:00 ... +134
+
+### oow-a count >= 4 so far
+  real days, first fired: 07-01We 12:21  07-02Th 12:19  07-03Fr 12:20  07-04Sa 16:50  07-05Su 10:50  09-14Mo 14:18  09-15Tu~ 10:37  09-16We~ 10:18  09-17Th 10:57  09-18Fr 10:56  09-19Sa 10:51  09-21Mo 11:36  09-22Tu 10:21  09-23We~ 10:21  09-24Th~ 10:22  09-25Fr~ 10:23  09-27Su 20:54
+  real fired: 17 of 17; of the 12 not default-like: 12
+  sim-SS wkday fired  43 of  44  earliest 10:18 (07-30)  median 10:21  latest 13:18
+  sim-SS wkend fired  10 of  13  earliest 10:50 (09-13)  median 10:53  latest 12:56
+  neg    wkday fired  88 of  88  earliest 10:00 (06-01)  median 10:25  latest 14:22
+  neg    wkend fired  17 of  18  earliest 09:51 (02-21)  median 10:51  latest 21:51
+  neg-SS wkday fired  43 of  44  earliest 10:46 (07-28)  median 11:51  latest 17:36
+  neg-SS wkend fired  10 of  13  earliest 10:50 (09-13)  median 10:53  latest 12:56
+  sim-SB wkday fired   1 of   3  earliest 18:32 (02-12)  median 18:32  latest 18:32
+  sim-SB wkend fired   1 of   3  earliest 23:49 (02-08)  median 23:49  latest 23:49
+  neg-SB wkday fired   1 of   3  earliest 18:59 (02-12)  median 18:59  latest 18:59
+  neg-SB wkend fired   1 of   3  earliest 23:49 (02-08)  median 23:49  latest 23:49
+  negative days fired (earliest first): 02-21 09:51, 04-04 09:53, 04-19 09:53, 04-26 09:54, 04-18 09:54, 02-22 09:54, 03-07 09:56, 06-01 10:00, 06-15 10:01, 06-04 10:01, 06-29 10:15, 06-22 10:17, 06-23 10:17, 06-30 10:17, 06-19 10:18, 06-02 10:19, 06-26 10:20, 03-05 10:20, 06-09 10:20, 03-24 10:21, 06-11 10:21, 03-06 10:21, 06-12 10:21, 03-11 10:21, 03-12 10:22 ... +133
+
+### oow-a count >= 5 so far
+  real days, first fired: 07-01We 13:21  07-02Th 13:20  07-03Fr 13:18  07-04Sa 18:42  07-05Su 12:44  09-14Mo   -    09-15Tu~ 10:57  09-16We~ 10:38  09-17Th 11:36  09-18Fr 11:37  09-19Sa   -    09-21Mo 11:59  09-22Tu 10:59  09-23We~ 11:02  09-24Th~ 10:36  09-25Fr~ 10:38  09-27Su 21:47
+  real fired: 15 of 17; of the 12 not default-like: 10
+  sim-SS wkday fired  43 of  44  earliest 10:30 (07-16)  median 11:50  latest 14:19
+  sim-SS wkend fired  10 of  13  earliest 12:46 (09-13)  median 12:50  latest 22:46
+  neg    wkday fired  88 of  88  earliest 10:20 (06-01)  median 11:02  latest 16:24
+  neg    wkend fired  17 of  18  earliest 10:46 (02-21)  median 11:48  latest 22:45
+  neg-SS wkday fired  43 of  44  earliest 11:18 (07-20)  median 12:23  latest 18:36
+  neg-SS wkend fired  10 of  13  earliest 12:46 (09-13)  median 12:50  latest 22:46
+  sim-SB wkday fired   1 of   3  earliest 19:31 (02-12)  median 19:31  latest 19:31
+  sim-SB wkend fired   1 of   3  earliest 00:02 (02-08)  median 00:02  latest 00:02
+  neg-SB wkday fired   1 of   3  earliest 19:38 (02-12)  median 19:38  latest 19:38
+  neg-SB wkend fired   1 of   3  earliest 00:02 (02-08)  median 00:02  latest 00:02
+  negative days fired (earliest first): 06-01 10:20, 06-15 10:21, 06-04 10:24, 06-30 10:37, 06-26 10:37, 06-23 10:37, 06-22 10:38, 06-19 10:39, 06-11 10:39, 06-09 10:40, 06-05 10:42, 04-09 10:42, 04-30 10:42, 04-20 10:42, 04-14 10:42, 05-12 10:42, 05-11 10:42, 04-06 10:42, 03-06 10:43, 04-29 10:43, 04-28 10:43, 05-18 10:43, 04-15 10:43, 04-16 10:43, 02-25 10:43 ... +133
+
+### oow-a count >= 8 so far
+  real days, first fired: 07-01We   -    07-02Th 16:18  07-03Fr 16:17  07-04Sa 20:50  07-05Su 14:50  09-14Mo   -    09-15Tu~ 11:58  09-16We~ 12:35  09-17Th 12:37  09-18Fr 12:39  09-19Sa   -    09-21Mo 13:00  09-22Tu 12:21  09-23We~ 12:01  09-24Th~ 11:40  09-25Fr~ 12:21  09-27Su 22:53
+  real fired: 14 of 17; of the 12 not default-like: 9
+  sim-SS wkday fired  42 of  44  earliest 11:31 (07-28)  median 12:50  latest 18:31
+  sim-SS wkend fired   9 of  13  earliest 14:51 (09-13)  median 14:55  latest 16:53
+  neg    wkday fired  87 of  88  earliest 11:19 (04-30)  median 12:25  latest 17:28
+  neg    wkend fired  15 of  18  earliest 11:53 (04-19)  median 12:55  latest 23:50
+  neg-SS wkday fired  41 of  44  earliest 12:48 (07-16)  median 14:19  latest 23:36
+  neg-SS wkend fired   9 of  13  earliest 14:51 (09-13)  median 14:55  latest 16:53
+  sim-SB wkday fired   0 of   3
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   0 of   3
+  neg-SB wkend fired   0 of   3
+  negative days fired (earliest first): 04-30 11:19, 06-01 11:21, 06-04 11:21, 06-23 11:39, 06-30 11:39, 02-20 11:41, 04-03 11:41, 06-26 11:41, 06-15 11:42, 04-16 11:42, 03-05 11:42, 04-06 11:42, 06-11 11:42, 04-28 11:43, 02-23 11:43, 03-06 11:43, 02-26 11:44, 02-27 11:44, 02-25 11:44, 04-15 11:44, 04-14 11:44, 05-18 11:45, 05-06 11:45, 05-11 11:45, 05-12 11:46 ... +127
+
+### oow-b count >= 1 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa 22:23  07-05Su   -    09-14Mo   -    09-15Tu~ 12:12  09-16We~   -    09-17Th 14:44  09-18Fr   -    09-19Sa   -    09-21Mo 20:16  09-22Tu 17:02  09-23We~ 11:19  09-24Th~ 17:23  09-25Fr~ 18:12  09-27Su   -  
+  real fired: 8 of 17; of the 12 not default-like: 4
+  sim-SS wkday fired  42 of  44  earliest 09:30 (07-30)  median 09:32  latest 12:31
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired  52 of  88  earliest 08:55 (03-30)  median 15:12  latest 21:46
+  neg    wkend fired   3 of  18  earliest 13:22 (04-18)  median 14:48  latest 22:28
+  neg-SS wkday fired   8 of  44  earliest 09:51 (09-11)  median 12:20  latest 17:29
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   2 of   3  earliest 11:17 (02-12)  median 23:32  latest 23:32
+  sim-SB wkend fired   1 of   3  earliest 18:48 (02-08)  median 18:48  latest 18:48
+  neg-SB wkday fired   1 of   3  earliest 11:17 (02-12)  median 11:17  latest 11:17
+  neg-SB wkend fired   1 of   3  earliest 18:48 (02-08)  median 18:48  latest 18:48
+  negative days fired (earliest first): 03-30 08:55, 04-21 09:22, 06-11 09:22, 02-24 09:23, 03-26 09:23, 09-11* 09:51, 07-22* 09:51, 06-25 09:52, 06-01 09:52, 06-15 09:52, 06-04 09:53, 06-09 10:40, 05-11 10:42, 06-17 11:02, 04-30 11:12, 06-29 11:17, 09-08* 11:18, 04-07 11:20, 06-19 11:42, 06-12 11:43, 08-05* 11:51, 02-18 12:02, 03-23 12:02, 07-27* 12:20, 03-10 13:03 ... +38
+
+### oow-b count >= 2 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~ 20:17  09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu 17:23  09-23We~ 18:12  09-24Th~ 18:15  09-25Fr~   -    09-27Su   -  
+  real fired: 4 of 17; of the 12 not default-like: 1
+  sim-SS wkday fired  42 of  44  earliest 09:48 (07-24)  median 09:51  latest 12:51
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired  22 of  88  earliest 09:44 (04-21)  median 18:13  latest 22:41
+  neg    wkend fired   1 of  18  earliest 14:54 (04-04)  median 14:54  latest 14:54
+  neg-SS wkday fired   3 of  44  earliest 12:54 (09-08)  median 17:20  latest 20:28
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   2 of   3  earliest 13:14 (02-12)  median 23:36  latest 23:36
+  sim-SB wkend fired   1 of   3  earliest 18:53 (02-08)  median 18:53  latest 18:53
+  neg-SB wkday fired   1 of   3  earliest 13:14 (02-12)  median 13:14  latest 13:14
+  neg-SB wkend fired   1 of   3  earliest 18:53 (02-08)  median 18:53  latest 18:53
+  negative days fired (earliest first): 04-21 09:44, 06-15 11:42, 09-08* 12:54, 03-24 13:52, 04-07 14:22, 04-04 14:54, 06-11 15:14, 06-09 15:30, 03-26 16:04, 06-23 16:32, 06-12 16:57, 09-11* 17:20, 09-28 17:24, 06-19 18:12, 04-14 18:13, 06-04 18:13, 04-17 18:14, 05-11 18:14, 04-29 18:14, 03-10 18:15, 06-24 20:10, 03-04 20:22, 06-05 20:22, 04-02 20:23, 07-23* 20:28 ... +1
+
+### oow-b count >= 3 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~ 21:22  09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 1 of 17; of the 12 not default-like: 0
+  sim-SS wkday fired  42 of  44  earliest 10:30 (07-16)  median 11:31  latest 15:31
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   7 of  88  earliest 15:52 (06-09)  median 18:12  latest 23:03
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   1 of   3  earliest 17:36 (02-12)  median 17:36  latest 17:36
+  sim-SB wkend fired   1 of   3  earliest 00:27 (02-08)  median 00:27  latest 00:27
+  neg-SB wkday fired   1 of   3  earliest 18:59 (02-12)  median 18:59  latest 18:59
+  neg-SB wkend fired   1 of   3  earliest 00:27 (02-08)  median 00:27  latest 00:27
+  negative days fired (earliest first): 06-09 15:52, 03-26 16:43, 06-15 17:27, 06-11 18:12, 03-10 20:26, 04-14 21:42, 02-16 23:03
+
+### oow-b count >= 4 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 0 of 17; of the 12 not default-like: 0
+  sim-SS wkday fired  42 of  44  earliest 10:46 (07-28)  median 11:50  latest 15:49
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   2 of  88  earliest 16:06 (06-09)  median 17:29  latest 17:29
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   1 of   3  earliest 18:32 (02-12)  median 18:32  latest 18:32
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   1 of   3  earliest 20:03 (02-12)  median 20:03  latest 20:03
+  neg-SB wkend fired   0 of   3
+  negative days fired (earliest first): 06-09 16:06, 03-26 17:29
+
+### oow-b count >= 5 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 0 of 17; of the 12 not default-like: 0
+  sim-SS wkday fired  42 of  44  earliest 11:31 (07-28)  median 12:33  latest 17:31
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   0 of  88
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   1 of   3  earliest 19:31 (02-12)  median 19:31  latest 19:31
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   0 of   3
+  neg-SB wkend fired   0 of   3
+
+### oow-b count >= 8 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 0 of 17; of the 12 not default-like: 0
+  sim-SS wkday fired  41 of  44  earliest 12:48 (07-16)  median 14:31  latest 23:32
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   0 of  88
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   0 of   3
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   0 of   3
+  neg-SB wkend fired   0 of   3
+
+### oow-c count >= 1 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa 22:23  07-05Su   -    09-14Mo   -    09-15Tu~   -    09-16We~   -    09-17Th 14:44  09-18Fr   -    09-19Sa   -    09-21Mo 20:16  09-22Tu 17:02  09-23We~ 11:19  09-24Th~ 17:23  09-25Fr~ 18:12  09-27Su   -  
+  real fired: 7 of 17; of the 12 not default-like: 4
+  sim-SS wkday fired  42 of  44  earliest 09:30 (07-30)  median 09:32  latest 12:31
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired  40 of  88  earliest 09:22 (04-21)  median 16:42  latest 21:46
+  neg    wkend fired   2 of  18  earliest 14:48 (04-04)  median 22:28  latest 22:28
+  neg-SS wkday fired   7 of  44  earliest 09:51 (09-11)  median 11:51  latest 17:29
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   2 of   3  earliest 11:17 (02-12)  median 23:32  latest 23:32
+  sim-SB wkend fired   1 of   3  earliest 18:48 (02-08)  median 18:48  latest 18:48
+  neg-SB wkday fired   1 of   3  earliest 11:17 (02-12)  median 11:17  latest 11:17
+  neg-SB wkend fired   1 of   3  earliest 18:48 (02-08)  median 18:48  latest 18:48
+  negative days fired (earliest first): 04-21 09:22, 06-11 09:22, 02-24 09:23, 03-26 09:23, 09-11* 09:51, 07-22* 09:51, 06-09 10:40, 05-11 10:42, 06-17 11:02, 06-29 11:17, 09-08* 11:18, 04-07 11:20, 06-15 11:42, 06-19 11:42, 06-12 11:43, 08-05* 11:51, 02-18 12:02, 03-23 12:02, 07-27* 12:20, 03-10 13:03, 07-31* 13:19, 04-17 13:25, 02-16 13:26, 03-24 13:30, 04-29 14:05 ... +24
+
+### oow-c count >= 2 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~ 18:12  09-24Th~ 18:15  09-25Fr~   -    09-27Su   -  
+  real fired: 2 of 17; of the 12 not default-like: 0
+  sim-SS wkday fired  42 of  44  earliest 10:30 (07-16)  median 11:31  latest 15:31
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired  13 of  88  earliest 09:44 (04-21)  median 18:14  latest 23:03
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   2 of  44  earliest 12:54 (09-08)  median 17:20  latest 17:20
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   1 of   3  earliest 17:36 (02-12)  median 17:36  latest 17:36
+  sim-SB wkend fired   1 of   3  earliest 00:27 (02-08)  median 00:27  latest 00:27
+  neg-SB wkday fired   1 of   3  earliest 18:59 (02-12)  median 18:59  latest 18:59
+  neg-SB wkend fired   1 of   3  earliest 00:27 (02-08)  median 00:27  latest 00:27
+  negative days fired (earliest first): 04-21 09:44, 09-08* 12:54, 04-07 14:22, 06-09 15:30, 03-26 16:04, 09-11* 17:20, 06-19 18:12, 04-14 18:13, 04-17 18:14, 05-11 18:14, 04-29 18:14, 03-10 18:15, 06-05 20:22, 04-02 20:23, 02-16 23:03
+
+### oow-c count >= 3 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 0 of 17; of the 12 not default-like: 0
+  sim-SS wkday fired  42 of  44  earliest 11:31 (07-28)  median 12:32  latest 17:31
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   3 of  88  earliest 16:06 (06-09)  median 16:43  latest 20:26
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   1 of   3  earliest 18:32 (02-12)  median 18:32  latest 18:32
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   1 of   3  earliest 20:03 (02-12)  median 20:03  latest 20:03
+  neg-SB wkend fired   0 of   3
+  negative days fired (earliest first): 06-09 16:06, 03-26 16:43, 03-10 20:26
+
+### oow-c count >= 4 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 0 of 17; of the 12 not default-like: 0
+  sim-SS wkday fired  41 of  44  earliest 12:30 (07-24)  median 13:31  latest 18:31
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   1 of  88  earliest 17:29 (03-26)  median 17:29  latest 17:29
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   1 of   3  earliest 19:31 (02-12)  median 19:31  latest 19:31
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   0 of   3
+  neg-SB wkend fired   0 of   3
+  negative days fired (earliest first): 03-26 17:29
+
+### oow-c count >= 5 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 0 of 17; of the 12 not default-like: 0
+  sim-SS wkday fired  39 of  44  earliest 12:54 (09-08)  median 14:32  latest 23:32
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   0 of  88
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   0 of   3
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   0 of   3
+  neg-SB wkend fired   0 of   3
+
+### oow-c count >= 8 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 0 of 17; of the 12 not default-like: 0
+  sim-SS wkday fired  29 of  44  earliest 16:30 (07-29)  median 17:01  latest 23:31
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   0 of  88
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   0 of   3
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   0 of   3
+  neg-SB wkend fired   0 of   3
+
+### oow-c >= 2 in the last 60 min
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~ 18:15  09-25Fr~   -    09-27Su   -  
+  real fired: 1 of 17; of the 12 not default-like: 0
+  sim-SS wkday fired  39 of  44  earliest 10:30 (07-16)  median 12:33  latest 18:31
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   3 of  88  earliest 09:44 (04-21)  median 16:06  latest 16:43
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   1 of   3  earliest 18:32 (02-12)  median 18:32  latest 18:32
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   0 of   3
+  neg-SB wkend fired   0 of   3
+  negative days fired (earliest first): 04-21 09:44, 06-09 16:06, 03-26 16:43
+
+### oow-c >= 3 in the last 60 min
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 0 of 17; of the 12 not default-like: 0
+  sim-SS wkday fired   7 of  44  earliest 17:29 (08-12)  median 17:31  latest 17:31
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   0 of  88
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   0 of   3
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   0 of   3
+  neg-SB wkend fired   0 of   3
+
+## 3. Listings that assign nothing
+
+### lst-a count >= 1 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa 23:32  07-05Su   -    09-14Mo   -    09-15Tu~ 10:26  09-16We~ 10:22  09-17Th 09:40  09-18Fr 10:22  09-19Sa   -    09-21Mo 10:11  09-22Tu 10:22  09-23We~ 10:22  09-24Th~ 10:22  09-25Fr~ 09:22  09-27Su   -  
+  real fired: 10 of 17; of the 12 not default-like: 5
+  sim-SS wkday fired  42 of  44  earliest 10:01 (07-13)  median 10:22  latest 17:22
+  sim-SS wkend fired   1 of  13  earliest 23:32 (08-22)  median 23:32  latest 23:32
+  neg    wkday fired  68 of  88  earliest 09:07 (02-16)  median 16:52  latest 20:34
+  neg    wkend fired   1 of  18  earliest 13:31 (04-04)  median 13:31  latest 13:31
+  neg-SS wkday fired  10 of  44  earliest 09:36 (09-11)  median 11:48  latest 13:31
+  neg-SS wkend fired   1 of  13  earliest 23:32 (08-22)  median 23:32  latest 23:32
+  sim-SB wkday fired   3 of   3  earliest 11:00 (02-12)  median 20:53  latest 21:32
+  sim-SB wkend fired   1 of   3  earliest 18:47 (02-08)  median 18:47  latest 18:47
+  neg-SB wkday fired   3 of   3  earliest 09:12 (02-12)  median 20:53  latest 21:32
+  neg-SB wkend fired   1 of   3  earliest 18:47 (02-08)  median 18:47  latest 18:47
+  negative days fired (earliest first): 02-16 09:07, 06-11 09:07, 03-26 09:20, 04-21 09:21, 04-30 09:21, 02-23 09:21, 02-24 09:21, 06-25 09:22, 04-02 09:24, 09-11* 09:36, 07-22* 09:39, 05-07 09:40, 05-15 09:47, 06-17 09:48, 06-24 09:50, 06-10 10:01, 07-13* 10:01, 06-16 10:02, 06-09 10:23, 05-11 10:28, 04-07 10:31, 06-26 10:41, 09-08* 11:05, 06-15 11:23, 06-19 11:40 ... +55
+
+### lst-a count >= 2 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~ 11:22  09-16We~ 11:10  09-17Th 10:22  09-18Fr 16:10  09-19Sa   -    09-21Mo 10:22  09-22Tu 11:22  09-23We~ 10:43  09-24Th~ 11:22  09-25Fr~ 10:22  09-27Su   -  
+  real fired: 9 of 17; of the 12 not default-like: 4
+  sim-SS wkday fired  40 of  44  earliest 11:29 (07-27)  median 16:22  latest 23:22
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired  36 of  88  earliest 09:25 (04-21)  median 16:52  latest 20:06
+  neg    wkend fired   1 of  18  earliest 14:44 (04-04)  median 14:44  latest 14:44
+  neg-SS wkday fired   4 of  44  earliest 12:01 (07-20)  median 16:35  latest 17:01
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   3 of   3  earliest 14:22 (02-12)  median 21:22  latest 23:28
+  sim-SB wkend fired   1 of   3  earliest 20:50 (02-08)  median 20:50  latest 20:50
+  neg-SB wkday fired   1 of   3  earliest 09:32 (02-12)  median 09:32  latest 09:32
+  neg-SB wkend fired   1 of   3  earliest 20:50 (02-08)  median 20:50  latest 20:50
+  negative days fired (earliest first): 04-21 09:25, 02-16 09:31, 04-07 10:45, 06-24 11:29, 07-20* 12:01, 07-27* 12:06, 03-26 12:20, 06-19 12:30, 04-04 14:44, 06-09 15:48, 06-08 16:25, 07-31* 16:35, 02-18 16:52, 02-20 16:52, 02-23 16:52, 02-24 16:52, 03-10 16:52, 03-23 16:52, 04-03 16:52, 04-30 16:52, 05-06 16:52, 05-11 16:52, 06-01 16:52, 06-10 16:52, 06-11 16:52 ... +16
+
+### lst-a count >= 3 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~ 12:22  09-16We~ 11:25  09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo 12:22  09-22Tu 12:22  09-23We~ 11:03  09-24Th~ 12:22  09-25Fr~ 12:22  09-27Su   -  
+  real fired: 7 of 17; of the 12 not default-like: 2
+  sim-SS wkday fired  33 of  44  earliest 11:48 (07-27)  median 17:22  latest 23:27
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired  16 of  88  earliest 11:02 (04-07)  median 17:15  latest 22:09
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   2 of   3  earliest 14:28 (02-12)  median 23:22  latest 23:22
+  sim-SB wkend fired   1 of   3  earliest 21:05 (02-08)  median 21:05  latest 21:05
+  neg-SB wkday fired   1 of   3  earliest 10:32 (02-12)  median 10:32  latest 10:32
+  neg-SB wkend fired   1 of   3  earliest 21:05 (02-08)  median 21:05  latest 21:05
+  negative days fired (earliest first): 04-07 11:02, 03-26 13:43, 02-16 16:52, 06-08 16:52, 04-21 16:52, 06-09 16:52, 06-19 16:52, 06-24 16:52, 06-16 17:15, 06-02 17:21, 06-10 17:37, 06-01 17:37, 04-03 19:05, 03-30 20:14, 04-14 21:59, 04-02 22:09
+
+### lst-a count >= 4 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~ 14:22  09-16We~ 12:22  09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo 14:22  09-22Tu 14:22  09-23We~ 11:22  09-24Th~ 13:22  09-25Fr~ 13:22  09-27Su   -  
+  real fired: 7 of 17; of the 12 not default-like: 2
+  sim-SS wkday fired  24 of  44  earliest 12:06 (07-27)  median 23:22  latest 23:22
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   4 of  88  earliest 14:09 (04-07)  median 19:48  latest 23:00
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   1 of   3  earliest 15:22 (02-12)  median 15:22  latest 15:22
+  sim-SB wkend fired   1 of   3  earliest 22:30 (02-08)  median 22:30  latest 22:30
+  neg-SB wkday fired   1 of   3  earliest 11:00 (02-12)  median 11:00  latest 11:00
+  neg-SB wkend fired   1 of   3  earliest 22:30 (02-08)  median 22:30  latest 22:30
+  negative days fired (earliest first): 04-07 14:09, 03-26 15:46, 04-03 19:48, 02-16 23:00
+
+### lst-a count >= 5 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~ 15:22  09-16We~ 15:22  09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo 15:22  09-22Tu 15:22  09-23We~ 12:22  09-24Th~ 15:22  09-25Fr~ 14:22  09-27Su   -  
+  real fired: 7 of 17; of the 12 not default-like: 2
+  sim-SS wkday fired   8 of  44  earliest 13:22 (07-27)  median 23:22  latest 23:26
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   2 of  88  earliest 16:52 (03-26)  median 16:52  latest 16:52
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   1 of   3  earliest 16:53 (02-12)  median 16:53  latest 16:53
+  sim-SB wkend fired   1 of   3  earliest 22:43 (02-08)  median 22:43  latest 22:43
+  neg-SB wkday fired   1 of   3  earliest 12:32 (02-12)  median 12:32  latest 12:32
+  neg-SB wkend fired   1 of   3  earliest 22:43 (02-08)  median 22:43  latest 22:43
+  negative days fired (earliest first): 03-26 16:52, 04-07 16:52
+
+### lst-a count >= 8 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~ 15:22  09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 1 of 17; of the 12 not default-like: 0
+  sim-SS wkday fired   1 of  44  earliest 23:22 (07-27)  median 23:22  latest 23:22
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   0 of  88
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   0 of   3
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   1 of   3  earliest 17:31 (02-12)  median 17:31  latest 17:31
+  neg-SB wkend fired   0 of   3
+
+### lst-b count >= 1 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~ 11:22  09-16We~ 10:22  09-17Th 09:40  09-18Fr 10:22  09-19Sa   -    09-21Mo 10:22  09-22Tu 10:22  09-23We~ 10:22  09-24Th~ 10:22  09-25Fr~ 09:22  09-27Su   -  
+  real fired: 9 of 17; of the 12 not default-like: 4
+  sim-SS wkday fired  41 of  44  earliest 10:22 (07-21)  median 10:22  latest 17:22
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired  61 of  88  earliest 09:21 (02-24)  median 16:52  latest 19:47
+  neg    wkend fired   1 of  18  earliest 13:31 (04-04)  median 13:31  latest 13:31
+  neg-SS wkday fired   2 of  44  earliest 11:43 (08-05)  median 12:01  latest 12:01
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   2 of   3  earliest 14:22 (02-12)  median 21:22  latest 21:22
+  sim-SB wkend fired   1 of   3  earliest 18:47 (02-08)  median 18:47  latest 18:47
+  neg-SB wkday fired   1 of   3  earliest 09:12 (02-12)  median 09:12  latest 09:12
+  neg-SB wkend fired   1 of   3  earliest 18:47 (02-08)  median 18:47  latest 18:47
+  negative days fired (earliest first): 02-24 09:21, 04-21 09:25, 06-17 09:48, 06-24 09:50, 06-19 11:40, 08-05* 11:43, 07-20* 12:01, 04-04 13:31, 06-09 15:48, 04-03 16:29, 02-16 16:52, 02-18 16:52, 02-19 16:52, 02-20 16:52, 02-23 16:52, 02-25 16:52, 02-26 16:52, 03-06 16:52, 03-10 16:52, 03-13 16:52, 03-23 16:52, 03-26 16:52, 03-31 16:52, 04-07 16:52, 04-10 16:52 ... +39
+
+### lst-b count >= 2 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~ 12:22  09-16We~ 12:22  09-17Th 10:22  09-18Fr 16:10  09-19Sa   -    09-21Mo 12:22  09-22Tu 11:22  09-23We~ 11:22  09-24Th~ 11:22  09-25Fr~ 10:22  09-27Su   -  
+  real fired: 9 of 17; of the 12 not default-like: 4
+  sim-SS wkday fired  38 of  44  earliest 12:01 (07-20)  median 16:22  latest 23:22
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   7 of  88  earliest 11:29 (06-24)  median 16:52  latest 16:52
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   1 of  44  earliest 12:01 (07-20)  median 12:01  latest 12:01
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   2 of   3  earliest 15:22 (02-12)  median 23:22  latest 23:22
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   1 of   3  earliest 09:32 (02-12)  median 09:32  latest 09:32
+  neg-SB wkend fired   0 of   3
+  negative days fired (earliest first): 06-24 11:29, 07-20* 12:01, 02-24 16:52, 04-03 16:52, 04-21 16:52, 06-09 16:52, 06-17 16:52, 06-19 16:52
+
+### lst-b count >= 3 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~ 14:22  09-16We~ 15:22  09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo 14:22  09-22Tu 12:22  09-23We~ 12:22  09-24Th~ 12:22  09-25Fr~ 12:22  09-27Su   -  
+  real fired: 7 of 17; of the 12 not default-like: 2
+  sim-SS wkday fired  30 of  44  earliest 12:01 (07-20)  median 17:22  latest 23:22
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   1 of  88  earliest 16:52 (06-24)  median 16:52  latest 16:52
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   1 of   3  earliest 21:22 (02-12)  median 21:22  latest 21:22
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   1 of   3  earliest 10:32 (02-12)  median 10:32  latest 10:32
+  neg-SB wkend fired   0 of   3
+  negative days fired (earliest first): 06-24 16:52
+
+### lst-b count >= 4 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~ 15:22  09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo 15:22  09-22Tu 14:22  09-23We~ 14:22  09-24Th~ 13:22  09-25Fr~ 13:22  09-27Su   -  
+  real fired: 6 of 17; of the 12 not default-like: 2
+  sim-SS wkday fired  19 of  44  earliest 13:22 (07-20)  median 23:22  latest 23:22
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   0 of  88
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   1 of   3  earliest 23:22 (02-12)  median 23:22  latest 23:22
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   1 of   3  earliest 12:32 (02-12)  median 12:32  latest 12:32
+  neg-SB wkend fired   0 of   3
+
+### lst-b count >= 5 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu 15:22  09-23We~ 15:22  09-24Th~ 15:22  09-25Fr~ 14:22  09-27Su   -  
+  real fired: 4 of 17; of the 12 not default-like: 1
+  sim-SS wkday fired   6 of  44  earliest 16:22 (07-20)  median 23:22  latest 23:26
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   0 of  88
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   0 of   3
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   1 of   3  earliest 13:12 (02-12)  median 13:12  latest 13:12
+  neg-SB wkend fired   0 of   3
+
+### lst-b count >= 8 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 0 of 17; of the 12 not default-like: 0
+  sim-SS wkday fired   0 of  44
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   0 of  88
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   0 of   3
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   0 of   3
+  neg-SB wkend fired   0 of   3
+
+### lst-b >= 2 in the last 60 min
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~ 12:22  09-16We~   -    09-17Th 10:22  09-18Fr   -    09-19Sa   -    09-21Mo 15:22  09-22Tu 12:22  09-23We~ 12:22  09-24Th~ 12:22  09-25Fr~ 13:22  09-27Su   -  
+  real fired: 7 of 17; of the 12 not default-like: 3
+  sim-SS wkday fired  17 of  44  earliest 12:01 (07-20)  median 17:22  latest 17:22
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   1 of  88  earliest 16:52 (04-03)  median 16:52  latest 16:52
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   1 of  44  earliest 12:01 (07-20)  median 12:01  latest 12:01
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   0 of   3
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   1 of   3  earliest 09:32 (02-12)  median 09:32  latest 09:32
+  neg-SB wkend fired   0 of   3
+  negative days fired (earliest first): 07-20* 12:01, 04-03 16:52
+
+### lst-b >= 3 in the last 60 min
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 0 of 17; of the 12 not default-like: 0
+  sim-SS wkday fired   0 of  44
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   0 of  88
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   0 of   3
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   0 of   3
+  neg-SB wkend fired   0 of   3
+
+### lst-c count >= 1 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~ 11:22  09-16We~ 10:22  09-17Th 10:22  09-18Fr 10:22  09-19Sa   -    09-21Mo 10:22  09-22Tu 10:22  09-23We~ 10:22  09-24Th~ 10:22  09-25Fr~ 09:22  09-27Su   -  
+  real fired: 9 of 17; of the 12 not default-like: 4
+  sim-SS wkday fired  41 of  44  earliest 10:22 (07-21)  median 10:22  latest 17:22
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired  61 of  88  earliest 16:52 (02-16)  median 16:52  latest 19:47
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   2 of   3  earliest 14:22 (02-12)  median 21:22  latest 21:22
+  sim-SB wkend fired   1 of   3  earliest 18:47 (02-08)  median 18:47  latest 18:47
+  neg-SB wkday fired   1 of   3  earliest 09:12 (02-12)  median 09:12  latest 09:12
+  neg-SB wkend fired   1 of   3  earliest 18:47 (02-08)  median 18:47  latest 18:47
+  negative days fired (earliest first): 02-16 16:52, 02-18 16:52, 02-19 16:52, 02-20 16:52, 02-23 16:52, 02-24 16:52, 02-25 16:52, 02-26 16:52, 03-06 16:52, 03-10 16:52, 03-13 16:52, 03-23 16:52, 03-26 16:52, 03-31 16:52, 04-03 16:52, 04-07 16:52, 04-10 16:52, 04-13 16:52, 04-22 16:52, 04-27 16:52, 04-28 16:52, 04-29 16:52, 04-30 16:52, 05-05 16:52, 05-06 16:52 ... +36
+
+### lst-c count >= 2 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~ 12:22  09-16We~ 12:22  09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo 12:22  09-22Tu 11:22  09-23We~ 11:22  09-24Th~ 11:22  09-25Fr~ 10:22  09-27Su   -  
+  real fired: 7 of 17; of the 12 not default-like: 2
+  sim-SS wkday fired  38 of  44  earliest 13:22 (07-24)  median 16:22  latest 23:22
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   0 of  88
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   2 of   3  earliest 15:22 (02-12)  median 23:22  latest 23:22
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   1 of   3  earliest 09:32 (02-12)  median 09:32  latest 09:32
+  neg-SB wkend fired   0 of   3
+
+### lst-c count >= 3 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~ 14:22  09-16We~ 15:22  09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo 14:22  09-22Tu 12:22  09-23We~ 12:22  09-24Th~ 12:22  09-25Fr~ 12:22  09-27Su   -  
+  real fired: 7 of 17; of the 12 not default-like: 2
+  sim-SS wkday fired  30 of  44  earliest 16:22 (07-20)  median 17:22  latest 23:22
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   0 of  88
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   1 of   3  earliest 21:22 (02-12)  median 21:22  latest 21:22
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   1 of   3  earliest 10:32 (02-12)  median 10:32  latest 10:32
+  neg-SB wkend fired   0 of   3
+
+### lst-c count >= 4 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~ 15:22  09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo 15:22  09-22Tu 14:22  09-23We~ 14:22  09-24Th~ 13:22  09-25Fr~ 13:22  09-27Su   -  
+  real fired: 6 of 17; of the 12 not default-like: 2
+  sim-SS wkday fired  18 of  44  earliest 16:52 (08-12)  median 23:22  latest 23:22
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   0 of  88
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   1 of   3  earliest 23:22 (02-12)  median 23:22  latest 23:22
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   1 of   3  earliest 12:32 (02-12)  median 12:32  latest 12:32
+  neg-SB wkend fired   0 of   3
+
+### lst-cx count >= 1 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~ 11:22  09-16We~ 10:22  09-17Th 10:22  09-18Fr 10:22  09-19Sa   -    09-21Mo 10:22  09-22Tu 10:22  09-23We~ 10:22  09-24Th~ 10:22  09-25Fr~ 09:22  09-27Su   -  
+  real fired: 9 of 17; of the 12 not default-like: 4
+  sim-SS wkday fired  41 of  44  earliest 10:22 (07-21)  median 10:22  latest 17:22
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   1 of  88  earliest 19:47 (03-30)  median 19:47  latest 19:47
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   2 of   3  earliest 14:22 (02-12)  median 21:22  latest 21:22
+  sim-SB wkend fired   1 of   3  earliest 18:47 (02-08)  median 18:47  latest 18:47
+  neg-SB wkday fired   1 of   3  earliest 09:12 (02-12)  median 09:12  latest 09:12
+  neg-SB wkend fired   1 of   3  earliest 18:47 (02-08)  median 18:47  latest 18:47
+  negative days fired (earliest first): 03-30 19:47
+
+### lst-cx count >= 2 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~ 12:22  09-16We~ 12:22  09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo 12:22  09-22Tu 11:22  09-23We~ 11:22  09-24Th~ 11:22  09-25Fr~ 10:22  09-27Su   -  
+  real fired: 7 of 17; of the 12 not default-like: 2
+  sim-SS wkday fired  37 of  44  earliest 13:22 (07-24)  median 16:22  latest 23:22
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   0 of  88
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   2 of   3  earliest 15:22 (02-12)  median 23:22  latest 23:22
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   1 of   3  earliest 09:32 (02-12)  median 09:32  latest 09:32
+  neg-SB wkend fired   0 of   3
+
+### lst-cx count >= 3 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~ 14:22  09-16We~ 15:22  09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo 14:22  09-22Tu 12:22  09-23We~ 12:22  09-24Th~ 12:22  09-25Fr~ 12:22  09-27Su   -  
+  real fired: 7 of 17; of the 12 not default-like: 2
+  sim-SS wkday fired  29 of  44  earliest 16:22 (07-20)  median 17:22  latest 23:22
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   0 of  88
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   1 of   3  earliest 21:22 (02-12)  median 21:22  latest 21:22
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   1 of   3  earliest 10:32 (02-12)  median 10:32  latest 10:32
+  neg-SB wkend fired   0 of   3
+
+### lst-cx count >= 4 so far
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~ 15:22  09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo 15:22  09-22Tu 14:22  09-23We~ 14:22  09-24Th~ 13:22  09-25Fr~ 13:22  09-27Su   -  
+  real fired: 6 of 17; of the 12 not default-like: 2
+  sim-SS wkday fired  14 of  44  earliest 17:22 (07-24)  median 23:22  latest 23:22
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   0 of  88
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   1 of   3  earliest 23:22 (02-12)  median 23:22  latest 23:22
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   1 of   3  earliest 12:32 (02-12)  median 12:32  latest 12:32
+  neg-SB wkend fired   0 of   3
+
+## 4. Other signals
+
+### late starts (>= 6 min after the departure) count >= 1
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~ 13:26  09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~ 18:07  09-27Su   -  
+  real fired: 2 of 17; of the 12 not default-like: 0
+  sim-SS wkday fired   2 of  44  earliest 14:30 (08-26)  median 20:38  latest 20:38
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   8 of  88  earliest 13:49 (09-28)  median 18:08  latest 22:38
+  neg    wkend fired   1 of  18  earliest 22:37 (05-17)  median 22:37  latest 22:37
+  neg-SS wkday fired   1 of  44  earliest 20:38 (08-27)  median 20:38  latest 20:38
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   0 of   3
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   0 of   3
+  neg-SB wkend fired   0 of   3
+  negative days fired (earliest first): 09-28 13:49, 06-09 14:49, 02-25 17:41, 03-02 18:06, 06-01 18:08, 05-07 18:09, 05-21 18:37, 08-27* 20:38, 05-17 22:37, 04-08 22:38
+
+### late starts (>= 6 min after the departure) count >= 2
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 0 of 17; of the 12 not default-like: 0
+  sim-SS wkday fired   0 of  44
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   0 of  88
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   0 of   3
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   0 of   3
+  neg-SB wkend fired   0 of   3
+
+### late starts (>= 6 min after the departure) count >= 3
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 0 of 17; of the 12 not default-like: 0
+  sim-SS wkday fired   0 of  44
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   0 of  88
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   0 of   3
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   0 of   3
+  neg-SB wkend fired   0 of   3
+
+### late starts (>= 6 min after the departure) count >= 4
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 0 of 17; of the 12 not default-like: 0
+  sim-SS wkday fired   0 of  44
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   0 of  88
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   0 of   3
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   0 of   3
+  neg-SB wkend fired   0 of   3
+
+### late starts (>= 6 min after the departure) count >= 6
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 0 of 17; of the 12 not default-like: 0
+  sim-SS wkday fired   0 of  44
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   0 of  88
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   0 of   3
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   0 of   3
+  neg-SB wkend fired   0 of   3
+
+### ratio oow-c / (oow-c + starts) >= 25%, >= 2 oow-c runs
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 0 of 17; of the 12 not default-like: 0
+  sim-SS wkday fired  42 of  44  earliest 10:30 (07-16)  median 11:31  latest 15:31
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   1 of  88  earliest 09:44 (04-21)  median 09:44  latest 09:44
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   1 of  44  earliest 12:54 (09-08)  median 12:54  latest 12:54
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   1 of   3  earliest 17:36 (02-12)  median 17:36  latest 17:36
+  sim-SB wkend fired   1 of   3  earliest 00:27 (02-08)  median 00:27  latest 00:27
+  neg-SB wkday fired   1 of   3  earliest 18:59 (02-12)  median 18:59  latest 18:59
+  neg-SB wkend fired   1 of   3  earliest 00:27 (02-08)  median 00:27  latest 00:27
+  negative days fired (earliest first): 04-21 09:44, 09-08* 12:54
+
+### ratio oow-c / (oow-c + starts) >= 40%, >= 2 oow-c runs
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 0 of 17; of the 12 not default-like: 0
+  sim-SS wkday fired  40 of  44  earliest 10:30 (07-16)  median 11:18  latest 16:34
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   1 of  88  earliest 09:44 (04-21)  median 09:44  latest 09:44
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   1 of   3  earliest 17:36 (02-12)  median 17:36  latest 17:36
+  sim-SB wkend fired   1 of   3  earliest 00:27 (02-08)  median 00:27  latest 00:27
+  neg-SB wkday fired   1 of   3  earliest 18:59 (02-12)  median 18:59  latest 18:59
+  neg-SB wkend fired   1 of   3  earliest 00:27 (02-08)  median 00:27  latest 00:27
+  negative days fired (earliest first): 04-21 09:44
+
+### ratio oow-c / (oow-c + starts) >= 50%, >= 2 oow-c runs
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 0 of 17; of the 12 not default-like: 0
+  sim-SS wkday fired  39 of  44  earliest 10:30 (07-16)  median 10:33  latest 18:31
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired   1 of  88  earliest 09:44 (04-21)  median 09:44  latest 09:44
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   0 of  44
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   1 of   3  earliest 17:36 (02-12)  median 17:36  latest 17:36
+  sim-SB wkend fired   1 of   3  earliest 00:27 (02-08)  median 00:27  latest 00:27
+  neg-SB wkday fired   1 of   3  earliest 18:59 (02-12)  median 18:59  latest 18:59
+  neg-SB wkend fired   1 of   3  earliest 00:27 (02-08)  median 00:27  latest 00:27
+  negative days fired (earliest first): 04-21 09:44
+
+### holes >= 4 with holes >= 0% of the driven span (all-day group)
+  real days, first fired: 07-01We 11:03  07-02Th 11:03  07-03Fr 11:03  07-04Sa 16:33  07-05Su 16:33  09-14Mo 14:03  09-15Tu~   -    09-16We~ 15:23  09-17Th 14:43  09-18Fr 15:43  09-19Sa   -    09-21Mo 14:43  09-22Tu 15:23  09-23We~   -    09-24Th~   -    09-25Fr~ 15:43  09-27Su   -  
+  real fired: 12 of 17; of the 12 not default-like: 10
+  sim-SS wkday fired  43 of  44  earliest 11:03 (07-13)  median 12:03  latest 15:03
+  sim-SS wkend fired   9 of  13  earliest 16:33 (08-01)  median 16:33  latest 22:33
+  neg    wkday fired  50 of  88  earliest 11:23 (03-25)  median 13:23  latest 17:38
+  neg    wkend fired   1 of  18  earliest 21:33 (04-25)  median 21:33  latest 21:33
+  neg-SS wkday fired  24 of  44  earliest 12:03 (07-13)  median 15:03  latest 16:33
+  neg-SS wkend fired   1 of  13  earliest 22:33 (07-25)  median 22:33  latest 22:33
+  sim-SB wkday fired   0 of   3
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   0 of   3
+  neg-SB wkend fired   0 of   3
+  negative days fired (earliest first): 03-25 11:23, 05-04 11:23, 02-24 11:43, 06-29 11:43, 03-09 12:03, 03-10 12:03, 03-17 12:03, 03-18 12:03, 03-23 12:03, 04-01 12:03, 04-17 12:03, 04-24 12:03, 06-25 12:03, 07-13* 12:03, 08-17* 12:03, 08-21* 12:03, 03-26 12:23, 05-14 12:23, 05-20 12:43, 06-09 12:43, 02-17 13:03, 03-11 13:03, 04-08 13:03, 04-29 13:03, 05-22 13:03 ... +51
+
+### holes >= 6 with holes >= 0% of the driven span (all-day group)
+  real days, first fired: 07-01We 12:03  07-02Th 12:03  07-03Fr 12:03  07-04Sa 16:33  07-05Su 20:33  09-14Mo 14:03  09-15Tu~   -    09-16We~   -    09-17Th 16:23  09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 7 of 17; of the 12 not default-like: 7
+  sim-SS wkday fired  42 of  44  earliest 12:03 (07-13)  median 12:03  latest 15:03
+  sim-SS wkend fired   8 of  13  earliest 18:33 (08-22)  median 20:33  latest 22:33
+  neg    wkday fired  39 of  88  earliest 12:43 (03-25)  median 15:23  latest 17:38
+  neg    wkend fired   1 of  18  earliest 21:33 (04-25)  median 21:33  latest 21:33
+  neg-SS wkday fired  11 of  44  earliest 13:03 (08-28)  median 15:03  latest 17:03
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   0 of   3
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   0 of   3
+  neg-SB wkend fired   0 of   3
+  negative days fired (earliest first): 03-25 12:43, 05-04 12:43, 08-28* 13:03, 03-09 13:23, 03-17 13:23, 03-18 13:23, 04-01 13:23, 04-17 13:23, 04-24 13:23, 06-08 13:23, 05-20 13:43, 02-17 14:03, 03-23 14:03, 03-24 14:03, 06-09 14:03, 07-13* 14:03, 07-14* 14:03, 08-17* 14:03, 02-24 14:23, 03-11 14:23, 04-08 14:23, 05-14 15:03, 05-21 15:03, 08-19* 15:03, 08-24* 15:03 ... +26
+
+### holes >= 8 with holes >= 0% of the driven span (all-day group)
+  real days, first fired: 07-01We 13:03  07-02Th 13:03  07-03Fr 13:03  07-04Sa 18:33  07-05Su 22:33  09-14Mo 14:03  09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 6 of 17; of the 12 not default-like: 6
+  sim-SS wkday fired  41 of  44  earliest 12:03 (08-17)  median 13:03  latest 15:03
+  sim-SS wkend fired   2 of  13  earliest 22:33 (07-25)  median 22:33  latest 22:33
+  neg    wkday fired  24 of  88  earliest 13:23 (06-08)  median 16:03  latest 17:38
+  neg    wkend fired   1 of  18  earliest 21:33 (04-25)  median 21:33  latest 21:33
+  neg-SS wkday fired   5 of  44  earliest 16:03 (07-13)  median 16:03  latest 17:03
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   0 of   3
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   0 of   3
+  neg-SB wkend fired   0 of   3
+  negative days fired (earliest first): 06-08 13:23, 03-25 14:03, 05-04 14:03, 04-17 14:23, 03-09 14:43, 03-17 14:43, 03-18 14:43, 04-01 14:43, 04-24 14:43, 03-24 15:23, 03-30 15:43, 05-20 15:43, 05-14 16:03, 06-09 16:03, 07-13* 16:03, 08-27* 16:03, 08-28* 16:03, 07-21* 16:33, 03-23 16:43, 08-17* 17:03, 02-18 17:08, 03-11 17:08, 05-22 17:08, 06-25 17:08, 02-24 17:38 ... +5
+
+### holes >= 4 with holes >= 50% of the driven span (all-day group)
+  real days, first fired: 07-01We 11:03  07-02Th 11:03  07-03Fr 11:03  07-04Sa 16:33  07-05Su 20:33  09-14Mo 14:03  09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 6 of 17; of the 12 not default-like: 6
+  sim-SS wkday fired  43 of  44  earliest 11:03 (07-13)  median 12:03  latest 15:03
+  sim-SS wkend fired   3 of  13  earliest 16:33 (08-22)  median 20:33  latest 22:33
+  neg    wkday fired   4 of  88  earliest 11:23 (03-25)  median 13:23  latest 13:23
+  neg    wkend fired   1 of  18  earliest 21:33 (04-25)  median 21:33  latest 21:33
+  neg-SS wkday fired  10 of  44  earliest 12:03 (07-13)  median 13:03  latest 17:03
+  neg-SS wkend fired   1 of  13  earliest 22:33 (07-25)  median 22:33  latest 22:33
+  sim-SB wkday fired   0 of   3
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   0 of   3
+  neg-SB wkend fired   0 of   3
+  negative days fired (earliest first): 03-25 11:23, 05-04 11:23, 07-13* 12:03, 08-17* 12:03, 08-21* 12:03, 08-14* 13:03, 08-27* 13:03, 08-28* 13:03, 04-17 13:23, 06-08 13:23, 07-14* 14:03, 08-19* 15:03, 07-21* 16:33, 09-03* 17:03, 04-25 21:33, 07-25* 22:33
+
+### holes >= 4 with holes >= 60% of the driven span (all-day group)
+  real days, first fired: 07-01We 12:03  07-02Th 12:03  07-03Fr 12:03  07-04Sa 16:33  07-05Su   -    09-14Mo 14:03  09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 5 of 17; of the 12 not default-like: 5
+  sim-SS wkday fired  43 of  44  earliest 11:03 (07-13)  median 12:03  latest 15:03
+  sim-SS wkend fired   1 of  13  earliest 22:33 (07-25)  median 22:33  latest 22:33
+  neg    wkday fired   3 of  88  earliest 13:23 (06-08)  median 14:03  latest 14:03
+  neg    wkend fired   1 of  18  earliest 21:33 (04-25)  median 21:33  latest 21:33
+  neg-SS wkday fired   4 of  44  earliest 13:03 (08-28)  median 14:03  latest 16:33
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   0 of   3
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   0 of   3
+  neg-SB wkend fired   0 of   3
+  negative days fired (earliest first): 08-28* 13:03, 06-08 13:23, 03-25 14:03, 05-04 14:03, 07-14* 14:03, 08-17* 14:03, 07-21* 16:33, 04-25 21:33
+
+### holes >= 6 with holes >= 60% of the driven span (all-day group)
+  real days, first fired: 07-01We 12:03  07-02Th 12:03  07-03Fr 12:03  07-04Sa 16:33  07-05Su   -    09-14Mo 14:03  09-15Tu~   -    09-16We~   -    09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo   -    09-22Tu   -    09-23We~   -    09-24Th~   -    09-25Fr~   -    09-27Su   -  
+  real fired: 5 of 17; of the 12 not default-like: 5
+  sim-SS wkday fired  42 of  44  earliest 12:03 (07-13)  median 12:03  latest 15:03
+  sim-SS wkend fired   1 of  13  earliest 22:33 (07-25)  median 22:33  latest 22:33
+  neg    wkday fired   3 of  88  earliest 13:23 (06-08)  median 14:03  latest 14:03
+  neg    wkend fired   1 of  18  earliest 21:33 (04-25)  median 21:33  latest 21:33
+  neg-SS wkday fired   4 of  44  earliest 13:03 (08-28)  median 14:03  latest 16:33
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   0 of   3
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   0 of   3
+  neg-SB wkend fired   0 of   3
+  negative days fired (earliest first): 08-28* 13:03, 06-08 13:23, 03-25 14:03, 05-04 14:03, 07-14* 14:03, 08-17* 14:03, 07-21* 16:33, 04-25 21:33
+
+### holes >= 4 at >= 60% OR oow-c >= 3 OR lst-cx >= 2 (any)
+  real days, first fired: 07-01We 12:03  07-02Th 12:03  07-03Fr 12:03  07-04Sa 16:33  07-05Su   -    09-14Mo 14:03  09-15Tu~ 12:22  09-16We~ 12:22  09-17Th   -    09-18Fr   -    09-19Sa   -    09-21Mo 12:22  09-22Tu 11:22  09-23We~ 11:22  09-24Th~ 11:22  09-25Fr~ 10:22  09-27Su   -  
+  real fired: 12 of 17; of the 12 not default-like: 7
+  sim-SS wkday fired  44 of  44  earliest 11:03 (07-13)  median 12:03  latest 17:31
+  sim-SS wkend fired   1 of  13  earliest 22:33 (07-25)  median 22:33  latest 22:33
+  neg    wkday fired   6 of  88  earliest 13:23 (06-08)  median 16:06  latest 20:26
+  neg    wkend fired   1 of  18  earliest 21:33 (04-25)  median 21:33  latest 21:33
+  neg-SS wkday fired   4 of  44  earliest 13:03 (08-28)  median 14:03  latest 16:33
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   2 of   3  earliest 15:22 (02-12)  median 23:22  latest 23:22
+  sim-SB wkend fired   0 of   3
+  neg-SB wkday fired   1 of   3  earliest 09:32 (02-12)  median 09:32  latest 09:32
+  neg-SB wkend fired   0 of   3
+  negative days fired (earliest first): 08-28* 13:03, 06-08 13:23, 03-25 14:03, 05-04 14:03, 07-14* 14:03, 08-17* 14:03, 06-09 16:06, 07-21* 16:33, 03-26 16:43, 03-10 20:26, 04-25 21:33
+
+### oow-c >= 2 OR lst-b >= 2 (either)
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~ 12:22  09-16We~ 12:22  09-17Th 10:22  09-18Fr 16:10  09-19Sa   -    09-21Mo 12:22  09-22Tu 11:22  09-23We~ 11:22  09-24Th~ 11:22  09-25Fr~ 10:22  09-27Su   -  
+  real fired: 9 of 17; of the 12 not default-like: 4
+  sim-SS wkday fired  42 of  44  earliest 10:30 (07-16)  median 11:31  latest 15:31
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired  17 of  88  earliest 09:44 (04-21)  median 16:52  latest 23:03
+  neg    wkend fired   0 of  18
+  neg-SS wkday fired   3 of  44  earliest 12:01 (07-20)  median 12:54  latest 17:20
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   2 of   3  earliest 15:22 (02-12)  median 23:22  latest 23:22
+  sim-SB wkend fired   1 of   3  earliest 00:27 (02-08)  median 00:27  latest 00:27
+  neg-SB wkday fired   1 of   3  earliest 09:32 (02-12)  median 09:32  latest 09:32
+  neg-SB wkend fired   1 of   3  earliest 00:27 (02-08)  median 00:27  latest 00:27
+  negative days fired (earliest first): 04-21 09:44, 06-24 11:29, 07-20* 12:01, 09-08* 12:54, 04-07 14:22, 06-09 15:30, 03-26 16:04, 02-24 16:52, 04-03 16:52, 06-17 16:52, 06-19 16:52, 09-11* 17:20, 04-14 18:13, 04-17 18:14, 05-11 18:14, 04-29 18:14, 03-10 18:15, 06-05 20:22, 04-02 20:23, 02-16 23:03
+
+### oow-c >= 1 AND lst-b >= 1 (both)
+  real days, first fired: 07-01We   -    07-02Th   -    07-03Fr   -    07-04Sa   -    07-05Su   -    09-14Mo   -    09-15Tu~   -    09-16We~   -    09-17Th 14:44  09-18Fr   -    09-19Sa   -    09-21Mo 20:16  09-22Tu 17:02  09-23We~ 11:19  09-24Th~ 17:23  09-25Fr~ 18:12  09-27Su   -  
+  real fired: 6 of 17; of the 12 not default-like: 3
+  sim-SS wkday fired  41 of  44  earliest 10:22 (07-24)  median 10:22  latest 17:22
+  sim-SS wkend fired   0 of  13
+  neg    wkday fired  32 of  88  earliest 09:23 (02-24)  median 16:52  latest 21:46
+  neg    wkend fired   1 of  18  earliest 14:48 (04-04)  median 14:48  latest 14:48
+  neg-SS wkday fired   1 of  44  earliest 11:51 (08-05)  median 11:51  latest 11:51
+  neg-SS wkend fired   0 of  13
+  sim-SB wkday fired   1 of   3  earliest 14:22 (02-12)  median 14:22  latest 14:22
+  sim-SB wkend fired   1 of   3  earliest 18:48 (02-08)  median 18:48  latest 18:48
+  neg-SB wkday fired   1 of   3  earliest 11:17 (02-12)  median 11:17  latest 11:17
+  neg-SB wkend fired   1 of   3  earliest 18:48 (02-08)  median 18:48  latest 18:48
+  negative days fired (earliest first): 02-24 09:23, 04-21 09:25, 06-17 11:02, 06-19 11:42, 08-05* 11:51, 04-04 14:48, 06-09 15:48, 04-03 16:41, 02-16 16:52, 02-18 16:52, 03-10 16:52, 03-23 16:52, 03-26 16:52, 04-07 16:52, 04-29 16:52, 05-11 16:52, 06-08 16:52, 06-11 16:52, 06-15 16:52, 06-12 16:52, 04-14 17:04, 03-27 18:12, 06-10 18:12, 04-02 18:13, 03-06 18:13 ... +9
+
+## Worst negative days by end-of-day ghost
+  2026-05-04  default Mon ghost=36  deps 44, ghost 36 (82%), starts 8, rows 1234
+  2026-03-25  default Wed ghost=36  deps 44, ghost 36 (82%), starts 8, rows 983
+  2026-03-24  default Tue ghost=29  deps 44, ghost 29 (66%), starts 15, rows 2125
+  2026-06-08  default Mon ghost=28  deps 44, ghost 28 (64%), starts 17, rows 2235
+  2026-05-14  default Thu ghost=28  deps 44, ghost 28 (64%), starts 18, rows 2491
+  2026-03-18  default Wed ghost=27  deps 44, ghost 27 (61%), starts 17, rows 2111
+  2026-04-24  default Fri ghost=25  deps 44, ghost 25 (57%), starts 19, rows 2237
+  2026-03-30  default Mon ghost=25  deps 44, ghost 25 (57%), starts 19, rows 2574
+  2026-02-18  default Wed ghost=25  deps 44, ghost 25 (57%), starts 19, rows 2848
+  2026-04-21  default Tue ghost=24  deps 44, ghost 24 (55%), starts 20, rows 2777
+  2026-03-23  default Mon ghost=24  deps 44, ghost 24 (55%), starts 21, rows 2922
+  2026-02-19  default Thu ghost=23  deps 44, ghost 23 (52%), starts 21, rows 3248
+
+## Worst negative days by end-of-day ghost%
+  2026-09-05* Summer School  Sat ghost%=89  deps 9, ghost 8 (89%), starts 1, rows 128
+  2026-08-23* Summer School  Sun ghost%=89  deps 9, ghost 8 (89%), starts 1, rows 129
+  2026-08-15* Summer School  Sat ghost%=89  deps 9, ghost 8 (89%), starts 1, rows 160
+  2026-06-13  default Sat ghost%=88  deps 16, ghost 14 (88%), starts 2, rows 240
+  2026-07-14* Summer School  Tue ghost%=86  deps 22, ghost 19 (86%), starts 3, rows 377
+  2026-05-04  default Mon ghost%=82  deps 44, ghost 36 (82%), starts 8, rows 1234
+  2026-03-25  default Wed ghost%=82  deps 44, ghost 36 (82%), starts 8, rows 983
+  2026-06-28  default Sun ghost%=81  deps 16, ghost 13 (81%), starts 4, rows 514
+  2026-06-06  default Sat ghost%=81  deps 16, ghost 13 (81%), starts 3, rows 405
+  2026-04-11  default Sat ghost%=81  deps 16, ghost 13 (81%), starts 3, rows 462
+  2026-04-26  default Sun ghost%=75  deps 16, ghost 12 (75%), starts 4, rows 621
+  2026-04-25  default Sat ghost%=75  deps 16, ghost 12 (75%), starts 4, rows 578
+
+## Worst negative days by end-of-day oow-a
+  2026-06-30  default Tue oow-a=33  deps 44, ghost 1 (2%), starts 43, rows 4655
+  2026-06-05  default Fri oow-a=33  deps 40, ghost 1 (2%), starts 43, rows 5400
+  2026-06-04  default Thu oow-a=33  deps 44, ghost 3 (7%), starts 43, rows 5312
+  2026-02-22  default Sun oow-a=33  deps 16, ghost 0 (0%), starts 16, rows 2318
+  2026-05-11  default Mon oow-a=32  deps 44, ghost 3 (7%), starts 42, rows 5213
+  2026-04-19  default Sun oow-a=32  deps 16, ghost 0 (0%), starts 16, rows 2452
+  2026-04-06  default Mon oow-a=32  deps 44, ghost 3 (7%), starts 41, rows 5095
+  2026-03-06  default Fri oow-a=32  deps 44, ghost 1 (2%), starts 43, rows 5253
+  2026-03-04  default Wed oow-a=32  deps 44, ghost 3 (7%), starts 42, rows 5121
+  2026-06-22  default Mon oow-a=31  deps 44, ghost 3 (7%), starts 41, rows 4631
+  2026-05-18  default Mon oow-a=31  deps 42, ghost 2 (5%), starts 42, rows 5023
+  2026-04-18  default Sat oow-a=31  deps 16, ghost 1 (6%), starts 15, rows 2262
+
+## Worst negative days by end-of-day oow-b
+  2026-06-09  default Tue oow-b=4  deps 44, ghost 10 (23%), starts 38, rows 4875
+  2026-03-26  default Thu oow-b=4  deps 44, ghost 15 (34%), starts 31, rows 3752
+  2026-06-15  default Mon oow-b=3  deps 42, ghost 15 (36%), starts 28, rows 3723
+  2026-06-11  default Thu oow-b=3  deps 44, ghost 6 (14%), starts 38, rows 4678
+  2026-04-14  default Tue oow-b=3  deps 44, ghost 8 (18%), starts 36, rows 4584
+  2026-03-10  default Tue oow-b=3  deps 44, ghost 9 (20%), starts 37, rows 4594
+  2026-02-16  default Mon oow-b=3  deps 44, ghost 17 (39%), starts 27, rows 3994
+  2026-09-28  default Mon oow-b=2  deps 44, ghost 16 (36%), starts 33, rows 4170
+  2026-09-11* Summer School  Fri oow-b=2  deps 22, ghost 3 (14%), starts 19, rows 2405
+  2026-09-08* Summer School  Tue oow-b=2  deps 22, ghost 6 (27%), starts 17, rows 1995
+  2026-07-23* Summer School  Thu oow-b=2  deps 22, ghost 4 (18%), starts 21, rows 2518
+  2026-06-24  default Wed oow-b=2  deps 44, ghost 14 (32%), starts 30, rows 3329
+
+## Worst negative days by end-of-day oow-c
+  2026-03-26  default Thu oow-c=4  deps 44, ghost 15 (34%), starts 31, rows 3752; runs: 09:23 8063 doguYurtlar->SK 5.7 km, 16:03 5326 doguYurtlar->SK 4.5 km, 16:42 5326 doguYurtlar->SK 4.4 km, 17:28 5326 doguYurtlar->SK/LAC/MOR/GRAY 1.3 km
+  2026-06-09  default Tue oow-c=3  deps 44, ghost 10 (23%), starts 38, rows 4875; runs: 10:39 9974 doguYurtlar->SK 5.8 km, 15:30 8064 a2Metro->SK 7.8 km, 16:05 9974 doguYurtlar->SK 5.8 km
+  2026-03-10  default Tue oow-c=3  deps 44, ghost 9 (20%), starts 37, rows 4594; runs: 13:03 5352 doguYurtlar->SK 4.4 km, 18:14 6789 a2Metro->GRAY 4.9 km, 20:26 8063 doguYurtlar->MOR/GRAY 4.3 km
+  2026-09-11* Summer School  Fri oow-c=2  deps 22, ghost 3 (14%), starts 19, rows 2405; runs: 09:51 6305 doguYurtlar->SK 4.3 km, 17:19 6789 doguYurtlar->SK 4.2 km
+  2026-09-08* Summer School  Tue oow-c=2  deps 22, ghost 6 (27%), starts 17, rows 1995; runs: 11:17 5354 doguYurtlar->SK 5.9 km, 12:54 5326 a1Kapisi->GRAY 6.6 km
+  2026-06-19  default Fri oow-c=2  deps 44, ghost 14 (32%), starts 30, rows 3523; runs: 11:42 6789 doguYurtlar->SK 4.4 km, 18:12 5326 a2Metro->GRAY 4.1 km
+  2026-06-05  default Fri oow-c=2  deps 40, ghost 1 (2%), starts 43, rows 5400; runs: 18:13 8064 a2Metro->GRAY 4.8 km, 20:22 5326 doguYurtlar->GRAY 5.1 km
+  2026-05-11  default Mon oow-c=2  deps 44, ghost 3 (7%), starts 42, rows 5213; runs: 10:42 5326 doguYurtlar->SK 5.9 km, 18:13 5326 a2Metro->GRAY 4.9 km
+  2026-04-29  default Wed oow-c=2  deps 44, ghost 6 (14%), starts 39, rows 4869; runs: 14:05 6789 a1Kapisi->GRAY 2.1 km, 18:14 6789 a2Metro->GRAY 4.9 km
+  2026-04-21  default Tue oow-c=2  deps 44, ghost 24 (55%), starts 20, rows 2777; runs: 09:22 8063 doguYurtlar->SK 4.0 km, 09:43 8064 doguYurtlar->SK 6.0 km
+  2026-04-17  default Fri oow-c=2  deps 44, ghost 14 (32%), starts 30, rows 3401; runs: 13:25 5352 doguYurtlar->SK 4.2 km, 18:13 6789 a2Metro->GRAY 5.0 km
+  2026-04-14  default Tue oow-c=2  deps 44, ghost 8 (18%), starts 36, rows 4584; runs: 17:04 9974 doguYurtlar->SK 4.5 km, 18:12 8064 a2Metro->GRAY 4.8 km
+
+## Worst negative days by end-of-day lst-a
+  2026-03-26  default Thu lst-a=6  deps 44, ghost 15 (34%), starts 31, rows 3752; opens: 09:20 12:20 13:43 15:46 16:52 17:41
+  2026-04-07  default Tue lst-a=5  deps 44, ghost 14 (32%), starts 30, rows 3763; opens: 10:31 10:45 11:02 14:09 16:52
+  2026-04-03  default Fri lst-a=4  deps 44, ghost 6 (14%), starts 38, rows 4946; opens: 16:29 16:52 19:05 19:48
+  2026-02-16  default Mon lst-a=4  deps 44, ghost 17 (39%), starts 27, rows 3994; opens: 09:07 09:31 16:52 23:00
+  2026-06-24  default Wed lst-a=3  deps 44, ghost 14 (32%), starts 30, rows 3329; opens: 09:50 11:29 16:52
+  2026-06-19  default Fri lst-a=3  deps 44, ghost 14 (32%), starts 30, rows 3523; opens: 11:40 12:30 16:52
+  2026-06-16  default Tue lst-a=3  deps 44, ghost 19 (43%), starts 25, rows 3455; opens: 10:02 16:55 17:15
+  2026-06-10  default Wed lst-a=3  deps 44, ghost 5 (11%), starts 39, rows 4829; opens: 10:01 16:52 17:37
+  2026-06-09  default Tue lst-a=3  deps 44, ghost 10 (23%), starts 38, rows 4875; opens: 10:23 15:48 16:52
+  2026-06-08  default Mon lst-a=3  deps 44, ghost 28 (64%), starts 17, rows 2235; opens: 15:40 16:25 16:52
+  2026-06-02  default Tue lst-a=3  deps 44, ghost 2 (5%), starts 42, rows 5171; opens: 16:52 17:11 17:21
+  2026-06-01  default Mon lst-a=3  deps 44, ghost 14 (32%), starts 32, rows 4197; opens: 14:48 16:52 17:37
+
+## Worst negative days by end-of-day lst-b
+  2026-06-24  default Wed lst-b=3  deps 44, ghost 14 (32%), starts 30, rows 3329; opens: 09:50 11:29 16:52
+  2026-07-20* Summer School  Mon lst-b=2  deps 22, ghost 9 (41%), starts 19, rows 2268; opens: 12:01 12:01
+  2026-06-19  default Fri lst-b=2  deps 44, ghost 14 (32%), starts 30, rows 3523; opens: 11:40 16:52
+  2026-06-17  default Wed lst-b=2  deps 44, ghost 7 (16%), starts 37, rows 4400; opens: 09:48 16:52
+  2026-06-09  default Tue lst-b=2  deps 44, ghost 10 (23%), starts 38, rows 4875; opens: 15:48 16:52
+  2026-04-21  default Tue lst-b=2  deps 44, ghost 24 (55%), starts 20, rows 2777; opens: 09:25 16:52
+  2026-04-03  default Fri lst-b=2  deps 44, ghost 6 (14%), starts 38, rows 4946; opens: 16:29 16:52
+  2026-02-24  default Tue lst-b=2  deps 44, ghost 10 (23%), starts 34, rows 4276; opens: 09:21 16:52
+  2026-08-05* Summer School  Wed lst-b=1  deps 22, ghost 5 (23%), starts 18, rows 2201; opens: 11:43
+  2026-06-30  default Tue lst-b=1  deps 44, ghost 1 (2%), starts 43, rows 4655; opens: 16:52
+  2026-06-23  default Tue lst-b=1  deps 44, ghost 13 (30%), starts 31, rows 3704; opens: 16:52
+  2026-06-22  default Mon lst-b=1  deps 44, ghost 3 (7%), starts 41, rows 4631; opens: 16:52
+
+## Worst negative days by end-of-day lst-cx
+  2026-03-30  default Mon lst-cx=1  deps 44, ghost 25 (57%), starts 19, rows 2574; opens: 19:47
+  2026-09-28  default Mon lst-cx=0  deps 44, ghost 16 (36%), starts 33, rows 4170; opens: 
+  2026-09-13* Summer School  Sun lst-cx=0  deps 9, ghost 0 (0%), starts 9, rows 960; opens: 
+  2026-09-12* Summer School  Sat lst-cx=0  deps 9, ghost 1 (11%), starts 8, rows 858; opens: 
+  2026-09-11* Summer School  Fri lst-cx=0  deps 22, ghost 3 (14%), starts 19, rows 2405; opens: 
+  2026-09-10* Summer School  Thu lst-cx=0  deps 22, ghost 3 (14%), starts 19, rows 2193; opens: 
+  2026-09-09* Summer School  Wed lst-cx=0  deps 22, ghost 4 (18%), starts 19, rows 2247; opens: 
+  2026-09-08* Summer School  Tue lst-cx=0  deps 22, ghost 6 (27%), starts 17, rows 1995; opens: 
+  2026-09-07* Summer School  Mon lst-cx=0  deps 22, ghost 4 (18%), starts 18, rows 2014; opens: 
+  2026-09-05* Summer School  Sat lst-cx=0  deps 9, ghost 8 (89%), starts 1, rows 128; opens: 
+  2026-09-04* Summer School  Fri lst-cx=0  deps 22, ghost 14 (64%), starts 8, rows 868; opens: 
+  2026-09-03* Summer School  Thu lst-cx=0  deps 22, ghost 15 (68%), starts 7, rows 837; opens: 
+
+## Worst negative days by end-of-day late
+  2026-09-28  default Mon late=1  deps 44, ghost 16 (36%), starts 33, rows 4170
+  2026-08-27* Summer School  Thu late=1  deps 22, ghost 11 (50%), starts 13, rows 1566
+  2026-06-09  default Tue late=1  deps 44, ghost 10 (23%), starts 38, rows 4875
+  2026-06-01  default Mon late=1  deps 44, ghost 14 (32%), starts 32, rows 4197
+  2026-05-21  default Thu late=1  deps 44, ghost 16 (36%), starts 31, rows 3974
+  2026-05-17  default Sun late=1  deps 16, ghost 3 (19%), starts 14, rows 2199
+  2026-05-07  default Thu late=1  deps 44, ghost 13 (30%), starts 36, rows 4776
+  2026-04-08  default Wed late=1  deps 44, ghost 11 (25%), starts 34, rows 4151
+  2026-03-02  default Mon late=1  deps 44, ghost 4 (9%), starts 41, rows 5067
+  2026-02-25  default Wed late=1  deps 44, ghost 3 (7%), starts 42, rows 5501
+  2026-09-13* Summer School  Sun late=0  deps 9, ghost 0 (0%), starts 9, rows 960
+  2026-09-12* Summer School  Sat late=0  deps 9, ghost 1 (11%), starts 8, rows 858
