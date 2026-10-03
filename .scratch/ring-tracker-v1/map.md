@@ -117,7 +117,7 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
 - [How do phones get live positions and estimates from the server?](issues/30-serving-phones.md): the page polls one address every 3 s and gets the whole network in one response, the same bytes for every phone. The server decides every state and estimate.
   - The response changes only on a new fix or a state change and holds times, never clock-dependent values. An ETag skips the body when nothing changed. It is rebuilt and compressed at most once a second and served from memory.
   - The page counts minutes down, glides tracked and ghost pins along the path, and eases a pin to a corrected place, backwards included.
-  - Stops, lines and paths come as a second response, fetched once per page load and again when its version changes.
+  - Stops, lines, paths and each bus's make and doors come as a second response, fetched once per page load.
   - Newest answer 10 s old: "No connection · last updated 16:52:10", everything freezes and turns grey. At 60 s pins and rows are removed.
   - While upstream can't be reached, a banner says live positions are unavailable.
   - 500 to 1,000 phones at the busiest minute, the user's guess. Cloudflare sits in front as a firewall; its caching is tested once the map is live.

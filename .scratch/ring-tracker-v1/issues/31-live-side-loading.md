@@ -20,4 +20,4 @@ From [How do phones get live positions and estimates from the server?](30-servin
 
 - **Until today's state is rebuilt, the server answers "not ready".** The page treats that as no connection: a banner once its newest answer is 10 s old, and pins and rows removed at 60 s. How long a rebuild may take is measured against those two numbers.
 - **The live response is rebuilt from the live state at most once a second**, and only when something changed. New history after the nightly run, or a timetable change, reaches phones through it. Nothing else tells the page.
-- **Route data has a version** that the live response names. It changes when the stops, lines or paths in `data/` change.
+- **Route data is a second response**, built from the stops, lines, paths and vehicles in `data/`. It has no version: a page gets a change when it next loads.

@@ -1,9 +1,10 @@
 """How big is the whole network's live state as one JSON response?
 
 Builds a mock response from data/lines.json and data/schedule.json: every
-departure of a default weekday and weekend day, with a time, an early and a
-late end for each stop passage a rider can board. The times are random, so
-only the sizes mean anything.
+departure of a default weekday and weekend day, with a time for each stop
+passage a rider can board. The first IN_PROGRESS departures also carry an
+early and a late end, as a tracked bus or a ghost bus does. The times are
+random, so only the sizes mean anything.
 
     python3 .scratch/ring-tracker-v1/assets/serving-phones/size.py
 """
@@ -16,6 +17,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[4]
 LINES = json.loads((ROOT / "data/lines.json").read_text())["lines"]
 SCHEDULE = json.loads((ROOT / "data/schedule.json").read_text())
+
+IN_PROGRESS = 3
 
 random.seed(1)
 
@@ -38,7 +41,8 @@ def day(block):
             for _ in range(boardable(line)):
                 t += random.randint(40, 140)
                 width = int(t * 0.08) + random.randint(5, 30)
-                estimates.append([t - width, t, t + width + random.randint(0, 40)])
+                late = t + width + random.randint(0, 40)
+                estimates.append([t - width, t, late] if len(departures) < IN_PROGRESS else t)
             departures.append({"line": line["id"], "dep": hhmm, "state": "notDeparted", "est": estimates})
             rows += boardable(line)
     return departures, rows

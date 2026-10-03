@@ -24,35 +24,54 @@ The logger polls upstream every second. Each vehicle produces a new fix every 16
 - **The page polls every 3 s while it is visible.** It stops while hidden and asks at once when it comes back. It keeps asking every 3 s through failures.
 - **One response holds the whole network.** No request per stop: a stop sheet opens from what the page already holds.
 - **The server rebuilds and compresses it at most once a second**, right after an upstream poll and only when something changed, and serves that copy from memory.
-- **An ETag lets an unchanged answer come back with no body.** With two or three buses driving, a fix lands every 6–12 s, so about one poll in three carries a body: roughly 50 KB a minute per phone instead of 160 (an estimate).
+- **An ETag lets an unchanged answer come back with no body.** With two or three buses driving, a fix lands every 6–12 s, so about one poll in three carries a body: roughly 20 KB a minute per phone instead of 70 (an estimate).
 - **The ETag is a weak one, in double quotes, and the server matches it ignoring the `W/` prefix.** Cloudflare turns a strong ETag into a weak one whenever it recompresses a response for a phone, and removes one that isn't quoted ([ETag headers](https://developers.cloudflare.com/cache/reference/etag-headers/)).
 - **It changes only on a new fix or a state change.** Some state changes come from the server's own clock: a departure time passing, the 3-min wait ending, a fix turning 60 s old, the service day rolling over at 06:00. Each changes the response once.
 - **It holds times, never values that depend on the clock**: no minutes left, no fix age, no position of a gliding pin. Those would change every second and the ETag would never match.
 - **The server's time travels in the `Date` header**, which an unchanged answer carries too. The page counts down from it, not from the phone's clock.
 - **A field that is rarely true is sent only while it is true.**
-- **Size.** A default weekday has 44 departures and 1,166 stop passages a rider can board. All of it is about 21 KB, 8 KB compressed, on mock numbers. It shrinks as departures finish. A weekend day is about 4 KB.
+- **Size.** A default weekday has 44 departures and 1,166 stop passages a rider can board. With three departures in progress, all of it is about 9 KB, 3.4 KB compressed, on mock numbers. It shrinks as departures finish. A weekend day is about 1.9 KB.
 
 ### Who does what
 
 - **The server decides every state and estimate**, once per fix, with the code the nightly replay scores. The page never changes a state by itself.
 - **The page does what follows from its clock**: it counts minutes down, moves pins, and says which stops a ghost bus is between.
-- **Pins glide, tracked and ghost alike.** A pin sits where its estimate puts the bus now, along the path. The page gets the latest fix, where it is along the path, and the estimated time at every stop ahead.
+- **How a row reads is the page's job**: its wording, its rounding, and the "!" next to a range more than 6 min wide. The mark reads the numbers the rider sees ([When does the replay rerun, and how does a line near a bar stay put?](29-replay-reruns.md)), and only the page has those: it rounds the range to minutes from its own clock.
+- **Pins glide, tracked and ghost alike.** A pin sits where its estimate puts the bus now, along the path. The page gets the point the estimates count from and the estimated time at every stop ahead.
+- **On a line whose estimates don't show, a tracked pin sits on its latest fix.** There are no times to glide on. "N stops away" comes from where that fix is along the path.
 - **A new fix that corrects a pin moves it there in about a second**, backwards included. The pin always agrees with the rows.
 
 ### What the live response holds
 
-- **The day**: timetable known, a named holiday, or timetable unavailable ([What does the map show on a holiday or a day with no known timetable?](27-no-timetable-day.md)).
-- **Each vehicle shown**: plate, make, doors, its latest fix and that fix's time, where it is along its path, and what it is: tracked, waiting or unmatched.
-- **Each remaining departure of the service day**: line, time, state, its vehicle or expected vehicle, and for every stop passage a rider can board ([Which stops and passages get an arrival row?](25-arrival-estimate-stops.md)) the likely time, the range and the "!" mark.
-- **Each line**: whether estimates show, and once it has finished, its first departure tomorrow.
-- **The version of the route data.**
+Only what a pin, a row or a sheet shows. Anything that is the same on an ordinary day is left out.
+
+- **Each vehicle shown**: its plate.
+  - A waiting or unmatched vehicle adds where its latest fix is and when it was listed. A tracked bus doesn't: its pin is placed from its departure, and its sheet has no "Listed at".
+  - A waiting bus also says where it is: at the garage, at the first stop or on its way there ([How should the map show a waiting or continuing bus once its departure time has passed?](16-waiting-bus-after-departure-time.md)). The page holds no garage outline.
+  - A waiting bus with no signal says so, only while that is so. Its pin is faded.
+  - An unmatched vehicle that lost a departure names it, while that departure's window is open: "It was due to drive the 20:30 Mor Ring and hasn't departed."
+  - What a vehicle is isn't sent. A tracked departure's vehicle is tracked, an expected vehicle on no trip is waiting, and a vehicle no departure names is unmatched.
+- **Each departure of the service day that hasn't finished**, in progress or still to come: line, departure time, state (not departed, due, tracked or ghost bus), its vehicle or expected vehicle, and the likely time at every stop passage a rider can board ([Which stops and passages get an arrival row?](25-arrival-estimate-stops.md)).
+  - A departure in progress, tracked or ghost, adds the range at each of those stop passages. One that hasn't departed doesn't: its rows show one number.
+  - A tracked departure adds the point its estimates count from, a place along the path and a time: its latest fix. A ghost bus that lost its tracking keeps its last fix there, and the response names no vehicle for it ([How should the map show a tracked bus that loses its tracking mid-trip?](23-tracking-lost-mid-trip.md)). A ghost bus that never started counts from its departure time.
+  - A tracked departure adds when it started, for "departed 20:32, 2 min late".
+  - A tracked departure whose bus is expected to drive another adds when it should be back at its last stop, for "The 14:30 bus should be back by 15:22 to drive it." A trip's end gets no row, so that time isn't among the stop passages.
+  - On a line whose estimates don't show, a departure has no stop times.
+- **A line, only when there is something to say**:
+  - that its estimates don't show;
+  - once it has no departure left today, its next first departure and the service day that is on. That isn't always tomorrow: the default timetable runs four lines on weekdays and the two Gri lines at weekends. Before a day with no timetable it is left out.
+- **The day, only when today or tomorrow has no timetable** ([What does the map show on a holiday or a day with no known timetable?](27-no-timetable-day.md)):
+  - today: the holiday's name or "timetable unavailable", the date the timetable is back and each line's first departure that day, for "Timetable back Mon 28 Sept: Sarı-Kırmızı Ring first 09:00 …";
+  - tomorrow: the same kind and name, for "No timetable tomorrow (Cumhuriyet Bayramı)".
 - **Upstream can't be reached**, only while that is so.
 
 ### Route data
 
-- **Stops, lines, paths and where each stop sits along its path come as a second response**, about 20 KB compressed. The page fetches it once per load, and again when the live response names a newer version.
+- **Stops, lines, paths, where each stop sits along its path, and each bus's make and doors come as a second response**, about 20 KB compressed. The page fetches it once per load.
+- **It has no version.** Routes change about once in 4–5 years, and the school buys a new bus even more rarely (the user). A page open across such a change holds the old data until it is reloaded.
 - **The server works out where each stop sits**, with the out-and-back rule it already has ([Should the projection follow a bus through an out-and-back?](17-turnaround-projection.md)). The page only places a point at a distance along a path.
-- **The page holds no vehicle file.** Make and doors ride in the live response.
+- **The live response names a vehicle by its plate only.** The page looks up make and doors in the route data.
+- **A bus the list doesn't have runs like any other.** The school doesn't announce a new bus, so the user adds it only after seeing one. The list feeds nothing but the Bus and Doors rows of a vehicle sheet: every plate upstream lists is logged ([What should the new logger store?](05-logger-storage.md)), tracked and estimated, at the line's ordinary pace until it has trips of its own ([Does a tracked bus's own pace improve its arrival estimates?](20-own-vehicle-pace.md)). Its sheet leaves those two rows out.
 
 ### Losing contact
 
@@ -63,14 +82,14 @@ The logger polls upstream every second. Each vehicle produces a new fix every 16
 ### Load
 
 - **500 to 1,000 phones at the busiest minute**, the user's guess. Nobody has a count.
-- **That is up to 333 requests a second**, each a copy from memory, and about 21 Mbit/s if every one carried the full 8 KB.
+- **That is up to 333 requests a second**, each a copy from memory, and about 9 Mbit/s if every one carried the full 3.4 KB.
 - **The server** has 4 arm64 OCPU, 24 GB of memory, 4 Gbit/s and 200 GB of storage.
 
 ### Cloudflare
 
 - **In front, as a firewall**: it hides the server's address and filters traffic. The live response doesn't rely on its cache.
 - **Four Cloudflare features are switched off**: Email Obfuscation, Automatic HTTPS Rewrites, Rocket Loader and Replace insecure JavaScript libraries. Its docs say they can remove an ETag ([ETag headers](https://developers.cloudflare.com/cache/reference/etag-headers/)). They rewrite HTML, and the map needs none of them.
-- **A lost ETag breaks nothing, but every poll then carries a body**: about 160 KB a minute per phone instead of 50.
+- **A lost ETag breaks nothing, but every poll then carries a body**: about 70 KB a minute per phone instead of 20.
 - **To test once the map is live**:
   - that an unchanged answer comes back through Cloudflare with no body;
   - whether Free honours a cache time of a few seconds set by the server's own headers. Cloudflare's docs give Free a 2-hour minimum for the [cache-time setting](https://developers.cloudflare.com/cache/how-to/edge-browser-cache-ttl/) and don't say what happens with [origin headers](https://developers.cloudflare.com/cache/concepts/cache-control/).
@@ -93,9 +112,9 @@ Both responses are for the map's own page. Their shape can change with any deplo
 
   | | extra delay, average | data per phone with every poll carrying a body | requests at 1,000 phones |
   |---|---|---|---|
-  | 2 s | 1 s | 240 KB/min | 500/s |
-  | 3 s | 1.5 s | 160 KB/min | 333/s |
-  | 5 s | 2.5 s | 100 KB/min | 200/s |
+  | 2 s | 1 s | 100 KB/min | 500/s |
+  | 3 s | 1.5 s | 70 KB/min | 333/s |
+  | 5 s | 2.5 s | 40 KB/min | 200/s |
 
 - **The page computing estimates.** It would download about 3,000 trips' stop passages for the last 182 days and each vehicle's last 7 days, of the order of 1 MB a day (an estimate). The predictor would run in every browser and on the server for the replay. Riders gain nothing: every new fix still comes from the server.
 - **The server sending a position every second.** Five times the traffic, and pins that jump once a second.
@@ -103,5 +122,6 @@ Both responses are for the map's own page. Their shape can change with any deplo
 - **Freezing without clearing at 60 s.** A phone unlocked after 20 min on a bad connection would show a 20-minute-old grey map.
 - **Freezing tracked pins only.** The page would need its own rule for which pins and rows depend on live data.
 - **A pin that never moves backwards.** It would sit where the estimates don't put the bus.
-- **Route data built into the page.** A page left open across a deploy could hold older paths than the server uses, and the page build would have to place stops along paths itself.
+- **Route data built into the page.** The page build would have to place stops along paths itself, with a second copy of the out-and-back rule.
+- **A route-data version in every live response.** It would guard a change that comes about once in 4–5 years.
 - **A field on every response saying upstream is reachable.**
