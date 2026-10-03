@@ -36,10 +36,9 @@ From [How does the user find out the map is on the wrong timetable?](28-unannoun
 - **Every night, after the derivation, by itself.** The map uses the new results from the morning, and nothing waits for the user.
 - **From scratch, with the current rules.** A late timetable edit that re-derives past days is picked up with nothing extra. A year of history replays in about 7 s.
 - **It scores the last 365 days.** That always holds one summer and both semesters. Older errors drop out, and the results follow the yearly change in rider numbers.
-- **It produces three things:**
+- **It produces two things:**
   - per line and semester status, the count of scored trips and whether estimates show;
-  - the range's factors;
-  - one measurement of how late buses start, read off the stored trips, for the 3-min wait.
+  - the range's factors.
 
 ### What shows
 
@@ -96,14 +95,12 @@ How wrong an estimate is, by how wide its range is, over the lines with at least
   - Worst is Sarı-Kırmızı in spring: 30 of 394 such ghost buses are replaced.
   - A "due" row counts minutes as if the bus departed now, so those 1,163 ghost buses used to drift later for 3 min and then jump back.
 - **3 min still fits when a vehicle is expected.** Wrong-ghost minutes plus the minutes a real ghost bus shows late: 540 at 2 min, 527 at 3, 607 at 4.
-- **It is a fixed number that only the user changes.** The nightly run stores one measurement: over the last 365 days, among tracked trips, the delay after the departure time within which 19 in 20 started. It is one query over the trips' stored `started_at`. On the logs that is 2.3 min (2.2 in spring, 2.8 in Summer School), which rounds up to 3. When it rounds up to anything else the user gets a notification. That is a recommendation, and the wait stays as it is until the user changes it.
+- **It is a fixed number that only the user changes.** Nothing measures it nightly. It is re-measured by hand every few months: among tracked trips, the delay after the departure time within which 19 in 20 started, one query over the trips' stored `started_at`. On the logs that is 2.3 min (2.2 in spring, 2.8 in Summer School), which rounds up to 3 (`no_expected_vehicle.py`).
 
 ### Where the results live
 
 - **One Postgres table that the nightly run rewrites.** How the live side picks it up is for [What does the live side load at start-up and after each nightly run?](31-live-side-loading.md).
-- **One ntfy message**, on the channel of the timetable reminder ([How does the user find out the map is on the wrong timetable?](28-unannounced-schedule.md)), sent only when:
-  - a line and semester status starts or stops showing estimates, with its trip count;
-  - the late-start measurement rounds up to something other than the wait in use.
+- **One ntfy message**, on the channel of the timetable reminder ([How does the user find out the map is on the wrong timetable?](28-unannounced-schedule.md)), sent only when a line and semester status starts or stops showing estimates, with its trip count.
 - No page shows the results in v1.
 
 ### Rejected
@@ -115,7 +112,7 @@ How wrong an estimate is, by how wide its range is, over the lines with at least
 - **Keeping the bars with a margin, or raising them to 5 min.** A bar that stops only 0.2 min over would have removed all three switch-offs, and at 5 min the gray lines never fail. Both still judge a whole line by its far stops.
 - **No cushion on the 30 trips, or counting them over all history.**
 - **A wait that adjusts itself.** It is harder to explain than one that is briefly wrong.
-- **Measuring late starts only among departures that had an expected vehicle.** Who was expected is live state and isn't stored, so the nightly run would have to replay the expected-vehicle rule over a year of listings. It gives the same 2.3 min.
+- **Measuring how late buses start every night**, with a notification when the result stops rounding up to 3. It doesn't change overnight, so a check by hand every few months is enough.
 
 ### What changes elsewhere
 

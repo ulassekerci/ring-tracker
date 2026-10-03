@@ -9,7 +9,7 @@ Per period and line, departures split by whether a vehicle is expected at T (the
 - how many get a start anyway, and how late (the start is the first fix over 150 m from the first stop);
 - wrong ghost buses and their minutes, today and with the change;
 - real ghost buses that show 3 min sooner;
-- the nightly late-start measurement: the delay within which 19 in 20 started, over every started departure and
+- how late buses start: the delay within which 19 in 20 started, over every started departure and
   over those somebody was expected for.
 
 Imports the expected-vehicle replay from branch research/expected-vehicle-accuracy (commit e5b27cb); set EVA_DIR to

@@ -116,7 +116,7 @@ The app first says "departed" when the bus is 150 m out from the first stop. Tha
 | 4 min | 2.5% (26 of 1,057) | 4.9% (14 of 283) |
 
 - **By line.** Gri gains most from the third minute: 32% of its departures unstarted at +2 then start, and 4–8% at +3. Lacivert departs latest: 13.7% of its spring departures unstarted at +3 still start.
-- **One number for every line.** Driver habits can change, and a single number is easy to re-measure. The nightly run measures how late buses start and notifies the user when the result no longer rounds up to 3 ([When does the replay rerun, and how does a line near a bar stay put?](29-replay-reruns.md)).
+- **One number for every line.** Driver habits can change, and a single number is easy to re-measure by hand: among tracked trips, the delay within which 19 in 20 started ([When does the replay rerun, and how does a line near a bar stay put?](29-replay-reruns.md)).
 
 Of the 4,816 departures, 3,600 had a vehicle expected at the departure time and 1,216 had none ([no_expected_vehicle.py](../assets/replay-reruns/no_expected_vehicle.py) → [output](../assets/replay-reruns/out/no_expected_vehicle.txt)):
 

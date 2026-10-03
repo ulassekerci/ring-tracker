@@ -113,7 +113,7 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
   - A line and semester status shows estimates from 30 scored trips and stops only under 20. A range more than 6 min wide gets a "!" next to it, in stop-sheet rows and on the ghost sheet.
   - The range factors are refitted every night on the same 365 days.
   - The 3-min wait applies only while a vehicle is expected; a departure nobody is expected for is a ghost bus from its departure time. The wait is a fixed number that only the user changes.
-  - Results go to one Postgres table. One ntfy message goes out when a line starts or stops showing estimates, or when the measured late start no longer rounds up to 3 min.
+  - Results go to one Postgres table. One ntfy message goes out when a line starts or stops showing estimates.
 
 ## Not yet specified
 
