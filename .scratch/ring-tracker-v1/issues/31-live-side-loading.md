@@ -13,3 +13,11 @@ Nothing derived is stored during the day ([What should the new logger store?](05
 - **The replay's results**, from the Postgres table the nightly run rewrites ([When does the replay rerun, and how does a line near a bar stay put?](29-replay-reruns.md)): per line and semester status, the scored-trip count and whether estimates show; the range factors. The 3-min wait and the 6-min mark are fixed numbers, not results.
 - **The switch at 06:00.** When the nightly run finishes, how does the live side pick up the new history without a restart? What does it use if the nightly run fails or is late?
 - **Timetables and vehicles.** Read from wherever [How does the user change a timetable without disrupting service?](35-timetable-editing.md) puts them, and picked up when they change, such as an entry added mid-day.
+
+## Comments
+
+From [How do phones get live positions and estimates from the server?](30-serving-phones.md):
+
+- **Until today's state is rebuilt, the server answers "not ready".** The page treats that as no connection: a banner once its newest answer is 10 s old, and pins and rows removed at 60 s. How long a rebuild may take is measured against those two numbers.
+- **The live response is rebuilt from the live state at most once a second**, and only when something changed. New history after the nightly run, or a timetable change, reaches phones through it. Nothing else tells the page.
+- **Route data has a version** that the live response names. It changes when the stops, lines or paths in `data/` change.

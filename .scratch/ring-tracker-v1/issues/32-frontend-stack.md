@@ -12,3 +12,12 @@ The map prototypes ran on MapLibre GL with the user's OpenFreeMap style, and the
 - **Language.** The prototypes' copy is English. Does v1 ship in Turkish, English or both?
 - **Phone concerns.** Installable as a PWA? What does the page show offline or on a bad connection? Which browsers must it support?
 - Stack notes on the map: TypeScript, Hono, pnpm.
+
+## Comments
+
+From [How do phones get live positions and estimates from the server?](30-serving-phones.md):
+
+- **What the page does with data**: it polls one address every 3 s while visible, holds the live response and the route data, counts minutes down from the server's clock, and glides pins along a path.
+- **Moving a pin needs no projection rule.** Where each stop sits along its path comes with the route data, so the page only places a point at a distance along a line.
+- **No vehicle file in the page.** Make and doors ride in the live response.
+- **"What does the page show on a bad connection" is settled for live data**: a "No connection" banner and a grey, frozen map once the newest answer is 10 s old, and no pins or rows at 60 s. What is left here is the page itself: whether it opens offline at all.

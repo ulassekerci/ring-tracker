@@ -1,0 +1,7 @@
+default weekdays: 44 departures, 1166 boardable stop passages
+  whole day       21167 bytes,  8312 gzip
+  half of it left  8486 bytes,  3437 gzip
+default weekends: 16 departures, 523 boardable stop passages
+  whole day        9401 bytes,  3923 gzip
+  half of it left  4671 bytes,  2050 gzip
+route data: paths 18773 gzip, stops and lines 1744 gzip
