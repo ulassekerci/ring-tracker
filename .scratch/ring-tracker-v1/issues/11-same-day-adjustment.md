@@ -89,7 +89,7 @@ Coverage is close to the simulated ghost buses' (58% and 88%), so the verdict ho
 
 ### Ticket 06's replay, run for the first time
 
-- Every line and semester status passes the ghost-bus bar except **Gri Sabah out of semester**: arrival p90 5.5 min and position p90 2,076 m, on 59 trips. Under ticket 06 that cell shows no ghost buses and no arrival estimates for them.
+- Every line and semester status is within the ghost-bus bar ticket 06 had then (arrival p90 ≤ 4 min, position p90 ≤ 1.5 km) except **Gri Sabah out of semester**: arrival p90 5.5 min and position p90 2,076 m, on 59 trips. v1 has no such bar ([When does the replay rerun, and how does a line near a bar stay put?](29-replay-reruns.md)).
 - Overall: arrival p90 3.4 min, position p90 1,216 m.
 - Kahverengi, Lacivert and Gri Akşam out of semester have under 30 trips each. Gri Akşam out of semester is 8.8 min and 2,844 m on 29 trips.
 - The 30-min window and the 8-trip minimum are still untuned, as ticket 06 leaves them to the replay.

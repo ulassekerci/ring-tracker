@@ -81,10 +81,10 @@ These are not take-backs:
 
 The departure is as if no vehicle had started it. The rules of [How should the map show a waiting or continuing bus once its departure time has passed?](16-waiting-bus-after-departure-time.md) decide the rest. Nothing mentions the turn-back.
 
-- **The row** reads "due" before +3. From +3 the departure is a ghost bus, placed as if it had departed on time. The tracked pin goes.
+- **The row** reads "due" while a vehicle is still expected for the departure, up to +3. Otherwise the departure is a ghost bus, placed as if it had departed on time. The tracked pin goes.
   - 3 of the 10 garage take-backs come before +3 and 7 after, the latest at +14.
 - **The bus** follows the expected-vehicle rules:
-  - In the garage, it has lost the departure, and garage buses aren't shown.
+  - In the garage, it has lost the departure, and garage buses aren't shown. With no other vehicle expected, the departure is a ghost bus at once.
   - Back at the first stop, it hasn't lost anything. The row reads "Bus is waiting at A2 Metro Çıkışı, due to depart now", then "departed 16:00" when it leaves. From +3 it is a dark "?" beside the ghost bus.
   - Rejected by step 4, it is a dark "?" on the line it is really driving. The departure its missed start belonged to stays a ghost bus. That is two pins for one bus, as already accepted.
 - A rider may see "departed", then "due", then "departed" again. A wrong state that corrects itself is fine.

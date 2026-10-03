@@ -1,0 +1,68 @@
+== spring: 3775 covered departures
+  nobody expected at T     976   started: 44 of 976 (4.5%)   started after T: 42   never started: 932
+                          start minus T (min), of those after T: median 1.0  p90 1.6  max 4.8;  after +3: 1
+  somebody expected at T  2799   started: 2700 of 2799 (96.5%)   started after T: 2697   never started: 99
+                          start minus T (min), of those after T: median 1.1  p90 1.7  max 9.3;  after +3: 50
+  19 in 20 started within (min), every started departure: 2.17
+  19 in 20 started within (min), somebody expected at T:  2.18
+  wrong ghost buses today:           51 of 3775 (1.4%), 84 wrong minutes
+  wrong ghost buses with the change: 92 of 3775 (2.4%), 130 wrong minutes
+  real ghost buses shown 3 min sooner: 932 of 1031 (90.4%)
+  a ghost bus shown at T (nobody expected, not started yet) turns out wrong: 42 of 974 (4.3%)
+  somebody expected at T, all lost before +3: 13, of which a start comes after the loss: 1
+  the wait G, somebody expected at T: wrong ghost buses, of unstarted at T+G | wrong ghost minutes + late ghost minutes = total
+    +1  1468 of 1567 (93.7%)   |  717 +   99 =  816
+    +2  166 of 265 (62.6%)     |  179 +  198 =  377
+    +3  50 of 149 (33.6%)      |   82 +  297 =  379
+    +4  25 of 124 (20.2%)      |   46 +  396 =  442
+    +5  18 of 117 (15.4%)      |   26 +  495 =  521
+  by line: nobody expected at T | of those, started after T | never started
+    Sarı-Kırmızı   394 | 30 of 394 (7.6%)   | 363
+    Kahverengi     155 | 6 of 155 (3.9%)    | 149
+    Lacivert       107 | 4 of 107 (3.7%)    | 103
+    Mor            246 | 1 of 246 (0.4%)    | 244
+    Gri Sabah       49 | 1 of 49 (2.0%)     | 48
+    Gri Akşam       25 | 0 of 25 (0.0%)     | 25
+
+== Summer School: 1041 covered departures
+  nobody expected at T     240   started: 9 of 240 (3.8%)   started after T: 8   never started: 231
+                          start minus T (min), of those after T: median 1.7  p90 4.0  max 4.0;  after +3: 2
+  somebody expected at T   801   started: 763 of 801 (95.3%)   started after T: 760   never started: 38
+                          start minus T (min), of those after T: median 1.1  p90 2.2  max 7.7;  after +3: 34
+  19 in 20 started within (min), every started departure: 2.78
+  19 in 20 started within (min), somebody expected at T:  2.72
+  wrong ghost buses today:           36 of 1041 (3.5%), 35 wrong minutes
+  wrong ghost buses with the change: 42 of 1041 (4.0%), 49 wrong minutes
+  real ghost buses shown 3 min sooner: 231 of 269 (85.9%)
+  a ghost bus shown at T (nobody expected, not started yet) turns out wrong: 8 of 239 (3.3%)
+  somebody expected at T, all lost before +3: 19, of which a start comes after the loss: 0
+  the wait G, somebody expected at T: wrong ghost buses, of unstarted at T+G | wrong ghost minutes + late ghost minutes = total
+    +1  457 of 495 (92.3%)     |  314 +   38 =  352
+    +2  95 of 133 (71.4%)      |   87 +   76 =  163
+    +3  34 of 72 (47.2%)       |   33 +  114 =  147
+    +4  13 of 51 (25.5%)       |   13 +  152 =  165
+    +5  5 of 43 (11.6%)        |    4 +  190 =  194
+  by line: nobody expected at T | of those, started after T | never started
+    Sarı-Kırmızı   149 | 6 of 149 (4.0%)    | 142
+    Mor             55 | 1 of 55 (1.8%)     | 54
+    Gri Sabah       22 | 0 of 22 (0.0%)     | 22
+    Gri Akşam       14 | 1 of 14 (7.1%)     | 13
+
+== both periods: 4816 covered departures
+  nobody expected at T    1216   started: 53 of 1216 (4.4%)   started after T: 50   never started: 1163
+                          start minus T (min), of those after T: median 1.0  p90 2.4  max 4.8;  after +3: 3
+  somebody expected at T  3600   started: 3463 of 3600 (96.2%)   started after T: 3457   never started: 137
+                          start minus T (min), of those after T: median 1.1  p90 1.8  max 9.3;  after +3: 84
+  19 in 20 started within (min), every started departure: 2.32
+  19 in 20 started within (min), somebody expected at T:  2.32
+  wrong ghost buses today:           87 of 4816 (1.8%), 119 wrong minutes
+  wrong ghost buses with the change: 134 of 4816 (2.8%), 179 wrong minutes
+  real ghost buses shown 3 min sooner: 1163 of 1300 (89.5%)
+  a ghost bus shown at T (nobody expected, not started yet) turns out wrong: 50 of 1213 (4.1%)
+  somebody expected at T, all lost before +3: 32, of which a start comes after the loss: 1
+  the wait G, somebody expected at T: wrong ghost buses, of unstarted at T+G | wrong ghost minutes + late ghost minutes = total
+    +1  1925 of 2062 (93.4%)   | 1031 +  137 = 1168
+    +2  261 of 398 (65.6%)     |  266 +  274 =  540
+    +3  84 of 221 (38.0%)      |  116 +  411 =  527
+    +4  38 of 175 (21.7%)      |   59 +  548 =  607
+    +5  23 of 160 (14.4%)      |   30 +  685 =  715

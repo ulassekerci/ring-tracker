@@ -1,0 +1,207 @@
+# verdicts.py: reruns over 2025-09-29 .. 2026-09-13, tracked horizon by the paced estimate
+# cells: trips | ghost | <=10 | >10  ('!' fails its bar, '.' under 30 trips)
+
+## 1. At each month's end, window all
+                   2025-09-30                  2025-10-31                  2025-11-30                  2025-12-31                  2026-01-31                  2026-02-28                  2026-03-31                  2026-04-30                  2026-05-31                  2026-06-30                  2026-07-31                  2026-08-31                  2026-09-13                 
+  Sarı-Kırmızı in    13  6.15.  1.60.  5.29.    471  5.05!  1.31   3.49     889  4.60!  1.17   3.10    1333  4.09!  1.09   2.90    1475  4.09!  1.07   2.86    1694  4.10!  1.09   2.94    2066  3.90   1.08   2.93    2496  3.74   1.05   2.85    2787  3.74   1.04   2.83    3116  3.67   1.02   2.75    3116  3.67   1.02   2.75    3116  3.67   1.02   2.75    3116  3.67   1.02   2.75   
+  Sarı-Kırmızı out -                           -                           -                           -                           -                           -                           -                           -                           -                            133  2.39   0.97   2.12     309  2.66   0.93   2.03     585  2.56   0.82   1.84     682  2.46   0.82   1.83   
+  Kahverengi in    -                             72  1.95   0.98   1.59     140  1.90   0.97   1.61     223  1.84   0.96   1.67     265  1.86   0.94   1.69     307  1.78   0.92   1.72     382  1.77   0.91   1.73     480  1.71   0.90   1.75     524  1.71   0.89   1.75     599  1.69   0.87   1.76     599  1.69   0.87   1.76     599  1.69   0.87   1.76     599  1.69   0.87   1.76   
+  Kahverengi out   -                           -                           -                           -                           -                           -                           -                           -                           -                             18  1.29.  0.72.  0.94.     18  1.29.  0.72.  0.94.     18  1.29.  0.72.  0.94.     18  1.29.  0.72.  0.94.  
+  Lacivert in      -                             64  3.40   0.94   2.19     129  2.83   0.92   2.09     211  2.74   0.91   2.03     225  2.77   0.91   2.02     259  2.73   0.92   2.05     326  2.83   0.93   2.10     407  2.77   0.92   2.08     454  2.89   0.93   2.11     518  2.85   0.92   2.09     518  2.85   0.92   2.09     518  2.85   0.92   2.09     518  2.85   0.92   2.09   
+  Lacivert out     -                           -                           -                           -                           -                           -                           -                           -                           -                             17  2.01.  0.86.  1.78.     17  2.01.  0.86.  1.78.     17  2.01.  0.86.  1.78.     17  2.01.  0.86.  1.78.  
+  Mor in              3  3.27.  0.86.  2.45.    100  3.57   1.15   3.01     158  3.16   1.10   2.78     238  3.17   1.02   2.56     280  3.23   1.01   2.54     322  3.23   1.01   2.56     385  3.24   1.02   2.60     470  3.20   1.02   2.57     525  3.21   1.03   2.56     581  3.15   1.02   2.53     581  3.15   1.02   2.53     581  3.15   1.02   2.53     581  3.15   1.02   2.53   
+  Mor out          -                           -                           -                           -                           -                              4  3.11.  1.08.  2.01.      4  3.11.  1.08.  2.01.      4  3.11.  1.08.  2.01.      4  3.11.  1.08.  2.01.     28  3.10.  0.88.  1.78.     76  2.79   0.93   2.04     148  2.32   0.79   1.74     183  2.31   0.76   1.69   
+  Gri Sabah in     -                             66  3.65   1.20   3.14     123  3.82   1.15   3.03     167  3.86   1.12   2.94     190  4.07!  1.10   2.96     210  3.98   1.08   2.92     228  3.92   1.07   2.87     279  3.81   1.07   2.93     308  3.75   1.05   2.87     313  3.74   1.05   2.86     313  3.74   1.05   2.86     313  3.74   1.05   2.86     313  3.74   1.05   2.86   
+  Gri Sabah out    -                           -                           -                           -                           -                           -                           -                           -                           -                              4  8.62.  1.57.  6.55.     15  6.39.  2.27.  6.42.     47  3.56   1.35   4.41!     59  3.71   1.28   4.06!  
+  Gri Akşam in     -                             32  3.57   0.99   2.62      63  3.87   1.00   2.74      76  3.53   0.98   2.70      86  3.48   0.98   2.69      96  3.37   0.97   2.66     106  3.27   0.98   2.65     128  3.17   0.95   2.58     141  3.19   0.96   2.59     141  3.19   0.96   2.59     141  3.19   0.96   2.59     141  3.19   0.96   2.59     141  3.19   0.96   2.59   
+  Gri Akşam out    -                           -                           -                           -                           -                              1 10.50.  1.87.  8.37.      1 10.50.  1.87.  8.37.      1 10.50.  1.87.  8.37.      1 10.50.  1.87.  8.37.      6 13.18.  1.66.  6.61.     11 11.47.  1.50.  6.44.     23  9.81.  1.31.  6.17.     29  8.72.  1.18.  6.09.  
+
+## 2. On the last night of spring and of the record, per window
+  2026-06-19                   all                         182                         stretch                    
+              Sarı-Kırmızı in  3116  3.67   1.02   2.75    1920  3.30   0.96   2.63    1641  3.26   0.97   2.65   
+              Sarı-Kırmızı out -                           -                           -                          
+              Kahverengi in     599  1.69   0.87   1.76     410  1.65   0.81   1.79     334  1.62   0.80   1.84   
+              Kahverengi out   -                           -                           -                          
+              Lacivert in       518  2.85   0.92   2.09     336  2.92   0.94   2.15     293  2.92   0.93   2.18   
+              Lacivert out     -                           -                           -                          
+              Mor in            581  3.15   1.02   2.53     367  3.26   1.00   2.50     301  3.09   1.03   2.51   
+              Mor out             4  3.11.  1.08.  2.01.      4  3.11.  1.08.  2.01.      4  3.11.  1.08.  2.01.  
+              Gri Sabah in      313  3.74   1.05   2.86     153  3.57   0.98   2.77     123  3.34   0.96   2.73   
+              Gri Sabah out    -                           -                           -                          
+              Gri Akşam in      141  3.19   0.96   2.59      65  2.98   0.93   2.42      55  2.97   0.92   2.40   
+              Gri Akşam out       1 10.50.  1.87.  8.37.      1 10.50.  1.87.  8.37.      1 10.50.  1.87.  8.37.  
+  2026-09-13                   all                         182                         stretch                    
+              Sarı-Kırmızı in  3116  3.67   1.02   2.75    1207  3.15   0.90   2.35    1641  3.26   0.97   2.65   
+              Sarı-Kırmızı out  682  2.46   0.82   1.83     682  2.46   0.82   1.83     682  2.46   0.82   1.83   
+              Kahverengi in     599  1.69   0.87   1.76     244  1.61   0.78   1.76     334  1.62   0.80   1.84   
+              Kahverengi out     18  1.29.  0.72.  0.94.     18  1.29.  0.72.  0.94.     18  1.29.  0.72.  0.94.  
+              Lacivert in       518  2.85   0.92   2.09     215  2.92   0.89   2.05     293  2.92   0.93   2.18   
+              Lacivert out       17  2.01.  0.86.  1.78.     17  2.01.  0.86.  1.78.     17  2.01.  0.86.  1.78.  
+              Mor in            581  3.15   1.02   2.53     213  3.09   1.02   2.45     301  3.09   1.03   2.51   
+              Mor out           183  2.31   0.76   1.69     179  2.30   0.76   1.68     179  2.30   0.76   1.68   
+              Gri Sabah in      313  3.74   1.05   2.86      85  3.14   1.00   2.83     123  3.34   0.96   2.73   
+              Gri Sabah out      59  3.71   1.28   4.06!     59  3.71   1.28   4.06!     59  3.71   1.28   4.06!  
+              Gri Akşam in      141  3.19   0.96   2.59      35  3.05   0.89   2.35      55  2.97   0.92   2.40   
+              Gri Akşam out      29  8.72.  1.18.  6.09.     28  8.44.  1.11.  5.83.     28  8.44.  1.11.  5.83.  
+
+## 3. Nights a verdict changes, rerun nightly, no margin
+  window all
+    2025-10-02  Sarı-Kırmızı in  <=10  starts showing  (trips 48, p90 1.59)
+    2025-10-20  Sarı-Kırmızı in  >10   starts showing  (trips 319, p90 3.93)
+    2026-03-13  Sarı-Kırmızı in  ghost starts showing  (trips 1909, p90 3.99)
+    2026-06-24  Sarı-Kırmızı out ghost starts showing  (trips 44, p90 1.94)
+    2026-06-24  Sarı-Kırmızı out <=10  starts showing  (trips 44, p90 0.94)
+    2026-06-24  Sarı-Kırmızı out >10   starts showing  (trips 44, p90 2.23)
+    2025-10-16  Kahverengi in    ghost starts showing  (trips 30, p90 2.13)
+    2025-10-16  Kahverengi in    <=10  starts showing  (trips 30, p90 1.01)
+    2025-10-16  Kahverengi in    >10   starts showing  (trips 30, p90 1.64)
+    2025-10-16  Lacivert in      <=10  starts showing  (trips 34, p90 0.99)
+    2025-10-16  Lacivert in      >10   starts showing  (trips 34, p90 2.21)
+    2025-10-17  Lacivert in      ghost starts showing  (trips 39, p90 3.90)
+    2025-10-09  Mor in           ghost starts showing  (trips 30, p90 3.58)
+    2025-10-09  Mor in           <=10  starts showing  (trips 30, p90 1.13)
+    2025-10-09  Mor in           >10   starts showing  (trips 30, p90 2.67)
+    2026-07-16  Mor out          ghost starts showing  (trips 33, p90 2.88)
+    2026-07-16  Mor out          <=10  starts showing  (trips 33, p90 0.90)
+    2026-07-16  Mor out          >10   starts showing  (trips 33, p90 1.80)
+    2025-10-11  Gri Sabah in     <=10  starts showing  (trips 32, p90 1.36)
+    2025-10-11  Gri Sabah in     >10   starts showing  (trips 32, p90 3.74)
+    2025-10-19  Gri Sabah in     ghost starts showing  (trips 46, p90 3.98)
+    2026-01-03  Gri Sabah in     ghost stops showing  (trips 177, p90 4.05)
+    2026-02-22  Gri Sabah in     ghost starts showing  (trips 210, p90 3.98)
+    2026-08-08  Gri Sabah out    <=10  starts showing  (trips 33, p90 1.59)
+    2026-08-22  Gri Sabah out    ghost starts showing  (trips 40, p90 3.81)
+    2025-10-26  Gri Akşam in     ghost starts showing  (trips 32, p90 3.57)
+    2025-10-26  Gri Akşam in     <=10  starts showing  (trips 32, p90 0.99)
+    2025-10-26  Gri Akşam in     >10   starts showing  (trips 32, p90 2.62)
+    2025-11-16  Gri Akşam in     ghost stops showing  (trips 51, p90 4.01)
+    2025-11-22  Gri Akşam in     ghost starts showing  (trips 53, p90 3.94)
+    2025-11-29  Gri Akşam in     ghost stops showing  (trips 58, p90 4.01)
+    2025-11-30  Gri Akşam in     ghost starts showing  (trips 63, p90 3.87)
+  window 182
+    2025-10-02  Sarı-Kırmızı in  <=10  starts showing  (trips 48, p90 1.59)
+    2025-10-20  Sarı-Kırmızı in  >10   starts showing  (trips 319, p90 3.93)
+    2026-03-13  Sarı-Kırmızı in  ghost starts showing  (trips 1909, p90 3.99)
+    2026-06-24  Sarı-Kırmızı out ghost starts showing  (trips 44, p90 1.94)
+    2026-06-24  Sarı-Kırmızı out <=10  starts showing  (trips 44, p90 0.94)
+    2026-06-24  Sarı-Kırmızı out >10   starts showing  (trips 44, p90 2.23)
+    2025-10-16  Kahverengi in    ghost starts showing  (trips 30, p90 2.13)
+    2025-10-16  Kahverengi in    <=10  starts showing  (trips 30, p90 1.01)
+    2025-10-16  Kahverengi in    >10   starts showing  (trips 30, p90 1.64)
+    2025-10-16  Lacivert in      <=10  starts showing  (trips 34, p90 0.99)
+    2025-10-16  Lacivert in      >10   starts showing  (trips 34, p90 2.21)
+    2025-10-17  Lacivert in      ghost starts showing  (trips 39, p90 3.90)
+    2025-10-09  Mor in           ghost starts showing  (trips 30, p90 3.58)
+    2025-10-09  Mor in           <=10  starts showing  (trips 30, p90 1.13)
+    2025-10-09  Mor in           >10   starts showing  (trips 30, p90 2.67)
+    2026-07-16  Mor out          ghost starts showing  (trips 33, p90 2.88)
+    2026-07-16  Mor out          <=10  starts showing  (trips 33, p90 0.90)
+    2026-07-16  Mor out          >10   starts showing  (trips 33, p90 1.80)
+    2025-10-11  Gri Sabah in     <=10  starts showing  (trips 32, p90 1.36)
+    2025-10-11  Gri Sabah in     >10   starts showing  (trips 32, p90 3.74)
+    2025-10-19  Gri Sabah in     ghost starts showing  (trips 46, p90 3.98)
+    2026-01-03  Gri Sabah in     ghost stops showing  (trips 177, p90 4.05)
+    2026-02-22  Gri Sabah in     ghost starts showing  (trips 210, p90 3.98)
+    2026-08-08  Gri Sabah out    <=10  starts showing  (trips 33, p90 1.59)
+    2026-08-22  Gri Sabah out    ghost starts showing  (trips 40, p90 3.81)
+    2025-10-26  Gri Akşam in     ghost starts showing  (trips 32, p90 3.57)
+    2025-10-26  Gri Akşam in     <=10  starts showing  (trips 32, p90 0.99)
+    2025-10-26  Gri Akşam in     >10   starts showing  (trips 32, p90 2.62)
+    2025-11-16  Gri Akşam in     ghost stops showing  (trips 51, p90 4.01)
+    2025-11-22  Gri Akşam in     ghost starts showing  (trips 53, p90 3.94)
+    2025-11-29  Gri Akşam in     ghost stops showing  (trips 58, p90 4.01)
+    2025-11-30  Gri Akşam in     ghost starts showing  (trips 63, p90 3.87)
+  window stretch
+    2025-10-02  Sarı-Kırmızı in  <=10  starts showing  (trips 48, p90 1.59)
+    2025-10-20  Sarı-Kırmızı in  >10   starts showing  (trips 319, p90 3.93)
+    2026-02-16  Sarı-Kırmızı in  <=10  stops showing  (trips 18, p90 0.92)
+    2026-02-16  Sarı-Kırmızı in  >10   stops showing  (trips 18, p90 2.64)
+    2026-02-17  Sarı-Kırmızı in  ghost starts showing  (trips 39, p90 3.39)
+    2026-02-17  Sarı-Kırmızı in  <=10  starts showing  (trips 39, p90 1.05)
+    2026-02-17  Sarı-Kırmızı in  >10   starts showing  (trips 39, p90 3.15)
+    2026-02-18  Sarı-Kırmızı in  ghost stops showing  (trips 55, p90 4.54)
+    2026-02-19  Sarı-Kırmızı in  >10   stops showing  (trips 76, p90 4.21)
+    2026-02-20  Sarı-Kırmızı in  >10   starts showing  (trips 102, p90 3.71)
+    2026-03-05  Sarı-Kırmızı in  ghost starts showing  (trips 315, p90 3.97)
+    2026-06-24  Sarı-Kırmızı out ghost starts showing  (trips 44, p90 1.94)
+    2026-06-24  Sarı-Kırmızı out <=10  starts showing  (trips 44, p90 0.94)
+    2026-06-24  Sarı-Kırmızı out >10   starts showing  (trips 44, p90 2.23)
+    2025-10-16  Kahverengi in    ghost starts showing  (trips 30, p90 2.13)
+    2025-10-16  Kahverengi in    <=10  starts showing  (trips 30, p90 1.01)
+    2025-10-16  Kahverengi in    >10   starts showing  (trips 30, p90 1.64)
+    2026-02-16  Kahverengi in    ghost stops showing  (trips 6, p90 1.02)
+    2026-02-16  Kahverengi in    <=10  stops showing  (trips 6, p90 0.77)
+    2026-02-16  Kahverengi in    >10   stops showing  (trips 6, p90 1.36)
+    2026-02-24  Kahverengi in    ghost starts showing  (trips 30, p90 1.45)
+    2026-02-24  Kahverengi in    <=10  starts showing  (trips 30, p90 0.77)
+    2026-02-24  Kahverengi in    >10   starts showing  (trips 30, p90 1.64)
+    2025-10-16  Lacivert in      <=10  starts showing  (trips 34, p90 0.99)
+    2025-10-16  Lacivert in      >10   starts showing  (trips 34, p90 2.21)
+    2025-10-17  Lacivert in      ghost starts showing  (trips 39, p90 3.90)
+    2026-02-16  Lacivert in      ghost stops showing  (trips 0, p90 nan)
+    2026-02-16  Lacivert in      <=10  stops showing  (trips 0, p90 nan)
+    2026-02-16  Lacivert in      >10   stops showing  (trips 0, p90 nan)
+    2026-02-27  Lacivert in      ghost starts showing  (trips 34, p90 2.47)
+    2026-02-27  Lacivert in      <=10  starts showing  (trips 34, p90 0.98)
+    2026-02-27  Lacivert in      >10   starts showing  (trips 34, p90 2.41)
+    2025-10-09  Mor in           ghost starts showing  (trips 30, p90 3.58)
+    2025-10-09  Mor in           <=10  starts showing  (trips 30, p90 1.13)
+    2025-10-09  Mor in           >10   starts showing  (trips 30, p90 2.67)
+    2026-02-16  Mor in           ghost stops showing  (trips 3, p90 2.34)
+    2026-02-16  Mor in           <=10  stops showing  (trips 3, p90 1.02)
+    2026-02-16  Mor in           >10   stops showing  (trips 3, p90 2.52)
+    2026-02-24  Mor in           ghost starts showing  (trips 30, p90 3.12)
+    2026-02-24  Mor in           <=10  starts showing  (trips 30, p90 1.04)
+    2026-02-24  Mor in           >10   starts showing  (trips 30, p90 2.56)
+    2026-07-17  Mor out          ghost starts showing  (trips 33, p90 3.20)
+    2026-07-17  Mor out          <=10  starts showing  (trips 33, p90 1.00)
+    2026-07-17  Mor out          >10   starts showing  (trips 33, p90 2.16)
+    2025-10-11  Gri Sabah in     <=10  starts showing  (trips 32, p90 1.36)
+    2025-10-11  Gri Sabah in     >10   starts showing  (trips 32, p90 3.74)
+    2025-10-19  Gri Sabah in     ghost starts showing  (trips 46, p90 3.98)
+    2026-01-03  Gri Sabah in     ghost stops showing  (trips 177, p90 4.05)
+    2026-02-16  Gri Sabah in     <=10  stops showing  (trips 0, p90 nan)
+    2026-02-16  Gri Sabah in     >10   stops showing  (trips 0, p90 nan)
+    2026-03-08  Gri Sabah in     ghost starts showing  (trips 38, p90 3.54)
+    2026-03-08  Gri Sabah in     <=10  starts showing  (trips 38, p90 0.91)
+    2026-03-08  Gri Sabah in     >10   starts showing  (trips 38, p90 2.55)
+    2026-08-08  Gri Sabah out    <=10  starts showing  (trips 33, p90 1.59)
+    2026-08-22  Gri Sabah out    ghost starts showing  (trips 40, p90 3.81)
+    2025-10-26  Gri Akşam in     ghost starts showing  (trips 32, p90 3.57)
+    2025-10-26  Gri Akşam in     <=10  starts showing  (trips 32, p90 0.99)
+    2025-10-26  Gri Akşam in     >10   starts showing  (trips 32, p90 2.62)
+    2025-11-16  Gri Akşam in     ghost stops showing  (trips 51, p90 4.01)
+    2025-11-22  Gri Akşam in     ghost starts showing  (trips 53, p90 3.94)
+    2025-11-29  Gri Akşam in     ghost stops showing  (trips 58, p90 4.01)
+    2025-11-30  Gri Akşam in     ghost starts showing  (trips 63, p90 3.87)
+    2026-02-16  Gri Akşam in     ghost stops showing  (trips 0, p90 nan)
+    2026-02-16  Gri Akşam in     <=10  stops showing  (trips 0, p90 nan)
+    2026-02-16  Gri Akşam in     >10   stops showing  (trips 0, p90 nan)
+    2026-04-05  Gri Akşam in     ghost starts showing  (trips 30, p90 2.19)
+    2026-04-05  Gri Akşam in     <=10  starts showing  (trips 30, p90 0.91)
+    2026-04-05  Gri Akşam in     >10   starts showing  (trips 30, p90 2.35)
+
+## 4. Per window, cadence and margin: verdicts that stop showing / days of showing lost against a nightly rerun with no margin on the same window (36 verdicts, 350 nights)
+  window   cadence   none           0.2            0.4            keep 0.2       keep 0.4      
+  all      nightly   3 / 0          0 / 52         0 / 228        0 / 0          0 / 0         
+  all      Mondays   2 / 84         0 / 137        0 / 312        0 / 81         0 / 81        
+  all      semester  0 / 2260       0 / 2260       0 / 2435       0 / 2260       0 / 2260      
+  182      nightly   3 / 0          0 / 33         0 / 71         0 / 0          0 / 0         
+  182      Mondays   2 / 84         0 / 116        0 / 158        0 / 81         0 / 81        
+  182      semester  0 / 2260       0 / 2260       0 / 2261       0 / 2260       0 / 2260      
+  stretch  nightly   21 / 0         19 / 18        18 / 51        19 / 0         18 / 0        
+  stretch  Mondays   18 / 144       17 / 163       17 / 205       17 / 142       17 / 142      
+  stretch  semester  0 / 2252       0 / 2252       0 / 2253       0 / 2252       0 / 2252      
+
+## 5. Verdicts a margin delays, rerun nightly, window all: first night showing, no margin -> margin
+  margin 0.2  Sarı-Kırmızı in  ghost 2026-03-13 -> 2026-04-21
+  margin 0.2  Sarı-Kırmızı in  >10   2025-10-20 -> 2025-10-22
+  margin 0.2  Lacivert in      ghost 2025-10-17 -> 2025-10-20
+  margin 0.2  Gri Sabah in     ghost 2025-10-19 -> 2025-10-26
+  margin 0.2  Gri Sabah out    ghost 2026-08-22 -> 2026-08-23
+  margin 0.4  Sarı-Kırmızı in  ghost 2026-03-13 -> never
+  margin 0.4  Sarı-Kırmızı in  >10   2025-10-20 -> 2025-10-24
+  margin 0.4  Lacivert in      ghost 2025-10-17 -> 2025-10-21
+  margin 0.4  Gri Sabah in     ghost 2025-10-19 -> 2025-11-08
+  margin 0.4  Gri Sabah in     >10   2025-10-11 -> 2025-10-19
+  margin 0.4  Gri Sabah out    ghost 2026-08-22 -> 2026-08-29

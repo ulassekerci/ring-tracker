@@ -17,7 +17,9 @@ Findings: branch `research/profile-tuning` (commit `5abefec`), file `.scratch/ri
 
 ## Answer
 
-**Keep ±30 min and 8 trips, but count only the last 182 days, and widen the window instead of falling back to the whole status.** Gri Sabah out of semester then passes ghost-bus arrival and both tracked bars. Every other line and semester status stays where it was. Gri Sabah out of semester still fails ghost-bus position, so under ticket 06's bar it keeps showing no ghost buses. **The range** is the pool's own p10–p90, stretched by the pace and scaled per line, semester status and horizon, so that it holds about 80% of arrivals. **The anchor moves to the latest fix**: a small gain that changes no pass or fail.
+**Keep ±30 min and 8 trips, but count only the last 182 days, and widen the window instead of falling back to the whole status.** Gri Sabah out of semester's ghost-bus arrival p90 then falls from 5.5 to 3.7 min, and its tracked p90 beyond 10 min from 4.36 to 3.95. Every other line and semester status stays where it was. **The range** is the pool's own p10–p90, stretched by the pace and scaled per line, semester status and horizon, so that it holds about 80% of arrivals. **The anchor moves to the latest fix**, a small gain.
+
+The settings were judged against the bars ticket 06 had then: ghost-bus arrival p90 ≤ 4 min and position p90 ≤ 1.5 km, tracked arrival p90 ≤ 2 min up to 10 min ahead and ≤ 4 min beyond. v1 hides nothing by them ([When does the replay rerun, and how does a line near a bar stay put?](29-replay-reruns.md)). "Passes" and "fails" below, and in the findings on the branch, say only which side of those numbers a result fell.
 
 ### Which past trips count
 
@@ -79,7 +81,7 @@ Nothing computed it before: the replays kept only the median. It is built from t
 - **Ghost bus**: from the departure time, the p10–p90 of those trips' time to the stop, each end scaled by a factor.
 - **Tracked bus**: over those trips, the p10, p50 and p90 of the time from the latest known stop passage to the stop. The range is the estimate minus `pace × f_low × (p50 − p10)` to the estimate plus `pace × f_high × (p90 − p50)`.
   - A difference of two quantile curves isn't a quantile of the difference. So the widths are read trip by trip, and the live side needs each past trip's stop passages, not only the median curve.
-- **Factors** are fitted on tuning weeks so that each end misses 10%, per line, semester status and horizon, where the cell has at least 30 trips in that horizon. Other cells get the pooled factors. That is 36 factors for tracked buses and 36 for ghost buses, and they need refitting whenever the rule changes or history grows.
+- **Factors** are fitted so that each end misses 10%, per line, semester status and horizon, where the line and status has at least 30 trips in that horizon. The others get the pooled factors. That is 36 factors for tracked buses and 36 for ghost buses. v1 refits them every night on all weeks of the last 365 days ([When does the replay rerun, and how does a line near a bar stay put?](29-replay-reruns.md)). The numbers below are from factors fitted on tuning weeks.
 - A range never starts before now or ends before the estimate.
 - **A ghost bus's position range** is the stretch of route between where the p90 and p10 curves put it, with the pooled factors.
 

@@ -44,7 +44,7 @@ From [Did the Sarı-Kırmızı 17:05 departure leave at 17:00 in winter?](09-sar
 
 ## Answer
 
-v1 uses one predictor for tracked buses and ghost buses. It learns stop-to-stop travel times from past tracked trips. Its estimates show only where a replay against the logs clears a bar, judged per line and semester status. Fix-gap measurements, scripts and outputs: [`assets/ghost-bus-predictor/`](../assets/ghost-bus-predictor/).
+v1 uses one predictor for tracked buses and ghost buses. It learns stop-to-stop travel times from past tracked trips. Its estimates show for every line and semester status with at least 30 scored trips in a replay against the logs, and a range more than 6 min wide is marked. Fix-gap measurements, scripts and outputs: [`assets/ghost-bus-predictor/`](../assets/ghost-bus-predictor/).
 
 ### How it estimates
 
@@ -77,31 +77,26 @@ v1 uses one predictor for tracked buses and ghost buses. It learns stop-to-stop 
 
 ### Ghost buses, live
 
-- A departure no vehicle has started is due for its first 3 min past the departure time, and a ghost bus from then on, on every line ([How should the map show a waiting or continuing bus once its departure time has passed?](16-waiting-bus-after-departure-time.md)). A start always wins, so a late start turns a ghost bus back into a tracked one.
-- Until then a vehicle may be expected to drive it: its assigned bus or a continuing bus ([What should the expected-vehicle rule do with a listed vehicle that doesn't drive a departure?](14-listed-vehicle-not-driving.md), [What should the expected-vehicle rule do with a vehicle that drives a departure it wasn't expected for?](15-unexpected-vehicle-drives-departure.md)). The expected vehicle decides what the departure's rows say, not when its ghost bus shows.
-- How often a ghost bus at +3 min turns out wrong is in [How should the map show a waiting or continuing bus once its departure time has passed?](16-waiting-bus-after-departure-time.md).
+- A departure no vehicle has started is a ghost bus once its departure time has passed, unless a vehicle is expected to drive it. While one is, the departure is due, for at most 3 min, on every line ([How should the map show a waiting or continuing bus once its departure time has passed?](16-waiting-bus-after-departure-time.md)). A start always wins, so a late start turns a ghost bus back into a tracked one.
+- The expected vehicle is the departure's assigned bus or a continuing bus ([What should the expected-vehicle rule do with a listed vehicle that doesn't drive a departure?](14-listed-vehicle-not-driving.md), [What should the expected-vehicle rule do with a vehicle that drives a departure it wasn't expected for?](15-unexpected-vehicle-drives-departure.md)). It decides what the departure's rows say and whether the departure is due.
+- How often a ghost bus turns out wrong is in [How should the map show a waiting or continuing bus once its departure time has passed?](16-waiting-bus-after-departure-time.md).
 
 ### What the map gets
 
 - Every estimate comes with its range and the number of past trips behind it.
 - For a ghost bus's position the range is a stretch of route. For an arrival it's a time range.
 
-### Accuracy bar
+### What shows
 
 - **Replay.**
   - The replay walks forward through the logs, predicting each test day from earlier days only.
   - Tracked trips are scored as if their tracker died at departure, on two errors: along-route position error each minute, and arrival error at each stop.
-- **Judged per line and semester status, on at least 30 scored trips** ([Should a ghost bus that passes the arrival bar but fails the position bar show its arrival estimates?](22-split-ghost-bus-bar.md)).
-  - The count is every trip the replay scores, over all weeks.
-  - A cell with fewer shows no estimates, ghost or tracked, and reads as if it had failed both bars.
-- **Ghost-bus bar: arrival p90 ≤ 4 min** ([Should a ghost bus that passes the arrival bar but fails the position bar show its arrival estimates?](22-split-ghost-bus-bar.md)).
-  - It decides ghost-bus pins, arrival estimates and the ghost sheet together. A cell that misses it shows none of them. The map says the departure is running, position unknown.
-  - Position p90 is reported, but decides nothing. The position range shows riders how unsure a ghost bus's position is.
-  - Tracked buses on that line are unaffected.
-- **Tracked-bus bar: arrival p90 ≤ 2 min for stops up to 10 min ahead, and ≤ 4 min beyond that.**
-  - A cell that misses it hides only the part that fails: estimates up to 10 min ahead, beyond 10 min, or both.
-  - Where an estimate is hidden, the map shows how many stops are left instead.
-  - Live pins always stay.
+  - It reruns every night over the last 365 days ([When does the replay rerun, and how does a line near a bar stay put?](29-replay-reruns.md)).
+- **At least 30 scored trips per line and semester status** ([Should a ghost bus that passes the arrival bar but fails the position bar show its arrival estimates?](22-split-ghost-bus-bar.md)).
+  - The count is every trip the replay scores in the last 365 days, over all weeks. A line and status starts showing at 30 and stops only under 20.
+  - With fewer it shows no estimates, ghost or tracked. A ghost bus gets no pin, and the map says the departure is running, position unknown. A tracked bus shows how many stops are left instead. Live pins always stay.
+- **No accuracy bar.** With 30 scored trips, every estimate shows. A range more than 6 min wide is marked with a "!" ([When does the replay rerun, and how does a line near a bar stay put?](29-replay-reruns.md)).
+- **Position p90 is reported, but decides nothing.** The position range shows riders how unsure a ghost bus's position is.
 
 ### Facts behind it
 

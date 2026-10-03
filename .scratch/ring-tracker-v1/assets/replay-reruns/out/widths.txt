@@ -1,0 +1,69 @@
+# widths.py: width of the p10-p90 range, factors fitted on all weeks, lines with at least 30 scored trips
+
+## Tracked bus, by minutes ahead
+  median width (min) | share wider than 4 / 5 / 6 / 8 min
+                     all                        0-10 min                   10-20 min                  20-30 min                  over 30 min               
+  Sarı-Kırmızı in     2.5 |  21%  10%   4%   0%  1.3 |   1%   0%   0%   0%  3.2 |  19%   4%   1%   0%  4.9 |  82%  46%  17%   1%  6.5 |  99%  88%  66%   9%
+  Sarı-Kırmızı out    1.8 |   4%   1%   0%   0%  1.1 |   0%   0%   0%   0%  2.6 |   3%   0%   0%   0%  3.8 |  38%   6%   0%   0% -                         
+  Kahverengi in       1.2 |   0%   0%   0%   0%  1.1 |   0%   0%   0%   0%  2.9 |   0%   0%   0%   0% -                          -                         
+  Lacivert in         1.7 |   3%   0%   0%   0%  1.2 |   0%   0%   0%   0%  3.1 |   8%   0%   0%   0%  4.5 |  81%  26%   2%   0% -                         
+  Mor in              2.2 |  16%   6%   2%   0%  1.4 |   0%   0%   0%   0%  3.4 |  27%   6%   1%   0%  5.0 |  89%  50%  18%   0% -                         
+  Mor out             1.5 |   2%   0%   0%   0%  1.1 |   0%   0%   0%   0%  2.3 |   3%   0%   0%   0%  3.3 |  24%   5%   0%   0% -                         
+  Gri Sabah in        2.9 |  33%  20%  11%   2%  1.5 |   1%   0%   0%   0%  3.3 |  27%   9%   2%   0%  5.0 |  82%  51%  26%   5%  6.3 |  95%  82%  57%  17%
+  Gri Sabah out       3.4 |  41%  30%  20%   9%  1.8 |  11%   5%   3%   0%  4.0 |  49%  29%  16%   4%  6.3 |  92%  76%  56%  27%  7.9 |  99%  96%  86%  49%
+  Gri Akşam in        2.6 |  28%  15%   7%   1%  1.3 |   1%   0%   0%   0%  3.3 |  27%   9%   3%   0%  4.8 |  73%  42%  19%   4%  5.8 |  91%  75%  44%  11%
+  all shown lines     2.3 |  19%   9%   4%   1%  1.3 |   1%   0%   0%   0%  3.1 |  18%   4%   1%   0%  4.8 |  78%  44%  17%   2%  6.4 |  97%  85%  62%  13%
+  inside the range: at or under 5 min wide / wider (share of estimates wider)
+  Sarı-Kırmızı in     80% /  81%  (10.2%)
+  Sarı-Kırmızı out    80% /  92%  ( 0.5%)
+  Kahverengi in       80% /   -  ( 0.0%)
+  Lacivert in         80% /  75%  ( 0.3%)
+  Mor in              80% /  84%  ( 5.7%)
+  Mor out             80% /  86%  ( 0.2%)
+  Gri Sabah in        79% /  85%  (19.8%)
+  Gri Sabah out       78% /  84%  (29.6%)
+  Gri Akşam in        78% /  89%  (15.3%)
+  all shown lines     80% /  82%  ( 9.1%)
+
+## Tracked bus: error by range width, all shown lines
+  width            share   median      p90
+  0-2 min          43.5%     0.24     0.81
+  2-4 min          37.8%     0.68     1.89
+  4-5 min           9.7%     1.08     2.86
+  5-6 min           5.1%     1.27     3.44
+  6-8 min           3.4%     1.59     4.19
+  over 8 min        0.6%     2.18     5.68
+
+## Ghost bus, by minutes into the trip
+  median width (min) | share wider than 4 / 5 / 6 / 8 min
+                     all                        0-10 min                   10-20 min                  20-30 min                  over 30 min               
+  Sarı-Kırmızı in     4.7 |  61%  46%  33%  12%  1.8 |   8%   2%   0%   0%  4.1 |  53%  25%   9%   1%  6.3 |  98%  84%  59%  14%  8.1 | 100%  99%  90%  52%
+  Sarı-Kırmızı out    3.4 |  39%  22%   8%   1%  2.2 |   0%   0%   0%   0%  3.4 |  29%   8%   1%   0%  5.2 |  83%  57%  22%   2% -                         
+  Kahverengi in       2.5 |   9%   1%   0%   0%  2.2 |   2%   0%   0%   0%  3.5 |  28%   5%   0%   0% -                          -                         
+  Lacivert in         3.7 |  45%  21%   4%   0%  1.9 |   1%   0%   0%   0%  4.3 |  65%  19%   0%   0%  5.5 |  97%  78%  26%   2% -                         
+  Mor in              4.6 |  60%  43%  28%   6%  2.0 |   1%   0%   0%   0%  4.5 |  68%  32%  10%   1%  6.6 |  99%  92%  72%  17%  7.6 | 100%  99%  94%  34%
+  Mor out             3.2 |  30%  12%   3%   0%  2.1 |   4%   1%   0%   0%  3.3 |  21%   3%   0%   0%  4.7 |  77%  40%  12%   0% -                         
+  Gri Sabah in        5.0 |  60%  50%  41%  20%  2.4 |   3%   0%   0%   0%  3.9 |  47%  23%   9%   1%  6.3 |  92%  78%  58%  18%  8.0 |  98%  93%  85%  51%
+  Gri Sabah out       4.1 |  51%  42%  35%  20%  1.9 |   2%   0%   0%   0%  3.5 |  35%  15%   8%   2%  6.3 |  88%  71%  57%  25%  8.4 |  98%  95%  89%  57%
+  Gri Akşam in        4.0 |  50%  37%  27%  10%  2.4 |   2%   0%   0%   0%  3.4 |  24%   3%   2%   0%  5.1 |  86%  54%  23%   3%  7.2 |  99%  94%  80%  33%
+  all shown lines     4.2 |  54%  39%  26%   9%  2.0 |   5%   1%   0%   0%  4.0 |  49%  21%   7%   1%  6.0 |  94%  78%  51%  12%  8.0 | 100%  98%  89%  51%
+  inside the range: at or under 5 min wide / wider (share of estimates wider)
+  Sarı-Kırmızı in     79% /  81%  (46.4%)
+  Sarı-Kırmızı out    78% /  87%  (21.9%)
+  Kahverengi in       80% /  87%  ( 1.3%)
+  Lacivert in         79% /  82%  (20.7%)
+  Mor in              78% /  82%  (43.3%)
+  Mor out             79% /  90%  (11.9%)
+  Gri Sabah in        77% /  83%  (49.6%)
+  Gri Sabah out       77% /  84%  (41.6%)
+  Gri Akşam in        78% /  83%  (37.0%)
+  all shown lines     79% /  82%  (38.8%)
+
+## Ghost bus: error by range width, all shown lines
+  width            share   median      p90
+  0-2 min          15.6%     0.34     1.10
+  2-4 min          30.7%     0.71     2.05
+  4-5 min          14.8%     1.12     2.94
+  5-6 min          12.8%     1.41     3.53
+  6-8 min          16.7%     1.74     4.40
+  over 8 min        9.3%     2.34     5.70

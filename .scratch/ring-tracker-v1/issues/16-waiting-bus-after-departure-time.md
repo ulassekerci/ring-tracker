@@ -72,7 +72,7 @@ From [What should the expected-vehicle rule do with a vehicle that drives a depa
 
 ## Answer
 
-A departure that no vehicle has started is **due** for its first 3 minutes past the departure time, then a ghost bus, whatever the expected-vehicle rule says. The same 3 minutes apply to every line. This was settled over three rounds of the user reacting to [`assets/waiting-bus-after-departure/`](../assets/waiting-bus-after-departure/README.md), captured on branch `prototype/waiting-bus-after-departure`. Only the README and `checks/` are on `main`; `git checkout prototype/waiting-bus-after-departure -- .scratch/ring-tracker-v1/assets/waiting-bus-after-departure` brings the prototype back.
+A departure that no vehicle has started is **due** while a vehicle is expected to drive it, for at most 3 minutes past the departure time. Otherwise it is a ghost bus: from its departure time when no vehicle is expected, and from the moment its last expected vehicle is lost when that comes before +3. The same 3 minutes apply to every line. The rows and pins were settled over three rounds of the user reacting to [`assets/waiting-bus-after-departure/`](../assets/waiting-bus-after-departure/README.md), captured on branch `prototype/waiting-bus-after-departure`. Only the README and `checks/` are on `main`; `git checkout prototype/waiting-bus-after-departure -- .scratch/ring-tracker-v1/assets/waiting-bus-after-departure` brings the prototype back. The prototype also has a "due" row for a departure with no expected bus, which v1 doesn't: that the wait needs an expected vehicle is from [When does the replay rerun, and how does a line near a bar stay put?](29-replay-reruns.md).
 
 ### Before the departure time
 
@@ -87,39 +87,55 @@ The ⏱ pin sits where the bus is, not only at the garage. It is faded while its
 
 Rows on a line's later section name the departure by its first section: "departs 17:05 as Sarı Ring", "departed 16:40 as Sarı Ring", "Departure 17:05 as Sarı Ring, no signal." Only Sarı-Kırmızı has two sections, so only Kırmızı rows carry this.
 
-### Due: the first 3 minutes
+### Due: while a vehicle is expected, at most 3 minutes
 
-- **Row**: minutes to the stop as if the bus departed now, with "due 20:30" under them.
-  - With an expected bus: "Bus is waiting at A1 Kapısı, due to depart now." / "The 14:30 bus is on its way back, due to depart now."
-  - With none: "Due to depart A2 Metro Çıkışı at 17:05."
+- **Row**: minutes to the stop as if the bus departed now, with "due 20:30" under them, and where the expected bus is: "Bus is waiting at A1 Kapısı, due to depart now." / "The 14:30 bus is on its way back, due to depart now."
 - **Pins**: the expected bus keeps its ⏱ where it is. There is no ghost bus pin yet. The ⏱ sheet reads "Not departed · due 20:30, departs now · waiting at A1 Kapısı".
 - **A start**: turns the departure into a tracked bus as usual, e.g. "departed 20:32, 2 min late".
+- **Nobody expected**: the departure is never due. It is a ghost bus from its departure time.
 
-### From +3 min
+### A ghost bus
 
-- **No start**: the departure is a ghost bus, with the row, pin and sheet from [How should ghost buses and arrival estimates look on the map?](07-ghost-bus-map-ux.md), placed as if it had departed on time.
+- **When**: an unstarted departure is a ghost bus
+  - from its departure time, when no vehicle is expected for it;
+  - from the moment its last expected vehicle is lost, when that comes before +3;
+  - from +3 otherwise.
+- **How it reads**: the row, pin and sheet from [How should ghost buses and arrival estimates look on the map?](07-ghost-bus-map-ux.md), placed as if it had departed on time.
 - **The expected vehicle loses the departure at +3.** If it is still listed, outside the garage and on campus, it becomes an unmatched vehicle: a dark "?" beside the ghost bus. While the departure's window is open, its sheet reads "Listed, waiting at A1 Kapısı" and "No arrival estimate. It was due to drive the 20:30 Mor Ring and hasn't departed."
 - **A start always wins.** If that bus departs late, its "?" becomes the tracked pin, the ghost bus goes, and the row reads "departed 20:34, 4 min late". A ghost bus turning back into a tracked one is fine: riders are glad to see the real bus.
 - **Two pins for one bus stay**, with no rule to hide either. This covers the case from [Should a trip's start require a fix within 150 m of the first stop?](13-trip-start-near-first-stop.md): when the start rule rejects a real trip (4 of 3,763), a ghost bus and a "?" run the whole trip.
 
-### Why 3 minutes
+### Why 3 minutes, and only with an expected vehicle
 
-The app first says "departed" when the bus is 150 m out from the first stop. That comes a median 1.1 min after the departure time; p90 is 1.7 min in spring and 2.2 in Summer School. The table shows how many ghost buses shown at the end of the grace a start then replaces ([departure_delay.py](../assets/waiting-bus-after-departure/checks/departure_delay.py) → [output](../assets/waiting-bus-after-departure/checks/out/departure_delay.txt)):
+The app first says "departed" when the bus is 150 m out from the first stop. That comes a median 1.1 min after the departure time; p90 is 1.7 min in spring and 2.2 in Summer School. The table shows how many of the departures still unstarted after a wait then get a start ([departure_delay.py](../assets/waiting-bus-after-departure/checks/departure_delay.py) → [output](../assets/waiting-bus-after-departure/checks/out/departure_delay.txt)):
 
-| grace | spring | Summer School |
+| wait | spring | Summer School |
 |---|---|---|
 | 2 min | 14% (168 of 1,199) | 27% (99 of 368) |
 | 3 min | 4.7% (51 of 1,082) | 11.8% (36 of 305) |
 | 4 min | 2.5% (26 of 1,057) | 4.9% (14 of 283) |
 
-- **Wrong ghost buses.** At 3 min, 87 of 4,816 departures (1.8%) show a ghost bus that a start then replaces, a median 0.6–1.0 min later, for 119 wrong minutes in all.
+- **By line.** Gri gains most from the third minute: 32% of its departures unstarted at +2 then start, and 4–8% at +3. Lacivert departs latest: 13.7% of its spring departures unstarted at +3 still start.
+- **One number for every line.** Driver habits can change, and a single number is easy to re-measure. The nightly run measures how late buses start and notifies the user when the result no longer rounds up to 3 ([When does the replay rerun, and how does a line near a bar stay put?](29-replay-reruns.md)).
+
+Of the 4,816 departures, 3,600 had a vehicle expected at the departure time and 1,216 had none ([no_expected_vehicle.py](../assets/replay-reruns/no_expected_vehicle.py) → [output](../assets/replay-reruns/out/no_expected_vehicle.txt)):
+
+- **Nobody expected almost always means a ghost bus.** 1,163 of the 1,216 never got a start. 50 got one after the departure time, a median 1.0 min after and at most 4.8. Worst is Sarı-Kırmızı in spring, where 30 of 394 did.
+- **With a vehicle expected, 3 min costs least.** 137 of the 3,600 never got a start. Minutes a ghost bus is on the map before a start replaces it, plus minutes a real ghost bus shows late:
+
+  | wait | ghost buses a start replaces | wrong minutes + late minutes |
+  |---|---|---|
+  | 2 min | 261 | 266 + 274 = 540 |
+  | 3 min | 84 | 116 + 411 = 527 |
+  | 4 min | 38 | 59 + 548 = 607 |
+
+- **Wrong ghost buses.** 134 of 4,816 departures (2.8%) show a ghost bus that a start then replaces: 50 shown from the departure time and 84 shown at +3, for 179 wrong minutes in all.
 - **No missed ghost buses.** Every departure unstarted at +3 is one. The rule from [What should the expected-vehicle rule do with a vehicle that drives a departure it wasn't expected for?](15-unexpected-vehicle-drives-departure.md) had 55 false and 137 missed ghost buses, 82 + 556 wrong minutes.
-- **The cost.** The 1,300 departures with no start (1,031 spring, 269 Summer School) read "due" for 3 min before their ghost bus shows.
-- **By line.** Gri gains most from the third minute: 32% of its ghost buses at +2 are wrong, and 4–8% at +3. Lacivert departs latest, and 13.7% of its spring ghost buses at +3 are still wrong.
-- **One number for every line.** Driver habits can change, and a single number is easy to re-measure with `departure_delay.py`.
+- **The cost.** The 137 departures that had an expected vehicle and never got a start read "due" for up to 3 min before their ghost bus shows. The other 1,163 with no start show it from the departure time.
 
 ### Rejected
 
+- **3 min for every departure**, expected vehicle or not: it shows 87 wrong ghost buses instead of 134, for 119 wrong minutes instead of 179. But the 1,163 real ghost buses nobody was expected for show 3 min late, and their "due" rows count minutes as if the bus departed now, so their estimates drift later for 3 min and then jump back.
 - **A · Say it's late**: keep the ⏱ with "N min late" until the rule gives up, which can be the window close, 10–20 min after the departure time. That is too long.
 - **B · Both stories in one row**: confusing.
 - **D · By where the bus is**: late while the bus waits at the first stop, a ghost bus at once when it is still on its previous trip, in the garage or without signal, and 2 min anywhere else ([rider_by_place.py](../assets/waiting-bus-after-departure/checks/rider_by_place.py) → [output](../assets/waiting-bus-after-departure/checks/out/rider_by_place.txt)). It leans on where drivers happen to wait, which can change. Its on-trip call also rested on spring alone: 51% wrong at +0:30, but 27% in Summer School.
@@ -127,5 +143,5 @@ The app first says "departed" when the bus is 150 m out from the first stop. Tha
 
 ### What changes elsewhere
 
-- **When a ghost bus shows.** The expected-vehicle rule no longer decides that. It decides only whom a row names and where the ⏱ sits, up to +3.
-- **Loss conditions.** Of the losses in [What should the expected-vehicle rule do with a listed vehicle that doesn't drive a departure?](14-listed-vehicle-not-driving.md), the ones at +3 and later (garage, 1.5 km, back in the garage, window close) no longer change what the map shows. A continuing bus that upstream unlists before +3 still loses its departure then.
+- **When a ghost bus shows.** Up to +3 the expected-vehicle rule decides it: an unstarted departure with an expected vehicle is due, and one without is a ghost bus. The rule also decides whom a row names and where the ⏱ sits. From +3 every unstarted departure is a ghost bus.
+- **Loss conditions.** Of the losses in [What should the expected-vehicle rule do with a listed vehicle that doesn't drive a departure?](14-listed-vehicle-not-driving.md), the ones at +3 and later (garage, 1.5 km, back in the garage, window close) no longer change what the map shows. A loss before +3 does: when upstream unlists a continuing bus that arrived back, or a start is taken back because the bus went into the garage ([Does the live side confirm a start, and what does the map show when a start turns out not to be a trip?](24-live-start-declined.md)), the departure is a ghost bus from then, unless another vehicle is expected for it.

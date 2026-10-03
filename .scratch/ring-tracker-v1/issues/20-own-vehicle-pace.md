@@ -43,7 +43,7 @@ The lines, semester statuses and horizons that gain less than 15% on test weeks:
 | Gri Sabah | in | 13.6% | – | 17.7% |
 | Gri Akşam | in | 14.8% | – | 16.1% |
 
-- **The one failing cell still fails.** Gri Sabah out of semester beyond 10 min goes from 5.71 to 4.36 min over all weeks, on 59 trips, against a 4-min bar. It keeps showing stops left there.
+- **Gri Sabah out of semester beyond 10 min goes from 5.71 to 4.36 min** over all weeks, on 59 trips. That is still over the 4 min ticket 06 then allowed beyond 10 min, the only line and status over it. v1 has no such bar ([When does the replay rerun, and how does a line near a bar stay put?](29-replay-reruns.md)), so it shows minutes there like any other line.
 
 ### What each part adds
 
@@ -78,9 +78,9 @@ Test weeks, all lines. Ticket 06's estimate stands wherever a variant doesn't ap
 
 From `tracked_baseline.py`, `out/tracked_baseline.txt`:
 
-- **Every line and semester status passes, except Gri Sabah out of semester beyond 10 min**: 5.71 min on 59 trips, median error +2.1 min. 43 of those 59 trips have too few past trips within ±30 min, so their profile falls back to all of Gri Sabah's out-of-semester trips, and it runs 3–9 min longer than the trips it predicts (`gray_out.py`, `out/gray_out.txt`).
+- **Every line and semester status is within the bar ticket 06 had then, except Gri Sabah out of semester beyond 10 min**: 5.71 min on 59 trips, median error +2.1 min. 43 of those 59 trips have too few past trips within ±30 min, so their profile falls back to all of Gri Sabah's out-of-semester trips, and it runs 3–9 min longer than the trips it predicts (`gray_out.py`, `out/gray_out.txt`).
 - Across all lines: 1.19 min up to 10 min ahead, 3.33 min beyond.
-- Gri Akşam out of semester is 2.23 and 10.47 min on 29 trips, too few to hold to the bar. 25 of those 29 lost their listing before arriving, including all 23 in Summer School 2026.
+- Gri Akşam out of semester is 2.23 and 10.47 min on 29 trips, too few to judge. 25 of those 29 lost their listing before arriving, including all 23 in Summer School 2026.
 
 ### Caveats
 

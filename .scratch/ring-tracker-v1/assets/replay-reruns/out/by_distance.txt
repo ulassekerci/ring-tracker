@@ -1,0 +1,40 @@
+# by_distance.py: arrival error p90 (min) by how far the estimate reaches, all weeks; (share of the line's rows)
+
+## Ghost bus, by minutes into the trip
+                   trips  all    0-10 min      10-20 min     20-30 min     over 30 min  
+  Sarı-Kırmızı in   3116  3.67    1.32 (26%)    2.68 (31%)    4.25 (27%)    5.47 (16%)  
+  Sarı-Kırmızı out   682  2.46    1.44 (29%)    2.27 (37%)    3.16 (34%)   -            
+  Kahverengi in      599  1.69    1.45 (73%)    2.23 (27%)   -             -            
+  Kahverengi out      18. 1.29    1.11 (85%)   -             -             -            
+  Lacivert in        518  2.85    1.48 (40%)    3.00 (45%)    3.90 (15%)   -            
+  Lacivert out        17. 2.01    1.28 (51%)    2.30 (49%)   -             -            
+  Mor in             581  3.15    1.39 (27%)    2.84 (40%)    4.22 (33%)    4.56 ( 1%)  
+  Mor out            183  2.31    1.26 (31%)    2.10 (43%)    3.20 (26%)   -            
+  Gri Sabah in       313  3.74    1.49 (27%)    2.50 (23%)    3.88 (17%)    5.14 (34%)  
+  Gri Sabah out       59  3.71    1.32 (29%)    2.48 (27%)    4.04 (18%)    6.41 (25%)  
+  Gri Akşam in       141  3.19    1.41 (28%)    2.10 (26%)    3.27 (18%)    4.89 (28%)  
+  Gri Akşam out       29. 8.72    1.60 (50%)    4.04 (34%)   -             14.52 (10%)  
+
+## Tracked bus, by minutes ahead (paced estimate)
+                   trips  all    0-10 min      10-20 min     20-30 min     over 30 min  
+  Sarı-Kırmızı in   3116  2.06    1.01 (50%)    2.19 (32%)    3.38 (16%)    5.11 ( 2%)  
+  Sarı-Kırmızı out   682  1.34    0.82 (58%)    1.65 (33%)    2.40 ( 9%)   -            
+  Kahverengi in      599  0.91    0.87 (96%)    1.76 ( 3%)   -             -            
+  Kahverengi out      18. 0.73    0.72 (99%)   -             -             -            
+  Lacivert in        518  1.37    0.92 (70%)    2.03 (28%)    3.71 ( 1%)   -            
+  Lacivert out        17. 1.03    0.86 (81%)    1.78 (19%)   -             -            
+  Mor in             581  1.76    1.01 (59%)    2.25 (33%)    3.41 ( 7%)   -            
+  Mor out            183  1.14    0.76 (65%)    1.59 (31%)    2.45 ( 4%)   -            
+  Gri Sabah in       312  2.30    1.05 (42%)    2.18 (29%)    3.18 (20%)    4.10 ( 8%)  
+  Gri Sabah out       59  3.03    1.28 (47%)    3.03 (30%)    4.77 (18%)    6.65 ( 5%)  
+  Gri Akşam in       141  2.05    0.96 (45%)    2.07 (29%)    2.85 (20%)    3.68 ( 6%)  
+  Gri Akşam out       29. 3.48    1.18 (69%)    3.64 (19%)    7.17 ( 9%)   13.05 ( 2%)  
+
+## Nights a verdict fails at 4 min but would pass at a looser bar (all history, rerun nightly, lines with at least 30 trips)
+  Sarı-Kırmızı in  ghost fails at 4 min on 162 nights (2025-10-02 .. 2026-03-12, worst 7.76); at 4.5 min on 62, at 5 min on 39
+  Lacivert in      ghost fails at 4 min on   1 nights (2025-10-16 .. 2025-10-16, worst 4.47); at 4.5 min on 0, at 5 min on 0
+  Gri Sabah in     ghost fails at 4 min on  58 nights (2025-10-11 .. 2026-02-21, worst 4.43); at 4.5 min on 0, at 5 min on 0
+  Gri Sabah out    ghost fails at 4 min on  14 nights (2026-08-08 .. 2026-08-21, worst 4.23); at 4.5 min on 0, at 5 min on 0
+  Gri Akşam in     ghost fails at 4 min on   7 nights (2025-11-16 .. 2025-11-29, worst 4.01); at 4.5 min on 0, at 5 min on 0
+  Sarı-Kırmızı in  >10   fails at 4 min on  18 nights (2025-10-02 .. 2025-10-19, worst 5.11); at 4.5 min on 7, at 5 min on 4
+  Gri Sabah out    >10   fails at 4 min on  37 nights (2026-08-08 .. 2026-09-13, worst 4.92); at 4.5 min on 21, at 5 min on 0

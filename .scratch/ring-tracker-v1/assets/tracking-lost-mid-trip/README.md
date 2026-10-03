@@ -7,7 +7,7 @@ The prototype (`build.py`, `src/`, `vendor/`, `prototype.html`) is on branch `pr
 ## Rounds
 
 - **Round 1** (2026-09-25): A "Carry on", B "Last seen", C "Upstream decides". The user picked A's switch after 60 s, but a bus without signal should look like any other ghost bus.
-- **Round 2** (2026-09-25): D "Carry on as a ghost", the default. The user picked D. Its estimate is the tracked one made at the last fix, and whether it shows follows the ghost-bus bar, so on a line and semester status without ghost buses the bus disappears at the switch.
+- **Round 2** (2026-09-25): D "Carry on as a ghost", the default. The user picked D. Its estimate is the tracked one made at the last fix, and whether it shows follows the 30-trip rule, so on a line and semester status without ghost buses the bus disappears at the switch.
 
 ## Run
 
