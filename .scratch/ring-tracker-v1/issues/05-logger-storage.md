@@ -125,3 +125,8 @@ From [How is v1 split into processes and packages, and deployed on Dokploy?](33-
 - **A poll that can't be written to Postgres is lost.** The logger holds nothing in memory to write later, so a Postgres stop of 10 s or more is a blind spot.
 - **The logger is its own image and shares no code with the backend.** It redeploys only on a push that touches `apps/logger`.
 - **The nightly run starts at 06:05 Europe/Istanbul**, from a timer in the backend.
+
+From [How long do the new and legacy loggers overlap, and what must hold before the legacy one stops?](34-cutover.md):
+
+- **The 10 s before a blind spot starts may be raised.** A couple of weeks after the switch, a comparison counts how often blind spots start, how long each lasts and how many listings each closed. If upstream or the network often drops for a little over 10 s, the user raises it.
+- **Listings stay as recorded.** A bus that upstream drops and lists again within minutes has two listings, and no live rule joins them.

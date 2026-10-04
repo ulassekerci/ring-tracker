@@ -227,3 +227,9 @@ data/             at the repo root, copied into the backend's image
 ### Left to other tickets
 
 - **[How long do the new and legacy loggers overlap, and what must hold before the legacy one stops?](34-cutover.md)**: closing Postgres from outside at release, what serves `ringnerede.com` and `api.ringnerede.com` today and when it hands over, and the order of the first set-up.
+
+From [How long do the new and legacy loggers overlap, and what must hold before the legacy one stops?](34-cutover.md):
+
+- **Release is the day the user first tells people about the map.** Postgres is closed from outside that day.
+- **The first set-up is one sitting**: tables, logger, backend on `api.ringnerede.com`, import, a nightly run by hand, then the page on its own Pages project. Today's page and the Express app's API are a prototype nobody uses, and they go then.
+- **The seconds without polls at a logger redeploy aren't measured as a number.** A couple of weeks after the switch, the logger is redeployed once: no new blind spot means under 10 s, which is all that matters.

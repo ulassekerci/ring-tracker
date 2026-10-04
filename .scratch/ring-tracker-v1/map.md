@@ -146,10 +146,15 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
   - A stopped logger, upstream or Postgres shows "Live positions unavailable" after 10–13 s. Nothing reports a stopped logger.
   - Tables are numbered SQL files in `packages/db`, applied by hand with `pnpm db:setup` before a push. The loader's check is `pnpm check-data`.
   - A new Postgres on the same server, open from outside until release, dumped to R2 at 06:30. `ringnerede.com` is the page, and `api.ringnerede.com` a proxied record with Let's Encrypt.
+- [How long do the new and legacy loggers overlap, and what must hold before the legacy one stops?](issues/34-cutover.md): v1 goes live in one sitting on the real host names, with no trial. Today's page and the Express app's API are a prototype nobody uses.
+  - The order: tables, logger, backend on `api.ringnerede.com`, import, a nightly run by hand, then the page on its own Pages project.
+  - The Express app is also the legacy logger. It keeps running for a couple of weeks, and upstream gets two polls a second meanwhile.
+  - A Claude session then compares the two records from a list in the ticket: missing fixes, a logger redeploy, blind spots, and buses dropped and listed again within minutes. v1 ships no script for it.
+  - If they agree the Express app is deleted. If not, the new record is started again and the import fills up to its new beginning. Both legacy databases stay, untouched.
+  - Live rules use listings as the logger records them, the 40-min cap stays, and nothing is measured before the switch. The 10 s before a blind spot starts may be raised after the comparison.
+  - Release is the day the user first tells people, and Postgres is closed from outside that day.
 
 ## Not yet specified
-
-- **Spec assembly**: pulling the decisions into `spec.md`, once no open tickets remain.
 
 ## Out of scope
 
