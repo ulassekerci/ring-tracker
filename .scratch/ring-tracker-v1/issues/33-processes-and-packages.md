@@ -52,3 +52,19 @@ From [How does the user change a timetable without disrupting service?](35-timet
 - **Docker waits 10 s for a container to stop before it kills it.** A process that ignores the stop signal adds those 10 s to every swap. This is Docker's default, not from Dokploy's docs.
 - **The loader's check is a command**: the code that reads `data/` and rejects a bad file, run by itself. The user and Claude run it before committing an edit to `data/`. Its name is decided with the packages.
 - **`data/README.md` describes every file under `data/` for people**, and one line in `CLAUDE.md` points to it. It moves with `data/` into its package.
+
+From [What does the live side load at start-up and after each nightly run?](31-live-side-loading.md):
+
+- **The user wants the logger split from the backend.** The backend is the live side and the API together: the process that holds today's state and answers phones.
+- **To decide here: how the backend learns that a nightly run finished.** A run writes a finished-run row along with its trips, stop passages and replay results, and the backend reloads history and results when it learns of a newer one. Two ways:
+  - it looks at the row once a minute;
+  - the run sends a Postgres notification. A notification sent while the backend isn't connected is lost, so the backend also looks at the row when it starts and whenever its listening connection reconnects.
+
+  No bus is listed before about 08:20 and the run finishes soon after 06:00, so the minute doesn't matter by itself.
+- **It should go the way new fixes go.** With the logger split off, every new fix, listing change and blind spot has to reach the backend within about a second, and so does the fact that upstream hasn't answered for 10 s. Whatever carries those should carry the nightly signal too.
+- **A starting backend reads today's record from 06:00, then carries on from the last row it read**, without missing or doubling one. The route for new fixes has to allow that.
+- **The 09:00 check also reports a nightly run that didn't finish**, from the finished-run row. Whichever process runs the check has to read it.
+- **A restart never starts a nightly run.** It runs at its hour, or when the user starts it by hand.
+- **The logger writes a listing's row when the listing opens, and keeps the time of its last successful poll in Postgres.** A backend that rebuilds today from the record has to know who was listed when the logger stopped.
+- **A backend restart leaves no gap in the record** once the logger is its own process. Only a logger that stops for 10 s or more makes a blind spot.
+- **The rebuild is expected to take about a second**, measured when built, with no hard limit. Until it is done the backend answers "not ready".

@@ -15,3 +15,10 @@ The data boundary is settled: the import stops at the instant the new logger's o
   - The 40-min cap that closes an unfinished trip for sequencing ([How is a start's line decided without upstream colors?](18-start-line-without-colors.md)).
   Which numbers, over how long, settle them?
 - **What must hold before the legacy logger is switched off**, and what happens to its database afterwards?
+
+## Comments
+
+From [What does the live side load at start-up and after each nightly run?](31-live-side-loading.md):
+
+- **The map needs no order of its own.** With no finished nightly run, no line has 30 scored trips, so none shows estimates: tracked buses show stops left and ghost buses have no pin. Estimates appear by themselves once the import and a first nightly run are in.
+- **The backend reads history only from a finished run**, at start-up and whenever a newer one finishes. A run started by hand after the import is picked up without a restart.

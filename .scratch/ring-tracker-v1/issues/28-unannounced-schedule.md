@@ -74,3 +74,8 @@ Service days 2026-02-16..09-28 from `ring_history` and `ring_archive`, replayed 
 From [What does the map show on a holiday or a day with no known timetable?](27-no-timetable-day.md):
 
 - **The user adds each temporary schedule as soon as its email arrives.** This ticket is left with the breaks no email announces.
+
+From [What does the live side load at start-up and after each nightly run?](31-live-side-loading.md):
+
+- **The 09:00 check has a second message.** When no nightly run has finished since 06:00, it sends "The nightly run didn't finish this morning. The map is still using history up to Sun 4 Oct.", every morning until one finishes.
+- **A past service day that was never derived counts like one whose fingerprint doesn't match.** The next run derives it, so a failed night is made up the night after.

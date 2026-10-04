@@ -70,7 +70,7 @@ The logger writes three things as they happen and keeps them forever: observatio
   - The first stop's passage is departed only: when the bus gets 40 m from the stop's point, straight-line ([What is a trip's stop passage at its first stop?](26-first-stop-passage.md)).
   - While driving, fixes are about 160 m and 19 s apart, and 9–15% of stop visits have no fix within 50 m ([passages.py](../assets/logger-storage/passages.py)).
 - **When it runs**: nightly after 06:00 for the service day that just ended, and by hand for any date range (after a `schedule.json` edit, a rule change or the legacy import).
-  - A missed night isn't caught up automatically.
+  - A missed night is made up by the next run, which derives every past service day that was never derived ([What does the live side load at start-up and after each nightly run?](31-live-side-loading.md)).
   - A run replaces that range's trips and stop passages and never touches observations, listings or blind spots.
   - Nothing derived is written during the day or when the logger starts.
 - **Loading `schedule.json`** rejects a timetable whose departure windows overlap for lines sharing a first stop. None do today.
@@ -111,3 +111,9 @@ From [Does the live side confirm a start, and what does the map show when a star
 From [How does the user find out the map is on the wrong timetable?](28-unannounced-schedule.md):
 
 - **Each derived service day keeps a fingerprint of the timetable it was derived with**: holiday, unknown, or that day's departure list. The nightly run re-derives any past day whose fingerprint no longer matches the files, so a late edit to a temporary schedule, a holiday or the semester dates fixes its days the next night.
+
+From [What does the live side load at start-up and after each nightly run?](31-live-side-loading.md):
+
+- **A listing's row is written when the listing opens**, not when it closes. After a restart the backend rebuilds today from the record, and has to know who was listed when the logger stopped.
+- **The time of the last successful poll is kept in Postgres as the logger goes.** After a crash, the blind spot starts there.
+- **A nightly run writes everything in one transaction**: trips, stop passages, each day's timetable fingerprint, the replay's results, and a row saying that the run finished and when.

@@ -132,6 +132,13 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
   - A restart mid-day redoes today from 06:00 under the new files. A timetable-only push restarts everything a code push does, the logger included.
   - `data/README.md` describes every file under `data/` for people, and `CLAUDE.md` points to it.
   - Dokploy stops the old container before it starts the new one, unless a health check and start-first are set. That goes to [How is v1 split into processes and packages, and deployed on Dokploy?](issues/33-processes-and-packages.md).
+- [What does the live side load at start-up and after each nightly run?](issues/31-live-side-loading.md): nothing about today is stored. After a restart the backend rebuilds today from 06:00 out of the record, and it holds history in memory, reloaded whenever a nightly run finishes.
+  - The backend is the live side and the API together. The user wants it split from the logger.
+  - A restart gets no rule of its own. Across a blind spot, a vehicle listed before and after keeps its trip and the departure it was expected for; one first seen after is expected for nothing.
+  - History is the stop passages of the last 182 days' tracked trips, and the 7 service days before them for the pace. The backend builds every profile itself and reads the replay's results along with them.
+  - A nightly run writes everything in one transaction. A failed one is made up by the next, and the 09:00 check tells the user.
+  - With no finished run at all, no line shows estimates.
+  - How the backend learns that a run finished goes to [How is v1 split into processes and packages, and deployed on Dokploy?](issues/33-processes-and-packages.md).
 
 ## Not yet specified
 
