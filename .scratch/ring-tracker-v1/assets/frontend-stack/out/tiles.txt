@@ -1,0 +1,23 @@
+tiles: https://tiles.openfreemap.org/planet/20260927_080001_pt/{z}/{x}/{y}.pbf · max zoom 14
+z0   1 tiles    47 KB   public, max-age=315360000
+z1   1 tiles   123 KB   public, max-age=315360000
+z2   1 tiles   706 KB   public, max-age=315360000
+z3   1 tiles   559 KB   public, max-age=315360000
+z4   1 tiles   427 KB   public, max-age=315360000
+z5   1 tiles   237 KB   public, max-age=315360000
+z6   1 tiles   136 KB   public, max-age=315360000
+z7   1 tiles   103 KB   public, max-age=315360000
+z8   2 tiles   141 KB   public, max-age=315360000
+z9   2 tiles   151 KB   public, max-age=315360000
+z10  2 tiles   119 KB   public, max-age=315360000
+z11  2 tiles   114 KB   public, max-age=315360000
+z12  4 tiles   262 KB   public, max-age=315360000
+z13  6 tiles   199 KB   public, max-age=315360000
+z14 12 tiles   370 KB   public, max-age=315360000
+all 38 tiles 3694 KB
+
+Noto%20Sans%20Regular/0-255.pbf            42 KB
+Noto%20Sans%20Regular/256-511.pbf          54 KB
+Noto%20Sans%20Bold/0-255.pbf               44 KB
+ofm_f384/ofm@2x.png                       116 KB
+ofm_f384/ofm@2x.json                        3 KB

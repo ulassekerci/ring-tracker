@@ -27,6 +27,13 @@ From [How do phones get live positions and estimates from the server?](30-servin
   - TLS between Cloudflare and Traefik.
 - **A restart shows riders "No connection"** once their newest answer is 10 s old, and removes pins and rows at 60 s. A Cloudflare error page counts the same.
 - **Load**: 500 to 1,000 phones at the busiest minute, up to 333 requests a second for a response held in memory. The process that holds the live state has to serve it, or hand it to the one that does.
-- **Do the page and its two addresses share one domain?** Both responses are for the map's own page only.
 - **Cloudflare settings to switch off**: Email Obfuscation, Automatic HTTPS Rewrites, Rocket Loader and Replace insecure JavaScript libraries. Its docs say they can remove an ETag ([ETag headers](https://developers.cloudflare.com/cache/reference/etag-headers/)), and without it every poll carries a body.
 - **To test once the map is live**: that an unchanged answer comes back through Cloudflare with no body, and whether Cloudflare Free honours a cache time of a few seconds from the server's own headers.
+
+From [Which frontend framework and map library does the map use?](32-frontend-stack.md):
+
+- **The page is served by Cloudflare Pages, on a different host from its two addresses.** To decide here: the two host names, and how Pages gets a build from the monorepo (its git integration, or an upload from CI).
+- **The server allows the page's origin and exposes `Date`.** The page counts down from that header, and a page on another host can't read it otherwise. Both responses are for the map's own page only.
+- **The page and the server deploy separately, and nothing detects a mismatch.** A deploy that changes what the server sends leaves riders with wrong or empty rows until both have finished and the tab is reloaded. Does the order of the two deploys matter?
+- **The page's package** is React, Vite and Tailwind 4, built for iOS 15. Does it share the two responses' types with the server?
+- **The basemap style** (`basemap-style.json`, 100 layers) exists only on the prototype branches. It needs a home in the page's package.

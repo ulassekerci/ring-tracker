@@ -11,6 +11,7 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
 - **Domain**: use the vocabulary in `CONTEXT.md` (Line, Section, Stop, Out-and-back, Departure, Trip, Start, Stop passage, Headsign, Service day, Service time, Default schedule, Temporary schedule, Holiday, Semester, Vehicle, Tracker, Upstream, Listing, Assigned bus, Continuing bus, Expected vehicle, Unmatched vehicle, Ghost bus, Positioning run, Fix, Observation, Blind spot, Arrival estimate).
 - **Skills**: grilling tickets call `grilling` and `domain-modeling`; research tickets call `research`; prototype tickets call `prototype`.
 - **Stack**: TypeScript, Hono, pnpm, luxon, turf, postgres.js, Postgres. Deployed with Dokploy on the user's Oracle server.
+  - The page: React, Vite, Tailwind 4 and MapLibre GL 6 through react-map-gl, on Cloudflare Pages.
 - **Settled while charting**
   - Departures are never cancelled: the schedule is sparse but reliable. Any departure in progress with no tracked trip is a ghost bus.
     - Mor Ring's 00:30 runs every weekday night, but upstream never lists it, so it is a ghost bus every time.
@@ -121,6 +122,11 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
   - Newest answer 10 s old: "No connection · last updated 16:52:10", everything freezes and turns grey. At 60 s pins and rows are removed.
   - While upstream can't be reached, a banner says live positions are unavailable.
   - 500 to 1,000 phones at the busiest minute, the user's guess. Cloudflare sits in front as a firewall; its caching is tested once the map is live.
+- [Which frontend framework and map library does the map use?](issues/32-frontend-stack.md): React, Vite and Tailwind 4, with MapLibre GL 6 through react-map-gl, served from Cloudflare Pages on a different host from the server.
+  - The user's style ships with the page, and tiles come from OpenFreeMap's public servers. Inter is bundled.
+  - English and light only. Back does what × does, a stop has no address, and the page reopens the stop sheet the rider left open.
+  - No home-screen install, nothing offline, and nothing detects a tab older than the server.
+  - The build targets iOS 15, which nobody has tried. A map that fails to start leaves the stop finder and stop sheets working.
 
 ## Not yet specified
 
@@ -130,3 +136,4 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
 
 - User-facing history (travel-time stats, line reliability, day replays): v1 uses history only to feed the predictor.
 - Predicting holiday service: holiday schedules, traffic and dwell times differ every time.
+- Turkish copy, dark mode, visitor analytics, campus tiles bundled with the page, and native apps: after v1 ([Which frontend framework and map library does the map use?](issues/32-frontend-stack.md)).
