@@ -22,6 +22,7 @@ The logger polls upstream every second. Each vehicle produces a new fix every 16
 ### Delivery
 
 - **The page polls every 3 s while it is visible.** It stops while hidden and asks at once when it comes back. It keeps asking every 3 s through failures.
+  - A request with no answer after 3 s is abandoned and counts as no answer. That is the poll interval, so requests can't pile up.
 - **One response holds the whole network.** No request per stop: a stop sheet opens from what the page already holds.
 - **The server rebuilds and compresses it at most once a second**, and only when something changed, and serves that copy from memory.
 - **An ETag lets an unchanged answer come back with no body.** With two or three buses driving, a fix lands every 6–12 s, so about one poll in three carries a body: roughly 20 KB a minute per phone instead of 70 (an estimate).
@@ -35,9 +36,9 @@ The logger polls upstream every second. Each vehicle produces a new fix every 16
 ### Who does what
 
 - **The server decides every state and estimate**, once per fix, with the code the nightly replay scores. The page never changes a state by itself.
-- **The page does what follows from its clock**: it counts minutes down, moves pins, and says which stops a ghost bus is between.
+- **The page does what follows from its clock**: it counts minutes down, moves pins, says which stops a ghost bus is between and counts a due departure from now.
 - **How a row reads is the page's job**: its wording, its rounding, and the "!" next to a range more than 6 min wide. The mark reads the numbers the rider sees ([When does the replay rerun, and how does a line near a bar stay put?](29-replay-reruns.md)), and only the page has those: it rounds the range to minutes from its own clock.
-- **Pins glide, tracked and ghost alike.** A pin sits where its estimate puts the bus now, along the path. The page gets the point the estimates count from and the estimated time at every stop ahead.
+- **Pins glide, tracked and ghost alike.** A pin sits where its estimate puts the bus now, along the path, all the way to the trip's last stop. The page gets the point the estimates count from and the estimated time at every stop ahead, the last stop included.
 - **On a line whose estimates don't show, a tracked pin sits on its latest fix.** There are no times to glide on. "N stops away" comes from where that fix is along the path.
 - **A new fix that corrects a pin moves it there in about a second**, backwards included. The pin always agrees with the rows.
 
@@ -47,19 +48,20 @@ Only what a pin, a row or a sheet shows. Anything that is the same on an ordinar
 
 - **Each vehicle shown**: its plate.
   - A waiting or unmatched vehicle adds where its latest fix is and when it was listed. A tracked bus doesn't: its pin is placed from its departure, and its sheet has no "Listed at".
-  - A waiting bus also says where it is: at the garage, at the first stop or on its way there ([How should the map show a waiting or continuing bus once its departure time has passed?](16-waiting-bus-after-departure-time.md)). The page holds no garage outline.
+  - A waiting bus also says where its latest fix is: inside the garage polygon, within 150 m of its departure's first stop, or anywhere else ([How should the map show a waiting or continuing bus once its departure time has passed?](16-waiting-bus-after-departure-time.md)). One fix inside the polygon is enough here, with no 2-min stay. The page holds no garage outline.
   - A waiting bus with no signal says so, only while that is so. Its pin is faded.
   - An unmatched vehicle that lost a departure names it, while that departure's window is open: "It was due to drive the 20:30 Mor Ring and hasn't departed."
   - What a vehicle is isn't sent. A tracked departure's vehicle is tracked, an expected vehicle on no trip is waiting, and a vehicle no departure names is unmatched.
-- **Each departure of the service day that hasn't finished**, in progress or still to come: line, departure time, state (not departed, due, tracked or ghost bus), its vehicle or expected vehicle, and the likely time at every stop passage a rider can board ([Which stops and passages get an arrival row?](25-arrival-estimate-stops.md)).
+- **Each departure of the service day that hasn't finished**, in progress or still to come: line, departure time, state (not departed, due, tracked or ghost bus), its vehicle or expected vehicle, and the likely time at every stop passage a rider can board ([Which stops and passages get an arrival row?](25-arrival-estimate-stops.md)) and at the trip's last stop.
+  - The last stop gets no row. Its time moves the pin and fills "The 14:30 bus should be back by 15:22 to drive it."
   - A departure in progress, tracked or ghost, adds the range at each of those stop passages. One that hasn't departed doesn't: its rows show one number.
+  - A due departure keeps its stop times as counted from its departure time. The page moves them so that the first stop's is now.
   - A tracked departure adds the point its estimates count from, a place along the path and a time: its latest fix. A ghost bus that lost its tracking keeps its last fix there, and the response names no vehicle for it ([How should the map show a tracked bus that loses its tracking mid-trip?](23-tracking-lost-mid-trip.md)). A ghost bus that never started counts from its departure time.
   - A tracked departure adds when it started, for "departed 20:32, 2 min late".
-  - A tracked departure whose bus is expected to drive another adds when it should be back at its last stop, for "The 14:30 bus should be back by 15:22 to drive it." A trip's end gets no row, so that time isn't among the stop passages.
   - On a line whose estimates don't show, a departure has no stop times.
 - **A line, only when there is something to say**:
   - that its estimates don't show;
-  - once it has no departure left today, its next first departure and the service day that is on. That isn't always tomorrow: the default timetable runs four lines on weekdays and the two Gri lines at weekends. Before a day with no timetable it is left out.
+  - once it has no departure left today, its next first departure and the service day that is on. That isn't always tomorrow: the default timetable runs four lines on weekdays and the two Gri lines at weekends. Before a day with no timetable it is left out. A line with no departure at all today says nothing.
 - **The day, only when today or tomorrow has no timetable** ([What does the map show on a holiday or a day with no known timetable?](27-no-timetable-day.md)):
   - today: the holiday's name or "timetable unavailable", the date the timetable is back and each line's first departure that day, for "Timetable back Mon 28 Sept: Sarı-Kırmızı Ring first 09:00 …";
   - tomorrow: the same kind and name, for "No timetable tomorrow (Cumhuriyet Bayramı)".
@@ -75,8 +77,9 @@ Only what a pin, a row or a sheet shows. Anything that is the same on an ordinar
 
 ### Losing contact
 
-- **With our server.** Once the newest answer is 10 s old, a banner reads "No connection · last updated 16:52:10" and everything stops and turns grey: tracked pins, ghost pins and rows. At 60 s old, pins and rows are removed; the banner and the stop dots stay. The next answer brings everything back.
-- **A restarting server and a Cloudflare error page count as no answer.** Until today's state is rebuilt the server answers "not ready" ([What does the live side load at start-up and after each nightly run?](31-live-side-loading.md)).
+- **With our server.** Once the newest answer is 10 s old, everything stops and turns grey: tracked pins, ghost pins and rows. At 60 s old, pins and rows are removed; the stop dots stay. The next answer brings everything back.
+  - A banner reads "No connection · last updated 16:52:10" once the newest answer is 10 s old and the page has been visible for the last 10 s. Time while the page was hidden doesn't count, so a page that comes back and gets an answer shows no banner.
+- **A restarting server, a Cloudflare error page and a request abandoned after 3 s count as no answer.** Until today's state is rebuilt the server answers "not ready" ([What does the live side load at start-up and after each nightly run?](31-live-side-loading.md)).
 - **With upstream, while our server is fine.** 10 s without a successful upstream poll starts a blind spot and closes every listing, so every tracked bus becomes a ghost bus carried on from its last fix. A banner says "Live positions unavailable right now. Showing estimates." It appears 10–13 s after the last successful poll, and a stopped logger or a stopped Postgres shows it too ([How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md)). The user has never seen upstream fail, but METU's network rarely does, and our server sits outside it.
 
 ### Load

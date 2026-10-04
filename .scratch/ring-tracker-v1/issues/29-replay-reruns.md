@@ -51,7 +51,7 @@ From [How does the user find out the map is on the wrong timetable?](28-unannoun
 
 - **A range more than 6 min wide gets a "!" next to it.** One number for every line, for tracked and ghost buses alike.
 - **It reads the numbers the rider sees.** "18–24 min" is unmarked, "18–25 min" is marked.
-- **Where.** In a stop sheet's row: next to a ghost bus's range, and next to a tracked bus's "usually" range. On a ghost bus's sheet: next to Confidence. Pins don't change: the ghost icon already says the position is a guess.
+- **Where.** In a stop sheet's row: next to a ghost bus's range, and next to a tracked bus's "usually" range. On a ghost bus's sheet: next to Confidence, when the next stop's row has one. Pins don't change: the ghost icon already says the position is a guess.
 - **No colour.** Red is Kırmızı Ring's (`#FF0000`) on pins and rows.
 
 How wrong an estimate is, by how wide its range is, over the lines with at least 30 scored trips (`widths.py` → [`out/widths.txt`](../assets/replay-reruns/out/widths.txt)):

@@ -73,8 +73,12 @@ A listing gets the departure due 0 to 9 min after it opened, instead of 8 ± 1.
 A continuing bus has two phases:
 
 - **While on its trip:** it is expected for the first departure of the same line it can be back at the first stop in time for. This is unchanged.
-- **Once back** (the trip arrived at its first stop, and upstream still lists the vehicle): it is expected for the first departure after its return from the first stop it is nearest to at that departure's time, whatever the line.
-  - It is expected for one departure. If it loses that one, it is an unmatched vehicle until it drives another trip.
+- **Once back** (the trip arrived at its first stop, and upstream still lists the vehicle): on each fix, it is expected for the first departure after its return from the first stop it is nearest to then, whatever the line.
+  - A departure whose time has passed is never chosen. With none to choose, the vehicle is expected for nothing.
+  - The choice is fixed at the departure's time. It is expected for one departure only: it starts that one or loses it.
+  - A change of choice before then is not a loss.
+  - A bus that reaches its trip's last stop after the time of the departure it is expected for keeps that departure.
+  - After a loss it is expected for nothing until it next finishes a trip. Unless it is on a trip, it is an unmatched vehicle meanwhile.
   - A trip that ends lost, in the garage or unlisted, is not "back".
 
 Details:

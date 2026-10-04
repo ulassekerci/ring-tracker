@@ -61,7 +61,7 @@ Until all three are done it answers "not ready", which the page treats as no con
 - **Across a blind spot**, whatever caused it:
   - A vehicle listed before and after keeps what it had. Its trip goes on as a tracked trip, by the rule for a bus listed again on the route ahead within 15 min ([How should the map show a tracked bus that loses its tracking mid-trip?](23-tracking-lost-mid-trip.md)). If it was expected for a departure, it still is. The listing that opens after the blind spot assigns nothing by itself.
   - A vehicle first seen after it is expected for nothing: nobody knows when upstream listed it. It can still start a departure.
-  - A start inside it counts. The start rule reads fixes, not listings.
+  - A start inside it counts: the leave-event pairs the vehicle's last fix before the blind spot with its first one after.
   - A departure nobody started is a ghost bus on the map as usual, and is stored as blind by the nightly run.
 - **Example.** Polling stops at 14:00:00 and is back at 14:00:40. One bus is mid-trip on the 13:40 Sarı-Kırmızı, and another has been listed since 13:52 to drive the 14:00. Both listings close at 14:00:00 and new ones open at 14:00:40. The 13:40 goes on as a tracked trip. The waiting bus is still expected for the 14:00, and if it was at the first stop at 13:59:50 and is 300 m down the road at 14:00:40, it has started it.
 

@@ -127,5 +127,5 @@ _Avoid_: coverage, outage, downtime, gap (unqualified)
 ### Estimates
 
 **Arrival estimate**:
-When a vehicle, tracked or a ghost bus, is expected to reach a stop, given with a range and the number of past trips behind it. A departure that hasn't started is estimated from its departure time.
+When a vehicle, tracked or a ghost bus, is expected to reach a stop, given with a range. A departure that hasn't started is estimated from its departure time and has no range.
 _Avoid_: prediction

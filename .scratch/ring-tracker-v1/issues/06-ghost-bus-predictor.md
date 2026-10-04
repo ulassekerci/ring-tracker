@@ -49,7 +49,7 @@ v1 uses one predictor for tracked buses and ghost buses. It learns stop-to-stop 
 ### How it estimates
 
 - **Two starting points, one predictor.**
-  - A departure no vehicle has started is counted from its departure time. That covers departures not due yet, ones whose bus is waiting, and ghost buses.
+  - A departure no vehicle has started is counted from its departure time, before that time and once it is a ghost bus. While it is due, it is counted as if the bus departed now: the time now plus the profile's median time from the first stop to the stop.
   - A tracked trip is counted from its latest fix, read along the profile from its position on the route ([What window, trip minimum and range should the predictor's profile use?](21-profile-tuning.md)).
 - **Travel-time profile.** From stop passages it learns how long trips take between stops. The median is the estimate. The range is the past trips' p10–p90, stretched by the pace for a tracked bus and scaled per line, semester status and horizon so it holds about 80% of arrivals ([What window, trip minimum and range should the predictor's profile use?](21-profile-tuning.md)). A position between stops is placed along the route geometry.
 - **Split by semester status.** In semester and out of semester are learned separately, using `data/semesters.json`.
@@ -58,7 +58,7 @@ v1 uses one predictor for tracked buses and ghost buses. It learns stop-to-stop 
 - **Which past trips count.** Trips of the same line and semester status from the last 182 days that departed within ±30 min of this departure ([What window, trip minimum and range should the predictor's profile use?](21-profile-tuning.md)).
   - If fewer than 8 of the line's trips in that status fall in the last 182 days, all history counts.
   - With fewer than 8 trips within ±30 min, the window widens to the 8 trips nearest in service time.
-  - If the line has none in that status, its trips in the other status count.
+  - If the line has none in that status, the departure has no profile. It gets no estimate and the replay doesn't score it.
   - Mor Ring's 00:30 is never tracked, so its window always widens.
 - **No same-day adjustment from other vehicles' trips** ([Do today's tracked trips improve ghost-bus estimates?](11-same-day-adjustment.md)).
 - **A tracked bus's remaining profile is stretched by its vehicle's own pace**: this trip so far and the vehicle's earlier trips that service day, shrunk towards its pace over the 7 service days before ([Does a tracked bus's own pace improve its arrival estimates?](20-own-vehicle-pace.md)).
@@ -83,20 +83,20 @@ v1 uses one predictor for tracked buses and ghost buses. It learns stop-to-stop 
 
 ### What the map gets
 
-- Every estimate comes with its range and the number of past trips behind it.
+- A tracked or ghost-bus estimate comes with its range. A departure that hasn't started gets none.
 - For a ghost bus's position the range is a stretch of route. For an arrival it's a time range.
 
 ### What shows
 
 - **Replay.**
   - The replay walks forward through the logs, predicting each test day from earlier days only.
-  - Tracked trips are scored as if their tracker died at departure, on two errors: along-route position error each minute, and arrival error at each stop.
+  - Tracked trips are scored as if their tracker died at departure, on arrival error at each stop.
   - It reruns every night over the last 365 days ([When does the replay rerun, and how does a line near a bar stay put?](29-replay-reruns.md)).
 - **At least 30 scored trips per line and semester status** ([Should a ghost bus that passes the arrival bar but fails the position bar show its arrival estimates?](22-split-ghost-bus-bar.md)).
   - The count is every trip the replay scores in the last 365 days, over all weeks. A line and status starts showing at 30 and stops only under 20.
   - With fewer it shows no estimates, ghost or tracked. A ghost bus gets no pin, and the map says the departure is running, position unknown. A tracked bus shows how many stops are left instead. Live pins always stay.
 - **No accuracy bar.** With 30 scored trips, every estimate shows. A range more than 6 min wide is marked with a "!" ([When does the replay rerun, and how does a line near a bar stay put?](29-replay-reruns.md)).
-- **Position p90 is reported, but decides nothing.** The position range shows riders how unsure a ghost bus's position is.
+- **Position error isn't scored.** The position range shows riders how unsure a ghost bus's position is.
 
 ### Facts behind it
 

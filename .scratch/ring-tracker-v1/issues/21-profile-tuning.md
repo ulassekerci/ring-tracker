@@ -28,9 +28,10 @@ For one departure:
 1. Past tracked trips of the same line and semester status from the last 182 calendar days. If fewer than 8 of them are in that status, all history counts.
 2. The trips whose departure is within ±30 min of this one's service time.
 3. With fewer than 8, the window widens until it holds 8: the 8 trips nearest in service time, with trips tied at the edge included.
-4. If the line has no past trips in that status, the other status is used by the same steps.
 
-The median, the pace and the trip count work as before.
+With no past trips in that status, the departure has no profile. It gets no estimate and the replay doesn't score it.
+
+The median and the pace work as before.
 
 ### Why Gri Sabah out of semester ran long
 
@@ -78,12 +79,15 @@ All weeks, the 10 cells with at least 30 trips (`judge.py`):
 
 Nothing computed it before: the replays kept only the median. It is built from the same past trips as the median.
 
-- **Ghost bus**: from the departure time, the p10–p90 of those trips' time to the stop, each end scaled by a factor.
+- **A departure that hasn't started** gets no range.
+- **Ghost bus**: over those trips, the p10, p50 and p90 of the time from the departure time to the stop. The range is the estimate minus `f_low × (p50 − p10)` to the estimate plus `f_high × (p90 − p50)`.
 - **Tracked bus**: over those trips, the p10, p50 and p90 of the time from the latest known stop passage to the stop. The range is the estimate minus `pace × f_low × (p50 − p10)` to the estimate plus `pace × f_high × (p90 − p50)`.
   - A difference of two quantile curves isn't a quantile of the difference. So the widths are read trip by trip, and the live side needs each past trip's stop passages, not only the median curve.
 - **Factors** are fitted so that each end misses 10%, per line, semester status and horizon, where the line and status has at least 30 trips in that horizon. The others get the pooled factors. That is 36 factors for tracked buses and 36 for ghost buses. v1 refits them every night on all weeks of the last 365 days ([When does the replay rerun, and how does a line near a bar stay put?](29-replay-reruns.md)). The numbers below are from factors fitted on tuning weeks.
+  - The horizon is taken from the estimate the map shows. A ghost bus that never started counts it from its departure time, not from now: a stop the profile puts 15 min into the trip is beyond 10 min for the whole trip.
 - A range never starts before now or ends before the estimate.
-- **A ghost bus's position range** is the stretch of route between where the p90 and p10 curves put it, with the pooled factors.
+- **A ghost bus's position range** is the stretch of route between the last stop whose range has ended and the first stop whose range hasn't begun. The page reads it from the stop ranges it holds.
+- Both formulas build the range outward from the estimate, so a ghost pin is always inside its position range.
 
 Test weeks, share of arrivals inside the range, with the median width (`range.py`):
 
@@ -91,9 +95,10 @@ Test weeks, share of arrivals inside the range, with the median width (`range.py
 |---|---|---|
 | tracked bus | 80% (1.3 min) | 79% (3.6 min) |
 | ghost bus | 79% (2.0 min) | 79% (5.2 min) |
-| ghost bus position | 78% (1,476 m) | |
+| ghost bus position, between the p10 and p90 curves | 78% (1,476 m) | |
 
 - **Per cell**, tracked is at 76–85% and ghost at 70–85%.
+- **The position row is `range.py`'s stretch**: the route between where the p10 and p90 curves put the bus, with the pooled factors. The stretch between stops that v1 shows isn't measured.
 - **Plain stretch, with no factors, is right pooled but not per cell.** It gives 80% and 83%, but the gray lines fall to 62–75%, where the pool's spread understates the error.
 - **Out-of-semester cells whose profiles are off still fall short.** Beyond 10 min, tracked Gri Sabah out is at 69%. Ghost Mor out is at 70–74%. Gri Akşam out is at 33–46%.
 

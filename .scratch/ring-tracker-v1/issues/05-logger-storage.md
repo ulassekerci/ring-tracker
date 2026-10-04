@@ -106,7 +106,7 @@ From [Does the live side confirm a start, and what does the map show when a star
 
 - **Start is amended again.** Step 5 confirms a start when its progress along the line's route passes the line's 3rd stop, within 25 min, and before it enters the garage or comes back within 200 m. It follows a trip across a resume.
 - **A start that loses tracking before it confirms, and never resumes, isn't a trip.** Its departure is stored as a ghost bus.
-- **Live runs every step of the start rule**, so live and nightly agree on every start. Live shows a start at the leave-event and takes it back on evidence.
+- **Live runs every step of the start rule.** Live shows a start at the leave-event and takes it back on evidence. The two differ only on a start that never confirms and that live had no evidence to take back: live keeps it, and the nightly run declines it.
 
 From [How does the user find out the map is on the wrong timetable?](28-unannounced-schedule.md):
 

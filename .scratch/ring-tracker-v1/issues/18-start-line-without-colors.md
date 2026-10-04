@@ -33,7 +33,7 @@ Measuring each line's `data/geojson/` path against `data/stops.json`, only `a2Me
 
 By schedule, then the vehicle's own open trip, then plain road geometry. No upstream color anywhere, and **not one start changes line group** against the color rule over the logged year.
 
-At a leave-event — a fix over 150 m from a first stop whose previous fix in the same listing was within 150 m ([Should a trip's start require a fix within 150 m of the first stop?](13-trip-start-near-first-stop.md)) — decide the line group in order, stopping at the first step that answers:
+At a leave-event — a fix over 150 m from a first stop whose previous fix in the same listing was within 150 m ([Should a trip's start require a fix within 150 m of the first stop?](13-trip-start-near-first-stop.md)) — decide the line group in order, stopping at the first step that answers. Across a blind spot, the previous fix is the last one in the vehicle's listing that the blind spot closed.
 
 1. **Candidates**: the line groups with departures that service day whose first stop this is. None → not a start, record a positioning run.
 2. **Schedule window**: keep the candidates whose matching window contains the event ([−3, +10] Sarı-Kırmızı and Kahverengi, [−3, +15] Lacivert and Mor, [−3, +20] gray). None → positioning run, **no fallback**. More than one → refuse and flag, because `schedule.json`'s loader guard should have rejected that timetable; this never happened in 354 days. Exactly one → continue.
@@ -135,6 +135,6 @@ From [Does the live side confirm a start, and what does the map show when a star
 - **Step 5 now confirms at the line's 3rd stop, along the route.** A start confirms when the bus's progress along its line's route passes the 3rd stop, within 25 min, and before it enters the garage or comes back within 200 m of the first stop.
   - The progress starts at the bus's last fix within 150 m of the first stop, and follows a trip across a resume.
   - Over the year: 6,393 starts, 1 invented trip, 6,392 departures tracked, against 6,387, 0 and 6,387 under the 60% check.
-- **Live runs all five steps, including the geometry.** It says "departed" at the leave-event and takes the start back if the geometry rejects it, about 9 min in, or if the bus enters the garage or comes back within 200 m before confirming. Live and nightly now agree on every start.
+- **Live runs all five steps, including the geometry.** It says "departed" at the leave-event and takes the start back if the geometry rejects it, about 9 min in, or if the bus enters the garage or comes back within 200 m before confirming. Live and nightly now differ only on a start that never confirms and that live had no evidence to take back: live keeps it, and the nightly run declines it.
 - **A departure that already has a start isn't a candidate**, unless that start was taken back.
 - **The geometry stays.** Dropping it would take a Lacivert-only rule that leans on where drivers go.

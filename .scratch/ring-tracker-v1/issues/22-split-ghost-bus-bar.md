@@ -20,13 +20,13 @@ Should the two halves decide separately?
 
 ## Answer
 
-**No split, and no accuracy bar at all. A line and semester status with at least 30 scored trips shows its ghost buses: the pin, the stop-sheet rows and the ghost sheet together.** One with fewer shows no estimates, ghost or tracked. Position p90 is still reported by the replay but decides nothing, and neither does arrival p90 ([When does the replay rerun, and how does a line near a bar stay put?](29-replay-reruns.md)). Script and output: [`assets/split-ghost-bus-bar/`](../assets/split-ghost-bus-bar/) (`gri_length.py` → `out.txt`).
+**No split, and no accuracy bar at all. A line and semester status with at least 30 scored trips shows its ghost buses: the pin, the stop-sheet rows and the ghost sheet together.** One with fewer shows no estimates, ghost or tracked. The replay doesn't score position error, and arrival p90 decides nothing ([When does the replay rerun, and how does a line near a bar stay put?](29-replay-reruns.md)). Script and output: [`assets/split-ghost-bus-bar/`](../assets/split-ghost-bus-bar/) (`gri_length.py` → `out.txt`).
 
 ### What shows
 
 - **With at least 30 scored trips** in the walk-forward replay of [Which ghost-bus predictor, and what accuracy is good enough?](06-ghost-bus-predictor.md): ghost pins, arrival rows and the ghost sheet, "Probably between A and B" included. A range more than 6 min wide is marked ([When does the replay rerun, and how does a line near a bar stay put?](29-replay-reruns.md)).
 - **With fewer:** none of them. The row reads "running · position unknown" and "Estimates for Lacivert Ring aren't reliable enough to show", as in [How should ghost buses and arrival estimates look on the map?](07-ghost-bus-map-ux.md).
-- **Position p90 decides nothing.** How unsure a ghost pin's position is shows in its position range, "Probably between A and B", which is built to hold about 80% of true positions. For Gri Sabah out of semester it holds 73%, with a median width of 1.7 km. The other cells with at least 30 trips hold 68–82%.
+- **Position error decides nothing, and the replay doesn't score it.** How unsure a ghost pin's position is shows in its position range, "Probably between A and B": the stretch of route between the last stop whose range has ended and the first whose range hasn't begun ([What window, trip minimum and range should the predictor's profile use?](21-profile-tuning.md)). `range.txt` measured another stretch, between where the p10 and p90 curves put the bus. For Gri Sabah out of semester that one holds 73% of true positions, with a median width of 1.7 km. For the other cells with at least 30 trips it holds 68–82%.
 - **So the ticket's three cases go away.** There is no state with rows but no pin, or a pin but no rows.
 
 ### At least 30 scored trips
@@ -34,7 +34,7 @@ Should the two halves decide separately?
 - The count is every trip the walk-forward replay scores in the last 365 days, over all weeks. A line and status starts showing at 30 and stops only under 20 ([When does the replay rerun, and how does a line near a bar stay put?](29-replay-reruns.md)). The odd/even week split is only for choosing settings. Gri Sabah out of semester has 59 scored trips, 25 of them in even weeks.
 - A line and semester status with fewer shows no ghost-bus estimates **and no tracked-bus arrival estimates**: "running · position unknown" for ghost buses, "N stops away" for tracked buses. Live pins always stay.
 - Today that is Kahverengi out of semester (18 trips), Lacivert out of semester (17) and Gri Akşam out of semester (29, ghost-bus arrival p90 8.7 min). Every other line and status has 59 or more.
-- The thin cells are also where the ranges are least honest. Lacivert out of semester's ghost position range holds 33% of true positions, and Gri Akşam out's holds 54%, against 68–82% elsewhere ([What window, trip minimum and range should the predictor's profile use?](21-profile-tuning.md), `range.txt`).
+- The thin cells are also where the ranges are least honest. The stretch between the p10 and p90 curves holds 33% of true positions for Lacivert out of semester and 54% for Gri Akşam out, against 68–82% elsewhere ([What window, trip minimum and range should the predictor's profile use?](21-profile-tuning.md), `range.txt`).
 
 ### What changes
 
