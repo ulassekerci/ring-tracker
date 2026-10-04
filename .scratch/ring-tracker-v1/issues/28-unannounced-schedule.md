@@ -41,7 +41,7 @@ When a break gets no announcement, the map keeps the default schedule. It shows 
 - **2026-07-06..07-12 is a blind spot**: the logger was down. It joins 2026-01-18..02-07 in the import's hand list ([How do the legacy logs get into the new schema?](08-legacy-import.md)). Service always runs, buses were listed on 07-01..05 and from 07-13, and the logger used no ids that week, as in January. Nothing derived changes, since `July 2026` is `unknown`.
 - **Left to other tickets**:
   - How the user enters a timetable, from where, and how the change reaches the running system: [How does the user change a timetable without disrupting service?](35-timetable-editing.md).
-  - Which process runs the 09:00 check and where the ntfy topic is configured: [How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md).
+  - A timer in the backend starts the 09:00 check as its own process, and the ntfy address with its topic is an environment variable in Dokploy: [How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md).
 
 ### Why not the others
 

@@ -117,3 +117,11 @@ From [What does the live side load at start-up and after each nightly run?](31-l
 - **A listing's row is written when the listing opens**, not when it closes. After a restart the backend rebuilds today from the record, and has to know who was listed when the logger stopped.
 - **The time of the last successful poll is kept in Postgres as the logger goes.** After a crash, the blind spot starts there.
 - **A nightly run writes everything in one transaction**: trips, stop passages, each day's timetable fingerprint, the replay's results, and a row saying that the run finished and when.
+
+From [How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md):
+
+- **The logger sends a Postgres notification after each write the map can show**: a new fix, a listing opening or closing, a blind spot. The nightly run sends one when it finishes. The notification carries nothing.
+- **The logger exits at once on Docker's stop signal.** Otherwise Docker waits 10 s before killing it, and every restart would be a blind spot.
+- **A poll that can't be written to Postgres is lost.** The logger holds nothing in memory to write later, so a Postgres stop of 10 s or more is a blind spot.
+- **The logger is its own image and shares no code with the backend.** It redeploys only on a push that touches `apps/logger`.
+- **The nightly run starts at 06:05 Europe/Istanbul**, from a timer in the backend.

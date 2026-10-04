@@ -22,3 +22,12 @@ From [What does the live side load at start-up and after each nightly run?](31-l
 
 - **The map needs no order of its own.** With no finished nightly run, no line has 30 scored trips, so none shows estimates: tracked buses show stops left and ghost buses have no pin. Estimates appear by themselves once the import and a first nightly run are in.
 - **The backend reads history only from a finished run**, at start-up and whenever a newer one finishes. A run started by hand after the import is picked up without a restart.
+
+From [How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md):
+
+- **The new Postgres is reachable from outside until release, then closed.** Closing it is a cutover step. From then on the user's laptop reaches it through SSH, `pnpm db:setup` included.
+- **`ringnerede.com` and `api.ringnerede.com` already answered through Cloudflare on 2026-10-04.** What serves them today, and when does it hand over to Pages and the new backend?
+- **The order of the first set-up**: `pnpm db:setup` creates the tables, then the logger, then the backend, which needs the tables to turn healthy.
+- **The import is a command in the backend's image**, run by hand in its container. It reads the two legacy databases' addresses from the backend's environment; both databases sit on the same server.
+- **To measure in the overlap**: the seconds without polls when the logger is redeployed. 2–5 s are expected, and from 10 s every logger deploy would be a blind spot.
+- **Nothing reports a stopped logger in v1.** Logging and monitoring come shortly after.

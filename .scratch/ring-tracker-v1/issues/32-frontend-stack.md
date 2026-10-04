@@ -74,7 +74,7 @@ From [How do phones get live positions and estimates from the server?](30-servin
 - **A poll should need no permission request first.** The browser sends one before any cross-host request that carries a header the page set itself, such as `If-None-Match`. So the page sets none, and lets the browser's own cache send the ETag.
   - To test once live, in Safari and Chrome: that an unchanged answer still gives the page a fresh `Date`.
 - **The page opens while the server is down**: a basemap and "No connection", with no time and no stop dots, since route data comes from the server.
-- The host names and how Pages gets its build are for [How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md).
+- The page is `ringnerede.com` and its two addresses are on `api.ringnerede.com`. Pages builds `apps/web` through its git integration ([How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md)).
 
 ### Old phones and old tabs
 
@@ -109,3 +109,9 @@ From [How do phones get live positions and estimates from the server?](30-servin
 - **A stop's address in the URL**, for bookmarks and shared links.
 - **A number in the server's answers that an old tab compares with its own**, raised by hand whenever a response changes shape, **or the commit id** in its place. Either would reload an out-of-date tab.
 - **A sentence telling an old browser that the map needs a newer one.**
+
+From [How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md):
+
+- **The page lives in `apps/web`**, with `basemap-style.json`. It shares the two responses' types with the backend through `packages/types`.
+- **Pages rebuilds only on a push that touches `apps/web` or `packages/types`.**
+- **Nothing orders the page's deploy and the backend's.** Both start from one push and finish minutes apart.

@@ -52,7 +52,7 @@ Until all three are done it answers "not ready", which the page treats as no con
 - **How long**: expected about a second, measured when built. There is no hard limit and nothing is built to shorten it.
   - A service day's record is small. Legacy rows per service day since 2026-02-16, close to one per new fix: median 2,507, p90 4,950. The largest ordinary days have about 5,500, and 2026-09-15 has 11,112.
   - The research replays go through a year of trips in 7–10 s.
-- **What riders see.** Example: the backend restarts at 15:00 and is down for a minute. Phones show "No connection" from 15:00:10 and lose their pins and rows at 15:01:00. The next answer brings back what the map showed at 15:00, moved on by a minute. Starting the new version first would hide the restart ([How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md)).
+- **What riders see when it crashes.** Example: the backend stops at 15:00 and is down for a minute. Phones show "No connection" from 15:00:10 and lose their pins and rows at 15:01:00. The next answer brings back what the map showed at 15:00, moved on by a minute. A deploy doesn't show: the new backend starts before the old one stops ([How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md)).
 
 ### A gap in the record
 
@@ -79,7 +79,7 @@ Until all three are done it answers "not ready", which the page treats as no con
 ### When a nightly run finishes
 
 - **A run writes everything in one transaction**: trips, stop passages, each day's timetable fingerprint, the replay's results, and a row saying that the run finished and when. A reader gets the previous run whole or the new one whole, never half of one.
-- **The backend reloads history and results when it learns of a newer finished run.** How it learns is for [How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md): once the logger is split off, it should go the way new fixes reach the backend.
+- **The backend reloads history and results when it learns of a newer finished run.** It learns the way it learns of a new fix: the run sends a Postgres notification, and the backend also reads every 3 s ([How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md)).
 - **A reload isn't a restart.** Today's state stays as it is. Every estimate is recomputed at once, and the live response changes once.
 - **A run started by hand is picked up the same way.** Example: a rule change is pushed, and at 15:00 the user starts a run so that past days are derived under the new rule. When it finishes, the running backend reads the new history. A line can start or stop showing estimates at that moment.
 - **From 06:00 until the reload**, the backend holds history up to the day before yesterday. Nothing is driving then: no timetable has a departure before 08:30, so no bus is listed before about 08:20, and the last departure is 00:30.
@@ -123,3 +123,9 @@ A rebuild has to know who was listed when the logger stopped.
 ### Left to other tickets
 
 - **[How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md)**: how the backend learns a run finished, how new fixes reach it once the logger is split off, and how a starting backend carries on from the last row it read.
+
+From [How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md):
+
+- **New fixes, listing changes, blind spots and a finished run all reach the backend by one read**: everything after the last row it read. It runs when a Postgres notification arrives and every 3 s regardless. At start-up the same read is asked from 06:00.
+- **Two timers in the backend start the nightly run at 06:05 and the 09:00 check**, each as its own process.
+- **A deploy starts the new backend first**, and `/health` says healthy only once today is rebuilt.

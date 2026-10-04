@@ -24,7 +24,7 @@ Today a timetable change is an edit to `data/schedule.json`, committed and pushe
 
 ### Where they live
 
-- **All of `data/` is files in git, built into the image**: `schedule.json`, `semesters.json`, `vehicles.json`, the route data and the paths. A running system never sees its files change.
+- **All of `data/` is files in git, built into the backend's image**: `schedule.json`, `semesters.json`, `vehicles.json`, the route data and the paths. A running system never sees its files change.
 - **How often**: about 6 edits to `schedule.json` in the logged year (Semester Break, July, Summer School, September, the June `default: true` entry and a holiday change), and `semesters.json` once a year.
 - **The email with a break's timetable usually arrives the day before its first day** (the user).
 
@@ -33,14 +33,14 @@ Today a timetable change is an edit to `data/schedule.json`, committed and pushe
 - **A push to `main` deploys at once, at any hour.** A timetable change doesn't wait for the night.
 - **The user edits from the phone by telling Claude.** Claude makes the edit, runs the loader's check, commits to `main` and pushes. Nothing goes through github.com's editor.
 - **The loader's check is a command in the repo**: the code that reads `data/` and rejects a bad file, run by itself. The user can run it in a terminal too. Its name is fixed when the pnpm monorepo is set up.
-- **A timetable-only push restarts everything a code push does**, the logger included. The logger reads no timetable, and Dokploy could skip it by path, but six pushes a year don't pay for a rule of their own.
+- **A timetable-only push redeploys only the backend.** Each piece redeploys only when its own folders change, and `data/` is the backend's ([How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md)). The logger reads no timetable and isn't touched.
 - **Today is redone from 06:00 under the new files.** When an entry lands mid-day, the restart rebuilds today's state with it. Example: on the first day of a break with no entry, the map shows live buses only, each a dark "?". The break's timetable is pushed at 14:00. Buses already on a trip get their line and estimates at once, and the morning's trips count for the pace.
 - **Past days** are re-derived by the nightly run, through each day's timetable fingerprint ([How does the user find out the map is on the wrong timetable?](28-unannounced-schedule.md)).
 
 ### A bad edit
 
 - **Nothing extra guards against one.** Claude runs the check before it commits, so a bad file normally never gets pushed.
-- **If one is pushed**, the new version refuses to start on a file it can't load. Where the new version starts before the old one stops, it never takes over, and the old version keeps running on the old files.
+- **If one is pushed**, the new backend refuses to start on a file it can't load. It never turns healthy, so it never takes over, and the old one keeps running on the old files ([How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md)).
 - **Nothing tells the user that night.** For a break with no entry, the map is still live-only the next day and the 09:00 reminder comes again.
 - **No check in the build and no Dokploy message to ntfy.** Both can be added later without touching anything else.
 
@@ -81,3 +81,9 @@ From Dokploy's docs. Nothing is measured: there is no code to deploy yet, and ho
 
 - **Starting the new version first, and its health check route**; that a version which can't load `data/` never replaces a running one; whether a deploy loses polls: [How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md).
 - **How fast a restart rebuilds today**: [What does the live side load at start-up and after each nightly run?](31-live-side-loading.md).
+
+From [How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md):
+
+- **The new backend starts before the old one stops**, and counts as healthy only once today is rebuilt. Riders don't see a timetable push.
+- **A timetable push redeploys only the backend**: Dokploy's Watch Paths give each piece its own folders.
+- **The loader's check is `pnpm check-data`.** `data/` and its `README.md` stay at the repo root.

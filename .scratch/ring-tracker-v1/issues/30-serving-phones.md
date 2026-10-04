@@ -23,7 +23,7 @@ The logger polls upstream every second. Each vehicle produces a new fix every 16
 
 - **The page polls every 3 s while it is visible.** It stops while hidden and asks at once when it comes back. It keeps asking every 3 s through failures.
 - **One response holds the whole network.** No request per stop: a stop sheet opens from what the page already holds.
-- **The server rebuilds and compresses it at most once a second**, right after an upstream poll and only when something changed, and serves that copy from memory.
+- **The server rebuilds and compresses it at most once a second**, and only when something changed, and serves that copy from memory.
 - **An ETag lets an unchanged answer come back with no body.** With two or three buses driving, a fix lands every 6–12 s, so about one poll in three carries a body: roughly 20 KB a minute per phone instead of 70 (an estimate).
 - **The ETag is a weak one, in double quotes, and the server matches it ignoring the `W/` prefix.** Cloudflare turns a strong ETag into a weak one whenever it recompresses a response for a phone, and removes one that isn't quoted ([ETag headers](https://developers.cloudflare.com/cache/reference/etag-headers/)).
 - **It changes only on a new fix or a state change.** Some state changes come from the server's own clock: a departure time passing, the 3-min wait ending, a fix turning 60 s old, the service day rolling over at 06:00. Each changes the response once.
@@ -77,7 +77,7 @@ Only what a pin, a row or a sheet shows. Anything that is the same on an ordinar
 
 - **With our server.** Once the newest answer is 10 s old, a banner reads "No connection · last updated 16:52:10" and everything stops and turns grey: tracked pins, ghost pins and rows. At 60 s old, pins and rows are removed; the banner and the stop dots stay. The next answer brings everything back.
 - **A restarting server and a Cloudflare error page count as no answer.** Until today's state is rebuilt the server answers "not ready" ([What does the live side load at start-up and after each nightly run?](31-live-side-loading.md)).
-- **With upstream, while our server is fine.** 10 s without a successful upstream poll starts a blind spot and closes every listing, so every tracked bus becomes a ghost bus carried on from its last fix. A banner says "Live positions unavailable right now. Showing estimates." The user has never seen upstream fail, but METU's network rarely does, and our server sits outside it.
+- **With upstream, while our server is fine.** 10 s without a successful upstream poll starts a blind spot and closes every listing, so every tracked bus becomes a ghost bus carried on from its last fix. A banner says "Live positions unavailable right now. Showing estimates." It appears 10–13 s after the last successful poll, and a stopped logger or a stopped Postgres shows it too ([How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md)). The user has never seen upstream fail, but METU's network rarely does, and our server sits outside it.
 
 ### Load
 
@@ -95,7 +95,7 @@ Only what a pin, a row or a sheet shows. Anything that is the same on an ordinar
   - whether Free honours a cache time of a few seconds set by the server's own headers. Cloudflare's docs give Free a 2-hour minimum for the [cache-time setting](https://developers.cloudflare.com/cache/how-to/edge-browser-cache-ttl/) and don't say what happens with [origin headers](https://developers.cloudflare.com/cache/concepts/cache-control/).
 - **With its cache on, Cloudflare answers phones' ETags itself.** On a cache miss it doesn't pass the phone's ETag to the server, because it needs the full body to fill its cache. The server then sends one full body per cache time to each Cloudflare location.
 - **Campus riders don't share addresses.** METU owns 144.122.0.0/16 and gives every device its own IPv4, so a per-address limit wouldn't lump them together.
-- **The firewall and TLS details** are for [How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md).
+- **The firewall and TLS**: `api.ringnerede.com` is a proxied record to the server, with a Let's Encrypt certificate on Traefik and Cloudflare on Full (strict). Ports 80 and 443 stay open; the server's address isn't published ([How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md)).
 
 ### Not a public API
 
@@ -125,3 +125,9 @@ Both responses are for the map's own page. Their shape can change with any deplo
 - **Route data built into the page.** The page build would have to place stops along paths itself, with a second copy of the out-and-back rule.
 - **A route-data version in every live response.** It would guard a change that comes about once in 4–5 years.
 - **A field on every response saying upstream is reachable.**
+
+From [How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md):
+
+- **The backend serves both responses at `api.ringnerede.com`**, and the page is `ringnerede.com`.
+- **The backend doesn't poll upstream.** The logger does, and the backend reads what it wrote: on a Postgres notification, and every 3 s regardless.
+- **A deploy starts the new backend first**, so "No connection" shows on a crash, not on a deploy.

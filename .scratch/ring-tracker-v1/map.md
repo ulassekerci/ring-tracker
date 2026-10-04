@@ -32,7 +32,7 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
   - v1 includes arrival estimates at stops: they come almost free from the predictor.
 - **Static data**: `data/` holds everything the code reads:
   - `lines.json` (route data), `schedule.json`, `stops.json`, `vehicles.json`, `semesters.json`, and `geojson/` for section paths and the campus and garage polygons.
-  - It moves into the monorepo when pnpm is set up.
+  - It stays at the repo root and is copied into the backend's image.
 - **Upstream**: `docs/upstream.md`.
 - **Legacy logs**: read-only, never write. Connection string is in `.env` as `LEGACY_DATABASE_URL`.
   - `ring_history` (about 856K rows, 2025-09-25 onward, still logging) holds trips. A daily cleaner moves unusual trips to `ring_archive` (about 106K rows); its rules are in [legacy-cleaner.ts](assets/legacy-cleaner.ts).
@@ -129,16 +129,23 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
   - The build targets iOS 15, which nobody has tried. A map that fails to start leaves the stop finder and stop sheets working.
 - [How does the user change a timetable without disrupting service?](issues/35-timetable-editing.md): timetables stay files in git, built into the image, and a change is a push to `main`, which deploys at once. v1 has no editing screen.
   - The user edits from the phone by telling Claude, which runs the loader's check before it commits. Nothing else guards against a bad edit.
-  - A restart mid-day redoes today from 06:00 under the new files. A timetable-only push restarts everything a code push does, the logger included.
+  - A restart mid-day redoes today from 06:00 under the new files. A timetable-only push redeploys only the backend.
   - `data/README.md` describes every file under `data/` for people, and `CLAUDE.md` points to it.
-  - Dokploy stops the old container before it starts the new one, unless a health check and start-first are set. That goes to [How is v1 split into processes and packages, and deployed on Dokploy?](issues/33-processes-and-packages.md).
+  - Dokploy starts the new backend before it stops the old one ([How is v1 split into processes and packages, and deployed on Dokploy?](issues/33-processes-and-packages.md)).
 - [What does the live side load at start-up and after each nightly run?](issues/31-live-side-loading.md): nothing about today is stored. After a restart the backend rebuilds today from 06:00 out of the record, and it holds history in memory, reloaded whenever a nightly run finishes.
   - The backend is the live side and the API together. The user wants it split from the logger.
   - A restart gets no rule of its own. Across a blind spot, a vehicle listed before and after keeps its trip and the departure it was expected for; one first seen after is expected for nothing.
   - History is the stop passages of the last 182 days' tracked trips, and the 7 service days before them for the pace. The backend builds every profile itself and reads the replay's results along with them.
   - A nightly run writes everything in one transaction. A failed one is made up by the next, and the 09:00 check tells the user.
   - With no finished run at all, no line shows estimates.
-  - How the backend learns that a run finished goes to [How is v1 split into processes and packages, and deployed on Dokploy?](issues/33-processes-and-packages.md).
+  - It learns that a run finished from a Postgres notification, and from a read every 3 s ([How is v1 split into processes and packages, and deployed on Dokploy?](issues/33-processes-and-packages.md)).
+- [How is v1 split into processes and packages, and deployed on Dokploy?](issues/33-processes-and-packages.md): two always-on processes with an image each, the logger and the backend, sharing one Postgres and no code. Cloudflare Pages builds and serves the page.
+  - The backend learns of new rows by one read, run on a Postgres notification and every 3 s regardless. Its two timers start the nightly run at 06:05 and the 09:00 check, each as its own process.
+  - Each piece redeploys only when its own folders change: `apps/logger`; `apps/backend`, `packages/types` and `data`; `apps/web` and `packages/types`. A ticket or docs push deploys nothing.
+  - A new backend starts first and is healthy only once today is rebuilt. The logger stops, then starts: 2–5 s without polls expected, unmeasured.
+  - A stopped logger, upstream or Postgres shows "Live positions unavailable" after 10–13 s. Nothing reports a stopped logger.
+  - Tables are numbered SQL files in `packages/db`, applied by hand with `pnpm db:setup` before a push. The loader's check is `pnpm check-data`.
+  - A new Postgres on the same server, open from outside until release, dumped to R2 at 06:30. `ringnerede.com` is the page, and `api.ringnerede.com` a proxied record with Let's Encrypt.
 
 ## Not yet specified
 
@@ -149,4 +156,5 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
 - User-facing history (travel-time stats, line reliability, day replays): v1 uses history only to feed the predictor.
 - Predicting holiday service: holiday schedules, traffic and dwell times differ every time.
 - Turkish copy, dark mode, visitor analytics, campus tiles bundled with the page, and native apps: after v1 ([Which frontend framework and map library does the map use?](issues/32-frontend-stack.md)).
+- Logging and monitoring, including whatever reports a stopped logger: shortly after v1 ([How is v1 split into processes and packages, and deployed on Dokploy?](issues/33-processes-and-packages.md)).
 - An editing screen for timetables: after v1. About six edits a year don't pay for a login and forms ([How does the user change a timetable without disrupting service?](issues/35-timetable-editing.md)).
