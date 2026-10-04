@@ -36,9 +36,9 @@ When a break gets no announcement, the map keeps the default schedule. It shows 
 - **Past stretches under the rule**:
   - **2026-06-20..06-30** gets a `default: true` entry: the logs show the default ran on 06-22..06-30. The weekend of 06-20 has no rows.
   - **2025-09-25..09-28** gets no entry and is unknown. Its trips leave the history.
-  - **2026-01-18** gets no entry and is unknown. It is inside the logger's January downtime, so it had no trips anyway.
+  - **2026-01-18** gets no entry and is unknown. The legacy logs have no rows for that day, so it had no trips anyway.
   - The June entry is added to `schedule.json` when the rule is built. Today's code would not read it.
-- **2026-07-06..07-12 is a blind spot**: the logger was down. It joins 2026-01-18..02-07 in the import's hand list ([How do the legacy logs get into the new schema?](08-legacy-import.md)). Service always runs, buses were listed on 07-01..05 and from 07-13, and the logger used no ids that week, as in January. Nothing derived changes, since `July 2026` is `unknown`.
+- **2026-07-06..07-12 has no rows in the legacy logs**, and the logger used no ids that week, as in 2026-01-18..02-07 ([How do the legacy logs get into the new schema?](08-legacy-import.md)). Buses were listed on 07-01..05 and from 07-13. Nothing derived changes, since `July 2026` is `unknown`.
 - **Left to other tickets**:
   - How the user enters a timetable, from where, and how the change reaches the running system: [How does the user change a timetable without disrupting service?](35-timetable-editing.md).
   - A timer in the backend starts the 09:00 check as its own process, and the ntfy address with its topic is an environment variable in Dokploy: [How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md).

@@ -19,7 +19,7 @@ How is the legacy year of data brought into the new logger's schema so the predi
 From [What shape should the schedule file have?](04-schedule-file-shape.md):
 
 - **Days with no known timetable.** The logged year includes holidays and 2026-07-01 to 07-12, an `unknown` temporary schedule. How are trips on those days imported when there's no departure to match them to?
-- **The semester break.** Logged days in Semester Break 2026 (02-08 to 02-15, after the logger downtime) match against that temporary schedule, not the default.
+- **The semester break.** Logged days in Semester Break 2026 (02-08 to 02-15, after the three weeks with no rows) match against that temporary schedule, not the default.
 - **Changed schedule data.** Past dates resolve through `data/schedule.json`. If an entry is added or corrected later, can the import be re-run over those dates?
 
 From [What should the new logger store?](05-logger-storage.md):
@@ -29,7 +29,7 @@ From [What should the new logger store?](05-logger-storage.md):
   - Legacy rows are already one per new fix.
   - Legacy `address`, `color` and `state` map to `addr`, `clr` and `key`.
   - Legacy has no `dir` or `sp`, and no `ago`: only `fix_ts`, from 2026-08-03.
-- **Listings and blind spots don't exist in the legacy logs, but derivation needs both.**
+- **Listings and blind spots don't exist in the legacy logs.** Derivation needs listings, and reads blind spots to tell a blind departure from a ghost bus.
   - Listings are `plate`, `listed_at` and `unlisted_at`. A trip is lost when its listing closes.
   - A blind spot is a stretch no successful poll covers. A departure that overlaps one is blind.
   - Parked trackers report at least every 300 s, so a gap under that between a vehicle's legacy rows doesn't mean it was unlisted.
@@ -62,7 +62,7 @@ From checking what legacy rows hold before a trip leaves its first stop, with th
 
 ## Answer
 
-The import loads legacy rows as **observations**, reconstructs the two things the legacy logger never stored (**listings** and **blind spots**), and then hands the range to ticket 05's nightly derivation. Nothing about trips is legacy-specific: the import runs the same rules as live and nightly, so the predictor never learns from trips admitted by a different rule.
+The import loads legacy rows as **observations**, reconstructs the **listings** the legacy logger never stored, and then hands the range to ticket 05's nightly derivation. Nothing about trips is legacy-specific: the import runs the same rules as live and nightly, so the predictor never learns from trips admitted by a different rule.
 
 ### What it reads
 
@@ -93,37 +93,30 @@ Inferred with a **330 s split** between a vehicle's consecutive rows, as ticket 
 
 ### Blind spots
 
-The two ways history goes missing leave **opposite** traces, so blind spots come from two sources.
+**The import writes none.** In the imported range a departure no vehicle started is stored as a ghost bus, also where legacy rows are missing.
 
-- **Deletions leave id holes while the logger was up.** These are found mechanically after the union, and bracketed precisely by the timestamps of the rows on either side.
-- **Downtime consumes no ids at all**, so it is mechanically invisible and has to be named by hand.
+- **Nothing in v1 reads the difference.** The predictor and the replay learn from tracked trips only, and the page shows no history.
+- **Both legacy databases stay untouched**, so blind spots can be rebuilt from them once something reads the label, such as a count of ghost buses per line.
 
-Both are recorded as one concept. Ticket 05's blind spot already records *why*, so `rows deleted` sits alongside `logger down` as another reason. A deleted stretch is not literally a failed poll, but the consequence is identical — the logs cannot speak for it — and nothing downstream asks a different question of the two.
+What the legacy rows show:
 
-**Id holes over the whole year**, from the union:
+- **Deleted rows leave id holes.** After the union:
 
-| month | id holes | missing ids | span |
-|---|---|---|---|
-| 2025-09 | 72 | 4,529 | 09-25..09-30 |
-| 2025-10 | 1,538 | 4,186 | whole month |
-| 2025-11 | 11,686 | 21,428 | whole month |
-| 2025-12 | 11,932 | 22,332 | whole month |
-| 2026-01 | 3,746 | 9,018 | 01-01..01-17 |
-| 2026-02 | 638 | 7,323 | 02-08..02-16 |
-| 2026-03 → 2026-09 | **0** | **0** | — |
+  | month | id holes | missing ids | span |
+  |---|---|---|---|
+  | 2025-09 | 72 | 4,529 | 09-25..09-30 |
+  | 2025-10 | 1,538 | 4,186 | whole month |
+  | 2025-11 | 11,686 | 21,428 | whole month |
+  | 2025-12 | 11,932 | 22,332 | whole month |
+  | 2026-01 | 3,746 | 9,018 | 01-01..01-17 |
+  | 2026-02 | 638 | 7,323 | 02-08..02-16 |
+  | 2026-03 → 2026-09 | **0** | **0** | — |
 
-The backup fills everything through 2026-01-17, so only two permanent holes survive the union: about 4,010 ids on 2025-09-25..26 (the backup's own) and 7,323 on 2026-02-08..16. **After 2026-02-16 the record has no holes at all.**
-
-- **2026-02-08..16 is deletion, not downtime.** The logger was up and consuming ids: daily row counts are 933, 52, 83, 1,582, 95, 135 and 120 against roughly 4,000 on either side, and 02-12 alone jumps id 519,850 → 523,365. The backup ends 01-17, so these are unrecoverable. The id holes produce the blind spots without anyone listing them.
-- **2026-01-18..02-07 is downtime.** `2026-01-17 20:09` is id 515112 and the very next row is id **515113**, three weeks later on 2026-02-08. Zero ids consumed across three weeks of wall clock.
-- **2026-07-06..07-12 is downtime too.** The last row of 07-05 is id 914296 and the first of 07-13 is id **914297** — the same signature. Service always runs, and buses were listed on 07-01..05 and from 07-13, so a week without a row is the logger down ([How does the user find out the map is on the wrong timetable?](28-unannounced-schedule.md)). It sits inside the `unknown` July schedule, so it gets no trips either way.
-
-**The hand list lives in `data/`**, next to `schedule.json`: it is a fact about history in the way `holidays` is, `data/` is already defined as everything the code reads, and re-runs must be reproducible rather than depending on a side effect of an earlier run.
-
-**It holds two ranges: 2026-01-18..02-07 and 2026-07-06..07-12.** No further hunt for outages — the user does not have the dates and the cost of missing one is bounded and reversible:
-
-- A missing range means some departures in it are labelled ghost buses when in truth nobody was watching. The predictor never reads them (it learns from tracked trips only), so it is a blemish on the honesty of history, not something v1 serves to a rider.
-- The import is re-runnable, so adding a range later and re-deriving fixes it completely.
+  The backup fills everything through 2026-01-17, so only two holes survive the union: about 4,010 ids on 2025-09-25..26 (the backup's own) and 7,323 on 2026-02-08..16. After 2026-02-16 the rows have no holes at all.
+- **2026-02-08..16 lost rows to deletion.** The logger was using ids: daily row counts are 933, 52, 83, 1,582, 95, 135 and 120 against roughly 4,000 on either side, and 02-12 alone jumps id 519,850 → 523,365. The backup ends 01-17, so these can't be recovered.
+- **2026-01-18..02-07 has no rows, and no ids were used.** `2026-01-17 20:09` is id 515112 and the very next row is id 515113, three weeks later on 2026-02-08. Nothing says why.
+- **2026-07-06..07-12 is the same.** The last row of 07-05 is id 914296 and the first of 07-13 is id 914297. Buses were listed on 07-01..05 and from 07-13. It sits inside the `unknown` July schedule, so it gets no trips either way.
+- **What the missing label covers**: the Semester Break departures of 2026-01-19..02-07, and those of 02-08..02-16 that fall in a hole. The other stretches are days with no timetable.
 
 ### Trips and stop passages
 

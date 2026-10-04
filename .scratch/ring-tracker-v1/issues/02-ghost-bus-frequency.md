@@ -21,16 +21,16 @@ How often did ghost buses happen over the logged year, and what patterns do they
 
 Ghost buses are common and come as whole days or whole vehicles, not scattered trips. Full findings, scripts and queries: branch `research/ghost-bus-frequency` (commit `e7afe89`), `.scratch/ring-tracker-v1/research/ghost-bus-frequency.md`.
 
-- **Rate**: 30.8% of departures (2,852 of 9,261) had no logged trip. That counts non-holiday service days only and excludes logger downtime and Mor 00:30. Counting ambiguous weekend days with no rows gives 33.0%.
+- **Rate**: 30.8% of departures (2,852 of 9,261) had no logged trip. That counts non-holiday service days only and excludes the days with no rows and Mor 00:30. Counting ambiguous weekend days with no rows gives 33.0%.
   - By line: Sarı-Kırmızı 25%, Kahverengi 39%, Lacivert 35%, Mor 38%, gray 40%.
   - Evenings (36–41%) are worse than daytime (22–31%), and weekends (38–43%) worse than weekdays (27–32%).
 - **Pattern**: one vehicle's tracker is dead for a shift or a whole day.
   - Single-vehicle lines are mostly all-or-nothing per day. Kahverengi was fully missing on 59 of 171 days.
   - Sarı-Kırmızı loses every other departure, which is one vehicle of its alternating pair.
   - A vehicle's dead tracker hides the evening line it moves on to as well.
-- **Logger downtime**:
-  - 2026-01-18 to 2026-02-07 was downtime, with a shaky restart week to 02-15. Whether buses ran during it can't be told.
-  - 2026-07-06 to 07-12 is a clean blank that looks like no service.
+- **Days with no rows**:
+  - 2026-01-18 to 2026-02-07 has no rows at all, and the week to 02-15 has few. Whether buses ran during it can't be told.
+  - 2026-07-06 to 07-12 has no rows either.
 - **Losing tracking mid-trip**: rare, 1.3–3.8% of tracked departures.
 - **Which vehicle is the ghost bus**: fewer logged plates goes with more ghost buses, but vehicles rotate between lines, so naming the ghost vehicle is unreliable.
 - **Off-schedule days**:

@@ -121,7 +121,7 @@ Our record of one vehicle at one fix, in the fields upstream gave it. One per fi
 _Avoid_: row, poll, ping, log entry
 
 **Blind spot**:
-A stretch of time the logs can't speak for, because nothing was polling it or because its observations are gone. Outside a blind spot the record is trusted to be complete: had a vehicle been listed, we would hold it. A departure no trip was seen on, whose window overlaps a blind spot, is itself blind — unlike a ghost bus, it is no evidence that a tracker was dead.
+A stretch of time the logs can't speak for, because no poll succeeded in it. Outside a blind spot the record is trusted to be complete: had a vehicle been listed, we would hold it. That holds from the new logger's first poll: the imported legacy range records no blind spots. A departure no trip was seen on, whose window overlaps a blind spot, is itself blind — unlike a ghost bus, it is no evidence that a tracker was dead.
 _Avoid_: coverage, outage, downtime, gap (unqualified)
 
 ### Estimates

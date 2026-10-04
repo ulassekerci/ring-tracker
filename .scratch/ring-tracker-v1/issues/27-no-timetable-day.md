@@ -27,7 +27,7 @@ On a holiday, and on a day an `unknown` temporary schedule covers, the map shows
   - Gri Sabah against Gri Akşam.
 
   Riders would still see "?" for much of each trip: the route names Sarı-Kırmızı about 12 min after it departs and Gri about 20 min after (over half its trip). The user adds each temporary schedule as soon as its email arrives, which keeps these days few. The logged year had 21 holiday days and 26 days of `unknown` temporary schedules.
-- **A banner on the map says what kind of day it is**, and the find pill moves below it:
+- **A banner on the map says what kind of day it is**. The find pill stays at the bottom of the map:
   - on a holiday, "**Cumhuriyet Bayramı** · no timetable today. Buses are shown live, without their line or arrival times.";
   - on an `unknown` day, "**Timetable unavailable** today. Buses are shown live, without their line or arrival times."
 - **The stop sheet lists no buses.** It says "No timetable today, so no arrival times here." Then it gives when the timetable is back and each line's first departure at this stop, such as "Timetable back Mon 28 Sept: Sarı-Kırmızı Ring first 09:00 …". If no line stops there, it says so.

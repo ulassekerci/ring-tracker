@@ -111,7 +111,7 @@ From [What does the live side load at start-up and after each nightly run?](31-l
   - Under 10 s without a successful poll, nothing is recorded and listings carry on. Almost no fix is lost: upstream keeps serving a vehicle's latest fix until the next one, 16–30 s later, so a logger that was away for 5 s finds the same fixes when it returns. What is lost is the exact second a listing opened or closed.
   - From 10 s it is a blind spot ([What should the new logger store?](05-logger-storage.md)).
 - **Postgres.** Example: it restarts at 14:00:00 and is back at 14:00:30. Upstream answers the logger the whole time, but nothing can be written. Those polls are lost and 14:00:00–14:00:30 is a blind spot. The logger holds nothing in memory to write later. The backend keeps answering phones from memory and shows "Live positions unavailable" from about 14:00:10. Both reconnect by themselves.
-- **Nothing tells the user that the logger has stopped.** The legacy logger was down for 2026-01-18..02-07 and 2026-07-06..07-12. The user wants proper logging and monitoring shortly after v1, and declined a ntfy message for it.
+- **Nothing tells the user that the logger has stopped.** The legacy logs have no rows for 2026-01-18..02-07 and 2026-07-06..07-12, and nothing says why. The user wants proper logging and monitoring shortly after v1, and declined a ntfy message for it.
 - **What can cut the record**: the logger's own restarts, Postgres stopping and the server rebooting. A backend restart, a nightly run, a page deploy and a timetable push can't.
 
 ### Deploys

@@ -14,7 +14,7 @@ It's settled that the schedule file is a default schedule plus an array of tempo
 - Does a temporary schedule need weekday or weekend rules per line? The summer file has none, but summer weekends ran only the gray lines.
 - How is a date with no service at all expressed?
 - Does Mor Ring's 00:30 departure really run? It was logged on only 1 of 193 nights (see [How common are ghost buses, and are they whole days or scattered trips?](02-ghost-bus-frequency.md)). If not, the default schedule is wrong, or "departures are never cancelled" has an exception.
-- Was there service on 2026-07-06 to 07-12 (a clean blank in the logs), and during the 2026-01-18 to 02-07 logger downtime? The answer decides whether those dates count as no-service days when replaying last year.
+- Was there service on 2026-07-06 to 07-12 (a clean blank in the logs), and during 2026-01-18 to 02-07, which has no rows? The answer decides whether those dates count as no-service days when replaying last year.
 - What ran between the spring semester and summer school? The logs show unscheduled service on 2026-07-01 to 07-14: hourly Sarı-Kırmızı, and gray on temporary times before the 07-13 start (see [How reliably can a logged trip be matched to its departure?](01-trip-departure-matching.md)). Does a stopgap schedule like that happen at every break, and does the file need to express it?
 - Was the 17:05 Sarı-Kırmızı departure 17:00 in winter? 16 trips left around 17:00 between Nov 2025 and Jan 2026. If so, the default schedule has changed, or has a seasonal variant.
 

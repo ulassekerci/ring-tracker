@@ -1,0 +1,720 @@
+# Ring Tracker v1
+
+The spec for v1, to build from. Each part says what v1 does and ends with the tickets that hold its reasons and measurements. The route there is the [map](map.md).
+
+- **Words** are `CONTEXT.md`'s. Two more are used here:
+  - **Leave-event**: the detection behind a start. A fix over 150 m from a line's first stop, straight-line, whose previous fix in the same listing was within 150 m of it. Across a blind spot, the previous fix is the last one in the vehicle's listing that the blind spot closed.
+  - **Scored trip**: a tracked trip the replay could score (part 5).
+- **Upstream** is described in `docs/upstream.md`.
+- **Times** are Europe/Istanbul. Files and the page use HH:MM, code uses service time.
+- **Distances** are straight-line unless they say "along the route".
+
+## 1. What v1 is
+
+A public, mobile-first web map of METU's lines at `ringnerede.com`. It shows tracked vehicles where they are, ghost buses where they probably are, and arrival estimates at stops for both.
+
+- **The logger** polls upstream every second and writes the record: observations, listings and blind spots (part 3).
+- **The nightly run** derives trips and stop passages from the record, then replays the predictor over the last 365 days (parts 4 and 5).
+- **The backend** is the live side and the API together. It rebuilds today from the record, decides every state and estimate, and serves them to the page (parts 6 and 7).
+- **The page** draws the map, the stop sheets and the vehicle sheets (part 7).
+- **A one-time import** brings the legacy logs into the record, so the predictor has a year of history on the first day (part 4).
+
+Out of scope:
+
+- User-facing history: travel-time stats, line reliability, day replays. History only feeds the predictor.
+- Predicting holiday service.
+- Turkish copy, dark mode, visitor analytics, campus tiles bundled with the page, native apps.
+- Logging and monitoring, including whatever reports a stopped logger.
+- An editing screen for timetables.
+
+## 2. `data/`
+
+What the code reads about the ring service: lines, stops, paths, vehicles, semesters and timetables. It stays at the repo root and is built into the backend's image. The logger reads none of it.
+
+### The files
+
+- **`lines.json`**: each line has an `id`, a `name` and `sections`. Each section has a `name`, a `color`, a `geojson` file and its ordered `stops`.
+  - A section that passes a stop twice also has `headsigns`, listed in order and ending with its last stop. Only the two Gri sections need them: "Doğu Yurtlar", then "A2 Metro Çıkışı".
+  - No departures and no stop minutes.
+- **`stops.json`**: stop id → `name`, `lat`, `lng`, `address`.
+- **`vehicles.json`**: `plate`, `doors`, `brand`, `model`.
+- **`semesters.json`**: each semester's `name`, `start_date` and `end_date`.
+- **`schedule.json`**:
+  - **`default`**: `weekdays` and `weekends` blocks, each mapping a line id to its HH:MM departures. A line missing from a block doesn't run on those days.
+  - **`temporary`**: entries sorted by start, never overlapping, each one of:
+    - `{ name, start, end, weekdays, weekends }`: a timetable that fully replaces the default;
+    - `{ name, start, end, unknown: true }`: service ran on a timetable nobody has;
+    - `{ name, start, end, default: true }`: the default schedule runs over the range.
+  - **`holidays`**: `{ name, start, end }`. An arife is folded into its holiday's entry.
+- **`geojson/`**: one path per section, and `polygons/campus.geojson` and `polygons/garage.geojson`.
+- **`README.md`**: what each file holds, its fields and how to change it, written for people. It carries the rules for entering a timetable and ends with the steps: run the check, commit to `main`, push. One line in `CLAUDE.md` points to it.
+
+To add when the loader is built: the `headsigns`, the readme, and a `default: true` entry for 2026-06-20..06-30 in `schedule.json`.
+
+### Which timetable a service day has
+
+- A service day runs from 06:00 to 06:00 and is named after the date it starts on. All dates in `data/` are service days, and both `start` and `end` count.
+- A service day is a weekday or a weekend day by the date it starts on. Mor Ring's Friday-night 00:30 is a weekday departure.
+- **In semester**: its holiday first, then a temporary schedule, then the default.
+- **Out of semester**: its holiday first, then a temporary schedule. With neither, the day is treated as if an `unknown` entry covered it. A day after the last semester in `semesters.json` is out of semester.
+- **A day with no timetable** is a holiday, a day an `unknown` entry covers, or an out-of-semester day with no entry. It has no departures: no trips are derived for it, and the map shows live buses only (part 6).
+
+### First stops and windows
+
+Fixed in code, not in `data/`:
+
+| line | first stop | window around the departure time | 3rd stop |
+|---|---|---|---|
+| Sarı-Kırmızı | `a2Metro` | −3 to +10 min | `boteOutbound` |
+| Gri Sabah, Gri Akşam | `a2Metro` | −3 to +20 min | `boteOutbound` |
+| Kahverengi | `a1Kapisi` | −3 to +10 min | `rektorluk` |
+| Mor | `a1Kapisi` | −3 to +15 min | `rektorluk` |
+| Lacivert | `doguYurtlar` | −3 to +15 min | `kkm` |
+
+A departure's **window** is the stretch a start can be matched to it in.
+
+### The loader's check
+
+`pnpm check-data` runs the code that reads `data/` by itself. The backend runs the same code at start-up and refuses to start on a file it can't load. It rejects:
+
+- temporary entries that overlap or aren't sorted by start;
+- a timetable where lines sharing a first stop have departure windows that overlap, compared by service time, not by clock string;
+- a line whose stops can't be placed in order along its path (part 4).
+
+Detail: [What shape should the schedule file have?](issues/04-schedule-file-shape.md), [How does the user find out the map is on the wrong timetable?](issues/28-unannounced-schedule.md), [How does the user change a timetable without disrupting service?](issues/35-timetable-editing.md), [Which stops and passages get an arrival row?](issues/25-arrival-estimate-stops.md), [How is a start's line decided without upstream colors?](issues/18-start-line-without-colors.md).
+
+## 3. The record
+
+What the logger writes as it happens. It is kept forever, and nothing in it is rewritten or removed.
+
+- **Polling**: upstream once a second. An empty body is a successful poll with no vehicles.
+- **Observations**: one row each time a vehicle has a new fix, meaning its `ago` dropped or another field changed since its previous poll.
+  - Columns: an autoincrement `id`, `timestamp` (poll time), `plate` (upstream's `id`), then upstream's `lat`, `lng`, `addr`, `dir`, `sp`, `clr`, `ago` and `key`, and `legacy_id` for imported rows.
+  - Numeric fields are stored as numbers. `stops` is dropped.
+  - Every plate upstream lists is logged, even one `vehicles.json` doesn't know.
+  - `clr`, `key`, `addr` and `dir` are stored raw. Nothing reads them to decide a line, a stop or a heading.
+- **Listings**: one row per vehicle per listing, with `plate`, `listed_at` (the first poll showing it) and `unlisted_at` (the last poll showing it).
+  - The row is written when the listing opens.
+  - A listing closes after 10 successful polls without the plate, or when a blind spot starts. Vehicles still listed after a blind spot get new listings.
+  - A vehicle that upstream drops and lists again has two listings. Nothing joins them.
+- **Blind spots**: the stretches no successful poll covers, each with why.
+  - One starts after 10 s without a successful poll. The 10 s may be raised after the switch (part 11).
+  - The time of the last successful poll is kept in Postgres as the logger goes. After a crash, the blind spot starts there.
+- **Notifications**: the logger sends a Postgres notification after each write the map can show: a new fix, a listing opening or closing, a blind spot. It carries nothing.
+- **Stopping and failing**:
+  - The logger exits at once on Docker's stop signal.
+  - A poll that can't be written to Postgres is lost. The logger holds nothing in memory to write later.
+
+Detail: [What should the new logger store?](issues/05-logger-storage.md).
+
+## 4. Derivation
+
+Trips and stop passages are derived from the record. The same rules run live in the backend, in the nightly run and over the imported legacy rows.
+
+### In the garage
+
+A vehicle is in the garage from the first fix of a stay of at least 2 min inside the garage polygon. Every rule that mentions the garage means this.
+
+### The projection
+
+It turns a trip's fixes into progress `s` along its line's path, in metres. A line's path draws both directions of an out-and-back, so an out-and-back is plain forward travel and `s` never decreases. Nothing in `data/` marks the out-and-backs.
+
+A trip's projection starts at its vehicle's last fix within 150 m of the first stop. Then, fix by fix in time order, with no lookahead:
+
+1. **Window.** From 50 m behind the last kept `s` to max(400 m, 30 m/s × the time since the last kept fix) ahead. The first fix gets 1,500 m ahead, and the window is 3,000 m ahead after 5 off-route fixes in a row.
+2. **Heading.** If the fix is at least 15 m from the previous fix, only passes whose direction is within 90° of that move count. A smaller move gives no heading. If no pass counts, the heading is ignored.
+3. **Pick.** The earliest counting pass within 15 m of the fix. With none, the nearest pass within 80 m. With none, the fix is off-route and doesn't move `s`.
+
+### Where a stop sits on a path
+
+- A stop sits on the first pass after the previous stop that has it on the right-hand side of travel. If no pass does, it sits on the first pass after the previous stop.
+- A stop drawn within 1.5 m of the road line counts as on neither side.
+- Positions are computed when `data/` loads and aren't stored. Loading fails if a line's stops can't be placed in order.
+- So `havacilik` sits on the way back on every line.
+
+### Starts
+
+At a leave-event, decide in order, stopping at the first step that answers. Gri Sabah and Gri Akşam count as one line in step 4.
+
+1. **Candidates**: the lines with departures that service day whose first stop this is. A departure that already has a start isn't a candidate, unless that start was taken back. No candidate: a positioning run.
+2. **Window**: the candidates with a departure whose window holds the leave-event. None: a positioning run, with no fallback. More than one: refuse and flag, since the loader's check should have rejected that timetable. One: that departure.
+3. **The vehicle's open trip**: a vehicle with an open trip can't start another, so this is that trip passing through.
+   - A trip is open until the vehicle comes back within 200 m of its own first stop, is in the garage, its listing ends, or 40 min pass.
+   - A Lacivert start opens no such trip.
+   - The 40 min only decide whether a new leave-event can be a start. They never end a trip on the map.
+4. **Road geometry**, only where another line running that day passes within 150 m of this first stop. It may only reject.
+   - Take the plain distance from each following observation to each running line's continuation sections: the sections it drives away from this stop on. At `doguYurtlar` Sarı doesn't count and Kırmızı does. This is distance to the path, not the projection.
+   - The first fix within 80 m of exactly one line and over 150 m from every other decides. If that line isn't the candidate, the start is rejected.
+   - Scanning stops when the vehicle comes back within 200 m of the first stop.
+5. **Confirm**: the vehicle's progress along the line's route passes the line's 3rd stop, within 25 min, and before the vehicle is in the garage or back within 200 m of the first stop.
+   - No fix is needed at the stop: with one fix before it and one after, the start confirms on the later fix.
+   - It follows a trip across a resume.
+
+The vehicle that starts a departure drives it, whatever upstream expected. A leave-event that isn't a start is a positioning run, never a trip.
+
+Live and nightly run all five steps. Live shows a start at its leave-event and takes it back on evidence (part 6). The two differ only on a start that never confirms and that live had no evidence to take back: live keeps it, and the nightly run declines it.
+
+### Trips
+
+One row per departure, for each service day with a timetable. A day with no timetable gets none.
+
+- **Status**:
+  - **tracked**: a vehicle started it and the start confirmed;
+  - **blind**: no vehicle started it, and the time from 8 min before the departure to the end of its window overlaps a blind spot;
+  - **ghost bus**: otherwise. A start that loses its listing before it confirms and never resumes isn't a trip, and its departure is a ghost bus.
+- **A tracked trip** stores `plate`, `started_at` (the leave-event), `finished_at` and how it ended.
+  - **Arrived**: the first fix back within 200 m of the line's first stop.
+  - **Lost**: the listing closes, or the vehicle is in the garage, before it arrives. `finished_at` is empty.
+  - **Resumed**: the same vehicle is listed again within 15 min, on the route ahead and before arriving. The same trip continues.
+- **Line**: always the departure's line.
+
+### Stop passages
+
+One per trip and position in its line's stop order. A stop the line visits twice gets two, and the stop two sections share is one.
+
+- **Reached** is the moment the bus passes 40 m before the stop along the route, **departed** the moment it passes 40 m after. Both are interpolated in time between the two fixes around them.
+- A passage is dropped when the fixes around it are over 60 s apart. The trip's other passages stay.
+- **The first stop** has only a departed time: the moment the bus gets 40 m from the stop's point, straight-line.
+  1. Take the vehicle's fixes within 150 m of the first stop right before the leave-event.
+  2. Pick the last one within 40 m of the stop's point and the fix after it.
+  3. Interpolate in time between them. Over 60 s apart, the passage is dropped.
+  4. With no fix within 40 m, the trip has no first-stop passage.
+- **The last stop** has only a reached time: the trip's arrival.
+- A lost trip keeps its passages up to where it was lost.
+
+### The nightly run
+
+- **When**: at 06:05, started by a timer in the backend as its own process. Also by hand for any date range.
+- **What it derives**: the service day that just ended, and every past service day that was never derived or whose timetable fingerprint no longer matches the files.
+  - A fingerprint is what the day was derived with: holiday, unknown, or that day's departure list.
+  - So a late edit to a temporary schedule, a holiday or the semester dates fixes its days the next night, and a failed night is made up by the next.
+- **What it writes**, in one transaction: the trips and stop passages of the days it derived, replacing what was there; each day's fingerprint; the replay's results (part 5); and a row saying the run finished and when. It never touches observations, listings or blind spots.
+- It sends a Postgres notification when it finishes.
+- Nothing derived is written during the day.
+
+### The legacy import
+
+It loads legacy rows as observations, rebuilds the listings the legacy logger never stored, and hands the range to the nightly run's derivation. No trip rule is legacy-specific.
+
+- **Sources**, all read-only: the 2026-01-18 backup (`RESTORED_DATABASE_URL`), and `ring_history` and `ring_archive` (`LEGACY_DATABASE_URL`). Their union, keyed on the legacy `id`. `ring_archive` rows get no flag.
+- **Observations**: one per fix, timed at its first row.
+  - Rows are the same fix when they share `fix_ts`, where it exists (from 2026-08-03), and when they have identical position before that.
+  - Legacy `address`, `color` and `state` become `addr`, `clr` and `key`. `dir` and `sp` are empty. `ago` is `timestamp − fix_ts` where `fix_ts` exists, and empty otherwise.
+  - `legacy_id` holds the legacy row id.
+- **Listings**: a vehicle's rows split wherever two consecutive ones are over 330 s apart.
+- **Blind spots**: it writes none. In the imported range a departure no vehicle started is stored as a ghost bus, also where legacy rows are missing. Nothing in v1 reads the difference: the predictor and the replay learn from tracked trips only.
+- **Re-running**: it only appends, keyed on `legacy_id`, and stops at the moment the new logger's record begins.
+
+Detail: [How reliably can a logged trip be matched to its departure?](issues/01-trip-departure-matching.md), [Should a trip's start require a fix within 150 m of the first stop?](issues/13-trip-start-near-first-stop.md), [Is Sarı-Kırmızı's route geometry wrong near isBank and havacilik?](issues/12-sari-kirmizi-geometry.md), [Should the projection follow a bus through an out-and-back?](issues/17-turnaround-projection.md), [How is a start's line decided without upstream colors?](issues/18-start-line-without-colors.md), [Can a geometrically undecided start open a sequencing trip?](issues/19-undecided-start-sequencing.md), [Does the live side confirm a start, and what does the map show when a start turns out not to be a trip?](issues/24-live-start-declined.md), [What is a trip's stop passage at its first stop?](issues/26-first-stop-passage.md), [What should the new logger store?](issues/05-logger-storage.md), [How do the legacy logs get into the new schema?](issues/08-legacy-import.md).
+
+## 5. The predictor
+
+One predictor for tracked buses, ghost buses and departures that haven't started. It learns stop-to-stop times from past tracked trips. Tracked and ghost-bus estimates come with a range.
+
+### What it learns from
+
+- Tracked trips only, through their stop passages. Ghost buses and blind departures teach it nothing.
+- Days with no timetable have no trips, so they are never learned from.
+- In semester and out of semester are learned apart, by `semesters.json`.
+
+### The profile
+
+For one departure, the past trips that count:
+
+1. Tracked trips of the same line and semester status from the last 182 calendar days. If fewer than 8 of them exist, all of the line's history in that status counts.
+2. Of those, the trips whose departure is within ±30 min of this one's service time.
+3. With fewer than 8, the window widens to the 8 trips nearest in service time, with trips tied at the edge included.
+
+With no past trips in that status, the departure has no profile. It gets no estimate and the replay doesn't score it.
+
+The profile is, for each stop passage, how long after the departure time those trips got there. It runs from the departure time, not from the start, so it includes the usual late start. Its median is the estimate, and between stops it is read along the route.
+
+### Estimates
+
+- **A departure no vehicle has started** is counted from its departure time, before that time and once it is a ghost bus: the departure time plus the profile's median time to the stop.
+- **While it is due**, it is counted as if the bus departed now: the time now plus the profile's median time from the first stop to the stop. The page does this sum, from the stop times it holds (part 7).
+- **A tracked bus** is counted from its latest fix: `t_f + pace × (O[stop] − O(s_f))`, where `t_f` and `s_f` are the fix's time and progress along the route and `O` is the profile's median.
+- **A ghost bus's position** is where the profile's median puts it along the route at this moment.
+- No estimate is adjusted by other vehicles' trips that day.
+
+### The pace
+
+How fast this vehicle is driving against the profile. It stretches a tracked bus's remaining profile.
+
+- **What it reads**: this trip's stop passages so far, and the stop passages of the vehicle's earlier trips that service day, on any line.
+- **Pairs**: each pair of consecutive stop passages took `o` seconds against `p` in its own trip's profile. `o` is clipped to between `p/3` and `3p`.
+- **Weights**: each pair counts `w = 2^(−age / 30 min)`.
+- **Pace**: `(Σ w·o + 10 min × prior) / (Σ w·p + 10 min)`.
+- **Prior**: the vehicle's pace on this line over the 7 service days before, from pairs within ±60 min of the departure's service time: `(Σ o + 30 min) / (Σ p + 30 min)`.
+- It applies when at least 5 min of profile time has been read, from today or from the 7 days before. Otherwise the pace is 1.
+
+### The range
+
+Built from the same past trips as the median, read trip by trip.
+
+- **A departure that hasn't started** gets no range.
+- **Ghost bus**: over those trips, the p10, p50 and p90 of the time from the departure time to the stop. The range runs from the estimate minus `f_low × (p50 − p10)` to the estimate plus `f_high × (p90 − p50)`.
+- **Tracked bus**: over those trips, the p10, p50 and p90 of the time from the latest known stop passage to the stop. The range runs from the estimate minus `pace × f_low × (p50 − p10)` to the estimate plus `pace × f_high × (p90 − p50)`.
+- **A ghost bus's position range** is the stretch of route between the last stop whose range has ended and the first stop whose range hasn't begun. The page reads it from the stop ranges it holds (part 7).
+- A range never starts before now or ends before the estimate.
+- Both formulas build the range outward from the estimate, so a ghost pin is always inside its position range.
+- **Factors** are fitted so that each end misses 10% of arrivals, per line, semester status and horizon (up to 10 min ahead, and beyond), for tracked buses and for ghost buses. A line and status with under 30 trips in a horizon gets the pooled factors. The horizon is taken from the estimate the map shows. A ghost bus that never started counts it from its departure time, not from now: a stop the profile puts 15 min into the trip is beyond 10 min for the whole trip.
+
+### The replay
+
+- **When**: every night after the derivation, from scratch, over the last 365 days. Its results apply by themselves from the morning.
+- **How**: it walks forward through the record, predicting each day from earlier days only.
+  - As a ghost bus: each tracked trip is scored as if its tracker died at departure, on arrival error at each stop.
+  - As a tracked bus: on arrival error at each stop ahead, with the pace.
+- **What it produces**, in one Postgres table:
+  - per line and semester status, the count of scored trips and whether estimates show;
+  - the range's factors, refitted on the same 365 days.
+- **When estimates show**: a line and semester status starts showing estimates at 30 scored trips and stops only under 20. Without them it shows no estimates, ghost or tracked (part 7).
+- **A wide range** is more than 6 min wide, by the numbers the rider sees, and gets a "!" (part 7). Nothing else hides or marks an estimate: v1 has no accuracy bars.
+- One ntfy message goes out when a line and semester status starts or stops showing estimates, with its trip count.
+
+Detail: [Which ghost-bus predictor, and what accuracy is good enough?](issues/06-ghost-bus-predictor.md), [Do today's tracked trips improve ghost-bus estimates?](issues/11-same-day-adjustment.md), [Does a tracked bus's own pace improve its arrival estimates?](issues/20-own-vehicle-pace.md), [What window, trip minimum and range should the predictor's profile use?](issues/21-profile-tuning.md), [Should a ghost bus that passes the arrival bar but fails the position bar show its arrival estimates?](issues/22-split-ghost-bus-bar.md), [When does the replay rerun, and how does a line near a bar stay put?](issues/29-replay-reruns.md).
+
+## 6. Live rules
+
+The backend holds today in memory and decides every state the map shows. It saves no copy of today: a restart rebuilds it from the record.
+
+### Start-up and reading the record
+
+- **Start-up**, in order:
+  1. `data/`. A file that can't be loaded stops the start.
+  2. History and the replay's results, from the last finished nightly run.
+  3. Today, rebuilt from the record from 06:00. Listings already open at 06:00 are read too. A decision the clock makes is decided as it was at that moment.
+- Until all three are done the backend answers "not ready". `/health` is healthy only once today is rebuilt.
+- **Reading the record**: one read of everything after the last row it read, on each Postgres notification and every 3 s regardless.
+- **History in memory**: the stop passages of past tracked trips with their line, departure, service day and plate, for the last 189 days: the profile's 182 and 7 more for the pace's prior. A line and semester status with under 8 trips in 182 days gets all its history. The backend builds every profile itself.
+- **A newer finished nightly run** makes the backend reload history and the replay's results without restarting. A restart never starts a nightly run.
+- **After a failed run** the backend keeps what it has. With no finished run at all, no line shows estimates.
+
+### A departure's states
+
+- **Not departed**: its departure time hasn't come and no vehicle has started it.
+- **Due**: its departure time has passed, no vehicle has started it, and a vehicle is expected to drive it. At most 3 min.
+- **Ghost bus**: no vehicle has started it, and
+  - no vehicle is expected for it at its departure time: from the departure time;
+  - its last expected vehicle is lost before +3 min: from that moment;
+  - otherwise: from +3 min.
+
+  It is placed as if it departed on time.
+- **Tracked**: a vehicle started it. A start always wins: it turns a not-departed, due or ghost-bus departure into a tracked one, whichever vehicle it is.
+
+The 3 min is one fixed number for every line. Only the user changes it, after measuring by hand the delay within which 19 in 20 tracked trips started.
+
+### Expected vehicles
+
+A vehicle is expected for at most one departure at a time.
+
+- **Assigned bus**: a listing makes its vehicle expected for the departure due 0 to 9 min after the listing opened.
+  - With two departures in that stretch, it gets the one due closest to 8 min after the listing opened. At the same time, the one whose first stop is nearest the vehicle.
+  - A listing that assigns nothing makes its vehicle expected for nothing until the vehicle finishes a trip.
+- **Continuing bus**, in two phases:
+  - **On its trip**: expected for the first departure of the same line it can be back in time for. Its return is its start plus the line's median trip duration in that semester status, taken from departures within ±30 min. It is in time if that is before the departure's window closes.
+  - **Once back**, meaning its trip arrived and upstream still lists it: on each fix, expected for the first departure after its return from the first stop it is nearest to then, whatever the line. A trip that ended lost is not "back".
+    - A departure whose time has passed is never chosen. With none to choose, the vehicle is expected for nothing.
+    - The choice is fixed at the departure's time. One departure only: the vehicle starts it or loses it.
+    - A change of choice before then is not a loss.
+    - A bus that reaches its trip's last stop after the time of the departure it is expected for keeps that departure.
+- **Losing a departure**. An expected vehicle that hasn't started its departure loses it at the first of:
+  - 3 min after the departure time;
+  - another vehicle starting the departure;
+  - upstream unlisting it, for a continuing bus that arrived back;
+  - its start being taken back because it went into the garage or step 4 rejected it.
+- **A loss is final.** A vehicle that comes back or is listed again doesn't become expected for that departure again. It can still start it.
+- **After a loss** the vehicle is expected for nothing until it next finishes a trip. Unless it is on a trip, it is an unmatched vehicle meanwhile.
+
+### A start, and a start taken back
+
+- **Live shows a start at its leave-event**, once steps 1–3 of the start rule name a departure (part 4). The departure is tracked from then and reads "departed". Live opens the vehicle's trip there too, so a later leave-event is that trip passing through.
+- **Live takes the start back** only on one of these, before it confirms:
+  - the vehicle is in the garage, which is known 2 min after it goes in;
+  - the vehicle comes back within 200 m of the first stop;
+  - step 4 rejects it.
+- **Then** the vehicle's trip is closed, its tracked pin goes, and the departure is unstarted again: due while a vehicle is still expected and it isn't +3 yet, a ghost bus placed as if on time otherwise.
+  - **In the garage**: the vehicle has lost the departure and isn't shown.
+  - **Back at the first stop**: the vehicle hasn't lost the departure. It reads as a waiting bus again, and from +3 as an unmatched vehicle.
+  - **Rejected by step 4**: the vehicle has lost the departure and is an unmatched vehicle.
+- **Not taken back**:
+  - a listing that ends before the start confirms. The lost-tracking rules apply. If it never resumes, the nightly run stores the departure as a ghost bus.
+  - 25 min without confirming, while listed and out of the garage. Live does nothing. The nightly run declines the start.
+- **A tracked trip on the map ends** on arrival, under the lost-tracking rules, or when its vehicle starts another trip.
+
+### Lost tracking
+
+- **A tracked departure becomes a ghost bus** once its latest fix is over 60 s old or its listing closes.
+- **It reads exactly like a ghost bus**: no plate and no "last seen".
+- **Its estimates** are the tracked estimates made at its last fix, counted down since then, each with its range at that horizon. On a line whose estimates don't show, the bus disappears from the map at the switch.
+- **It ends**:
+  - a new fix while still listed: tracked again;
+  - listed again within 15 min of the unlisting, on the route ahead and before arriving: the trip resumes, tracked;
+  - listed anywhere else: the trip is over and the ghost bus goes;
+  - once even the late end of its range has the bus at its last stop, the ghost bus goes.
+
+### Unmatched vehicles
+
+- **Which**: a listed vehicle that is on no trip and expected for no departure.
+- **Shown** only while it is outside the garage and inside the campus polygon.
+- It has no line and no arrival estimate, and nothing reads upstream's colour for it.
+- **The garage polygon** runs 4 m from the road by `garajlar` and `kolej`. It must not grow toward that road, and the 150 m start radius must not grow toward the garage.
+
+### A day with no timetable
+
+- No departures, so no expected vehicles, no starts, no ghost buses and no estimates.
+- Every listed vehicle outside the garage and inside the campus polygon is an unmatched vehicle.
+- The response carries the day's holiday name or that the timetable is unavailable, the date the timetable is back and each line's first departure that day. On the eve of such a day it carries the same kind and name for tomorrow (part 7).
+- The live side never drops or changes a timetable by what the buses do.
+
+### Across a blind spot
+
+A blind spot closes every listing, so every tracked bus becomes a ghost bus carried on from its last fix.
+
+- **A vehicle listed before and after** keeps its trip and the departure it was expected for. Its new listing assigns nothing by itself.
+- **A vehicle first seen after** is expected for nothing.
+- **A start inside the blind spot** counts: the leave-event pairs the vehicle's last fix before the blind spot with its first one after.
+- **A departure nobody started** is a ghost bus on the map. The nightly run stores it as blind (part 4).
+
+Detail: [What does the live side load at start-up and after each nightly run?](issues/31-live-side-loading.md), [How often does the expected-vehicle rule get ghost buses wrong?](issues/10-expected-vehicle-accuracy.md), [What should the expected-vehicle rule do with a listed vehicle that doesn't drive a departure?](issues/14-listed-vehicle-not-driving.md), [What should the expected-vehicle rule do with a vehicle that drives a departure it wasn't expected for?](issues/15-unexpected-vehicle-drives-departure.md), [How should the map show a waiting or continuing bus once its departure time has passed?](issues/16-waiting-bus-after-departure-time.md), [Does the live side confirm a start, and what does the map show when a start turns out not to be a trip?](issues/24-live-start-declined.md), [How should the map show a tracked bus that loses its tracking mid-trip?](issues/23-tracking-lost-mid-trip.md), [What does the map show on a holiday or a day with no known timetable?](issues/27-no-timetable-day.md).
+
+## 7. The two responses and the page
+
+The backend serves two responses at `api.ringnerede.com`, both for the map's own page only. Their shape can change with any deploy.
+
+### Who does what
+
+- **The backend decides every state and estimate**, once per fix, with the code the replay scores. The page never changes a state by itself.
+- **The page does what follows from its clock**: it counts minutes down, moves pins, says which stops a ghost bus is between and counts a due departure from now.
+- **How a row reads is the page's**: its wording, its rounding to minutes and the "!" next to a range more than 6 min wide.
+
+### The live response
+
+- **The page asks every 3 s while it is visible.** It stops while hidden, asks at once when it comes back, and keeps asking through failures.
+  - A request with no answer after 3 s is abandoned and counts as no answer. That is the poll interval, so requests can't pile up.
+- **One response holds the whole network**, the same bytes for every phone. A stop sheet opens from what the page already holds.
+- **The backend rebuilds and compresses it at most once a second**, only when something changed, and serves that copy from memory.
+- **It changes only on a new fix or a state change.** Some state changes come from the backend's clock: a departure time passing, the 3 min ending, a fix turning 60 s old, the service day rolling over at 06:00.
+- **It holds times, never values that depend on the clock**: no minutes to a stop, no fix age, no position of a gliding pin.
+- **An unchanged answer comes back with no body.** The ETag is a weak one in double quotes, and the backend matches it ignoring the `W/` prefix.
+- **The page sets no request header of its own.** The browser's cache sends the ETag, so a poll needs no permission request first.
+- **The backend's time travels in the `Date` header**, which an unchanged answer carries too. The page counts down from it, not from the phone's clock. The backend allows the origin `https://ringnerede.com` and exposes `Date`.
+- **A field that is rarely true is sent only while it is true.**
+- **Until today is rebuilt the backend answers "not ready"**, which the page treats as no answer.
+
+What it holds:
+
+- **Each vehicle shown**: its plate.
+  - What a vehicle is isn't sent. A tracked departure's vehicle is tracked, an expected vehicle on no trip is waiting, and a vehicle no departure names is unmatched.
+  - A waiting or unmatched vehicle adds where its latest fix is and when it was listed.
+  - A waiting bus also says where its latest fix is: inside the garage polygon, within 150 m of its departure's first stop, or anywhere else. One fix inside the polygon is enough here, with no 2-min stay. The page holds no garage outline.
+  - A waiting bus with no signal says so, only while that is so.
+  - An unmatched vehicle that lost a departure names it, while that departure's window is open.
+- **Each departure of the service day that hasn't finished**: line, departure time, state (not departed, due, tracked or ghost bus), its vehicle or expected vehicle, and the likely time at every stop passage a rider can board and at the trip's last stop.
+  - The last stop gets no row. Its time moves the pin and fills "should be back by 15:22".
+  - A tracked or ghost-bus departure adds the range at each of those stop passages. One that hasn't departed doesn't.
+  - A due departure keeps its stop times as counted from its departure time. The page moves them so that the first stop's is now (part 5).
+  - A tracked departure adds the point its estimates count from, a place along the path and a time: its latest fix. A ghost bus that lost its tracking keeps its last fix there and names no vehicle. A ghost bus that never started counts from its departure time.
+  - A tracked departure adds when it started.
+  - On a line whose estimates don't show, a departure has no stop times.
+- **A line, only when there is something to say**:
+  - that its estimates don't show;
+  - once it has no departure left today, its next first departure and the service day that is on. Before a day with no timetable this is left out. A line with no departure at all today says nothing.
+- **The day, only when today or tomorrow has no timetable**:
+  - today: the holiday's name or that the timetable is unavailable, the date the timetable is back, and each line's first departure that day;
+  - tomorrow: the same kind and name.
+- **That upstream can't be reached**, only while that is so.
+
+### Route data
+
+- **A second response**: stops, lines, paths, where each stop sits along its path, and each vehicle's make and doors. The page fetches it once per load.
+- **It has no version.** A page open across a route change holds the old data until it is reloaded.
+- **The backend works out where each stop sits** (part 4). The page only places a point at a distance along a path.
+- **A vehicle `vehicles.json` doesn't have** is logged, tracked and estimated like any other. Its sheet leaves out the Bus and Doors rows.
+
+### The map
+
+A full-screen map that stays quiet until touched: stop dots and vehicle pins, nothing else.
+
+- **Stop dots** for every stop, with finger-sized targets. The selected stop stands out.
+- **Pins carry no labels.**
+  - **Tracked bus**: a pin in its section's colour with a heading notch.
+  - **Ghost bus**: a pin in its section's colour at its most likely spot, with the ghost icon.
+  - **Waiting bus**: a ⏱ pin where the bus is, at the garage or anywhere else, until it starts its departure or loses it. It is faded while the bus has no signal. A continuing bus still on its trip has no ⏱: its pin is the tracked pin of the trip it is on.
+  - **Unmatched vehicle**: a dark fill, a dotted ring and a pale "?", never Gri Ring's grey.
+- **Pins glide, tracked and ghost alike.** A pin sits where its estimate puts the bus now, along the path, all the way to the trip's last stop. A new fix that corrects a pin moves it there in about a second, backwards included, so the pin always agrees with the rows.
+- **On a line whose estimates don't show**, a tracked pin sits on its latest fix and a ghost bus has no pin.
+- **Two pins for one bus stay**: a ghost bus and the "?" of the vehicle that lost its departure, with no rule to hide either.
+- **The stop finder**: a pill at the bottom of the map while no sheet is open. Typed search, Turkish-insensitive.
+- **No route lines**, except what a vehicle sheet draws.
+
+### The stop sheet
+
+Opened by a stop dot or the stop finder. One row per arrival, in time order.
+
+- **Which stop passages get a row**: every stop passage a rider can board, for tracked buses, ghost buses and unstarted departures alike.
+  - A trip's end gets no row. A line's first stop shows only its departures.
+  - A stop a trip passes twice gets two rows. `doguYurtlar` on Sarı-Kırmızı is one stop passage and one row.
+  - An out-and-back adds no row: `havacilik`'s row is timed to its stop passage on the way back.
+  - A bus's rows end with its trip. Its vehicle's next trip shows as that departure's rows.
+- **A row is named by the section the bus departs the stop on**: "Kırmızı Ring", not "Sarı-Kırmızı Ring", with a status icon that matches the pin. At `doguYurtlar` that is "Kırmızı Ring".
+- **Kırmızı rows name the departure by its first section**: "departs 17:05 as Sarı Ring", "departed 16:40 as Sarı Ring", "Departure 17:05 as Sarı Ring, no signal."
+- **At a stop its section passes twice, a row says "to <headsign>"**: the first of the section's headsigns after that stop passage. "to Doğu Yurtlar", then "to A2 Metro Çıkışı". Rows at other stops carry no headsign.
+
+How each row reads:
+
+- **Tracked**: one number, "2 min", with "usually 2–3 min" under it, and "2 stops away · departed 16:40". A late start reads "departed 20:32, 2 min late". The row reads "now" while the bus is at the stop and drops at its departed stop passage.
+- **Ghost bus**: the range leads, "10–13 min", with "most likely 12 min" under it, and "Departure 17:05, no signal. Probably between BÖTE Karşısı and ODTÜKENT Spor Salonu." The row drops once the late end of its range has passed.
+  - "Probably between X and Y" is read from the ghost bus's stop ranges: X is the last stop along the route whose range has ended, and Y is the first whose range hasn't begun.
+  - Until a range has ended, X is the line's first stop. With none still to begin, Y is the line's last stop.
+- **Waiting**: minutes to the stop with "departs 20:30", and where the bus is:
+  - "Bus is at the garage, departs A1 Kapısı at 20:30.", only while its latest fix is inside the garage;
+  - "Bus is waiting at A2 Metro Çıkışı, departs at 15:30.", within 150 m of the first stop;
+  - "Bus is on its way to A1 Kapısı, departs at 18:20.", anywhere else.
+- **Due**: minutes to the stop as if the bus departed now, with "due 20:30" under them, and "Bus is waiting at A1 Kapısı, due to depart now." or "The 14:30 bus is on its way back, due to depart now."
+- **Not departed yet**: every remaining departure of the service day, under a "Not departed yet" heading. Minutes when within an hour, "~22:05" when later.
+  - With a continuing bus still on its trip: "The 14:30 bus should be back by 15:22 to drive it."
+    - The time is the likely time at the last stop of the trip the bus is on. The rule that chose the departure counts the return its own way (part 6).
+    - On a line whose estimates don't show, the sentence is left out.
+  - Once that bus is back it reads like a waiting bus, by where it is. Another line's departure time is never shown.
+- **A range more than 6 min wide** gets a "!" next to it, on tracked and ghost rows.
+- **On a line whose estimates don't show**: a tracked row reads "N stops away", a ghost row "running · position unknown", both with "Estimates for Lacivert Ring aren't reliable enough to show." A departure that hasn't started has no stop times, so its row shows no minutes: "departs Doğu Yurtlar at 19:00", naming the line's first stop, with the same sentence.
+- **A line finished for today**: "Mor Ring finished for today · first tomorrow 18:00", naming the service day its next first departure is on. Only a line that had a departure today reads this. A line that doesn't run today isn't mentioned in the sheet.
+- **At a first stop**, a departure's row drops at its start and comes back if the start is taken back.
+- **Unmatched vehicles** appear in no stop sheet.
+
+Words, not percentiles: "usually", "most likely", "probably between", "no signal". No trip counts. "Departed" and "departs" everywhere.
+
+### The vehicle sheet
+
+Opened by a pin. The pin gets a ring, and the map draws what is left of that bus's route, from the bus to the end of the line. A waiting bus gets the whole line.
+
+- **Title**: section swatch, section name, status icon. Under it a line of status: "Tracked · departed 16:40".
+- **Tracked or waiting**: Departure, Plate, Bus (make and model), Doors. A waiting bus adds Listed at.
+  - A due bus's status reads "Not departed · due 20:30, departs now · waiting at A1 Kapısı".
+- **Ghost bus**: Departure, Probably between, and Confidence as "p10–p90 ±1.4 min". A bus that lost its tracking reads the same: no plate and no "last seen".
+  - **Probably between** reads as in the stop sheet.
+  - **Confidence** is half the time between the two ends of the range at the next stop, as the response holds them. The next stop is the first stop a rider can board whose likely time hasn't passed, or the last such stop once none is left.
+  - It gets a "!" when that stop's row has one.
+- **Unmatched vehicle**: titled "Unknown Ring" with the "?" icon. Departure "Unknown", Plate, Bus, Doors, Listed at, then "No arrival estimate."
+  - One that lost a departure, while that departure's window is open: "Listed, waiting at A1 Kapısı" and "No arrival estimate. It was due to drive the 20:30 Mor Ring and hasn't departed."
+- **×** returns to the stop sheet the pin was tapped from, or to the bare map.
+
+### A day with no timetable
+
+- **A banner on the map**. The stop finder stays at the bottom:
+  - on a holiday: "**Cumhuriyet Bayramı** · no timetable today. Buses are shown live, without their line or arrival times.";
+  - otherwise: "**Timetable unavailable** today. Buses are shown live, without their line or arrival times."
+- **Every pin is an unmatched vehicle's.** Its sheet: "Unknown Ring", "Line unknown · Cumhuriyet Bayramı" or "Line unknown · timetable unavailable", then "No timetable today, so no line and no arrival estimate."
+- **The stop sheet lists no buses**: "No timetable today, so no arrival times here.", then when the timetable is back and each line's first departure at this stop, such as "Timetable back Mon 28 Sept: Sarı-Kırmızı Ring first 09:00 …". If no line stops there, it says so.
+- **On the eve**, a finished line reads only "Sarı-Kırmızı Ring finished for today". One line under the finished lines reads "No timetable tomorrow (Cumhuriyet Bayramı)" or "Timetable unavailable tomorrow".
+
+### Losing contact
+
+- **With the backend.** Once the newest answer is 10 s old, everything stops and turns grey: pins and rows. At 60 s old, pins and rows are removed. The stop dots stay. The next answer brings everything back.
+  - A banner reads "No connection · last updated 16:52:10" once the newest answer is 10 s old and the page has been visible for the last 10 s. Time while the page was hidden doesn't count, so a page that comes back and gets an answer shows no banner.
+  - "Not ready", a Cloudflare error page and a request abandoned after 3 s count as no answer.
+  - A page opened while the backend is down shows a basemap and "No connection", with no time and no stop dots.
+- **With upstream, while the backend is fine.** A banner reads "Live positions unavailable right now. Showing estimates." It appears 10–13 s after the last successful poll, when the blind spot starts, and a stopped logger or a stopped Postgres shows it too.
+
+### The page
+
+- **Stack**: React, Vite and TypeScript, Tailwind 4 with the `cn` helper (clsx and tailwind-merge), lucide-react for icons, luxon for times. framer-motion and zustand only where needed. No router and no data library.
+- **The map**: MapLibre GL 6 through react-map-gl (`react-map-gl/maplibre`).
+  - A gliding pin is moved through the marker the component hands out by ref, not through React props.
+  - The user's style, `basemap-style.json`, ships with the page. It is on the prototype branches today.
+  - Tiles, map fonts and map icons come from OpenFreeMap's public servers. When they can't be reached the basemap is blank, and stop dots, pins and sheets still work.
+  - The map credit shows, as MapLibre's ⓘ button.
+  - The rider's own location: MapLibre's location button, under the zoom buttons. The position never leaves the phone.
+- **Look and copy**: Inter, bundled with the page, with fixed-width digits for plates and times. Light only. English only, with all rider copy in one file. Times show in 24-hour Europe/Istanbul time, whatever the phone is set to.
+- **Back does what × does.** Opening a sheet from the bare map adds one history entry, and going from one stop to another replaces it. × goes back in history too. Back goes: vehicle sheet, the stop sheet it was opened from, the bare map, out of the site.
+- **Nothing about the open sheet is in the URL.**
+- **The page comes back as the rider left it.** It stores, on the phone only, which stop sheet is open, and forgets it when the sheet is closed. A sheet reopened this way closes on back. A vehicle sheet is never remembered.
+- **No manifest and no service worker.**
+- **Old phones**: the build targets iOS 15, which nobody has run it on. A map that fails to start doesn't take the page down: the stop finder and the stop sheets need no map. No check and no message for a phone that can't run the page.
+- **Old tabs**: nothing detects a tab older than the backend. It shows wrong or empty rows until the rider reloads it.
+
+Detail: [How do phones get live positions and estimates from the server?](issues/30-serving-phones.md), [How should ghost buses and arrival estimates look on the map?](issues/07-ghost-bus-map-ux.md), [Which stops and passages get an arrival row?](issues/25-arrival-estimate-stops.md), [How should the map show a waiting or continuing bus once its departure time has passed?](issues/16-waiting-bus-after-departure-time.md), [How should the map show a tracked bus that loses its tracking mid-trip?](issues/23-tracking-lost-mid-trip.md), [What does the map show on a holiday or a day with no known timetable?](issues/27-no-timetable-day.md), [Should a ghost bus that passes the arrival bar but fails the position bar show its arrival estimates?](issues/22-split-ghost-bus-bar.md), [Which frontend framework and map library does the map use?](issues/32-frontend-stack.md).
+
+## 8. Processes, tables and deploys
+
+Two always-on processes on the Oracle server, each with its own image: the logger and the backend. They share one Postgres and no code. Cloudflare Pages builds and serves the page. The server's address and host name are never written in the repo.
+
+### The pieces
+
+| Piece | What it does | Where it runs |
+|---|---|---|
+| Logger | polls upstream every second, writes the record | its own image, always on |
+| Backend | holds today's state and answers phones | its own image, always on |
+| Nightly run | derives trips and stop passages, reruns the replay | a command the backend starts at 06:05 |
+| 09:00 check | sends the ntfy reminders | a command the backend starts at 09:00 |
+| Legacy import | brings the legacy logs in | a command run by hand |
+| Page | the map | Cloudflare Pages |
+
+- **The commands live in the backend's image**: the nightly run, the 09:00 check, the legacy import and the loader's check.
+- **Two timers in the backend** start the nightly run and the 09:00 check, each as its own process. The backend keeps answering phones meanwhile, and a crash in a run can't take it down.
+  - A timer fires at its hour only. A backend that is restarting at 06:05 skips that night's run, and the next run makes it up.
+  - A run cut off by a redeploy writes nothing.
+- **A run by hand** is the same command, typed in the backend container's terminal, in Dokploy's panel or over SSH. A nightly run for a date range and the import are started this way.
+
+### Folders
+
+```
+apps/logger       its own image: polls upstream, writes the record
+apps/backend      its own image: live state, the two responses, the timers, the commands
+apps/web          the page, with basemap-style.json
+packages/types    the two responses' types, used by apps/backend and apps/web
+packages/db       numbered SQL files and the command that applies them
+data/             at the repo root, copied into the backend's image
+```
+
+- **One pnpm workspace**: `pnpm-workspace.yaml` lists `apps/*` and `packages/*`, with one lockfile. `apps/backend` and `apps/web` depend on `packages/types` as `workspace:*`. Each Dockerfile installs only its own app's dependencies.
+- **Stack**: TypeScript, Hono, luxon, turf and postgres.js on the server side.
+- **No shared rules package.** Schedule loading, the projection, the start and expected-vehicle rules, the predictor and the derivation are folders inside `apps/backend`.
+- **The logger and the backend share no code, only the tables.**
+
+### How the logger and the backend talk
+
+- **Only through Postgres.** Neither calls the other, and the logger doesn't need the backend to be up.
+- **The backend has one read**: everything after the last row it read, from observations, listings and blind spots, along with the time of the last successful poll and the newest finished nightly run. It runs on each Postgres notification and every 3 s regardless (part 6).
+- **A notification carries nothing. It means "read now".** One sent while the backend's listening connection is down is lost, and the 3 s read picks the row up.
+- **Upstream going quiet writes nothing, so nothing notifies.** The backend sees it on the 3 s read, once the last successful poll's time is 10 s old.
+
+### When something stops
+
+- **The backend.** The record is untouched. Phones show "No connection" (part 7). Docker restarts a crashed container by itself.
+- **The logger, or upstream.** The two look the same to the backend: the time of the last successful poll stops moving. The upstream banner shows, and every tracked bus becomes a ghost bus carried on from its last fix. The first poll back writes, notifies, and the map recovers at once.
+  - Under 10 s without a successful poll, nothing is recorded and listings carry on.
+  - From 10 s it is a blind spot.
+- **Postgres.** Polls can't be written and are lost, so the stretch is a blind spot. The backend keeps answering phones from memory and shows the upstream banner. Both processes reconnect by themselves.
+- **Nothing tells the user that the logger has stopped.**
+- **What can cut the record**: the logger's own restarts, Postgres stopping and the server rebooting. A backend restart, a nightly run, a page deploy and a timetable push can't.
+
+### Tables
+
+- **Numbered SQL files in `packages/db`, applied by hand with `pnpm db:setup`.** A table remembers which files were applied, and the command applies the rest. Nothing is applied at start-up. The same command sets up a local database.
+- **Run the command, then push.** The version still running has to work with the changed tables meanwhile, so a change may only add a table or a column. Removing one takes two pushes: first the code stops using it, later the command drops it.
+- **It runs from the user's laptop**: directly while Postgres is reachable from outside, through SSH after release.
+- **What the tables hold**:
+  - the record: observations, listings, blind spots and the time of the last successful poll (part 3);
+  - derived: trips, stop passages, each service day's fingerprint, the replay's results and the finished-run rows (parts 4 and 5).
+
+### Deploys
+
+A push to `main` redeploys a piece only when it touches that piece's folders: Dokploy's Watch Paths for the two images, Pages' build watch paths for the page.
+
+| Piece | Redeploys when a push touches |
+|---|---|
+| Logger | `apps/logger` |
+| Backend | `apps/backend`, `packages/types`, `data` |
+| Page | `apps/web`, `packages/types` |
+
+- A push that touches only tickets, docs or `packages/db` deploys nothing. Neither does a change to the lockfile alone: Deploy in Dokploy's panel does that by hand.
+- **Backend: the new one starts first.** Dokploy stops the old container only once the new one is healthy, with a health check and an update config of `"Order": "start-first"` and `"FailureAction": "rollback"`.
+  - `/health` says healthy only once today is rebuilt. Docker asks every 5 s.
+  - A version that can't load `data/`, or can't read a table it needs, never turns healthy, and the old one keeps running. Only Dokploy's panel shows the failed deploy.
+  - While both run, a phone may be answered by either. Both rebuilt today from the same record, so they agree.
+  - A swap under way at exactly 06:05 or 09:00 fires both backends' timers. Nothing guards against it.
+- **Logger: the old one stops, then the new one starts.**
+  - The logger handles Docker's stop signal and exits at once.
+  - A starting logger reads the open listings and the last successful poll's time from Postgres, and carries on from there.
+  - Under 10 s without polls leaves no trace in the record.
+  - A new logger that crashes at start leaves no logger running until the user notices.
+- **Builds.** Dokploy builds each image on the server, from that app's own Dockerfile, while the old version keeps running. Pages builds `apps/web` with pnpm through its git integration.
+- **Nothing orders the page's deploy and the backend's.** Both start from one push and finish minutes apart.
+
+### Dokploy
+
+- **Two applications**, the logger and the backend, each deploying from the GitHub repo on a push to `main` that matches its Watch Paths.
+- **Postgres**: a new database run by Dokploy on the same server, apart from the legacy ones.
+  - Reachable from outside until release, then closed (part 11).
+  - Dumped to Cloudflare R2 every night at 06:30, keeping the last 14. If Dokploy's backup form has no keep-count, an R2 lifecycle rule deletes dumps older than 14 days.
+- **Environment variables, set in Dokploy**: the Postgres address for both applications. For the backend also the ntfy address with its topic, and the two legacy databases' addresses.
+
+### Cloudflare
+
+- **`ringnerede.com` is the page**, on Pages. `www.ringnerede.com` redirects to it.
+- **`api.ringnerede.com` is the backend**: a proxied record to the server, a Let's Encrypt certificate on Traefik, and Cloudflare on Full (strict). It works as a firewall, and the live response doesn't rely on its cache.
+- **Ports 80 and 443 stay open to everyone.** The protection is that the server's address isn't published, so every project on the server stays proxied.
+- **Off for `ringnerede.com`**: Email Obfuscation, Automatic HTTPS Rewrites, Rocket Loader and Replace insecure JavaScript libraries. They can remove an ETag.
+- **Pages makes browsers re-check every file on each load**, so a reload always gets the newest page.
+- **To test once live**:
+  - that an unchanged answer comes back through Cloudflare with no body;
+  - in Safari and Chrome, that an unchanged answer still gives the page a fresh `Date`;
+  - whether Cloudflare Free honours a cache time of a few seconds set by the backend's own headers.
+
+Detail: [How is v1 split into processes and packages, and deployed on Dokploy?](issues/33-processes-and-packages.md), [What does the live side load at start-up and after each nightly run?](issues/31-live-side-loading.md), [How do phones get live positions and estimates from the server?](issues/30-serving-phones.md), [Which frontend framework and map library does the map use?](issues/32-frontend-stack.md).
+
+## 9. Timetable edits and reminders
+
+### Editing `data/`
+
+- **All of `data/` is files in git**, built into the backend's image. A running backend never sees its files change. v1 has no editing screen.
+- **The user edits from the phone by telling Claude.** Claude makes the edit, runs `pnpm check-data`, commits to `main` and pushes.
+- **The push deploys at once, at any hour**, and redeploys only the backend.
+- **Today is redone from 06:00 under the new files**: the new backend rebuilds today with them. Buses already on a trip get their line and estimates at once.
+- **Past days** are re-derived by the next nightly run, through each day's fingerprint (part 4).
+- **A bad edit that gets pushed**: the new backend refuses to start, never turns healthy, and the old one keeps running on the old files. Nothing tells the user. There is no check in the build and no Dokploy message to ntfy.
+
+### The ntfy messages
+
+Three kinds, all to the address and topic in the backend's environment.
+
+- **No timetable.** The 09:00 check looks at today and tomorrow. If either is out of semester with no holiday and no temporary entry, it sends one message naming the uncovered stretch, which ends the day before the next semester or temporary entry starts:
+
+  > No timetable for Sat 20 Jun – Sun 12 Jul. Check your email for the break's timetable, then enter it or mark the stretch unknown. Until then the map shows live buses only.
+
+  - It first comes the morning before the stretch, then every morning inside it, and stops once an entry covers the stretch. Past days never remind.
+  - It also comes when next year's semester dates are missing, since those days count as out of semester.
+  - It carries no link.
+- **The nightly run didn't finish.** When no nightly run has finished since 06:00, the 09:00 check sends, every morning until one finishes:
+
+  > The nightly run didn't finish this morning. The map is still using history up to Sun 4 Oct.
+
+- **A line starts or stops showing estimates.** The nightly run sends one message for each line and semester status that does, with its trip count (part 5).
+
+Detail: [How does the user change a timetable without disrupting service?](issues/35-timetable-editing.md), [How does the user find out the map is on the wrong timetable?](issues/28-unannounced-schedule.md), [What does the live side load at start-up and after each nightly run?](issues/31-live-side-loading.md), [When does the replay rerun, and how does a line near a bar stay put?](issues/29-replay-reruns.md).
+
+## 10. The switch
+
+One sitting, once everything is built, straight onto the real host names. Today `ringnerede.com` is a prototype page on Cloudflare Pages and `api.ringnerede.com` is an Express app on the server, which is also the legacy logger. Nobody uses either. There is no trial address and no way back to the old site.
+
+1. `pnpm db:setup` creates the tables.
+2. The logger starts. Its record begins here.
+3. The backend starts on `api.ringnerede.com`. The Express app loses that name and keeps running, only as the legacy logger.
+4. The import, by hand in the backend's container. It stops where step 2 began.
+5. A nightly run by hand over all history. The backend learns of it and reloads history without a restart. Lines with 30 scored trips then show estimates.
+6. The new page gets its own Pages project and takes `ringnerede.com`. The old Pages project is deleted. `www.ringnerede.com` gets its record and its redirect.
+
+- Between steps 3 and 6 the old page shows nothing.
+- The legacy databases stay where they are, untouched and read-only to v1. The import can be rerun from them.
+
+Detail: [How long do the new and legacy loggers overlap, and what must hold before the legacy one stops?](issues/34-cutover.md).
+
+## 11. After the switch
+
+- **Both loggers run for a couple of weeks.** No fixed length, and no condition that code checks. Upstream gets two polls a second for that time.
+- **While the legacy logger runs, the new record can be started again without a hole**: the logger is fixed, its tables are emptied and it starts again, the import is rerun and fills the stretch from the legacy rows, and the nightly run is rerun by hand.
+- **Live rules use listings as the new logger records them.** The 40-min cap on an open trip stays, unmeasured.
+
+### The comparison
+
+v1 ships no script for it. A couple of weeks after the switch, the user asks a Claude session to work through this list:
+
+1. **Legacy fixes missing from the new record**, per service day. Both loggers poll the same upstream every second, so a legacy fix should be in the new record with the same plate and position at the same time.
+2. **Whether redeploying the logger once leaves a blind spot.** Press Deploy on the logger and look at the blind-spot table.
+   - No row: the gap was under 10 s, which is all that matters.
+   - A new blind spot: the logger's stop and start need fixing, since every later logger deploy would leave one.
+3. **How often blind spots start, how long each lasts, and how many listings each one closed.** If upstream or the network often drops for a little over 10 s, the user raises the 10 s, and the lengths say to what.
+4. **How often upstream dropped a bus and listed it again within 330 s.** For information only.
+
+Trips aren't compared.
+
+### What follows
+
+- **If the records agree**, the Express app is deleted, and its daily cleaner goes with it. From then on a fault in the new logger is a blind spot for good.
+- **If they don't**, the new record is started again, as above.
+- **Release is the day the user first tells people about the map.** Nothing technical waits on it. Postgres is closed from outside that day, and from then on the laptop reaches it through SSH, `pnpm db:setup` and the comparison included.
+
+Detail: [How long do the new and legacy loggers overlap, and what must hold before the legacy one stops?](issues/34-cutover.md), [How is v1 split into processes and packages, and deployed on Dokploy?](issues/33-processes-and-packages.md).

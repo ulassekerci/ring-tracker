@@ -54,7 +54,7 @@ Yes. A start needs a fix within 150 m of the line's first stop before the vehicl
 ### Legacy import
 
 - One rule for every period. The import reads observations from the 2026-01-18 backup ∪ `ring_history` ∪ `ring_archive`, so a start is judged on all of a vehicle's rows.
-- With the backup's rows the strict rule rejects 3 real trips in Sep 2025–Jan 2026, not 334. The periods line up with no hole: the backup covers 2025-09-25..2026-01-17, the logger was down 2026-01-18..02-07 (a blind spot either way), and from 2026-02-08 the approach is logged in `ring_archive`.
+- With the backup's rows the strict rule rejects 3 real trips in Sep 2025–Jan 2026, not 334. The periods line up with no hole: the backup covers 2025-09-25..2026-01-17, 2026-01-18..02-07 has no rows in any source, and from 2026-02-08 the approach is logged in `ring_archive`.
 - This supersedes §7.4 of the winter research, which recommended relaxing the rule for that period; it was written before the backup was found. A period-specific relaxation would make the predictor learn from trips admitted by two different rules, and would re-admit the one run that hid a ghost bus.
 
 ### The trips it rejects
