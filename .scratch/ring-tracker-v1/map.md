@@ -127,6 +127,11 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
   - English and light only. Back does what × does, a stop has no address, and the page reopens the stop sheet the rider left open.
   - No home-screen install, nothing offline, and nothing detects a tab older than the server.
   - The build targets iOS 15, which nobody has tried. A map that fails to start leaves the stop finder and stop sheets working.
+- [How does the user change a timetable without disrupting service?](issues/35-timetable-editing.md): timetables stay files in git, built into the image, and a change is a push to `main`, which deploys at once. v1 has no editing screen.
+  - The user edits from the phone by telling Claude, which runs the loader's check before it commits. Nothing else guards against a bad edit.
+  - A restart mid-day redoes today from 06:00 under the new files. A timetable-only push restarts everything a code push does, the logger included.
+  - `data/README.md` describes every file under `data/` for people, and `CLAUDE.md` points to it.
+  - Dokploy stops the old container before it starts the new one, unless a health check and start-first are set. That goes to [How is v1 split into processes and packages, and deployed on Dokploy?](issues/33-processes-and-packages.md).
 
 ## Not yet specified
 
@@ -137,3 +142,4 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
 - User-facing history (travel-time stats, line reliability, day replays): v1 uses history only to feed the predictor.
 - Predicting holiday service: holiday schedules, traffic and dwell times differ every time.
 - Turkish copy, dark mode, visitor analytics, campus tiles bundled with the page, and native apps: after v1 ([Which frontend framework and map library does the map use?](issues/32-frontend-stack.md)).
+- An editing screen for timetables: after v1. About six edits a year don't pay for a login and forms ([How does the user change a timetable without disrupting service?](issues/35-timetable-editing.md)).

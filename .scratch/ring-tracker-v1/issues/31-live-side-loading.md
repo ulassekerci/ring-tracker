@@ -21,3 +21,9 @@ From [How do phones get live positions and estimates from the server?](30-servin
 - **Until today's state is rebuilt, the server answers "not ready".** The page treats that as no connection: a banner once its newest answer is 10 s old, and pins and rows removed at 60 s. How long a rebuild may take is measured against those two numbers.
 - **The live response is rebuilt from the live state at most once a second**, and only when something changed. New history after the nightly run, or a timetable change, reaches phones through it. Nothing else tells the page.
 - **Route data is a second response**, built from the stops, lines, paths and vehicles in `data/`. It has no version: a page gets a change when it next loads.
+
+From [How does the user change a timetable without disrupting service?](35-timetable-editing.md):
+
+- **Timetables, semester dates and vehicles are read from the image's files at start-up**, and never change while the system runs. A change is a deploy, so the live side takes it by restarting, as it takes a code change.
+- **A restart mid-day rebuilds today from 06:00 under the files it starts with.** An entry pushed at 14:00 covers the morning too: buses already on a trip get their line and estimates at once. The live side needs no other way to take a new timetable.
+- **Restarts happen mid-day.** A push to `main` deploys at once, at any hour. Timetable pushes are about six a year, usually the evening before a break starts. Code pushes come on top.

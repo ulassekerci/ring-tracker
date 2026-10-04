@@ -37,3 +37,18 @@ From [Which frontend framework and map library does the map use?](32-frontend-st
 - **The page and the server deploy separately, and nothing detects a mismatch.** A deploy that changes what the server sends leaves riders with wrong or empty rows until both have finished and the tab is reloaded. Does the order of the two deploys matter?
 - **The page's package** is React, Vite and Tailwind 4, built for iOS 15. Does it share the two responses' types with the server?
 - **The basemap style** (`basemap-style.json`, 100 layers) exists only on the prototype branches. It needs a home in the page's package.
+
+From [How does the user change a timetable without disrupting service?](35-timetable-editing.md):
+
+- **`data/` is built into the images.** A change to it is a push to `main`, which deploys at once, at any hour, and restarts everything a code push does.
+- **Deploys should start the new version first, which needs a health check route** (the user). To decide here: the route, whether it answers healthy only once today's state is rebuilt, and what two copies running side by side do to the logger's record.
+- **A version that can't load `data/` must never replace a running one.** Nothing else guards against a bad edit.
+- **What Dokploy does**, from its docs:
+  - By default a deploy stops the running container, then starts the new one ([Zero Downtime](https://docs.dokploy.com/docs/core/applications/zero-downtime)).
+  - With a health check and an update config of `"Order": "start-first"` and `"FailureAction": "rollback"`, the new one starts first and the old one stops only once the new one passes. If it never passes, the old one stays ([Rollbacks](https://docs.dokploy.com/docs/core/applications/rollbacks)).
+  - Builds run on the server by default. The docs warn that a build can freeze a small server, and recommend building the image in CI ([Going Production](https://docs.dokploy.com/docs/core/applications/going-production)).
+  - Watch Paths limit a service's deploys to pushes that touch given paths ([Watch Paths](https://docs.dokploy.com/docs/core/watch-paths)). v1 doesn't use them to spare the logger a timetable-only push.
+  - It can send "App Deploy" and "App Build Error" to ntfy ([Ntfy](https://docs.dokploy.com/docs/core/ntfy)). v1 asks for neither.
+- **Docker waits 10 s for a container to stop before it kills it.** A process that ignores the stop signal adds those 10 s to every swap. This is Docker's default, not from Dokploy's docs.
+- **The loader's check is a command**: the code that reads `data/` and rejects a bad file, run by itself. The user and Claude run it before committing an edit to `data/`. Its name is decided with the packages.
+- **`data/README.md` describes every file under `data/` for people**, and one line in `CLAUDE.md` points to it. It moves with `data/` into its package.
