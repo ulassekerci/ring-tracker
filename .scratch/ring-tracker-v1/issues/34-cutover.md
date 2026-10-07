@@ -53,18 +53,19 @@ One sitting, once everything is built. There is no trial address, no quiet hour 
 1. `pnpm db:setup` creates the tables.
 2. The logger starts. Its record begins here.
 3. The backend starts on `api.ringnerede.com`. The Express app loses that name and keeps running, only as the legacy logger.
-4. The import, by hand in the backend's container. It stops where step 2 began ([How do the legacy logs get into the new schema?](08-legacy-import.md)).
-5. A nightly run by hand over all history. The backend learns of it from the finished-run row, by notification or on its 3 s read, and reloads history without a restart ([How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md)). Lines with 30 scored trips then show estimates.
-6. The new page gets its own Pages project and takes `ringnerede.com`. The old Pages project is deleted. `www.ringnerede.com` gets its record and its redirect.
+4. The import, by hand in the backend's container. It stops where step 2 began ([How do the legacy logs get into the new schema?](08-legacy-import.md)). The running backend skips its rows from before today's 06:00 ([What does the live side load at start-up and after each nightly run?](31-live-side-loading.md)).
+5. The backend is restarted. The import also added today's rows from before step 2, and the running backend read them after the newer rows it already held. The restart rebuilds today from the record in time order.
+6. A nightly run by hand over all history. The backend learns of it from the finished-run row, by notification or on its 3 s read, and reloads history without a restart ([How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md)). Lines with 30 scored trips then show estimates.
+7. The new page gets its own Pages project and takes `ringnerede.com`. The old Pages project is deleted. `www.ringnerede.com` gets its record and its redirect.
 
-- **Between steps 3 and 6 the old page shows nothing.** Nobody sees it.
+- **Between steps 3 and 7 the old page shows nothing.** Nobody sees it.
 - **The new logger doesn't start earlier than the rest.** The user doesn't need real listings sooner.
 
 ### While both loggers run
 
 - **A couple of weeks.** No fixed length, and no condition that code checks.
 - **Upstream gets two polls a second for that time.** One a second is all that had been tried ([upstream.md](../../../docs/upstream.md)).
-- **While the legacy logger runs, the new record can be started again without a hole.** Example: on 10-20 the comparison finds that the new logger skipped fixes since 10-06. The logger is fixed, its tables are emptied and it starts again on 10-20. The import is rerun and fills 10-06 to 10-20 from the legacy rows, and the nightly run is rerun by hand.
+- **While the legacy logger runs, the new record can be started again without a hole.** Example: on 10-20 the comparison finds that the new logger skipped fixes since 10-06. The logger is fixed, the rows it wrote are deleted and it starts again on 10-20. The import is rerun and fills 10-06 to 10-20 from the legacy rows, the nightly run is rerun by hand, and the backend is restarted, so it rebuilds today from the new record.
 - **Once the Express app is deleted, a fault in the new logger is a blind spot for good.**
 
 ### The comparison
@@ -87,10 +88,10 @@ Trips aren't compared: legacy trip ids are unreliable, and the new trips come fr
 
 The rules of the earlier tickets stand. They were tuned on listings inferred from legacy rows, where a silence under 330 s is one listing. The new logger closes a listing after 10 polls without the plate, so a bus that upstream drops and lists again within minutes has two listings live.
 
-- **Live rules use listings as the logger records them.** Nothing joins a listing to the next one.
+- **Live rules use listings as the logger records them.** Nothing joins a listing to the next one. A new listing decides afresh what its vehicle is expected for, also after a loss: the departure it assigns, or nothing. That can be a departure it lost. Being replaced this way is not a loss.
 - **Two brief wrong states follow, and both correct themselves.**
   - A bus on the 10:00 Sarı-Kırmızı trip goes silent at 10:12. Upstream drops it at 10:15 and lists it again at 10:16:30. That listing opened 3.5 min before the 10:20, so the bus is assigned the 10:20. If the 10:20's own bus has a dead tracker, the row reads "due 10:20" until 10:23 and only then shows a ghost bus.
-  - A bus waiting at A2 Metro for the 17:35 is dropped at 17:20 and listed again at 17:21:30. It loses the 17:35 and shows as a dark "?". A ghost bus appears at 17:35 until the bus departs.
+  - A bus waiting at A2 Metro for the 17:35 is dropped at 17:20 and listed again at 17:21:30. It lost the 17:35 when it was dropped, and the new listing opened more than 9 min before the 17:35, so it assigns nothing. The bus shows as a dark "?", and a ghost bus appears at 17:35 until the bus departs. Listed again from 17:26 on, it would be assigned the 17:35 and wait for it as before.
 - **At most 2.4 a day**, against 44 departures on a default weekday. Since 2026-02-17 the legacy rows hold 463 silences of 120–330 s by one vehicle in 189 service days. In 151 the vehicle moved over 100 m, and in 312 it stood still, where most are a parked tracker's slow reporting and not a drop ([quiet_gaps.sql](../assets/cutover/quiet_gaps.sql) → [output](../assets/cutover/out/quiet_gaps.txt)).
 - **The 40-min cap stays, unmeasured.** A shorter cap invents trips on the import: 28 a year at 25 min, 5 at 40 ([How is a start's line decided without upstream colors?](18-start-line-without-colors.md)). At 5 a year, a few weeks of real listings would hold none.
 

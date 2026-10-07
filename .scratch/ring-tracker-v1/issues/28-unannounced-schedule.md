@@ -7,7 +7,7 @@ Status: resolved
 
 When a break gets no announcement, the map keeps the default schedule. It shows a ghost bus for every departure nobody drives, until the user adds an `unknown` entry to `data/schedule.json` ([What shape should the schedule file have?](04-schedule-file-shape.md)). It happened twice in 2026: 07-01..07-12 and 09-14..09-27.
 
-- **What signal gives it away?** On the wrong timetable, departures go undriven and buses leave first stops outside every window, as positioning runs ([How is a start's line decided without upstream colors?](18-start-line-without-colors.md)). Measure both on the two `unknown` periods and on ordinary days, per service day and by time of day. How early in a day would each signal have fired, and how often does it fire on a normal day?
+- **What signal gives it away?** On the wrong timetable, departures go undriven and buses leave first stops outside every window, which is not a start ([How is a start's line decided without upstream colors?](18-start-line-without-colors.md)). Measure both on the two `unknown` periods and on ordinary days, per service day and by time of day. How early in a day would each signal have fired, and how often does it fire on a normal day?
 - **Who acts on it?**
   - The nightly derivation or the live side alerts the user, who edits the file. Through what channel?
   - Or the live side also stops showing ghost buses and estimates by itself once the signal fires, and says why. Can a rule do that without hiding real ghost-bus days? Ghost buses are 31% of departures, and a dead tracker can take a whole day ([How common are ghost buses, and are they whole days or scattered trips?](02-ghost-bus-frequency.md)).
@@ -30,9 +30,10 @@ When a break gets no announcement, the map keeps the default schedule. It shows 
 
   - It first comes the morning before the stretch, then every morning inside it, and stops once an entry covers the stretch. Past days never remind.
   - It also comes when next year's semester dates are missing, since those days count as out of semester.
+  - When nothing later is entered, the stretch has no end and the message begins "No timetable from Sun 20 Jun on."
   - In 2026 it would have started on Fri 19 June, for 20 June–12 July, and on Sun 13 September, for 14–27 September.
 - **Only the user acts.** The live side never drops or changes a timetable by what the buses do.
-- **Past days rebuild themselves.** Each derived service day keeps a fingerprint of the timetable it was derived with: holiday, unknown, or that day's departure list. The nightly run re-derives any past day whose fingerprint no longer matches the files. An entry added or changed late (a temporary schedule, a holiday, semester dates) fixes its days the next night. The command that derives a date range stays for anything else.
+- **Past days rebuild themselves.** Each derived service day keeps a fingerprint of the timetable it was derived with: holiday, unknown, or that day's departure list. The nightly run re-derives any past day whose fingerprint no longer matches the files. An entry added or changed late (a temporary schedule, a holiday, semester dates) fixes its days the next night. The command that derives a date range stays for anything else: after a changed path, stop, polygon or rule, it is run over all history.
 - **Past stretches under the rule**:
   - **2026-06-20..06-30** gets a `default: true` entry: the logs show the default ran on 06-22..06-30. The weekend of 06-20 has no rows.
   - **2025-09-25..09-28** gets no entry and is unknown. Its trips leave the history.

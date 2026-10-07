@@ -32,7 +32,7 @@ From [How do phones get live positions and estimates from the server?](30-servin
 
 - **React, Vite and TypeScript**, the user's pick: their other React projects use the same libraries.
 - **Tailwind 4 with the `cn` helper** (clsx and tailwind-merge), **lucide-react** for icons and **luxon** for times.
-- **framer-motion and zustand only where needed.**
+- **framer-motion for animation and zustand for state management**, if the page needs either. They are used instead of code written from scratch.
 - **No router and no data library.** The page is one screen that swaps in a whole new state with every answer ([How do phones get live positions and estimates from the server?](30-serving-phones.md)).
 - **Size**: React is 69 KB compressed, next to MapLibre's 300 KB.
 

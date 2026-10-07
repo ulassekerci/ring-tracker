@@ -35,7 +35,7 @@ Today a timetable change is an edit to `data/schedule.json`, committed and pushe
 - **The loader's check is a command in the repo**: the code that reads `data/` and rejects a bad file, run by itself. The user can run it in a terminal too. Its name is fixed when the pnpm monorepo is set up.
 - **A timetable-only push redeploys only the backend.** Each piece redeploys only when its own folders change, and `data/` is the backend's ([How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md)). The logger reads no timetable and isn't touched.
 - **Today is redone from 06:00 under the new files.** When an entry lands mid-day, the restart rebuilds today's state with it. Example: on the first day of a break with no entry, the map shows live buses only, each a dark "?". The break's timetable is pushed at 14:00. Buses already on a trip get their line and estimates at once, and the morning's trips count for the pace.
-- **Past days** are re-derived by the nightly run, through each day's timetable fingerprint ([How does the user find out the map is on the wrong timetable?](28-unannounced-schedule.md)).
+- **Past days** are re-derived by the nightly run, through each day's timetable fingerprint ([How does the user find out the map is on the wrong timetable?](28-unannounced-schedule.md)). A changed path, stop or polygon changes no fingerprint: after one, the nightly run is run by hand over all history.
 
 ### A bad edit
 

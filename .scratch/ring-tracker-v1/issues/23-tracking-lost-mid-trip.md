@@ -33,7 +33,7 @@ A tracked trip can lose its tracking before it arrives. Its listing closes, or i
   - Listed again within 15 min of the unlisting, on the route ahead and before arriving, the trip resumes as a tracked bus, by [What should the new logger store?](05-logger-storage.md)'s rule, applied live too.
   - Listed again anywhere else, such as the garage, the trip is over and the ghost goes.
   - The ghost also goes once even the late end of its range has the bus at its last stop.
-- **Nightly, the trip is stored as tracked, then lost or resumed.** A start that loses tracking before it confirms, at its line's 3rd stop, and never resumes isn't a trip: its departure is stored as a ghost bus ([Does the live side confirm a start, and what does the map show when a start turns out not to be a trip?](24-live-start-declined.md)).
+- **Nightly, the trip is stored as tracked.** A trip that resumed is one trip, and it ends as arrived or lost. A start that loses tracking before it confirms, at its line's 3rd stop, and never resumes isn't a trip: its departure is stored as a ghost bus ([Does the live side confirm a start, and what does the map show when a start turns out not to be a trip?](24-live-start-declined.md)).
 
 ### Why not the others
 

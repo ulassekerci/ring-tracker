@@ -11,7 +11,7 @@ A named shuttle service with its own timetable, e.g. Sarı-Kırmızı Ring or Mo
 _Avoid_: ring (in code and specs), route
 
 **Section**:
-One colored part of a line's path, with its own ordered stops. Most lines have one section; Sarı-Kırmızı has two (Sarı, Kırmızı).
+One colored part of a line's path, with its own ordered stops. Most lines have one section; Sarı-Kırmızı has two (Sarı Ring, Kırmızı Ring).
 _Avoid_: leg, segment
 
 **Stop**:
@@ -31,7 +31,7 @@ One vehicle driving one departure, from the line's first stop to its last.
 _Avoid_: run, ring, tour
 
 **Start**:
-When a vehicle leaves a line's first stop to drive a departure. The map shows it at once. Until the vehicle is well on its way, a start can be taken back: when the vehicle goes into the garage or back to the first stop instead, or turns out to be another line's bus passing through. The departure is then as if no vehicle had started it.
+When a vehicle leaves a line's first stop to drive a departure. The map shows it at once. A start can be taken back: when the vehicle goes into the garage or back to the first stop instead, or turns out to be another line's bus passing through. The departure is then as if no vehicle had started it.
 _Avoid_: pull-out, leave (for the moment), departure (that is the timetable entry)
 
 **Positioning run**:
@@ -99,7 +99,7 @@ A vehicle expected to drive a departure because it is on, or back from, a trip, 
 _Avoid_: due-back bus, returning bus, returning vehicle
 
 **Expected vehicle**:
-A vehicle expected to drive a departure before it leaves: its assigned bus or a continuing bus. One that shows it won't drive the departure loses it for good, and one that hasn't started it 3 min after the departure time loses it then. Until then it decides what the map says about the departure, and keeps the departure from being taken as a ghost bus.
+A vehicle expected to drive a departure before it leaves: its assigned bus or a continuing bus. One that shows it won't drive the departure, or that upstream unlists while it waits, loses it, and one that hasn't started it 3 min after the departure time loses it then. Until then it decides what the map says about the departure, and keeps the departure from being taken as a ghost bus.
 _Avoid_: likely bus
 
 **Unmatched vehicle**:
@@ -107,7 +107,7 @@ A listed vehicle that is neither driving a departure nor expected for one, such 
 _Avoid_: unidentified trip, stray
 
 **Ghost bus**:
-A trip upstream never lists, usually because its vehicle's tracker is dead. Some departures are ghost buses every time: Mor Ring's 00:30 runs but upstream never lists it. Usually we can't tell which vehicle it is. Live, a departure no vehicle has started is taken as a ghost bus once its departure time has passed, unless a vehicle is expected to drive it: then it is due, for at most 3 min past the departure time. A later start makes it a tracked trip again. A tracked trip also shows as a ghost bus while its latest fix is over 60 s old or its listing is closed, until a new fix comes; nightly it stays a tracked trip, lost or resumed, if it was well on its way.
+A trip upstream never lists, usually because its vehicle's tracker is dead. Some departures are ghost buses every time: Mor Ring's 00:30 runs but upstream never lists it. Usually we can't tell which vehicle it is. Live, a departure no vehicle has started is taken as a ghost bus once its departure time has passed, unless a vehicle is expected to drive it: then it is due, for at most 3 min past the departure time. A later start makes it a tracked trip again. A tracked trip also shows as a ghost bus while its latest fix is over 60 s old or its listing is closed, until a new fix comes; nightly it stays a tracked trip, ended as arrived or lost, if it was well on its way.
 _Avoid_: outage, dead bus, missing bus
 
 ### The record
@@ -117,15 +117,15 @@ A single position reading a tracker produced, with its own moment. Upstream serv
 _Avoid_: ping, sample, position (when a fix is meant)
 
 **Observation**:
-Our record of one vehicle at one fix, in the fields upstream gave it. One per fix, not one per time upstream served that fix. Observations are never rewritten or removed, and everything else — trips, stop passages — is derived from them.
+Our record of one vehicle at one fix, in the fields upstream gave it. One per fix, not one per time upstream served that fix. Observations are never rewritten or removed. Trips and stop passages are derived from them, together with listings and blind spots.
 _Avoid_: row, poll, ping, log entry
 
 **Blind spot**:
-A stretch of time the logs can't speak for, because no poll succeeded in it. Outside a blind spot the record is trusted to be complete: had a vehicle been listed, we would hold it. That holds from the new logger's first poll: the imported legacy range records no blind spots. A departure no trip was seen on, whose window overlaps a blind spot, is itself blind — unlike a ghost bus, it is no evidence that a tracker was dead.
+A stretch of time the logs can't speak for, because no poll succeeded in it. Outside a blind spot the record is trusted to be complete: had a vehicle been listed, we would hold it. That holds from the new logger's first poll: the imported legacy range records no blind spots. A departure no vehicle started is itself blind when a blind spot falls between 8 min before it and the end of its window — unlike a ghost bus, it is no evidence that a tracker was dead.
 _Avoid_: coverage, outage, downtime, gap (unqualified)
 
 ### Estimates
 
 **Arrival estimate**:
-When a vehicle, tracked or a ghost bus, is expected to reach a stop, given with a range. A departure that hasn't started is estimated from its departure time and has no range.
+When a vehicle, tracked or a ghost bus, is expected to reach a stop, given with a range. A departure that is not departed or due has no range. It is estimated from its departure time, and while it is due, as if the bus departed now.
 _Avoid_: prediction

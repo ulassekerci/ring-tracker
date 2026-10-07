@@ -86,7 +86,9 @@ The expected bus's row says where the bus is, and never names another line's dep
   - On a line whose estimates don't show, the sentence is left out.
 - A continuing bus is expected for another line only once it is back, so it reads like any other bus, by where it is. The Kahverengi 18:20 row never shows the Sarı-Kırmızı "17:35".
 
-The ⏱ pin sits where the bus is, not only at the garage. It is faded while its assigned bus has no signal.
+The ⏱ pin sits where the bus is, not only at the garage. While upstream doesn't list the bus it has no pin, and the row says nothing about a bus.
+
+A departure with more than one expected vehicle reads by the one whose latest fix is nearest its first stop. Every one of them that is waiting has its own ⏱ pin.
 
 Rows on a line's later section name the departure by its first section: "departs 17:05 as Sarı Ring", "departed 16:40 as Sarı Ring", "Departure 17:05 as Sarı Ring, no signal." Only Sarı-Kırmızı has two sections, so only Kırmızı rows carry this.
 
@@ -104,7 +106,7 @@ Rows on a line's later section name the departure by its first section: "departs
   - from the moment its last expected vehicle is lost, when that comes before +3;
   - from +3 otherwise.
 - **How it reads**: the row, pin and sheet from [How should ghost buses and arrival estimates look on the map?](07-ghost-bus-map-ux.md), placed as if it had departed on time.
-- **The expected vehicle loses the departure at +3.** If it is still listed, outside the garage and on campus, it becomes an unmatched vehicle: a dark "?" beside the ghost bus. While the departure's window is open, its sheet reads "Listed, waiting at A1 Kapısı" and "No arrival estimate. It was due to drive the 20:30 Mor Ring and hasn't departed."
+- **The expected vehicle loses the departure at +3.** If it is still listed, outside the garage and on campus, it becomes an unmatched vehicle: a dark "?" beside the ghost bus. While the departure's window is open, its sheet reads "No arrival estimate. It was due to drive the 20:30 Mor Ring and hasn't departed." Its status reads "Listed, waiting at A1 Kapısı" within 150 m of that departure's first stop, and "Listed" anywhere else.
 - **A start always wins.** If that bus departs late, its "?" becomes the tracked pin, the ghost bus goes, and the row reads "departed 20:34, 4 min late". A ghost bus turning back into a tracked one is fine: riders are glad to see the real bus.
 - **Two pins for one bus stay**, with no rule to hide either. This covers the case from [Should a trip's start require a fix within 150 m of the first stop?](13-trip-start-near-first-stop.md): when the start rule rejects a real trip (4 of 3,763), a ghost bus and a "?" run the whole trip.
 
@@ -147,4 +149,4 @@ Of the 4,816 departures, 3,600 had a vehicle expected at the departure time and 
 ### What changes elsewhere
 
 - **When a ghost bus shows.** Up to +3 the expected-vehicle rule decides it: an unstarted departure with an expected vehicle is due, and one without is a ghost bus. The rule also decides whom a row names and where the ⏱ sits. From +3 every unstarted departure is a ghost bus.
-- **Loss conditions.** Of the losses in [What should the expected-vehicle rule do with a listed vehicle that doesn't drive a departure?](14-listed-vehicle-not-driving.md), the ones at +3 and later (garage, 1.5 km, back in the garage, window close) no longer change what the map shows. A loss before +3 does: when upstream unlists a continuing bus that arrived back, or a start is taken back because the bus went into the garage or step 4 rejected it ([Does the live side confirm a start, and what does the map show when a start turns out not to be a trip?](24-live-start-declined.md)), the departure is a ghost bus from then, unless another vehicle is expected for it. An expected vehicle also loses its departure when another vehicle starts it.
+- **Loss conditions.** Of the losses in [What should the expected-vehicle rule do with a listed vehicle that doesn't drive a departure?](14-listed-vehicle-not-driving.md), the ones at +3 and later (garage, 1.5 km, back in the garage, window close) no longer change what the map shows. A loss before +3 does: when upstream unlists a vehicle that isn't on a trip, or a start is taken back because the bus went into the garage or step 4 rejected it ([Does the live side confirm a start, and what does the map show when a start turns out not to be a trip?](24-live-start-declined.md)), the departure is a ghost bus from then, unless another vehicle is expected for it. An expected vehicle also loses its departure when another vehicle starts it.

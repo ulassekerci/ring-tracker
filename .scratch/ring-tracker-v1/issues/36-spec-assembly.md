@@ -33,7 +33,7 @@ Reading every ticket in full won't fit one session. Work from the map's gists an
 
 From [How long do the new and legacy loggers overlap, and what must hold before the legacy one stops?](34-cutover.md):
 
-- **"The switch"** is that ticket's six steps, in order.
+- **"The switch"** is that ticket's seven steps, in order.
 - **"After the switch"** holds the list a Claude session works from a couple of weeks later:
   - legacy fixes missing from the new record, per service day;
   - whether redeploying the logger once leaves a blind spot;
@@ -49,7 +49,7 @@ From [How long do the new and legacy loggers overlap, and what must hold before 
 - **Rules that several tickets amended are stated once**, as they stand after the last amendment:
   - the start rule, as five steps: candidates, window, the vehicle's open trip, road geometry, confirm at the 3rd stop;
   - "in the garage", as the first fix of a stay of at least 2 min inside the polygon;
-  - how an expected vehicle loses a departure: 3 min after the departure time, another vehicle starting it, upstream unlisting a continuing bus that arrived back, or its start being taken back because it went into the garage or step 4 rejected it;
+  - how an expected vehicle loses a departure: 3 min after the departure time, another vehicle starting it, upstream unlisting it unless it is a continuing bus still on its trip, or its start being taken back because it went into the garage or step 4 rejected it;
   - when an unstarted departure is due and when it is a ghost bus.
 - **Two words the spec adds to `CONTEXT.md`'s**: leave-event and scored trip, both defined at its top.
 - **Settled with the user while assembling**:

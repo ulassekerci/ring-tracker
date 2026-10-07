@@ -40,7 +40,7 @@ From [Which ghost-bus predictor, and what accuracy is good enough?](06-ghost-bus
 - **Legacy rows aren't one per fix.** This corrects the comment above ([fix-gaps.md](../assets/ghost-bus-predictor/fix-gaps.md)).
   - 27% of `ring_history` rows repeat the previous row's position.
   - Checked against `fix_ts`, 99.8% of those repeats are the same fix served again, its age growing up to 300 s. In Nov–Jan the same fix was rewritten every 11 s.
-  - Merge repeats into one fix, timed at its first row, before deriving anything. Otherwise fix gaps look shorter than they are.
+  - Merge repeats into one fix, kept as its first row, before deriving anything. Otherwise fix gaps look shorter than they are.
 - **Stop passages from imported trips follow the predictor's rules.** Drop a passage whose fix gap is over 60 s after merging, and take the last stop from the trip's arrival.
 - **`ring_history` trips start already past their line's first stop**, so their first-stop passage comes from the vehicle's earlier rows ([What is a trip's stop passage at its first stop?](26-first-stop-passage.md)).
 - **Off-route fixes.** Many Sarı-Kırmızı fixes near `isBank` and `havacilik` sit about 190 m off the route: [Is Sarı-Kırmızı's route geometry wrong near isBank and havacilik?](12-sari-kirmizi-geometry.md).
@@ -74,8 +74,9 @@ The union of three read-only sources: the 2026-01-18 backup (`RESTORED_DATABASE_
 
 ### Observations
 
-- **One observation per fix, not per row.** 27% of `ring_history` rows are the same fix served again, which does not satisfy the new logger's contract, so the import merges repeats and writes one observation timed at its **first** row.
+- **One observation per fix, not per row.** 27% of `ring_history` rows are the same fix served again, which does not satisfy the new logger's contract, so the import merges repeats and writes one observation with its **first** row's `timestamp`.
   - This is nearly lossless: on the 61,604 fixes that carry `fix_ts`, the age at first sighting is **0 s for 94.4%**, ≤30 s for 98.4%, p99 96 s. The first row is the fix.
+  - A fix's time is `timestamp` minus `ago` where the row has `ago`, so from 2026-08-03 it is the fix's `fix_ts`. Before that it is the first row's time.
   - Nothing is destroyed — the legacy databases stay read-only and intact, so a re-import can always go back to the raw rows.
 - **What counts as the same fix**: one rule, two implementations of the same identity test. `fix_ts` where it exists (2026-08-03 onward), identical position before it.
   - Ticket 06's 99.8% agreement check *is* this proxy validated against the exact test.

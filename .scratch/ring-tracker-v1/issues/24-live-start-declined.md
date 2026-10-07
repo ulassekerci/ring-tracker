@@ -35,7 +35,7 @@ Both measure service days 2025-09-25..2026-09-13 on the import from [How do the 
 
 Steps 1–3 of [How is a start's line decided without upstream colors?](18-start-line-without-colors.md) stay, with one addition. Steps 4 and 5 change.
 
-- **A departure that already has a start isn't a candidate**, unless that start was taken back. A second leave-event in its window is a positioning run.
+- **A departure that already has a start isn't a candidate**, unless that start was taken back. A second leave-event in its window is not a start.
   - On 2026-06-29 a bus drove the Kahverengi 20:00 from 20:01, got back, and pulled out again at 20:09. Live showed the departure as departed a second time.
   - The nightly run's one-to-one matching already works this way.
   - It costs one start a year. On 2026-06-01 two buses left for the Lacivert 18:00, at 17:57 and 18:08. The first reached `kkm` and went silent; the second drove the whole loop and is refused. It isn't clear which one drove the 18:00.
@@ -60,11 +60,11 @@ Steps 1–3 of [How is a start's line decided without upstream colors?](18-start
 
 ### When live takes a start back
 
-Only on evidence that the bus isn't driving the departure, before the start confirms:
+Only on evidence that the bus isn't driving the departure:
 
-- **It enters the garage**: the first fix of a stay of at least 2 min, as in [What should the expected-vehicle rule do with a listed vehicle that doesn't drive a departure?](14-listed-vehicle-not-driving.md). Live knows 2 min after the bus goes in. Without the stay, a stray fix at `kolej`, 22 m from the garage, would take back real starts.
-- **It comes back within 200 m of the first stop.**
-- **Step 4 rejects it.**
+- **It enters the garage before the start confirms**: the first fix of a stay of at least 2 min, as in [What should the expected-vehicle rule do with a listed vehicle that doesn't drive a departure?](14-listed-vehicle-not-driving.md). Live knows 2 min after the bus goes in. Without the stay, a stray fix at `kolej`, 22 m from the garage, would take back real starts.
+- **It comes back within 200 m of the first stop before the start confirms.**
+- **Step 4 rejects it**, whenever that comes. It answers about 9 min after the leave-event, long after the start has confirmed.
 
 That is **13 a year**:
 

@@ -5,7 +5,7 @@
       "name": "Sarı-Kırmızı Ring",
       "sections": [
         {
-          "name": "Sarı",
+          "name": "Sarı Ring",
           "color": "#FFFF57",
           "geojson": "yellow-ring.geojson",
           "stops": [
@@ -33,7 +33,7 @@
           ]
         },
         {
-          "name": "Kırmızı",
+          "name": "Kırmızı Ring",
           "color": "#FF0000",
           "geojson": "red-ring.geojson",
           "stops": [

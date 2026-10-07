@@ -184,7 +184,7 @@ def main():
 
     # thin, light references: Sarı section path, campus and garage polygons
     sk = next(l for l in load_json("lines.json")["lines"] if l["id"] == "yellow-red")
-    sari = next(s for s in sk["sections"] if s["name"] == "Sarı")
+    sari = next(s for s in sk["sections"] if s["name"] == "Sarı Ring")
     g = load_json("geojson", sari["geojson"])
     for f in g["features"] if g.get("type") == "FeatureCollection" else [g]:
         features.append({"type": "Feature", "geometry": f["geometry"], "properties": {

@@ -44,7 +44,7 @@ away are good fixes sitting p50 2 m from the path. What should the rule be?
 
 For each fix of a trip, in time order:
 
-1. **Window**, unchanged. It runs from 50 m behind the last kept `s` to max(400 m, 30 m/s × time since the last kept fix) ahead. A trip's first fix gets 1,500 m ahead, and 3,000 m after 5 off-route fixes in a row.
+1. **Window**, unchanged. It runs from 50 m behind `s` to max(400 m, 30 m/s × time since the last kept fix) ahead. A trip's first fix gets 1,500 m ahead, and 3,000 m after 5 off-route fixes in a row. A fix placed up to 50 m behind `s` is kept, and `s` stays where it was. Further behind, it is off-route.
 2. **Heading.** If the fix is at least 15 m from the previous fix, only passes whose direction is within 90° of the move from that fix count. A smaller move gives no heading. If no pass counts, the heading is ignored; that never happened in the replay.
 3. **Pick.** Take the earliest counting pass within 15 m of the fix. If none is within 15 m, take the nearest pass within 80 m. If none is within 80 m, the fix is off-route and doesn't move `s`.
 
@@ -78,6 +78,7 @@ A stop passage is still dropped when the fixes around it are over 60 s apart. Wi
 - **One fix late after a u-turn.** On 20 of 3,820 Sarı-Kırmızı visits to havacilik no fix lands near the tip. On 12 of those, the first fix after the u-turn still lands on the way out, because the move since the previous fix points outward or is too short. The next fix corrects it, and havacilik reached stays within 10 s of the reference.
 - **One wait each at A1 Kapısı and Doğu Yurtları** still lands on the wrong pass, of 473 and 3,979.
 - **Losing the bus.** Most of the remaining 929 dropped fixes are away from the out-and-backs: on 39 trips where the projection lost the bus, or back at the first stop (579 and 192 fixes, counted with the 25 m variant).
+- **A bus more than 50 m behind `s`** is off-route until it is back, and nothing is done about it. On the record to 2026-10-01 that is 280 of 656,175 fixes, on 37 of 6,749 trips ([findings.md](../assets/turnaround-projection/findings.md), section 12). On most of the longer cases the bus re-drove a road from earlier in the route and came back to where `s` waited, within 1–10 min. On 4 Mor trips `s` was ahead by mistake for 4–11 min, and up to 12 stops read as passed before the bus reached them.
 - **Not measured**: which pass the bus was really on (a lookahead rule and the waits stand in for it), and upstream's `dir`.
 
 ## Comments

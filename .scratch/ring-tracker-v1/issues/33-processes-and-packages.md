@@ -95,11 +95,11 @@ From [What does the live side load at start-up and after each nightly run?](31-l
 ### How the logger and the backend talk
 
 - **Only through Postgres.** Neither calls the other, and the logger doesn't need the backend to be up.
-- **The backend has one read**: everything after the last row it read, from observations, listings and blind spots, along with the time of the last successful poll and the newest finished nightly run.
+- **The backend has one read**: everything after the last row it read, from observations, listings and blind spots, along with which of its open listings have closed, the time of the last successful poll and the newest finished nightly run. A row from before today's 06:00, such as an imported one, is skipped.
   - At start-up it is asked from 06:00 and rebuilds today. From then on it carries on from the last row, so nothing is missed or read twice.
   - Afterwards the backend runs it whenever a Postgres notification arrives, and every 3 s whether one arrived or not.
 - **A notification carries nothing. It means "read now".**
-  - The logger sends one after each write the map can show: a new fix, a listing opening or closing, a blind spot.
+  - The logger sends one after each write the map can show: a new fix, a listing opening or closing, a blind spot's row.
   - The nightly run sends one when it finishes, and the backend then reloads history and the replay's results.
 - **A lost notification costs at most 3 s.** One sent while the backend's listening connection is down is never delivered. The 3 s read picks the row up.
 - **Upstream going quiet writes nothing, so nothing notifies.** The backend sees it on the 3 s read, once the last successful poll's time is 10 s old.
@@ -109,7 +109,7 @@ From [What does the live side load at start-up and after each nightly run?](31-l
 - **The backend.** The record is untouched. Phones show "No connection" once their newest answer is 10 s old and lose their pins and rows at 60 s ([How do phones get live positions and estimates from the server?](30-serving-phones.md)). Docker restarts a crashed container by itself.
 - **The logger, or upstream.** The two look the same to the backend: the time of the last successful poll stops moving. "Live positions unavailable right now. Showing estimates." appears 10–13 s after that poll, and every tracked bus becomes a ghost bus carried on from its last fix. The first poll back writes, notifies, and the map recovers at once.
   - Under 10 s without a successful poll, nothing is recorded and listings carry on. Almost no fix is lost: upstream keeps serving a vehicle's latest fix until the next one, 16–30 s later, so a logger that was away for 5 s finds the same fixes when it returns. What is lost is the exact second a listing opened or closed.
-  - From 10 s it is a blind spot ([What should the new logger store?](05-logger-storage.md)).
+  - From 10 s it is a blind spot. The first poll back writes its row ([What should the new logger store?](05-logger-storage.md)).
 - **Postgres.** Example: it restarts at 14:00:00 and is back at 14:00:30. Upstream answers the logger the whole time, but nothing can be written. Those polls are lost and 14:00:00–14:00:30 is a blind spot. The logger holds nothing in memory to write later. The backend keeps answering phones from memory and shows "Live positions unavailable" from about 14:00:10. Both reconnect by themselves.
 - **Nothing tells the user that the logger has stopped.** The legacy logs have no rows for 2026-01-18..02-07 and 2026-07-06..07-12, and nothing says why. The user wants proper logging and monitoring shortly after v1, and declined a ntfy message for it.
 - **What can cut the record**: the logger's own restarts, Postgres stopping and the server rebooting. A backend restart, a nightly run, a page deploy and a timetable push can't.

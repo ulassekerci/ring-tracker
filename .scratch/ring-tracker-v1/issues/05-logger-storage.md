@@ -39,19 +39,19 @@ From [What should the expected-vehicle rule do with a listed vehicle that doesn'
 
 ## Answer
 
-The logger writes three things as they happen and keeps them forever: observations, listings and coverage. Trips and stop passages are derived from them by a nightly run, which can also rebuild any date range. Facts, scripts and outputs: [`assets/logger-storage/`](../assets/logger-storage/).
+The logger writes three things as they happen and keeps them forever: observations, listings and blind spots. Trips and stop passages are derived from them by a nightly run, which can also rebuild any date range. Facts, scripts and outputs: [`assets/logger-storage/`](../assets/logger-storage/).
 
 ### Written live, kept forever
 
 - **Observations**: one row each time a vehicle has a new fix, meaning its `ago` drops or another field changes since its previous poll.
   - Every plate upstream lists is logged, even one `data/vehicles.json` doesn't know.
   - Columns: an autoincrement `id`, `timestamp` (poll time), `plate` (upstream's `id`, renamed so it can't be confused with the row id), then upstream's `lat`, `lng`, `addr`, `dir`, `sp`, `clr`, `ago` and `key`.
-  - Numeric fields are stored as numbers. `ago` is kept instead of a fix time, and `stops` is dropped.
+  - Numeric fields are stored as numbers. `ago` is kept instead of a fix time, and `stops` is dropped. A fix's time is `timestamp` minus `ago`, which is in minutes. A row with no `ago`, as in the import before 2026-08-03, is timed by `timestamp` alone.
   - Upstream is polled every second, as the legacy logger did for a year.
 - **Listings**: one row per vehicle per listing, with `plate`, `listed_at` (the first poll showing it) and `unlisted_at` (the last poll showing it).
   - A listing closes after 10 successful polls without the plate, or when a blind spot starts. Vehicles still listed after one get new listings.
   - Whether a listing's start or end was cut by a blind spot is read from the blind-spot record. Listings carry no flag.
-- **Blind spots**: the stretches no successful poll covers. The logger records intervals of successful polls, an empty body counting as a success; a blind spot starts after 10 s without one, and records why.
+- **Blind spots**: the stretches no successful poll covers, an empty body counting as a success. One starts after 10 s without a successful poll, and records why, for debugging. The why is `logger` when the logger wasn't running: the blind spot had already started when the logger did. Otherwise it is what stopped the first poll in it: `upstream` when the poll failed, `postgres` when it couldn't be written. Its row is written once, by the first successful poll after it, with its start and its end. The same write completes the listings that were open, at the last successful poll before it.
 
 ### Derived nightly
 
@@ -99,7 +99,7 @@ From [Should a trip's start require a fix within 150 m of the first stop?](13-tr
 From [How is a start's line decided without upstream colors?](18-start-line-without-colors.md):
 
 - **Nothing reads `clr` any more.** A start's line group is decided by the departure window, then by whether the vehicle already has an open trip, then — nightly and in the import only — by plain distance from the following fixes to each running group's continuation sections. Live runs the first two and the 60% confirm; the geometry answers about 4 min too late to help live, and they differ on 6 starts a year.
-- **An out-of-window leave-event is a positioning run**, never a trip. There is no fallback to "the only line that starts here".
+- **An out-of-window leave-event is not a start**, and never makes a trip. There is no fallback to "the only line that starts here".
 - **The loader guard needs one fix**: compare departure windows by *service* time, not by clock string. Mor runs 20:30 → 00:30, which string order renders as 00:30..23:50 and turns a 17-minute gap into a fake overlap. The guard is otherwise confirmed necessary and sufficient — 0 ambiguous starts in 354 days, tightest same-stop gap 17.0 min (Kahverengi 20:00 against Mor 20:30).
 
 From [Does the live side confirm a start, and what does the map show when a start turns out not to be a trip?](24-live-start-declined.md):
@@ -110,17 +110,17 @@ From [Does the live side confirm a start, and what does the map show when a star
 
 From [How does the user find out the map is on the wrong timetable?](28-unannounced-schedule.md):
 
-- **Each derived service day keeps a fingerprint of the timetable it was derived with**: holiday, unknown, or that day's departure list. The nightly run re-derives any past day whose fingerprint no longer matches the files, so a late edit to a temporary schedule, a holiday or the semester dates fixes its days the next night.
+- **Each derived service day keeps a fingerprint of the timetable it was derived with**: holiday, unknown, or that day's departure list. The nightly run re-derives any past day whose fingerprint no longer matches the files, so a late edit to a temporary schedule, a holiday or the semester dates fixes its days the next night. A changed path, stop, polygon or rule changes no fingerprint: after one, the nightly run is run by hand over all history.
 
 From [What does the live side load at start-up and after each nightly run?](31-live-side-loading.md):
 
-- **A listing's row is written when the listing opens**, not when it closes. After a restart the backend rebuilds today from the record, and has to know who was listed when the logger stopped.
+- **A listing's row is written when the listing opens**, with `unlisted_at` empty, and completed when it closes. After a restart the backend rebuilds today from the record, and has to know who was listed when the logger stopped.
 - **The time of the last successful poll is kept in Postgres as the logger goes.** After a crash, the blind spot starts there.
 - **A nightly run writes everything in one transaction**: trips, stop passages, each day's timetable fingerprint, the replay's results, and a row saying that the run finished and when.
 
 From [How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md):
 
-- **The logger sends a Postgres notification after each write the map can show**: a new fix, a listing opening or closing, a blind spot. The nightly run sends one when it finishes. The notification carries nothing.
+- **The logger sends a Postgres notification after each write the map can show**: a new fix, a listing opening or closing, a blind spot's row. The nightly run sends one when it finishes. The notification carries nothing.
 - **The logger exits at once on Docker's stop signal.** Otherwise Docker waits 10 s before killing it, and every restart would be a blind spot.
 - **A poll that can't be written to Postgres is lost.** The logger holds nothing in memory to write later, so a Postgres stop of 10 s or more is a blind spot.
 - **The logger is its own image and shares no code with the backend.** It redeploys only on a push that touches `apps/logger`.

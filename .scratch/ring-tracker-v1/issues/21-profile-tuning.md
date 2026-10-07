@@ -79,7 +79,7 @@ All weeks, the 10 cells with at least 30 trips (`judge.py`):
 
 Nothing computed it before: the replays kept only the median. It is built from the same past trips as the median.
 
-- **A departure that hasn't started** gets no range.
+- **A departure that is not departed or due** gets no range.
 - **Ghost bus**: over those trips, the p10, p50 and p90 of the time from the departure time to the stop. The range is the estimate minus `f_low × (p50 − p10)` to the estimate plus `f_high × (p90 − p50)`.
 - **Tracked bus**: over those trips, the p10, p50 and p90 of the time from the latest known stop passage to the stop. The range is the estimate minus `pace × f_low × (p50 − p10)` to the estimate plus `pace × f_high × (p90 − p50)`.
   - A difference of two quantile curves isn't a quantile of the difference. So the widths are read trip by trip, and the live side needs each past trip's stop passages, not only the median curve.

@@ -56,7 +56,7 @@ Until all three are done it answers "not ready", which the page treats as no con
 
 ### A gap in the record
 
-- **A restart gets no rule of its own.** A gap is what the logger's rules make it ([What should the new logger store?](05-logger-storage.md)). Under 10 s without a successful poll, nothing is recorded and listings carry on. From 10 s it is a blind spot: every listing closes at the last successful poll, and vehicles still listed afterwards get new listings.
+- **A restart gets no rule of its own.** A gap is what the logger's rules make it ([What should the new logger store?](05-logger-storage.md)). Under 10 s without a successful poll, nothing is recorded and listings carry on. From 10 s it is a blind spot: every listing closes at the last successful poll, and vehicles still listed afterwards get new listings. The logger writes this at the first successful poll after it. The backend acts earlier, once the last successful poll is 10 s old.
 - **A backend restart leaves no gap** once the logger is its own process: the logger keeps writing. Only a logger that stops for 10 s or more makes one.
 - **Across a blind spot**, whatever caused it:
   - A vehicle listed before and after keeps what it had. Its trip goes on as a tracked trip, by the rule for a bus listed again on the route ahead within 15 min ([How should the map show a tracked bus that loses its tracking mid-trip?](23-tracking-lost-mid-trip.md)). If it was expected for a departure, it still is. The listing that opens after the blind spot assigns nothing by itself.
@@ -126,6 +126,6 @@ A rebuild has to know who was listed when the logger stopped.
 
 From [How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md):
 
-- **New fixes, listing changes, blind spots and a finished run all reach the backend by one read**: everything after the last row it read. It runs when a Postgres notification arrives and every 3 s regardless. At start-up the same read is asked from 06:00.
+- **New fixes, listing changes, blind spots and a finished run all reach the backend by one read**: everything after the last row it read, and whether any listing it holds open has closed. A row from before today's 06:00 is skipped, so the history an import adds never reaches today. Rows it adds for today itself are read like any others, later than they happened. A restart puts today back in time order, and the switch has one after the import ([How long do the new and legacy loggers overlap, and what must hold before the legacy one stops?](34-cutover.md)). It runs when a Postgres notification arrives and every 3 s regardless. At start-up the same read is asked from 06:00.
 - **Two timers in the backend start the nightly run at 06:05 and the 09:00 check**, each as its own process.
 - **A deploy starts the new backend first**, and `/health` says healthy only once today is rebuilt.

@@ -33,11 +33,11 @@ Measuring each line's `data/geojson/` path against `data/stops.json`, only `a2Me
 
 By schedule, then the vehicle's own open trip, then plain road geometry. No upstream color anywhere, and **not one start changes line group** against the color rule over the logged year.
 
-At a leave-event — a fix over 150 m from a first stop whose previous fix in the same listing was within 150 m ([Should a trip's start require a fix within 150 m of the first stop?](13-trip-start-near-first-stop.md)) — decide the line group in order, stopping at the first step that answers. Across a blind spot, the previous fix is the last one in the vehicle's listing that the blind spot closed.
+At a leave-event — a fix over 150 m from a first stop whose previous fix in the same listing was within 150 m ([Should a trip's start require a fix within 150 m of the first stop?](13-trip-start-near-first-stop.md)) — decide the line group in order, stopping at the first step that rules a start out. Across a blind spot, the previous fix is the last one in the vehicle's listing that the blind spot closed.
 
-1. **Candidates**: the line groups with departures that service day whose first stop this is. None → not a start, record a positioning run.
-2. **Schedule window**: keep the candidates whose matching window contains the event ([−3, +10] Sarı-Kırmızı and Kahverengi, [−3, +15] Lacivert and Mor, [−3, +20] gray). None → positioning run, **no fallback**. More than one → refuse and flag, because `schedule.json`'s loader guard should have rejected that timetable; this never happened in 354 days. Exactly one → continue.
-3. **Per-vehicle sequencing**: a vehicle with an open trip cannot start another, so this is that trip passing through. A trip is open until the vehicle returns within 200 m of its own first stop, enters the garage, its listing ends, or **40 min** pass, whichever comes first.
+1. **Candidates**: the line groups with departures that service day whose first stop this is. None → not a start.
+2. **Schedule window**: keep the candidates whose matching window contains the event ([−3, +10] Sarı-Kırmızı and Kahverengi, [−3, +15] Lacivert and Mor, [−3, +20] gray). None → not a start, **no fallback**. More than one → refuse and flag, because `schedule.json`'s loader guard should have rejected that timetable; this never happened in 354 days. Exactly one → continue. When two departures of that one group hold the event, it is the one whose departure time is nearest, and the earlier one on a tie; no timetable in the 354 days has departures that close.
+3. **Per-vehicle sequencing**: a vehicle with an open trip cannot start another, so this is that trip passing through. A trip is open until the vehicle returns within 200 m of its own first stop, enters the garage, its listing ends, or **40 min** pass, whichever comes first. A trip that resumes is open again, with the 40 min still counted from its start.
 4. **Trajectory geometry**, only where another running group's route comes within 150 m of this first stop: plain point-to-polyline distance from the following fixes to each running group's **continuation** sections at that stop — the sections it drives away from the stop, so Sarı does not count at `doguYurtlar` but Kırmızı does. The first fix within 80 m of exactly one group and over 150 m from every other decides. It may only **reject**; it never picks between two candidates, because Lacivert and Mor share their loop bar the last two stops. Stop scanning when the vehicle comes back within 200 m.
 5. **Confirm**: ticket 01's unchanged 60%-of-farthest-stop check within 25 min.
 
@@ -87,7 +87,7 @@ These are exactly the cases the dropped 350 m allowance used to cover: ticket 13
 
 ### No fallback for out-of-window events
 
-3,843 leave-events are refused because no window contains them, 3,778 of them at `doguYurtlar`. Taking them when exactly one group starts there and no rival crosses that day **adds 31 starts, 0 of which match a departure, and costs 48 real starts** (42 Kahverengi) suppressed behind the spurious open trips. Tracked departures fall to 5,849 and invented trips rise to 32. An out-of-window leave-event is a positioning run, never a trip.
+3,843 leave-events are refused because no window contains them, 3,778 of them at `doguYurtlar`. Taking them when exactly one group starts there and no rival crosses that day **adds 31 starts, 0 of which match a departure, and costs 48 real starts** (42 Kahverengi) suppressed behind the spurious open trips. Tracked departures fall to 5,849 and invented trips rise to 32. An out-of-window leave-event is not a start, and never makes a trip.
 
 ### What the colors were actually doing
 

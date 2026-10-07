@@ -31,10 +31,10 @@ Findings: branch `research/expected-vehicle-accuracy`, `.scratch/ring-tracker-v1
 
 From [What should the expected-vehicle rule do with a listed vehicle that doesn't drive a departure?](14-listed-vehicle-not-driving.md):
 
-- **The loss conditions are settled.** An expected vehicle that hasn't started loses its departure for good at the first of these:
+- **The loss conditions are settled.** An expected vehicle that hasn't started loses its departure at the first of these:
   - +3 min, if it is in the garage (a stay of at least 2 min) or over 1.5 km from the first stop
   - back in the garage later in the window
-  - a continuing bus that upstream unlists after it arrived back
+  - upstream unlists it, unless it is a continuing bus still on its trip
   - the window closes
 
   A start always wins, and there is no regain.
@@ -78,14 +78,14 @@ A continuing bus has two phases:
   - The choice is fixed at the departure's time. It is expected for one departure only: it starts that one or loses it.
   - A change of choice before then is not a loss.
   - A bus that reaches its trip's last stop after the time of the departure it is expected for keeps that departure.
-  - After a loss it is expected for nothing until it next finishes a trip. Unless it is on a trip, it is an unmatched vehicle meanwhile.
+  - After a loss it is expected for nothing until it next finishes a trip or a new listing assigns it a departure. Unless it is on a trip, it is an unmatched vehicle meanwhile.
   - A trip that ends lost, in the garage or unlisted, is not "back".
 
 Details:
 
 - **It fixes 24 false ghost buses and adds no missed ones.** Most were Sarı-Kırmızı 17:35 → Kahverengi 18:20 and Lacivert 20:00 → Mor 20:30.
 - **One term, not two.** The replay counted the vehicle both ways, as a same-line continuing bus and as a vehicle back from any line. Handing over from the first phase to the second at the arrival gives the same calls (55 / 137), and no vehicle is ever expected for two departures at once.
-  - Ticket 14's loss condition 3, "a continuing bus that upstream unlists after it arrived back", already covered these vehicles in the replay.
+  - Ticket 14's loss condition 3, upstream unlisting a continuing bus that arrived back, already covered these vehicles in the replay.
 - **No time limit after the return.** The replay's 60 min limit changes nothing: any limit from 30 min to none gives the same calls.
 - **Nearest first stop, not colour.** Picking by upstream colour gives 53 false and 141 missed ghost buses: 2 fewer false and 4 more missed.
 

@@ -1,0 +1,156 @@
+trips 6749, fixes 656175, kept 655198
+behind fixes (on route, every possible place > 50 m behind s): 280 in 39 runs on 37 trips
+
+== all lines: runs by length
+  short (under 5 fixes and under 60 s): 18 runs, 34 fixes, on 18 trips; gap p50/p90/max 242/2994/5204 m
+  long (5+ fixes or 60+ s): 21 runs, 246 fixes, on 20 trips
+    caught up later: 15, never: 6
+    stops between the bus and s at the run's start: 0 stops: 4, 3 stops: 2, 4 stops: 4, 5 stops: 1, 7 stops: 1, 12 stops: 4, 19 stops: 4, 25 stops: 1
+
+== good-fit trips only: runs by length
+  short (under 5 fixes and under 60 s): 6 runs, 11 fixes, on 6 trips; gap p50/p90/max 234/5037/5204 m
+  long (5+ fixes or 60+ s): 16 runs, 225 fixes, on 15 trips
+    caught up later: 15, never: 1
+    stops between the bus and s at the run's start: 0 stops: 2, 3 stops: 2, 4 stops: 1, 5 stops: 1, 7 stops: 1, 12 stops: 4, 19 stops: 4, 25 stops: 1
+
+== every long run (5+ fixes or 60+ s), longest first
+  day time            line                how       fixes  dur s  gap first/min/max m  s at start/len  stops  caught up after s  s jump before (m in s)  trip went on s  region
+  2026-04-01 20:44:52 Mor Ring            colour      41    613    4740/  166/ 4740     8943/11455     12       640     2957 in   12       927  other
+  2026-04-08 00:05:23 Mor Ring            colour      33    601    4747/  300/ 4747     8944/11455     12       649     2865 in   10       285  other
+  2025-10-03 21:34:21 Mor Ring            colour      30    539     162/  162/ 5778     9820/11455      0       569       16 in   10       434  other
+  2026-06-04 23:17:57 Mor Ring            colour      11    259    2176/  996/ 2176     4044/11455      5       445     2346 in   31      1669  other
+  2025-10-03 21:29:01 Mor Ring            colour      12    253    7945/ 6772/ 7945     9803/11455     19       263      255 in   29      1040  other
+  2025-11-05 23:36:59 Mor Ring            colour      11    238    7923/ 6759/ 7923     9807/11455     19       243      266 in   30       565  other
+  2026-07-26 12:57:04 Gri Ring Sabah      geometry    12    208    4561/ 3267/ 4561    11174/16608      7       225      248 in   31       789  other
+  2026-03-18 21:57:24 Mor Ring            colour       9    186    1421/  251/ 1421     3289/11455      3       232     1737 in   30      1793  other
+  2025-11-03 09:27:00 Sarı-Kırmızı Ring   colour      15    180    9787/ 9090/ 9787    11270/12579     25       221      228 in   25       577  other
+  2026-07-04 23:58:26 Gri Ring Akşam      colour       7    180    1659/ 1659/ 6140    13067/15507      3     never      283 in   30         0  havacilik
+  2025-12-10 17:18:10 Sarı-Kırmızı Ring   poor-fit     3    151     156/  156/  243     7070/12579      0     never     2549 in   42         0  other
+  2026-05-05 20:45:29 Mor Ring            colour      12    136    1323/  188/ 1323     5456/11455      4       188        0 in   23      1351  other
+  2025-12-12 17:19:31 Sarı-Kırmızı Ring   poor-fit     4    101     127/  127/  242     7070/12579      0     never     2551 in   19         0  other
+  2026-09-18 16:22:20 Sarı-Kırmızı Ring   poor-fit     5     98    1446/ 1446/ 2357     3806/12579      4     never      259 in   30       955  havacilik
+  2026-09-16 16:22:26 Sarı-Kırmızı Ring   poor-fit     5     92    1535/ 1535/ 2352     3819/12579      4     never      245 in   31       968  havacilik
+  2026-10-01 14:30:36 Sarı-Kırmızı Ring   colour       9     84    4883/ 4567/ 4883    10923/12579     12       145      251 in   30       257  other
+  2025-12-15 10:08:51 Sarı-Kırmızı Ring   colour       7     75    4880/ 4569/ 4880    10925/12579     12       131      264 in   25       201  other
+  2026-09-15 16:28:18 Sarı-Kırmızı Ring   poor-fit     4     66    1710/ 1710/ 2422     3876/12579      4     never      244 in   22       739  havacilik
+  2025-10-20 23:38:51 Mor Ring            colour       5     65    7956/ 6819/ 7956     9807/11455     19        83      272 in   30       617  other
+  2025-12-30 22:58:22 Mor Ring            colour       6     65    7940/ 6780/ 7940     9807/11455     19        84      258 in   30       655  other
+  2026-07-31 11:24:12 Sarı-Kırmızı Ring   colour       5     59     185/  177/  335    11264/12579      0        86      204 in   14       331  other
+
+== short runs: gap of each, by size
+  50-100 m: 1 runs, 1 caught up later, median s jump before 291 m
+  100-200 m: 2 runs, 1 caught up later, median s jump before 1450 m
+  200-500 m: 12 runs, 2 caught up later, median s jump before 2550 m
+  500-... m: 3 runs, 2 caught up later, median s jump before 196 m
+
+== traces: the 14 fixes before the run and its first 4
+
+=== Mor Ring trip Q0f1rnDqvbqYPQLJzkGqF starts 2025-11-05 23:10:50, 105 fixes, lasts 2372 s, path 11455 m; run starts at fix 80
+  fix  time      dt  kept   s_fix   s_cum   d   m from 1st stop   whole-path passes within 15 m (s)
+    66 23:32:21    9  yes     8064    8064    3      2218        [7140, 8064]
+    67 23:32:28    7  yes     8060    8064    0      2222        [7144, 8060]
+    68 23:32:56   28  yes     8251    8251    2      2040        [6954, 8251]
+    69 23:33:05    9  yes     8254    8254    3      2037        [6951, 8254]
+    70 23:33:35   30  yes     8401    8401    1      2019        [8401]
+    71 23:33:51   16  yes     8533    8533    1      2123        [8533]
+    72 23:34:06   15  yes     8729    8729    1      2297        [8729]
+    73 23:34:36   30  yes     8935    8935    4      2232        [8935]
+    74 23:34:54   18  yes     9089    9089    0      2173        [3887, 9089]
+    75 23:35:19   25  yes     9298    9298    1      2016        [3678, 9298]
+    76 23:35:32   13  yes     9408    9408    1      1906        [3568, 9408]
+    77 23:35:43   11  yes     9409    9409    2      1905        [3566, 9409]
+    78 23:35:59   16  yes     9542    9542    1      1773        [3434, 9542]
+    79 23:36:29   30  yes     9807    9807   26      1572        [1626]
+    80 23:36:59   30  NO       nan    9807  285      1725        [1885]
+    81 23:37:19   20  NO       nan    9807  400      1802        [2000, 2659]
+    82 23:37:49   30  NO       nan    9807  579      2016        [2235]
+    83 23:37:59   10  NO       nan    9807  638      2089        [2311]
+  whole trip, s_cum at every 10th fix: [111, 1867, 2490, 3572, 4762, 5893, 7162, 8401, 9807, 9807, 11336]
+
+=== Mor Ring trip a1wfWIrnTFlZqY29koNtg starts 2026-04-01 20:30:49, 114 fixes, lasts 2383 s, path 11455 m; run starts at fix 46
+  fix  time      dt  kept   s_fix   s_cum   d   m from 1st stop   whole-path passes within 15 m (s)
+    32 20:40:16   20  yes     3572    3572    1      1911        [3572, 9403]
+    33 20:40:23    7  yes     3573    3573    2      1912        [3573, 9403]
+    34 20:40:39   16  yes     3696    3696    1      2034        [3696, 9280]
+    35 20:41:11   32  yes     3956    3956    4      2193        [3956, 9020]
+    36 20:41:15    4  yes     3957    3957    3      2194        [3957, 9019]
+    37 20:41:46   31  NO       nan    3957  110      2311        [8837]
+    38 20:42:02   16  NO       nan    3957  154      2283        [8717]
+    39 20:42:16   14  NO       nan    3957  200      2092        [8501]
+    40 20:42:45   29  NO       nan    3957  241      2003        [6907, 8296]
+    41 20:42:57   12  yes     6914    6914   37      1987        [8317]
+    42 20:43:24   27  yes     6914    6914   39      1986        [8318]
+    43 20:43:54   30  NO       nan    6914  130      2122        [8535]
+    44 20:44:09   15  NO       nan    6914  171      2295        [8729]
+    45 20:44:36   27  yes     8943    8943   13      2212        [4035, 8943]
+    46 20:44:52   16  NO       nan    8943  172      2052        [4204]
+    47 20:45:11   19  NO       nan    8943  247      1864        [4393]
+    48 20:45:16    5  NO       nan    8943  247      1864        [4394]
+    49 20:45:21    5  NO       nan    8943  248      1855        [4403]
+  whole trip, s_cum at every 10th fix: [121, 1272, 2398, 3122, 3956, 8943, 8943, 8943, 8943, 9405, 9982, 11454]
+
+=== Mor Ring trip ZOVMa32Ze5RqzTsCCC3LA starts 2026-05-05 20:30:36, 109 fixes, lasts 2380 s, path 11455 m; run starts at fix 49
+  fix  time      dt  kept   s_fix   s_cum   d   m from 1st stop   whole-path passes within 15 m (s)
+    35 20:41:13   22  yes     5456    5456   11       875        [5456]
+    36 20:41:42   29  NO       nan    5456  146       749        []
+    37 20:42:03   21  NO       nan    5456  251       740        [753, 10637]
+    38 20:42:18   15  NO       nan    5456  297       965        [981, 10409]
+    39 20:42:34   16  NO       nan    5456  476      1209        [1227, 10163]
+    40 20:42:41    7  NO       nan    5456  511      1249        [1267, 10123]
+    41 20:42:45    4  NO       nan    5456  512      1250        [1268, 10122]
+    42 20:43:08   23  NO       nan    5456  643      1419        [1439, 9952]
+    43 20:43:38   30  NO       nan    5456  593      1610        [3266, 9710]
+    44 20:43:53   15  NO       nan    5456  520      1773        [3434, 9542]
+    45 20:44:12   19  NO       nan    5456  483      1917        [3579, 9397]
+    46 20:44:28   16  NO       nan    5456  483      1920        [3581, 9394]
+    47 20:44:43   15  NO       nan    5456  475      2040        [3702, 9274]
+    48 20:45:14   31  NO       nan    5456  347      2199        [3980, 8996]
+    49 20:45:29   15  NO       nan    5456  249      2122        [4133]
+    50 20:45:44   15  NO       nan    5456  239      1958        [4298]
+    51 20:45:59   15  NO       nan    5456  311      1764        [4497]
+    52 20:46:15   16  NO       nan    5456  320      1620        [4645]
+  whole trip, s_cum at every 10th fix: [97, 1288, 2390, 3164, 5455, 5455, 5455, 6758, 7783, 8871, 10311]
+
+=== Mor Ring trip Zvomg34B5A4BPGCYIjiW9 starts 2026-06-04 23:10:40, 95 fixes, lasts 2365 s, path 11455 m; run starts at fix 21
+  fix  time      dt  kept   s_fix   s_cum   d   m from 1st stop   whole-path passes within 15 m (s)
+     7 23:12:47   26  yes     1270    1270    4      1251        [1270, 10120]
+     8 23:12:50    3  yes     1274    1274    4      1255        [1274, 10116]
+     9 23:12:59    9  yes     1276    1276    4      1257        [1276, 10114]
+    10 23:13:16   17  yes     1378    1378    2      1358        [1378, 10012]
+    11 23:13:36   20  yes     1377    1378    2      1357        [1377, 10013]
+    12 23:14:06   30  yes     1560    1560    4      1539        [1560, 3175]
+    13 23:14:36   30  NO       nan    1560  188      1732        [3392, 9583]
+    14 23:15:01   25  NO       nan    1560  387      1956        [3618, 9358]
+    15 23:15:32   31  yes     3906    3906    6      2174        [3906, 9070]
+    16 23:15:52   20  yes     4044    4044   12      2216        [4044]
+    17 23:16:23   31  NO       nan    4044  170      2156        [3824, 9152]
+    18 23:16:37   14  NO       nan    4044  244      2002        [3663, 9313]
+    19 23:16:56   19  NO       nan    4044  251      1807        [3468, 9508]
+    20 23:17:27   31  NO       nan    4044  354      1563        [1602, 9803]
+    21 23:17:57   30  NO       nan    4044  580      1718        [1868]
+    22 23:18:15   18  NO       nan    4044  582      1720        [1871]
+    23 23:18:45   30  NO       nan    4044  738      1846        [2060, 2598]
+    24 23:19:16   31  NO       nan    4044  729      2081        [2301]
+  whole trip, s_cum at every 10th fix: [122, 1377, 4043, 4043, 4043, 5000, 6460, 7786, 9402, 11080]
+
+=== Sarı-Kırmızı Ring trip Z2Uzs2BxDZEu54TUEUrIu starts 2026-10-01 14:00:56, 119 fixes, lasts 2121 s, path 12579 m; run starts at fix 97
+  fix  time      dt  kept   s_fix   s_cum   d   m from 1st stop   whole-path passes within 15 m (s)
+    83 14:26:26   19  yes     9444    9444    1      2608        [9444]
+    84 14:26:56   30  yes     9684    9684    5      2441        [4686, 9684]
+    85 14:27:22   26  yes     9873    9873    3      2278        [4875, 9873]
+    86 14:27:29    7  yes     9873    9873    4      2278        [4875, 9873]
+    87 14:27:43   14  yes     9992    9992    2      2175        [4993, 9992]
+    88 14:28:00   17  yes    10123   10123    4      2067        [5124, 10123]
+    89 14:28:10   10  yes    10123   10123    4      2066        [5125, 10123]
+    90 14:28:26   16  yes    10267   10267    6      1955        [5269, 10267]
+    91 14:28:51   25  yes    10494   10494    4      1777        [5495, 10494]
+    92 14:29:01   10  yes    10492   10494    2      1777        [5494, 10492]
+    93 14:29:31   30  yes    10745   10745    5      1609        [5747, 10745]
+    94 14:29:34    3  yes    10751   10751    5      1606        [5753, 10751]
+    95 14:29:44   10  yes    10752   10752    7      1607        [5754, 10752]
+    96 14:30:14   30  yes    10923   10923   32      1517        [5954]
+    97 14:30:36   22  NO       nan   10923  118      1551        [6040]
+    98 14:30:48   12  NO       nan   10923  119      1551        [6041]
+    99 14:31:18   30  NO       nan   10923  256      1673        [6234]
+   100 14:31:39   21  NO       nan   10923  256      1739        [6350]
+  whole trip, s_cum at every 10th fix: [169, 1313, 2361, 3550, 4401, 5268, 6470, 7876, 9025, 10266, 10922, 11321]

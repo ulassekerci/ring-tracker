@@ -83,7 +83,7 @@ v1 uses one predictor for tracked buses and ghost buses. It learns stop-to-stop 
 
 ### What the map gets
 
-- A tracked or ghost-bus estimate comes with its range. A departure that hasn't started gets none.
+- A tracked or ghost-bus estimate comes with its range. A departure that is not departed or due gets none.
 - For a ghost bus's position the range is a stretch of route. For an arrival it's a time range.
 
 ### What shows

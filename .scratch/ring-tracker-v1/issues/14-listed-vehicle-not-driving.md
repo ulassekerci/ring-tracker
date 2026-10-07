@@ -45,14 +45,18 @@ An expected vehicle that hasn't started its departure loses it at the first of t
 
 1. **+3 min after the departure time, if it is in the garage or over 1.5 km from the line's first stop.** It is one check, and it applies to every expected vehicle, including a continuing bus still out on its trip, which can't be back in time. To keep the departure, the vehicle must be out of the garage and within 1.5 km of the first stop.
 2. **Back in the garage later in the window.** Examples: 06 DF 8063 on 2026-06-10 and 06 BR 2698 on 2026-08-17 pulled up to `a2Metro`, then went back in right after the check.
-3. **A continuing bus that upstream unlists after it arrived back.** Upstream does this when a bus goes off duty. It was the biggest cause of missed ghost buses: this condition catches 65 of 66, earlier.
+3. **Upstream unlists it**, unless it is a continuing bus still on its trip. Upstream unlists a continuing bus that arrived back when the bus goes off duty. That was the biggest cause of missed ghost buses: this condition catches 65 of 66, earlier. An assigned bus loses its departure the same way, so that another vehicle or a ghost bus can take it. That case wasn't measured.
 4. **The window closes.**
 
 Under [How should the map show a waiting or continuing bus once its departure time has passed?](16-waiting-bus-after-departure-time.md) a departure unstarted at +3 min is a ghost bus, and its expected vehicle loses it then, so conditions 1, 2 and 4 no longer change what the map shows. Condition 3 still does when it comes before +3: the departure is a ghost bus from then, unless another vehicle is expected for it. An expected vehicle also loses its departure when another vehicle starts it, or when its own start is taken back because it went into the garage or step 4 rejected it ([Does the live side confirm a start, and what does the map show when a start turns out not to be a trip?](24-live-start-declined.md)).
 
-A loss is final, and a start always wins. The departure becomes a ghost bus unless a vehicle starts it. If any vehicle then starts it, including the one that lost it, the departure is tracked. A vehicle that comes back or is listed again does not become expected for that departure again. The draft already worked this way: 3 of its 174 false ghost buses were assigned buses that lost in the garage and then started.
+A start always wins. After a loss the departure becomes a ghost bus unless a vehicle starts it. If any vehicle then starts it, including the one that lost it, the departure is tracked. The vehicle that lost it is expected for nothing until it next finishes a trip or a new listing assigns it a departure, which can be the one it lost. 3 of the draft's 174 false ghost buses were assigned buses that lost in the garage and then started.
 
 A listing that assigns nothing makes its vehicle expected for nothing until the vehicle finishes a trip. That covers both ~16:52 listings, 06 GE 5352's in winter and 06 DF 8063's in spring. Neither assigns the 17:05, under 8 ± 1 or 0–9. A run of the winter extra service is never a trip under the 150 m start rule, so that vehicle can't become a continuing bus either. If 06 GE 5352 was instead listed nearer 17:00 and got the 17:05, check 1 takes it away at 17:08: on all 18 run days in the logs it was 2,043–2,774 m from `a2Metro` then. 06 DF 8063 driving the 17:05 without being expected is a false ghost bus, which is for [What should the expected-vehicle rule do with a vehicle that drives a departure it wasn't expected for?](15-unexpected-vehicle-drives-departure.md).
+
+A new listing decides afresh, also for a vehicle that was expected for a departure or had lost one: from then the vehicle is expected for the departure the new listing assigns, or for nothing. That can be a departure it lost. Being replaced this way is not a loss ([How long do the new and legacy loggers overlap, and what must hold before the legacy one stops?](34-cutover.md)).
+
+A continuing bus still on its trip that upstream unlists keeps the departure it is expected for. Its trip follows [How should the map show a tracked bus that loses its tracking mid-trip?](23-tracking-lost-mid-trip.md).
 
 ### In the garage
 
@@ -100,7 +104,7 @@ Measured without the dwell, against the adopted rule plus the open changes (55 f
 
 Whatever misleading state is left after the departure time is for [How should the map show a waiting or continuing bus once its departure time has passed?](16-waiting-bus-after-departure-time.md) to soften on the map.
 
-Live closes a listing after 10 polls without the plate, so a tracker that goes quiet briefly could fire check 3. That stays with the quick re-listing question in [How long do the new and legacy loggers overlap, and what must hold before the legacy one stops?](34-cutover.md).
+Live closes a listing after 10 polls without the plate, so a tracker that goes quiet briefly fires check 3. The vehicle's next listing assigns it a departure like any new listing, as in [How long do the new and legacy loggers overlap, and what must hold before the legacy one stops?](34-cutover.md).
 
 ### Terms
 

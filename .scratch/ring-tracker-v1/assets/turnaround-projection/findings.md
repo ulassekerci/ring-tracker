@@ -170,7 +170,28 @@ is more than 300 m from the pass a steady speed would predict on only 4 fixes, a
 stood still, and R2 agrees with the earliest pass on all 4. Sarı-Kırmızı drives makine..mimarlik twice, ~5 km apart
 along the path; both passes were in the window on 2 fixes, and the earliest was right both times.
 
-## 12. Not measured
+## 12. A bus behind `s`
+
+Measured on 2026-10-07 on the record to 2026-10-01: 656,175 fixes on 6,749 trips, 655,198 kept by R4(15).
+
+The window opens 50 m behind `s`, and `s` never goes back. A fix counts as behind when it is on the route (a pass
+within 15 m somewhere on the path) and every pass within 80 m is more than 50 m behind `s`, so the rule can only
+drop it. Trips already back within 200 m of the path's end are left out.
+
+- **280 fixes are behind**, in 39 runs on 37 trips.
+- **18 runs are short**: under 5 fixes and under 60 s, 34 fixes in all.
+- **21 runs on 20 trips are longer.** 5 are on poor-fit trips. The other 16 are on 15 trips: `s` moved on again in
+  15 runs, 83–649 s after the run began, and never in one (Gri Akşam, 2026-07-04, where the record ends in the run).
+- **On 4 of those 15 trips, all Mor, `s` was ahead by mistake.** On 2026-04-01 and 2026-04-08 a fix on a detour sat
+  within 15 m of a later stretch and moved `s` about 3 km ahead; 12 stops read as passed until `s` moved on 11 min later. On
+  2026-03-18 and 2026-06-04 the bus drove Mor's loop in another order; 3 and 5 stops read as passed, for 4 and 7 min.
+- **On the rest the bus re-drove a road from earlier in the route and came back to where `s` waited.** On
+  2025-11-05 Mor's 23:10 was at 9,807 m of 11,455 at 23:36:59, the fixes then sat 6.8–7.9 km behind, and `s` moved
+  on 243 s later. Following the bus back would have put 19 passed stops ahead of it again.
+- **Five trips were read fix by fix**, at the end of [out/behind.txt](out/behind.txt). The others were sorted by
+  where the run sits and how far behind it is, so the split between the last two bullets is approximate.
+
+## 13. Not measured
 
 - **Which pass the bus was really on.** Nothing records it. R2 and the waits are proxies.
 - **Upstream's `dir`.** The legacy logs don't have it.
@@ -193,6 +214,7 @@ writes `replay.pkl` and `passages.pkl` there. Treat them as a record of the meth
 - [gap_tables.py](gap_tables.py) → [out/gap_tables.txt](out/gap_tables.txt): section 9
 - [segment_times.py](segment_times.py) → [out/segment_times.txt](out/segment_times.txt): section 10
 - [long_gaps.py](long_gaps.py) → [out/long_gaps.txt](out/long_gaps.txt): section 11
+- [behind.py](behind.py) → [out/behind.txt](out/behind.txt): section 12
 - [traces.py](traces.py) → [out/trace_havacilik.txt](out/trace_havacilik.txt), [out/trace_doguyurtlar.txt](out/trace_doguyurtlar.txt)
 - [r3_replay.py](r3_replay.py), [r3_report.py](r3_report.py) → [out/r3.txt](out/r3.txt): R3, sections 5 and 6
 - [r4_replay.py](r4_replay.py), [r4_report.py](r4_report.py) → [out/r4.txt](out/r4.txt): R4, sections 5–7
