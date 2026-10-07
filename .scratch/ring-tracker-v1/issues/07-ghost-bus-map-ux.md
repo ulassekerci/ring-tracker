@@ -52,7 +52,7 @@ The map is MapLibre GL on the user's OpenFreeMap style (`assets/ghost-bus-map-ux
 2. How should a ghost bus's uncertainty read to a rider: a stretch of route, a time range, or a span of stops?
 3. When the replay hides estimates (Mor at 22:40 in the prototype): are "running, position unknown" and "10 stops away" the right words, and should the hidden ghost get any mark on the map at all?
 4. A listed vehicle on no departure (06 DF 8063 at 16:52): a "?" pin at the garage with its plate, or nothing until it starts a trip?
-5. Departures not left yet: list every one at the stop with a timetable-based time, or only the next?
+5. Departures that haven't departed yet: list every one at the stop with a timetable-based time, or only the next?
 6. An assigned bus waiting in the garage: a pin at the garage, a line in the list, or both?
 
 ### 2026-09-16 · round 2: Variant A carries the user's reactions
@@ -62,7 +62,7 @@ The user picked **A · Map + stop sheet** and answered the six questions. Their 
 - **Uncertainty reads as a time range.** A ghost bus's row leads with the range (10–13 min); a tracked bus shows one number with the range under it. The map keeps the dashed pin and the smear over the p10–p90 stretch.
 - **Hidden estimates.** "Running, position unknown" and "N stops away" stay as the words. A hidden ghost gets no mark on the map: it's hidden for a reason.
 - **A listed vehicle on no departure** is not shown while it sits in the garage. Once it moves it's an unidentified trip: a "?" pin where it is, no arrival estimate.
-- **Every departure not left yet is listed**, under "Not left yet": minutes when within an hour, the clock time when later.
+- **Every departure that hasn't departed yet is listed**, under "Not departed yet": minutes when within an hour, the clock time when later.
 - **An assigned bus waiting in the garage** gets both a pin at the garage and a row.
 - **Pins carry the section name** (Kırmızı, Sarı, Mor), not the plate. Rows name the section too: a bus on the red stretch is "Kırmızı Ring", not "Sarı-Kırmızı Ring".
 - **Wording**: "no signal" everywhere the tracker is quiet. Trip counts and the "no tracked 00:30 in history" note are gone.
