@@ -41,8 +41,11 @@ Rules and numbers: [part 2](../spec.md#2-data), and Editing `data/` in [part 9](
 
 ## Comments
 
-- **The loader is `apps/backend/src/data/`.** `loadData()` gives the lines, the stops, the vehicles, the two polygons and `serviceDay(date)`. `serviceDayOf(moment)` says which service day a moment is in. `loadData` takes another directory, which the tests use.
-- **Service time is minutes counted from 06:00.** 09:00 is 180, 23:50 is 1070 and 00:30 is 1110.
+- **The loader is `apps/backend/src/data/`.** `loadData()` gives the lines, the stops, the vehicles, the two polygons and `serviceDay(date)`. `loadData` takes another directory, which the tests use.
+- **Service time is a class, `ServiceTime`**: a moment with the service day it is on and its minutes counted from 06:00. 09:00 is 180, 23:50 is 1070 and 00:30 is 1110.
+  - It is made with `ServiceTime.now()`, `fromDate()`, `fromLuxon()` or `on(day, minutes)`, and gives `day`, `minutes`, `isWeekend`, `hhmm`, `diff()`, `plus()`, `toDate()` and `toLuxon()`. Two of them compare with `<` and `>`.
+  - A departure's time and both ends of its window are each one, so a departure knows its real moment: Friday's 00:30 is Saturday 00:30 on the calendar.
+  - The user suggested the class after the first commit, from a prototype of their own.
 - **A day with no timetable says `holiday`, with its name, or `unavailable`.** A day an `unknown` entry covers and an out-of-semester day with no entry both read `unavailable`. The 09:00 check ([62](62-the-ntfy-messages.md)) needs to tell them apart, and nothing does yet.
 - **Headsigns are loaded as one per stop of the section**, set only at a stop the section passes twice.
   - A section's last stop doesn't count as a second pass. Kahverengi, Lacivert and Mor start and end at the same stop and need no headsigns.
@@ -57,6 +60,6 @@ Rules and numbers: [part 2](../spec.md#2-data), and Editing `data/` in [part 9](
 - **`pnpm check-data` takes a directory after it**, and loads that instead of `data/`. Only its test uses this, on a copy of `data/` with one entry changed.
 - **The `default: true` entry is named "June 2026"**, after "July 2026" and "September 2026". The name is the builder's.
 - **The root `README.md` got two lines**: the command in its table, and a pointer to `data/README.md`.
-- **Tests**: 64, in `apps/backend/src/data/`. The rejections run on a copy of `data/` in a temporary folder with one thing changed, and `pnpm check-data` is run as its own process.
+- **Tests**: 74, in `apps/backend/src/data/`. The rejections run on a copy of `data/` in a temporary folder with one thing changed, and `pnpm check-data` is run as its own process.
   - The 11 tests of `packages/db` didn't run on this machine: its `.env` has no `DATABASE_URL`, and it has no Postgres. They failed the same way before this ticket.
 

@@ -1,12 +1,11 @@
-import { DateTime } from 'luxon'
 import { DataError } from './files.ts'
 import type { Value } from './files.ts'
 import type { Line } from './lines.ts'
-import { hhmm, serviceTime } from './service-time.ts'
-import type { ServiceTime } from './service-time.ts'
+import { ServiceTime } from './service-time.ts'
 
 export interface Departure {
   line: Line
+  /** Its departure time, on the service day it is a departure of. */
   time: ServiceTime
   /** The stretch a start can be matched to the departure in. */
   window: { from: ServiceTime; to: ServiceTime }
@@ -24,13 +23,23 @@ export interface ServiceDay {
   dayType: 'weekday' | 'weekend'
   /** Why the day has no timetable, or null on a day that has one. */
   noTimetable: NoTimetable | null
-  /** In service time order. Empty on a day with no timetable. */
-  departures: readonly Departure[]
+  /** In the order they depart. Empty on a day with no timetable. */
+  departures: Departure[]
 }
 
+/** A departure of a timetable, which runs on every service day the timetable has. */
+interface Entry {
+  line: Line
+  /** Minutes counted from 06:00. */
+  minutes: number
+  /** As the file writes it. */
+  hhmm: string
+}
+
+/** Each block's entries, in the order they depart. */
 interface Timetable {
-  weekdays: Departure[]
-  weekends: Departure[]
+  weekdays: Entry[]
+  weekends: Entry[]
 }
 
 /** From `start` to `end`, both counted. Dates are YYYY-MM-DD, so they compare as text. */
@@ -44,44 +53,42 @@ type Temporary = Range & { runs: Timetable | 'default' | 'unknown' }
 
 const covers = (range: Range, date: string) => range.start <= date && date <= range.end
 
-const isDate = (text: string) => /^\d{4}-\d{2}-\d{2}$/.test(text) && DateTime.fromISO(text).isValid
-
 /** Reads `schedule.json` and `semesters.json`, and answers which timetable a service day has. */
 export function readSchedule(schedule: Value, semesters: Value, lines: Line[]): (date: string) => ServiceDay {
   const fail = (problem: string): never => {
     throw new DataError(schedule.file, problem)
   }
 
-  /** One block's departures in service time order. `label` names the block when its windows overlap. */
-  const readBlock = (block: Value, label: string): Departure[] => {
+  /** One block's entries. `label` names the block when its windows overlap. */
+  const readBlock = (block: Value, label: string): Entry[] => {
     const listed = block.fields()
     for (const [id, times] of Object.entries(listed)) {
       if (!lines.some((line) => line.id === id)) times.fail(`"${id}" isn't a line of lines.json`)
     }
-    const departures = lines
+    const entries = lines
       .flatMap((line) => {
         if (!Object.hasOwn(listed, line.id)) return []
         const times = listed[line.id].list().map(readTime)
-        const twice = times.find((time, i) => times.indexOf(time) !== i)
-        if (twice !== undefined) listed[line.id].fail(`${hhmm(twice)} is listed twice`)
-        const { before, after } = line.window
-        return times.map((time) => ({ line, time, window: { from: time - before, to: time + after } }))
+        const minutes = times.map((time) => time.minutes)
+        const twice = times.find((time, i) => minutes.indexOf(time.minutes) !== i)
+        if (twice) listed[line.id].fail(`${twice.hhmm} is listed twice`)
+        return times.map((time) => ({ line, ...time }))
       })
-      .sort((a, b) => a.time - b.time)
+      .sort((a, b) => a.minutes - b.minutes)
 
     // A leave-event inside two lines' windows at one first stop couldn't be given a line.
-    departures.forEach((later, i) => {
+    entries.forEach((later, i) => {
       const { firstStop } = later.line
-      const earlier = departures
+      const earlier = entries
         .slice(0, i)
         .filter((other) => other.line !== later.line && other.line.firstStop === firstStop)
-        .find((other) => other.window.to >= later.window.from)
+        .find((other) => other.minutes + other.line.window.after >= later.minutes - later.line.window.before)
       if (earlier) {
-        const both = `"${earlier.line.id}" ${hhmm(earlier.time)} and "${later.line.id}" ${hhmm(later.time)}`
+        const both = `"${earlier.line.id}" ${earlier.hhmm} and "${later.line.id}" ${later.hhmm}`
         fail(`${label}: ${both} both start at "${firstStop}", and their windows overlap`)
       }
     })
-    return departures
+    return entries
   }
 
   const readTimetable = (entry: Value, label: string): Timetable => ({
@@ -149,11 +156,16 @@ export function readSchedule(schedule: Value, semesters: Value, lines: Line[]): 
   }
 
   return (date) => {
-    if (!isDate(date)) throw new Error(`"${date}" is not a service day: expected a date as YYYY-MM-DD`)
-    const dayType = DateTime.fromISO(date).weekday >= 6 ? 'weekend' : 'weekday'
+    const dayType = ServiceTime.on(date, 0).isWeekend ? 'weekend' : 'weekday'
     const timetable = timetableOf(date)
     if ('kind' in timetable) return { date, dayType, noTimetable: timetable, departures: [] }
-    const departures = dayType === 'weekend' ? timetable.weekends : timetable.weekdays
+
+    const entries = dayType === 'weekend' ? timetable.weekends : timetable.weekdays
+    const departures = entries.map(({ line, minutes }) => {
+      const time = ServiceTime.on(date, minutes)
+      const { before, after } = line.window
+      return { line, time, window: { from: time.plus(-before), to: time.plus(after) } }
+    })
     return { date, dayType, noTimetable: null, departures }
   }
 }
@@ -170,11 +182,11 @@ function readRange(entry: Value, kind: string, startField = 'start', endField = 
 
 function readDate(value: Value): string {
   const text = value.text()
-  return isDate(text) ? text : value.fail(`expected a date as YYYY-MM-DD, found "${text}"`)
+  return ServiceTime.isDay(text) ? text : value.fail(`expected a date as YYYY-MM-DD, found "${text}"`)
 }
 
-function readTime(value: Value): ServiceTime {
-  const text = value.text()
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(text)) value.fail(`expected a time as HH:MM, found "${text}"`)
-  return serviceTime(text)
+function readTime(value: Value): { minutes: number; hhmm: string } {
+  const hhmm = value.text()
+  const minutes = ServiceTime.minutesOf(hhmm) ?? value.fail(`expected a time as HH:MM, found "${hhmm}"`)
+  return { minutes, hhmm }
 }
