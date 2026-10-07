@@ -11,7 +11,7 @@ How is the legacy year of data brought into the new logger's schema so the predi
 - Re-derive trips from raw rows, or keep legacy `trip_id`s? Legacy trip boundaries are unreliable: a garage fragment starts 8 minutes before each departure, and some trips stay open while the bus idles.
 - Assign each legacy trip's line from route geometry and schedule rather than the logged upstream color? The color was wrong on summer weekends.
 - Include `ring_archive` or not, and with what flag?
-- How are rows without `fix_ts` (everything before 2026-08-03) marked?
+- How are rows without `fix_ts` (everything before the evening of 2026-08-02) marked?
 - A one-off script, or something that can be re-run while the legacy logger keeps running?
 
 ## Comments
@@ -28,7 +28,7 @@ From [What should the new logger store?](05-logger-storage.md):
 - **Observations** have an autoincrement `id`, `timestamp` (poll time), `plate`, `lat`, `lng`, `addr`, `dir`, `sp`, `clr`, `ago` and `key`, one row per new fix.
   - Legacy rows are already one per new fix.
   - Legacy `address`, `color` and `state` map to `addr`, `clr` and `key`.
-  - Legacy has no `dir` or `sp`, and no `ago`: only `fix_ts`, from 2026-08-03.
+  - Legacy has no `dir` or `sp`, and no `ago`: only `fix_ts`, from the evening of 2026-08-02.
 - **Listings and blind spots don't exist in the legacy logs.** Derivation needs listings, and reads blind spots to tell a blind departure from a ghost bus.
   - Listings are `plate`, `listed_at` and `unlisted_at`. A trip is lost when its listing closes.
   - A blind spot is a stretch no successful poll covers. A departure that overlaps one is blind.
@@ -76,13 +76,13 @@ The union of three read-only sources: the 2026-01-18 backup (`RESTORED_DATABASE_
 
 - **One observation per fix, not per row.** 27% of `ring_history` rows are the same fix served again, which does not satisfy the new logger's contract, so the import merges repeats and writes one observation with its **first** row's `timestamp`.
   - This is nearly lossless: on the 61,604 fixes that carry `fix_ts`, the age at first sighting is **0 s for 94.4%**, ≤30 s for 98.4%, p99 96 s. The first row is the fix.
-  - A fix's time is `timestamp` minus `ago` where the row has `ago`, so from 2026-08-03 it is the fix's `fix_ts`. Before that it is the first row's time.
+  - A fix's time is `timestamp` minus `ago` where the row has `ago`, so where `fix_ts` exists it is the first row's `fix_ts`. Before that it is the first row's time.
   - Nothing is destroyed — the legacy databases stay read-only and intact, so a re-import can always go back to the raw rows.
-- **What counts as the same fix**: one rule, two implementations of the same identity test. `fix_ts` where it exists (2026-08-03 onward), identical position before it.
+- **What counts as the same fix**: one rule, two implementations of the same identity test. Identical position and `fix_ts` within 6 s where `fix_ts` exists (from the evening of 2026-08-02), identical position alone before it. `fix_ts` is poll time minus upstream's `ago`, which moves in 6 s steps, so one fix served again reads up to 6 s apart.
   - Ticket 06's 99.8% agreement check *is* this proxy validated against the exact test.
   - Position-identity collapses a stationary vehicle's genuinely distinct fixes into one, which manufactures an apparent fix gap over 60 s and makes the derivation drop that stop passage. Dropped passages are the slow ones, so the proxy biases learned travel times slightly fast; the exact test is used wherever it is available to reduce that.
-  - **Accepted caveat**: Summer School 2026 (07-13..09-13) straddles the 08-03 boundary, so that profile cell learns from both implementations. The difference is small in that era — only 3.4% of its fixes repeat at all.
-- **Columns**: legacy `address`, `color` and `state` map to `addr`, `clr` and `key`, stored raw and never read to decide a line or a stop. `dir` and `sp` are NULL always — legacy has neither. `ago` is `timestamp − fix_ts` where `fix_ts` exists, NULL otherwise; rows before 2026-08-03 are not marked in any other way.
+  - **Accepted caveat**: Summer School 2026 (07-13..09-13) straddles the 08-02 boundary, so that profile cell learns from both implementations. The difference is small in that era — only 3.4% of its fixes repeat at all.
+- **Columns**: legacy `address`, `color` and `state` map to `addr`, `clr` and `key`, stored raw and never read to decide a line or a stop. `dir` and `sp` are NULL always — legacy has neither. `ago` is `timestamp − fix_ts` where `fix_ts` exists, NULL otherwise; rows without `fix_ts` are not marked in any other way.
 - **`legacy_id`** holds the legacy row id. It marks legacy origin and is the idempotency key for re-runs.
 
 ### Listings

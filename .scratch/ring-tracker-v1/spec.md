@@ -207,8 +207,8 @@ It loads legacy rows as observations, rebuilds the listings the legacy logger ne
 
 - **Sources**, all read-only: the 2026-01-18 backup (`RESTORED_DATABASE_URL`), and `ring_history` and `ring_archive` (`LEGACY_DATABASE_URL`). Their union, keyed on the legacy `id`. `ring_archive` rows get no flag.
 - **Observations**: one per fix, with its first row's `timestamp`.
-  - Rows are the same fix when they share `fix_ts`, where it exists (from 2026-08-03), and when they have identical position before that.
-  - Legacy `address`, `color` and `state` become `addr`, `clr` and `key`. `dir` and `sp` are empty. `ago` is `timestamp − fix_ts` in minutes where `fix_ts` exists, and empty otherwise. So a fix's time is its `fix_ts` from 2026-08-03, and its first row's time before that.
+  - Rows are the same fix when they have identical position and, where they have `fix_ts`, their `fix_ts` are within 6 s. `fix_ts` exists from the evening of 2026-08-02, and before that identical position decides alone.
+  - Legacy `address`, `color` and `state` become `addr`, `clr` and `key`. `dir` and `sp` are empty. `ago` is `timestamp − fix_ts` in minutes where `fix_ts` exists, and empty otherwise. So a fix's time is its first row's `fix_ts` where that exists, and its first row's time otherwise.
   - `legacy_id` holds the legacy row id.
 - **Listings**: a vehicle's rows split wherever two consecutive ones are over 330 s apart.
 - **Blind spots**: it writes none. In the imported range a departure no vehicle started is stored as a ghost bus, also where legacy rows are missing. Nothing in v1 reads the difference: the predictor and the replay learn from tracked trips only.

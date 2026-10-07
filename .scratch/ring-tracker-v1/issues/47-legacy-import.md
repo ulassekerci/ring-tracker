@@ -21,7 +21,7 @@ Rules and numbers: [part 4](../spec.md#4-derivation), The legacy import. Detail:
 
 - [ ] It reads the 2026-01-18 backup, `ring_history` and `ring_archive`, and takes their union, keyed on the legacy `id`. `ring_archive` rows get no flag.
 - [ ] It opens the legacy databases read-only and writes nothing to them.
-- [ ] One observation is written per fix, with its first row's `timestamp`. Rows are the same fix when they share `fix_ts`, where it exists (from 2026-08-03), and when they have identical position before that.
+- [ ] One observation is written per fix, with its first row's `timestamp`. Rows are the same fix when they have identical position and, where they have `fix_ts`, their `fix_ts` are within 6 s. `fix_ts` exists from the evening of 2026-08-02, and before that identical position decides alone.
 - [ ] Legacy `address`, `color` and `state` become `addr`, `clr` and `key`. `dir` and `sp` are empty.
 - [ ] `ago` is `timestamp − fix_ts` in minutes where `fix_ts` exists, and empty otherwise.
 - [ ] `legacy_id` holds the legacy row id.
