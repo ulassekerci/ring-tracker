@@ -52,22 +52,20 @@ test("it doesn't know its day: 09:00 is the same service time on every service d
   expect(at('2026-10-09T09:00:00+03:00')).toEqual(new ServiceTime(10800))
 })
 
-test('a time keeps its seconds and its milliseconds', () => {
-  const time = at('2026-10-09T09:00:07.345+03:00')
-
-  expect(time.seconds).toBe(10807.345)
-  expect(new ServiceTime(10800).plus({ seconds: 7.345 })).toEqual(time)
-  expect(time.minus({ seconds: 7.345 })).toEqual(new ServiceTime(10800))
-  expect(time.diff(new ServiceTime(10800)).as('seconds')).toBe(7.345)
-  expect(time.toLuxon('2026-10-09').toMillis()).toBe(luxon('2026-10-09T09:00:07.345+03:00').toMillis())
+test('it counts whole seconds, and drops what is under one', () => {
+  expect(at('2026-10-09T09:00:07.345+03:00')).toEqual(new ServiceTime(10807))
+  expect(at('2026-10-09T09:00:07.999+03:00').seconds).toBe(10807)
+  expect(new ServiceTime(10807.9).seconds).toBe(10807)
+  expect(new ServiceTime(10800).plus({ seconds: 7.9 }).seconds).toBe(10807)
+  expect(new ServiceTime(10807).toLuxon('2026-10-09').toISO()).toBe('2026-10-09T09:00:07.000+03:00')
 })
 
-test('every millisecond comes back as it went in', () => {
+test('a DateTime comes back from its service time at the start of its second', () => {
   const nine = luxon('2026-10-09T09:00:00+03:00').toMillis()
   // 2,000 times 4,177 ms apart: over two hours, with every millisecond ending among them.
   const changed = Array.from({ length: 2000 }, (_, i) => nine + i * 4177).filter((ms) => {
     const time = DateTime.fromMillis(ms)
-    return ServiceTime.fromLuxon(time).toLuxon(serviceDayOf(time)).toMillis() !== ms
+    return ServiceTime.fromLuxon(time).toLuxon(serviceDayOf(time)).toMillis() !== ms - (ms % 1000)
   })
 
   expect(changed).toEqual([])

@@ -45,11 +45,10 @@ Rules and numbers: [part 2](../spec.md#2-data), and Editing `data/` in [part 9](
 - **Service time is a class, `ServiceTime`**: the seconds from a service day's 06:00, and nothing else. 09:00 is 10800, 23:50 is 64200 and 00:30 is 66600.
   - **It doesn't know which service day it is on.** A time that does is a luxon `DateTime`. `ServiceTime.fromLuxon()` reads one, `serviceDayOf()` names its service day, and `toLuxon(day)` gives one back: Friday's 00:30 is Saturday 00:30 on the calendar.
   - It is made with `new ServiceTime(seconds)`, `now()`, `fromLuxon()` or `fromFormat(text, 'HH:mm')`, and gives `seconds`, `diff()`, `plus()`, `minus()`, `toHuman()` and `toJSON()`. Two of them compare with `<` and `>`.
-  - It is held to the millisecond. A line's window is in seconds.
+  - It counts whole seconds, and drops what is under one. A line's window is in seconds.
   - A departure's time and both ends of its window are each one. A timetable's departures are built once, when `data/` loads, and every service day on that timetable gets the same ones.
-  - **The shape is the user's**, from a prototype of their own. Four things differ from it:
+  - **The shape is the user's**, from a prototype of their own. Three things differ from it:
     - 06:00 is Istanbul's, whatever zone the `DateTime` is in;
-    - it keeps milliseconds, where the prototype kept whole seconds;
     - `diff()` keeps its sign, as luxon's does;
     - whether a day is a weekend is asked of the service day, `isWeekend(day)`, since the seconds can't tell.
 - **A day with no timetable says `holiday`, with its name, or `unavailable`.** A day an `unknown` entry covers and an out-of-semester day with no entry both read `unavailable`. The 09:00 check ([62](62-the-ntfy-messages.md)) needs to tell them apart, and nothing does yet.

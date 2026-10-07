@@ -8,8 +8,6 @@ const startHour = 6
 /** What `plus` and `minus` move a service time by. */
 type Length = { hours?: number; minutes?: number; seconds?: number }
 
-const toMilliseconds = (seconds: number) => Math.round(seconds * 1000)
-
 /**
  * A time of a service day, as the seconds from the day's 06:00. A service day runs from 06:00 to 06:00, so
  * 00:30 comes after 23:50. Two of them compare with `<` and `>`.
@@ -19,13 +17,14 @@ const toMilliseconds = (seconds: number) => Math.round(seconds * 1000)
  */
 export class ServiceTime {
   /**
-   * Seconds from the service day's 06:00, held to the millisecond: 09:00 is 10800 and 00:30 is 66600. `plus`
-   * and `minus` can take it under 0 or past 86400, and it is then still counted from the same 06:00.
+   * Whole seconds from the service day's 06:00: 09:00 is 10800 and 00:30 is 66600. What is under a second is
+   * dropped. `plus` and `minus` can take it under 0 or past 86400, and it is then still counted from the
+   * same 06:00.
    */
   readonly seconds: number
 
   constructor(seconds: number) {
-    this.seconds = toMilliseconds(seconds) / 1000
+    this.seconds = Math.floor(seconds)
   }
 
   static now(): ServiceTime {
@@ -47,12 +46,12 @@ export class ServiceTime {
 
   /** The `DateTime` it is on service day `day`. Friday's 00:30 is Saturday 00:30 on the calendar. */
   toLuxon(day: string): DateTime {
-    return startOf(day).plus({ milliseconds: toMilliseconds(this.seconds) })
+    return startOf(day).plus({ seconds: this.seconds })
   }
 
   /** How far this one is after `other`. Negative when it is the earlier, as luxon's own `diff` is. */
   diff(other: ServiceTime): Duration {
-    return Duration.fromObject({ seconds: toMilliseconds(this.seconds - other.seconds) / 1000 })
+    return Duration.fromObject({ seconds: this.seconds - other.seconds })
   }
 
   plus(length: Length): ServiceTime {
