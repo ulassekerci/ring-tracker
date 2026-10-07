@@ -114,4 +114,4 @@ The cap only decides whether a new leave-event can be a start. Nothing on the ma
 
 ### Terms
 
-`CONTEXT.md` now has **Start**. "Leave-event" stays a spec term: the detection detail behind a start.
+`GLOSSARY.md` now has **Start**. "Leave-event" stays a spec term: the detection detail behind a start.

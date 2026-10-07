@@ -47,7 +47,7 @@ From [What should the expected-vehicle rule do with a listed vehicle that doesn'
   | adopted + 0–9 min offset + idle vehicle (`tol_lo=0, tol_hi=9, idle="near_next"`) | **55** | **137** | **82 + 556** |
 
   The 54 / 137 and 76 + 680 in the question had only the first two conditions, without the dwell. The far check at +3 adds one false ghost bus and saves 139 minutes.
-- **"Returning vehicle" is now Continuing bus** in `CONTEXT.md`: a vehicle on, or just back from, a trip of the *same* line that upstream still lists. Expecting a listed vehicle back from a trip on *any* line would widen that entry or need a term of its own. Deciding that is this ticket's job.
+- **"Returning vehicle" is now Continuing bus** in `GLOSSARY.md`: a vehicle on, or just back from, a trip of the *same* line that upstream still lists. Expecting a listed vehicle back from a trip on *any* line would widen that entry or need a term of its own. Deciding that is this ticket's job.
 - **The rider view is rerun without color**, with and without this ticket's changes. It's on [How should the map show a waiting or continuing bus once its departure time has passed?](16-waiting-bus-after-departure-time.md). With the changes, a ghost bus shown at +0:30 is wrong 4.1% (spring) and 3.3% (Summer School) of the time, against 13.0% and 10.0% without them.
 - Scripts: [assets/listed-vehicle-not-driving/](../assets/listed-vehicle-not-driving/README.md) (`matrix2.py`, `rider16.py`).
 
@@ -135,7 +135,7 @@ The quick re-listing question in [How long do the new and legacy loggers overlap
 
 ### Terms
 
-`CONTEXT.md`:
+`GLOSSARY.md`:
 
 - **Continuing bus** now covers a vehicle back from a trip of any line, as above.
 - **Assigned bus** now says the listing opened "shortly before that departure, usually about 8 minutes before, sometimes only a minute or two".

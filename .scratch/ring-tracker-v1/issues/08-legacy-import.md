@@ -134,7 +134,7 @@ Re-runnable and incremental, keyed on `legacy_id`, so a re-run only appends and 
 
 ### Terminology
 
-**Coverage** was renamed to **blind spot** while resolving this, and the departure status `uncovered` to `blind`. `CONTEXT.md` gains **Fix**, **Observation** and **Blind spot**; tickets 05, 06, 10, 13 and 18 were updated in place.
+**Coverage** was renamed to **blind spot** while resolving this, and the departure status `uncovered` to `blind`. `GLOSSARY.md` gains **Fix**, **Observation** and **Blind spot**; tickets 05, 06, 10, 13 and 18 were updated in place.
 
 ### What it does not settle
 

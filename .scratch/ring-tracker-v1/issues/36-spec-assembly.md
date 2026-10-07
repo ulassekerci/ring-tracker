@@ -10,7 +10,7 @@ Write `.scratch/ring-tracker-v1/spec.md`, the destination of the map: a spec for
 
 - **The spec states what v1 is, not how it was decided.** No research numbers beyond the ones the code needs (thresholds, windows, minimums), no rejected options, no ticket history. Each part links the ticket that holds its detail.
 - **Where two tickets disagree, the later one wins.** Later tickets amended earlier ones through the "From" notes at the end of each. A conflict those notes don't settle goes to the user.
-- **Vocabulary is `CONTEXT.md`'s.** Rider copy says departed and departs.
+- **Vocabulary is `GLOSSARY.md`'s.** Rider copy says departed and departs.
 - **The server's address and host name are never written.**
 
 A starting order for the parts, to change freely:
@@ -51,7 +51,7 @@ From [How long do the new and legacy loggers overlap, and what must hold before 
   - "in the garage", as the first fix of a stay of at least 2 min inside the polygon;
   - how an expected vehicle loses a departure: 3 min after the departure time, another vehicle starting it, upstream unlisting it unless it is a continuing bus still on its trip, or its start being taken back because it went into the garage or step 4 rejected it;
   - when an unstarted departure is due and when it is a ghost bus.
-- **Two words the spec adds to `CONTEXT.md`'s**: leave-event and scored trip, both defined at its top.
+- **Two words the spec adds to `GLOSSARY.md`'s**: leave-event and scored trip, both defined at its top.
 - **Settled with the user while assembling**:
   - **The find pill sits at the bottom of the map**, on a day with no timetable too.
   - **On a line whose estimates don't show, a departure that hasn't started keeps its row, without minutes**: "departs Doğu Yurtlar at 19:00", naming the line's first stop, and "Estimates for Lacivert Ring aren't reliable enough to show."

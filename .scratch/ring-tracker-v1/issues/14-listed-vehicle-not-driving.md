@@ -108,7 +108,7 @@ Live closes a listing after 10 polls without the plate, so a tracker that goes q
 
 ### Terms
 
-`CONTEXT.md` now has **Continuing bus**, **Expected vehicle** and **Unmatched vehicle**.
+`GLOSSARY.md` now has **Continuing bus**, **Expected vehicle** and **Unmatched vehicle**.
 
 - **Continuing bus** replaces "due-back bus" and "returning vehicle" across the map and tickets. The research branches keep their old wording.
 - A continuing bus that has arrived and is waiting at the first stop stays a continuing bus until it starts or loses the departure. Check 3 depends on that.

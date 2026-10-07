@@ -8,7 +8,7 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
 
 ## Notes
 
-- **Domain**: use the vocabulary in `CONTEXT.md` (Line, Section, Stop, Out-and-back, Departure, Trip, Start, Stop passage, Headsign, Service day, Service time, Default schedule, Temporary schedule, Holiday, Semester, Vehicle, Tracker, Upstream, Listing, Assigned bus, Continuing bus, Expected vehicle, Unmatched vehicle, Ghost bus, Positioning run, Fix, Observation, Blind spot, Arrival estimate).
+- **Domain**: use the vocabulary in `GLOSSARY.md` (Line, Section, Stop, Out-and-back, Departure, Trip, Start, Stop passage, Headsign, Service day, Service time, Default schedule, Temporary schedule, Holiday, Semester, Vehicle, Tracker, Upstream, Listing, Assigned bus, Continuing bus, Expected vehicle, Unmatched vehicle, Ghost bus, Positioning run, Fix, Observation, Blind spot, Arrival estimate).
 - **Skills**: grilling tickets call `grilling` and `domain-modeling`; research tickets call `research`; prototype tickets call `prototype`.
 - **Stack**: TypeScript, Hono, pnpm, luxon, turf, postgres.js, Postgres. Deployed with Dokploy on the user's Oracle server.
   - The page: React, Vite, Tailwind 4 and MapLibre GL 6 through react-map-gl, on Cloudflare Pages.

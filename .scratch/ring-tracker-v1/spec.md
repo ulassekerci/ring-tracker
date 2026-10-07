@@ -2,7 +2,7 @@
 
 The spec for v1, to build from. Each part says what v1 does and ends with the tickets that hold its reasons and measurements. The route there is the [map](map.md).
 
-- **Words** are `CONTEXT.md`'s. Two more are used here:
+- **Words** are `GLOSSARY.md`'s. Two more are used here:
   - **Leave-event**: the detection behind a start. A fix over 150 m from a line's first stop, straight-line, whose previous fix in the same listing was within 150 m of it. Across a blind spot, the previous fix is the last one in the vehicle's listing that the blind spot closed.
   - **Scored trip**: a tracked trip the replay could score (part 5).
 - **Upstream** is described in `docs/upstream.md`.
