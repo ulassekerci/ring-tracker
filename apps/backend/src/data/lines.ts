@@ -25,18 +25,24 @@ export interface Line {
   firstStop: string
   /** The stop a start confirms at. */
   thirdStop: string
-  /** The stretch around a departure time a start can be matched to the departure in, in minutes. */
+  /** The stretch around a departure time a start can be matched to the departure in, in seconds. */
   window: { before: number; after: number }
 }
 
+/** A window from `before` min before a departure time to `after` min after it. */
+const minutes = (before: number, after: number): Line['window'] => ({
+  before: before * 60,
+  after: after * 60,
+})
+
 /** Each line's window by its id. Fixed here, not in `data/`. `data/README.md` shows the same table. */
 const windows: Record<string, Line['window']> = {
-  'yellow-red': { before: 3, after: 10 },
-  'gray-day': { before: 3, after: 20 },
-  'gray-night': { before: 3, after: 20 },
-  brown: { before: 3, after: 10 },
-  purple: { before: 3, after: 15 },
-  blue: { before: 3, after: 15 },
+  'yellow-red': minutes(3, 10),
+  'gray-day': minutes(3, 20),
+  'gray-night': minutes(3, 20),
+  brown: minutes(3, 10),
+  purple: minutes(3, 15),
+  blue: minutes(3, 15),
 }
 
 /**

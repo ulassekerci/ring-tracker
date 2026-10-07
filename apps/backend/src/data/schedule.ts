@@ -30,8 +30,8 @@ export interface ServiceDay {
 /** A departure of a timetable, which runs on every service day the timetable has. */
 interface Entry {
   line: Line
-  /** Minutes counted from 06:00. */
-  minutes: number
+  /** Seconds counted from 06:00. */
+  seconds: number
   /** As the file writes it. */
   hhmm: string
 }
@@ -69,12 +69,12 @@ export function readSchedule(schedule: Value, semesters: Value, lines: Line[]): 
       .flatMap((line) => {
         if (!Object.hasOwn(listed, line.id)) return []
         const times = listed[line.id].list().map(readTime)
-        const minutes = times.map((time) => time.minutes)
-        const twice = times.find((time, i) => minutes.indexOf(time.minutes) !== i)
+        const seconds = times.map((time) => time.seconds)
+        const twice = times.find((time, i) => seconds.indexOf(time.seconds) !== i)
         if (twice) listed[line.id].fail(`${twice.hhmm} is listed twice`)
         return times.map((time) => ({ line, ...time }))
       })
-      .sort((a, b) => a.minutes - b.minutes)
+      .sort((a, b) => a.seconds - b.seconds)
 
     // A leave-event inside two lines' windows at one first stop couldn't be given a line.
     entries.forEach((later, i) => {
@@ -82,7 +82,7 @@ export function readSchedule(schedule: Value, semesters: Value, lines: Line[]): 
       const earlier = entries
         .slice(0, i)
         .filter((other) => other.line !== later.line && other.line.firstStop === firstStop)
-        .find((other) => other.minutes + other.line.window.after >= later.minutes - later.line.window.before)
+        .find((other) => other.seconds + other.line.window.after >= later.seconds - later.line.window.before)
       if (earlier) {
         const both = `"${earlier.line.id}" ${earlier.hhmm} and "${later.line.id}" ${later.hhmm}`
         fail(`${label}: ${both} both start at "${firstStop}", and their windows overlap`)
@@ -161,8 +161,8 @@ export function readSchedule(schedule: Value, semesters: Value, lines: Line[]): 
     if ('kind' in timetable) return { date, dayType, noTimetable: timetable, departures: [] }
 
     const entries = dayType === 'weekend' ? timetable.weekends : timetable.weekdays
-    const departures = entries.map(({ line, minutes }) => {
-      const time = ServiceTime.on(date, minutes)
+    const departures = entries.map(({ line, seconds }) => {
+      const time = ServiceTime.on(date, seconds)
       const { before, after } = line.window
       return { line, time, window: { from: time.plus(-before), to: time.plus(after) } }
     })
@@ -185,8 +185,8 @@ function readDate(value: Value): string {
   return ServiceTime.isDay(text) ? text : value.fail(`expected a date as YYYY-MM-DD, found "${text}"`)
 }
 
-function readTime(value: Value): { minutes: number; hhmm: string } {
+function readTime(value: Value): { seconds: number; hhmm: string } {
   const hhmm = value.text()
-  const minutes = ServiceTime.minutesOf(hhmm) ?? value.fail(`expected a time as HH:MM, found "${hhmm}"`)
-  return { minutes, hhmm }
+  const seconds = ServiceTime.secondsOf(hhmm) ?? value.fail(`expected a time as HH:MM, found "${hhmm}"`)
+  return { seconds, hhmm }
 }

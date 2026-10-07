@@ -6,9 +6,9 @@ import { ServiceTime } from './service-time.ts'
 // The files as committed.
 const data = loadData()
 
-/** One line's departures on a day, in minutes counted from 06:00. */
+/** One line's departures on a day, as HH:MM, in the order they depart. */
 const times = (day: ServiceDay, line: string) =>
-  day.departures.filter((departure) => departure.line.id === line).map((departure) => departure.time.minutes)
+  day.departures.filter((departure) => departure.line.id === line).map((departure) => departure.time.hhmm)
 
 const unavailable = { noTimetable: { kind: 'unavailable' }, departures: [] }
 
@@ -19,8 +19,8 @@ test("2026-10-07, a weekday in semester, has the default schedule's weekday depa
   expect(day.dayType).toBe('weekday')
   expect(day.departures).toHaveLength(44)
   expect(times(day, 'yellow-red')).toHaveLength(26)
-  expect(times(day, 'blue')).toEqual([720, 750, 780, 810, 840])
-  expect(times(day, 'brown')).toEqual([740, 760, 780, 800, 820, 840])
+  expect(times(day, 'blue')).toEqual(['18:00', '18:30', '19:00', '19:30', '20:00'])
+  expect(times(day, 'brown')).toEqual(['18:20', '18:40', '19:00', '19:20', '19:40', '20:00'])
   expect(times(day, 'gray-day')).toEqual([])
   expect(times(day, 'gray-night')).toEqual([])
 })
@@ -28,9 +28,12 @@ test("2026-10-07, a weekday in semester, has the default schedule's weekday depa
 test("departures are held in service time, so Mor Ring's 00:30 comes after its 23:50, 40 min later", () => {
   const day = data.serviceDay('2026-10-07')
 
-  expect(times(day, 'purple')).toEqual([870, 910, 950, 990, 1030, 1070, 1110])
-  expect(day.departures.at(-1)).toMatchObject({ line: { id: 'purple' }, time: { minutes: 1110 } })
-  expect(day.departures[0]).toMatchObject({ line: { id: 'yellow-red' }, time: { minutes: 180 } })
+  expect(times(day, 'purple')).toEqual(['20:30', '21:10', '21:50', '22:30', '23:10', '23:50', '00:30'])
+  const [tenToMidnight, halfPastMidnight] = day.departures.slice(-2).map((departure) => departure.time)
+  expect(tenToMidnight.seconds).toBe(64200)
+  expect(halfPastMidnight.seconds).toBe(66600)
+  expect(halfPastMidnight.diff(tenToMidnight)).toBe(40 * 60)
+  expect(day.departures[0]).toMatchObject({ line: { id: 'yellow-red' }, time: { seconds: 10800 } })
   expect(day.departures.every((departure) => departure.time.day === '2026-10-07')).toBe(true)
   const inOrder = day.departures.every(({ time }, i) => i === 0 || day.departures[i - 1].time <= time)
   expect(inOrder).toBe(true)
@@ -44,27 +47,29 @@ test("each line has its first and 3rd stop from lines.json, and its window from 
     ]),
   )
 
+  // The window is held in seconds.
   expect(lines).toEqual({
-    'yellow-red': ['a2Metro', 'boteOutbound', 3, 10],
-    'gray-day': ['a2Metro', 'boteOutbound', 3, 20],
-    'gray-night': ['a2Metro', 'boteOutbound', 3, 20],
-    brown: ['a1Kapisi', 'rektorluk', 3, 10],
-    purple: ['a1Kapisi', 'rektorluk', 3, 15],
-    blue: ['doguYurtlar', 'kkm', 3, 15],
+    'yellow-red': ['a2Metro', 'boteOutbound', 3 * 60, 10 * 60],
+    'gray-day': ['a2Metro', 'boteOutbound', 3 * 60, 20 * 60],
+    'gray-night': ['a2Metro', 'boteOutbound', 3 * 60, 20 * 60],
+    brown: ['a1Kapisi', 'rektorluk', 3 * 60, 10 * 60],
+    purple: ['a1Kapisi', 'rektorluk', 3 * 60, 15 * 60],
+    blue: ['doguYurtlar', 'kkm', 3 * 60, 15 * 60],
   })
 })
 
 test("a departure's window is its line's window around its departure time", () => {
   const day = data.serviceDay('2026-10-07')
-  const window = (line: string, minutes: number) => {
-    const departure = day.departures.find(({ line: { id }, time }) => id === line && time.minutes === minutes)!
-    return [departure.window.from.minutes, departure.window.to.minutes]
+  const window = (line: string, hhmm: string) => {
+    const departure = day.departures.find(({ line: { id }, time }) => id === line && time.hhmm === hhmm)!
+    return [departure.window.from.hhmm, departure.window.to.hhmm]
   }
 
-  expect(window('yellow-red', 180)).toEqual([177, 190])
-  expect(window('brown', 840)).toEqual([837, 850])
-  expect(window('blue', 840)).toEqual([837, 855])
-  expect(window('purple', 1110)).toEqual([1107, 1125])
+  expect(window('yellow-red', '09:00')).toEqual(['08:57', '09:10'])
+  expect(window('brown', '20:00')).toEqual(['19:57', '20:10'])
+  expect(window('blue', '20:00')).toEqual(['19:57', '20:15'])
+  expect(window('purple', '00:30')).toEqual(['00:27', '00:45'])
+  expect(day.departures[0].window).toMatchObject({ from: { seconds: 10620 }, to: { seconds: 11400 } })
 })
 
 test("2026-07-14 has Summer School 2026's weekday departures, and a line it doesn't list doesn't run", () => {
@@ -72,22 +77,26 @@ test("2026-07-14 has Summer School 2026's weekday departures, and a line it does
 
   expect(day.noTimetable).toBeNull()
   expect(times(day, 'yellow-red')).toEqual([
-    180, 210, 240, 270, 300, 330, 360, 390, 420, 450, 480, 510, 540, 570, 600, 630, 660,
+    ...['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '13:00'],
+    ...['13:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00'],
   ])
-  expect(times(day, 'purple')).toEqual([690, 750, 870, 990, 1050])
+  expect(times(day, 'purple')).toEqual(['17:30', '18:30', '20:30', '22:30', '23:30'])
   expect(day.departures).toHaveLength(22)
 })
 
 test('a weekend day reads the weekends block, on the default and in Semester Break 2026', () => {
   const inSemester = data.serviceDay('2026-10-10')
   expect(inSemester.dayType).toBe('weekend')
-  expect(times(inSemester, 'gray-day')).toEqual([150, 210, 270, 330, 390, 450, 510, 570, 630, 690, 750])
-  expect(times(inSemester, 'gray-night')).toEqual([810, 870, 930, 990, 1050])
+  expect(times(inSemester, 'gray-day')).toEqual([
+    ...['08:30', '09:30', '10:30', '11:30', '12:30', '13:30'],
+    ...['14:30', '15:30', '16:30', '17:30', '18:30'],
+  ])
+  expect(times(inSemester, 'gray-night')).toEqual(['19:30', '20:30', '21:30', '22:30', '23:30'])
   expect(inSemester.departures).toHaveLength(16)
 
   const inBreak = data.serviceDay('2026-01-24')
-  expect(times(inBreak, 'gray-day')).toEqual([150, 210, 270, 390, 510, 630, 750])
-  expect(times(inBreak, 'gray-night')).toEqual([870, 990, 1050])
+  expect(times(inBreak, 'gray-day')).toEqual(['08:30', '09:30', '10:30', '12:30', '14:30', '16:30', '18:30'])
+  expect(times(inBreak, 'gray-night')).toEqual(['20:30', '22:30', '23:30'])
   expect(inBreak.departures).toHaveLength(10)
 })
 
@@ -119,11 +128,11 @@ test('2026-06-25, out of semester under the default: true entry, runs the defaul
   const thursday = data.serviceDay('2026-06-25')
   expect(thursday.noTimetable).toBeNull()
   expect(thursday.departures).toHaveLength(44)
-  expect(times(thursday, 'brown')).toEqual([740, 760, 780, 800, 820, 840])
+  expect(times(thursday, 'brown')).toEqual(['18:20', '18:40', '19:00', '19:20', '19:40', '20:00'])
 
   const saturday = data.serviceDay('2026-06-20')
   expect(saturday.noTimetable).toBeNull()
-  expect(times(saturday, 'gray-night')).toEqual([810, 870, 930, 990, 1050])
+  expect(times(saturday, 'gray-night')).toEqual(['19:30', '20:30', '21:30', '22:30', '23:30'])
   expect(saturday.departures).toHaveLength(16)
 })
 
