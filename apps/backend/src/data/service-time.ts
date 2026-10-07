@@ -18,10 +18,19 @@ export class ServiceTime {
   readonly day: string
   /** Seconds counted from the service day's 06:00, under 86400: 09:00 is 10800 and 00:30 is 66600. */
   readonly seconds: number
+  /**
+   * The moment itself, in Istanbul's zone. `day` and `seconds` are read from it once. It is `#` private so
+   * that two service times are equal when their day and seconds are.
+   */
+  readonly #at: DateTime
 
-  private constructor(day: string, seconds: number) {
-    this.day = day
-    this.seconds = seconds
+  /** `milliseconds` since 1970. */
+  private constructor(milliseconds: number) {
+    this.#at = DateTime.fromMillis(Math.round(milliseconds), { zone })
+    // Counted from 06:00, the service day is a calendar day counted from midnight.
+    const shifted = this.#at.minus({ hours: startHour })
+    this.day = shifted.toISODate()!
+    this.seconds = (shifted.toMillis() - shifted.startOf('day').toMillis()) / 1000
   }
 
   static now(): ServiceTime {
@@ -34,10 +43,7 @@ export class ServiceTime {
 
   static fromLuxon(moment: DateTime): ServiceTime {
     if (!moment.isValid) throw new Error(`not a moment: ${moment.invalidExplanation ?? moment.invalidReason}`)
-    // Counted from 06:00, the service day is a calendar day counted from midnight.
-    const shifted = moment.setZone(zone).minus({ hours: startHour })
-    const milliseconds = Math.round(shifted.diff(shifted.startOf('day')).as('milliseconds'))
-    return new ServiceTime(shifted.toISODate()!, milliseconds / 1000)
+    return new ServiceTime(moment.toMillis())
   }
 
   /**
@@ -49,7 +55,7 @@ export class ServiceTime {
       throw new Error(`"${day}" is not a service day: expected a date as YYYY-MM-DD`)
     }
     const start = DateTime.fromISO(day, { zone }).plus({ hours: startHour })
-    return ServiceTime.fromLuxon(start.plus({ milliseconds: Math.round(seconds * 1000) }))
+    return new ServiceTime(start.toMillis() + seconds * 1000)
   }
 
   /** Whether a text names a service day: a real date, written YYYY-MM-DD. */
@@ -66,12 +72,12 @@ export class ServiceTime {
 
   /** Whether its service day is a weekend day, by the date the day starts on. */
   get isWeekend(): boolean {
-    return DateTime.fromISO(this.day, { zone }).weekday >= 6
+    return this.#at.minus({ hours: startHour }).weekday >= 6
   }
 
   /** As files and people write it: HH:MM. */
   get hhmm(): string {
-    return this.toLuxon().toFormat('HH:mm')
+    return this.#at.toFormat('HH:mm')
   }
 
   /** The seconds from `other` to this one. Negative when this one is the earlier. */
@@ -80,20 +86,19 @@ export class ServiceTime {
   }
 
   plus(seconds: number): ServiceTime {
-    return ServiceTime.on(this.day, this.seconds + seconds)
+    return new ServiceTime(this.valueOf() + seconds * 1000)
   }
 
   toLuxon(): DateTime {
-    return DateTime.fromMillis(this.valueOf(), { zone })
+    return this.#at
   }
 
   toDate(): Date {
-    return new Date(this.valueOf())
+    return this.#at.toJSDate()
   }
 
   /** The moment in milliseconds since 1970, which is what `<` and `>` compare. */
   valueOf(): number {
-    const start = DateTime.fromISO(this.day, { zone }).plus({ hours: startHour })
-    return start.toMillis() + Math.round(this.seconds * 1000)
+    return this.#at.toMillis()
   }
 }
