@@ -38,37 +38,49 @@ test("departures are held in service time, so Mor Ring's 00:30 comes after its 2
   expect(inOrder).toBe(true)
 })
 
-test("each line has its first and 3rd stop from lines.json, and its window from the spec's table", () => {
-  const lines = Object.fromEntries(
-    data.lines.map((line) => [
-      line.id,
-      [line.firstStop, line.thirdStop, line.window.before, line.window.after],
-    ]),
-  )
+test('each line has its first and 3rd stop from lines.json', () => {
+  const lines = Object.fromEntries(data.lines.map((line) => [line.id, [line.firstStop, line.thirdStop]]))
 
-  // The window is held in seconds.
   expect(lines).toEqual({
-    'yellow-red': ['a2Metro', 'boteOutbound', 3 * 60, 10 * 60],
-    'gray-day': ['a2Metro', 'boteOutbound', 3 * 60, 20 * 60],
-    'gray-night': ['a2Metro', 'boteOutbound', 3 * 60, 20 * 60],
-    brown: ['a1Kapisi', 'rektorluk', 3 * 60, 10 * 60],
-    purple: ['a1Kapisi', 'rektorluk', 3 * 60, 15 * 60],
-    blue: ['doguYurtlar', 'kkm', 3 * 60, 15 * 60],
+    'yellow-red': ['a2Metro', 'boteOutbound'],
+    'gray-day': ['a2Metro', 'boteOutbound'],
+    'gray-night': ['a2Metro', 'boteOutbound'],
+    brown: ['a1Kapisi', 'rektorluk'],
+    purple: ['a1Kapisi', 'rektorluk'],
+    blue: ['doguYurtlar', 'kkm'],
   })
 })
 
-test("a departure's window is its line's window around its departure time", () => {
-  const day = data.serviceDay('2026-10-07')
-  const window = (line: string, hhmm: string) => {
-    const departure = day.departures.find(({ line: { id }, time }) => id === line && time.toHuman() === hhmm)!
-    return [departure.window.from.toHuman(), departure.window.to.toHuman()]
-  }
+/** The window of one line's departure on a day, as HH:MM. */
+const window = (date: string, line: string, hhmm: string) => {
+  const { departures } = data.serviceDay(date)
+  const departure = departures.find(({ line: { id }, time }) => id === line && time.toHuman() === hhmm)!
+  return [departure.window.from.toHuman(), departure.window.to.toHuman()]
+}
 
-  expect(window('yellow-red', '09:00')).toEqual(['08:57', '09:10'])
-  expect(window('brown', '20:00')).toEqual(['19:57', '20:10'])
-  expect(window('blue', '20:00')).toEqual(['19:57', '20:15'])
-  expect(window('purple', '00:30')).toEqual(['00:27', '00:45'])
-  expect(day.departures[0].window).toMatchObject({ from: { seconds: 10620 }, to: { seconds: 11400 } })
+test("a window opens 3 min before its departure time, and closes after half its line's shortest gap", () => {
+  // Kahverengi departs every 20 min, Lacivert every 30 and Mor every 40.
+  expect(window('2026-10-07', 'brown', '20:00')).toEqual(['19:57', '20:10'])
+  expect(window('2026-10-07', 'blue', '20:00')).toEqual(['19:57', '20:15'])
+  expect(window('2026-10-07', 'purple', '00:30')).toEqual(['00:27', '00:50'])
+  const [first] = data.serviceDay('2026-10-07').departures
+  expect(first.window).toMatchObject({ from: { seconds: 10620 }, to: { seconds: 11400 } })
+})
+
+test("the shortest gap sets every window of the line: Sarı-Kırmızı's 17:35 is 30 min after its 17:05", () => {
+  expect(window('2026-10-07', 'yellow-red', '09:00')).toEqual(['08:57', '09:10'])
+  expect(window('2026-10-07', 'yellow-red', '17:35')).toEqual(['17:32', '17:45'])
+})
+
+test('a window closes after 20 min at most: Gri departs every hour, and every 2 h in summer school', () => {
+  expect(window('2026-10-10', 'gray-day', '08:30')).toEqual(['08:27', '08:50'])
+  expect(window('2026-10-10', 'gray-night', '23:30')).toEqual(['23:27', '23:50'])
+  expect(window('2026-07-18', 'gray-day', '10:30')).toEqual(['10:27', '10:50'])
+})
+
+test("the gap is each timetable's own: Sarı-Kırmızı departs every 30 min in Summer School 2026", () => {
+  expect(window('2026-07-14', 'yellow-red', '09:00')).toEqual(['08:57', '09:15'])
+  expect(window('2026-07-14', 'purple', '17:30')).toEqual(['17:27', '17:50'])
 })
 
 test("2026-07-14 has Summer School 2026's weekday departures, and a line it doesn't list doesn't run", () => {

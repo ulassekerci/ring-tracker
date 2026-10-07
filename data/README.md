@@ -54,7 +54,7 @@ A headsign says where a bus is heading from a stop. Only a stop that one section
 
 ### Adding or changing a line
 
-- **A new line also needs its window in the code**, in `apps/backend/src/data/lines.ts`. The window is how long before and after a departure time a bus that departs from the first stop still counts as that departure. It isn't in `data/`.
+- **A new line needs its departures** in `schedule.json`. Its windows are worked out from them: see Entering a timetable.
 - **A new section needs its path** in `geojson/`.
 
 ## `stops.json`
@@ -138,13 +138,17 @@ So out of semester the default never runs by itself. Every break needs an entry 
 - **An arife is folded into its holiday's entry**: the entry starts on the arife.
 - **Times are `HH:MM` with two digits each**, `"09:00"` and not `"9:00"` or `"09.00"`. A line's departures aren't listed twice.
 - **Two lines that depart from the same first stop must not depart too close together.** A bus that departs from that stop is given a departure by its time alone, so each departure's window must hold one line only. The check names the two departures when they collide.
+- **A departure's window is worked out from the times you enter.** It is how long before and after a departure time a bus that departs from the first stop still counts as that departure.
+  - It opens 3 min before the departure time.
+  - It closes half the line's shortest gap after it, and 20 min after it at most. The gap is the shortest time between two of the line's departures in that block.
+  - So a departure added close to another narrows every window of its line in that block. With two departures 10 min apart, every window of the line closes 5 min after its departure time.
 
-  | Line | First stop | Window around the departure time |
+  | Line | First stop | Window on the default schedule |
   |---|---|---|
   | Sarı-Kırmızı | `a2Metro` | 3 min before to 10 min after |
   | Gri Sabah, Gri Akşam | `a2Metro` | 3 min before to 20 min after |
   | Kahverengi | `a1Kapisi` | 3 min before to 10 min after |
-  | Mor | `a1Kapisi` | 3 min before to 15 min after |
+  | Mor | `a1Kapisi` | 3 min before to 20 min after |
   | Lacivert | `doguYurtlar` | 3 min before to 15 min after |
 
 - **When a break's email arrives**, add its timetable as a temporary entry.

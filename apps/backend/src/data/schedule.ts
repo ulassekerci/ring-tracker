@@ -12,6 +12,12 @@ export interface Departure {
   window: { from: ServiceTime; to: ServiceTime }
 }
 
+/** How long before its departure time a window opens, in seconds. */
+const opensBefore = 3 * 60
+
+/** The longest a window stays open after its departure time, in seconds. */
+const longestAfter = 20 * 60
+
 /**
  * A holiday, or a day whose timetable nobody has: one an `unknown` entry covers, or one out of semester with
  * no entry.
@@ -64,9 +70,9 @@ export function readSchedule(schedule: Value, semesters: Value, lines: Line[]): 
         const seconds = times.map((time) => time.seconds)
         const twice = times.find((time, i) => seconds.indexOf(time.seconds) !== i)
         if (twice) listed[line.id].fail(`${twice.toHuman()} is listed twice`)
-        const { before, after } = line.window
+        const after = staysOpen(times)
         return times.map((time) => {
-          const window = { from: time.minus({ seconds: before }), to: time.plus({ seconds: after }) }
+          const window = { from: time.minus({ seconds: opensBefore }), to: time.plus({ seconds: after }) }
           return { line, time, window }
         })
       })
@@ -169,6 +175,17 @@ function readRange(entry: Value, kind: string, startField = 'start', endField = 
     throw new DataError(entry.file, `${kind} "${name}" ends on ${end}, before it starts on ${start}`)
   }
   return { name, start, end }
+}
+
+/**
+ * How long each window of one line stays open after its departure time, in seconds: half the shortest gap
+ * between two of the line's departures, and 20 min at most. `times` is its departure times in one block.
+ */
+function staysOpen(times: ServiceTime[]): number {
+  const seconds = times.map((time) => time.seconds).sort((a, b) => a - b)
+  const gaps = seconds.slice(1).map((later, i) => later - seconds[i])
+  // A line with one departure has no gap, and gets the 20 min.
+  return Math.min(...gaps.map((gap) => gap / 2), longestAfter)
 }
 
 function readDate(value: Value): string {

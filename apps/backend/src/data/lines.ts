@@ -25,24 +25,6 @@ export interface Line {
   firstStop: string
   /** The stop a start confirms at. */
   thirdStop: string
-  /** The stretch around a departure time a start can be matched to the departure in, in seconds. */
-  window: { before: number; after: number }
-}
-
-/** A window from `before` min before a departure time to `after` min after it. */
-const minutes = (before: number, after: number): Line['window'] => ({
-  before: before * 60,
-  after: after * 60,
-})
-
-/** Each line's window by its id. Fixed here, not in `data/`. `data/README.md` shows the same table. */
-const windows: Record<string, Line['window']> = {
-  'yellow-red': minutes(3, 10),
-  'gray-day': minutes(3, 20),
-  'gray-night': minutes(3, 20),
-  brown: minutes(3, 10),
-  purple: minutes(3, 15),
-  blue: minutes(3, 15),
 }
 
 /**
@@ -62,9 +44,6 @@ export function readLines(
       const id = line.get('id').text()
       if (ids.includes(id)) line.get('id').fail(`"${id}" is the id of an earlier line too`)
       ids.push(id)
-      if (!Object.hasOwn(windows, id)) {
-        line.get('id').fail(`the line "${id}" has no window in apps/backend/src/data/lines.ts`)
-      }
       const fail = (problem: string): never => {
         throw new DataError(file.file, `line "${id}": ${problem}`)
       }
@@ -90,7 +69,6 @@ export function readLines(
         stops: lineStops,
         firstStop: lineStops[0],
         thirdStop: lineStops[2],
-        window: windows[id],
       }
     })
 }

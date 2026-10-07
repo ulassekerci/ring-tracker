@@ -61,17 +61,34 @@ To add when the loader is built: the `headsigns`, the readme, and a `default: tr
 
 ### First stops and windows
 
-A line's window is fixed in code, not in `data/`. Its first stop and 3rd stop are read from `lines.json`: the first and third stops of the line. The table shows today's.
+A line's first stop and 3rd stop are read from `lines.json`: the first and third stops of the line. The table shows today's.
 
-| line | first stop | window around the departure time | 3rd stop |
-|---|---|---|---|
-| Sarı-Kırmızı | `a2Metro` | −3 to +10 min | `boteOutbound` |
-| Gri Sabah, Gri Akşam | `a2Metro` | −3 to +20 min | `boteOutbound` |
-| Kahverengi | `a1Kapisi` | −3 to +10 min | `rektorluk` |
-| Mor | `a1Kapisi` | −3 to +15 min | `rektorluk` |
-| Lacivert | `doguYurtlar` | −3 to +15 min | `kkm` |
+| line | first stop | 3rd stop |
+|---|---|---|
+| Sarı-Kırmızı | `a2Metro` | `boteOutbound` |
+| Gri Sabah, Gri Akşam | `a2Metro` | `boteOutbound` |
+| Kahverengi | `a1Kapisi` | `rektorluk` |
+| Mor | `a1Kapisi` | `rektorluk` |
+| Lacivert | `doguYurtlar` | `kkm` |
 
-A departure's **window** is the stretch a start can be matched to it in.
+A departure's **window** is the stretch a start can be matched to it in. The loader works it out from the timetable. No line has a window of its own, in `data/` or in code.
+
+- **It opens** 3 min before the departure time.
+- **It closes** half the line's shortest gap after the departure time, and 20 min after it at most. The gap is the shortest time between two of the line's departures.
+  - It is taken within one timetable and one day type, so a line's window can differ between the default schedule and a temporary one.
+  - One gap sets every window of the line there. Sarı-Kırmızı departs 20, 25 and 30 min apart on the default schedule, and each of its windows closes 10 min after its departure time.
+  - A line with one departure there has no gap, and its window closes 20 min after.
+- **The 20 min** is one fixed number for every line. How late a start is doesn't grow with the gap: on the lines that depart 40 min or more apart, the latest start of the logged year was 8.2 min after its departure time ([01](issues/01-trip-departure-matching.md)). A longer window would match no more starts, and would let a stray leave-event pass as one.
+
+Today's timetables give:
+
+| line | default schedule | Semester Break 2026, Summer School 2026 |
+|---|---|---|
+| Sarı-Kırmızı | −3 to +10 min | −3 to +15 min |
+| Kahverengi | −3 to +10 min | doesn't run |
+| Lacivert | −3 to +15 min | doesn't run |
+| Mor | −3 to +20 min | −3 to +20 min |
+| Gri Sabah, Gri Akşam | −3 to +20 min | −3 to +20 min |
 
 ### The loader's check
 
