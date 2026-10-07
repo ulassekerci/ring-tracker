@@ -1,0 +1,177 @@
+# `data/`
+
+What the code reads about the ring service: lines, stops, paths, vehicles, semesters and timetables.
+
+- **The backend loads all of it when it starts**, and refuses to start on a file it can't load.
+- **`pnpm check-data` runs the same loading by itself.** Run it after every change here.
+- **Times** are Europe/Istanbul, written `HH:MM`. **Dates** are written `YYYY-MM-DD`.
+
+## Service days
+
+A service day runs from 06:00 to 06:00 the next morning and is named after the date it starts on. Every date in these files is a service day.
+
+- A departure after midnight belongs to the evening before it. Mor Ring's 00:30 on Friday night is Friday's, so it sits in a `weekdays` block, written `"00:30"` after `"23:50"`.
+- A service day is a weekday or a weekend day by the date it starts on.
+
+## `lines.json`
+
+The lines and what they pass. It holds no departures and no stop minutes.
+
+Each line in `lines`:
+
+| Field | What it holds |
+|---|---|
+| `id` | The line's id. `schedule.json` names lines by it. |
+| `name` | The name riders read, such as "Mor Ring". |
+| `sections` | The colored parts of the line's path, in the order they are driven. Most lines have one. Sarı-Kırmızı has two. |
+
+Each section:
+
+| Field | What it holds |
+|---|---|
+| `name` | The section's name, such as "Kırmızı Ring". |
+| `color` | Its color on the map, as `#RRGGBB`. |
+| `geojson` | The file in `geojson/` that holds its path. |
+| `headsigns` | Only on a section that passes a stop twice. See below. |
+| `stops` | Stop ids from `stops.json`, in the order the section passes them. A stop it passes twice is listed twice. |
+
+- **A section starts at the stop where the one before it ends.** Kırmızı Ring starts at `doguYurtlar`, where Sarı Ring ends.
+- **The first stop of a line is where it departs from.** The third is where a start is confirmed. Nothing else marks them: they are read from the stop order.
+- **A line needs at least three stops.**
+
+### Headsigns
+
+A headsign says where a bus is heading from a stop. Only a stop that one section passes twice needs one, since the two times the bus goes different ways. Today those are on the two Gri sections.
+
+```json
+"headsigns": ["doguYurtlar", "a2Metro"],
+```
+
+- **`headsigns` lists stop ids in the order the section reaches them**, and always ends with the section's last stop.
+- **A stop the section passes twice gets the first headsign that comes after it.** On Gri, `isaOutbound` reads "to Doğu Yurtlar" the first time and "to A2 Metro Çıkışı" the second.
+- **Each time at such a stop needs its own headsign.** If two would read the same, add a headsign for a stop between them.
+- **A section that starts and ends at the same stop needs none for that.** Nobody boards where a trip ends.
+
+### Adding or changing a line
+
+- **A new line also needs its window in the code**, in `apps/backend/src/data/lines.ts`. The window is how long before and after a departure time a bus that departs from the first stop still counts as that departure. It isn't in `data/`.
+- **A new section needs its path** in `geojson/`.
+
+## `stops.json`
+
+Stop id to stop.
+
+| Field | What it holds |
+|---|---|
+| `name` | The name riders read. |
+| `lat`, `lng` | Where the stop is, on the side of the road its buses drive on. |
+| `address` | What upstream calls the stop. It can be left out, and no rule reads it. |
+
+- **A stop serves one direction.** The two sides of a road are two stops, such as `isaOutbound` and `isaInbound`.
+- **A stop id that a section lists must be here.** Renaming an id means renaming it in `lines.json` too.
+
+## `vehicles.json`
+
+The buses, as a list.
+
+| Field | What it holds |
+|---|---|
+| `plate` | The license plate, written as upstream writes it: `06 GE 5351`. |
+| `doors` | How many doors it has. |
+| `brand`, `model` | Its make. |
+
+A bus that isn't listed here is still tracked. The map just can't say its make or doors.
+
+## `semesters.json`
+
+Each semester in `dates`, with its `name`, `start_date` and `end_date`. Both dates count.
+
+- **Every service day is in semester or out of semester.** Summer school and the breaks are out of semester.
+- **A day after the last semester listed is out of semester.** Add next year's semesters when their dates are announced.
+
+## `schedule.json`
+
+The timetables. It has three parts.
+
+### `default`
+
+The term timetable. A `weekdays` block and a `weekends` block, each mapping a line id to its departures:
+
+```json
+"weekdays": {
+  "blue": ["18:00", "18:30", "19:00", "19:30", "20:00"],
+  "purple": ["20:30", "21:10", "21:50", "22:30", "23:10", "23:50", "00:30"]
+}
+```
+
+A line missing from a block doesn't run on those days.
+
+### `temporary`
+
+Entries that take the default's place over a date range. Each is one of three kinds:
+
+| Entry | What it means |
+|---|---|
+| `{ name, start, end, weekdays, weekends }` | Its own timetable, which fully replaces the default. |
+| `{ name, start, end, unknown: true }` | Buses ran, or will run, on a timetable nobody has. |
+| `{ name, start, end, default: true }` | The default runs over the range. |
+
+### `holidays`
+
+Entries of `{ name, start, end }`. A holiday has no timetable.
+
+### Which timetable a day has
+
+- **In semester**: its holiday first, then a temporary entry, then the default.
+- **Out of semester**: its holiday first, then a temporary entry. With neither, the day has no timetable, as if an `unknown` entry covered it.
+- **A day with no timetable has no departures.** The map shows live buses only, without their line or arrival times.
+
+So out of semester the default never runs by itself. Every break needs an entry that says what runs: a timetable, `default: true` or `unknown: true`.
+
+### Entering a timetable
+
+- **Dates are service days, and both `start` and `end` count.** An entry for one day has the same `start` and `end`.
+- **Temporary entries are sorted by `start` and never overlap.** Put a new one in its place by date.
+- **A temporary timetable replaces the default whole.** A line missing from one of its blocks doesn't run on those days, so write out every line that still runs.
+- **Both blocks are written**, `weekdays` and `weekends`. A block with no service is `{}`.
+- **A holiday needs no gap in a temporary entry.** The holiday comes first on its days.
+- **An arife is folded into its holiday's entry**: the entry starts on the arife.
+- **Times are `HH:MM` with two digits each**, `"09:00"` and not `"9:00"` or `"09.00"`. A line's departures aren't listed twice.
+- **Two lines that depart from the same first stop must not depart too close together.** A bus that departs from that stop is given a departure by its time alone, so each departure's window must hold one line only. The check names the two departures when they collide.
+
+  | Line | First stop | Window around the departure time |
+  |---|---|---|
+  | Sarı-Kırmızı | `a2Metro` | 3 min before to 10 min after |
+  | Gri Sabah, Gri Akşam | `a2Metro` | 3 min before to 20 min after |
+  | Kahverengi | `a1Kapisi` | 3 min before to 10 min after |
+  | Mor | `a1Kapisi` | 3 min before to 15 min after |
+  | Lacivert | `doguYurtlar` | 3 min before to 15 min after |
+
+- **When a break's email arrives**, add its timetable as a temporary entry.
+- **When a break gets no email**, mark it `unknown: true`. A wrong timetable shows buses that aren't there. An unknown one shows less, but nothing false.
+
+## `geojson/`
+
+- **One path per section**, named by the section's `geojson` field. Each is a GeoJSON `Feature` holding one `LineString`, drawn in the direction the section is driven.
+  - Where a line drives down a road and back up it, the path draws both ways.
+- **`polygons/campus.geojson`**: the campus. A bus that is on no line is shown only while it is inside.
+- **`polygons/garage.geojson`**: the garage. A bus is in the garage once it has stayed inside for 2 min. A trip ends there, and a bus that is on no line isn't shown while it is in the garage.
+  - **It must not grow toward the road by `garajlar` and `kolej`**, which runs 4 m from its edge. Sarı-Kırmızı drives that road on its way back to A2 Metro Çıkışı, and a polygon that reached the road could end those trips before they arrive.
+- **Points are `[longitude, latitude]`**, longitude first.
+
+## Past days
+
+- **A changed timetable, holiday or semester date** fixes its past days by itself, the night after the push.
+- **A changed path, stop or polygon doesn't.** Past days stay as they were worked out, until the nightly run is run by hand over all history.
+
+## After a change
+
+1. Run the check:
+
+   ```
+   pnpm check-data
+   ```
+
+   It names the file and what is wrong, and prints one line when everything loads.
+2. Commit to `main`.
+3. Push. The push deploys the backend on the new files at once, at any hour, and today is redone under them.

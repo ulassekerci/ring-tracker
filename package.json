@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run",
     "typecheck": "pnpm -r typecheck",
-    "db:setup": "node --env-file-if-exists=.env packages/db/src/setup.ts"
+    "db:setup": "node --env-file-if-exists=.env packages/db/src/setup.ts",
+    "check-data": "node apps/backend/src/data/check-data.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.1",

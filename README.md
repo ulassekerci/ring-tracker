@@ -13,6 +13,8 @@ packages/db       numbered SQL files and the command that applies them
 data/             lines, stops, vehicles, semesters and timetables
 ```
 
+`data/README.md` says what each file in `data/` holds and how to change it.
+
 One pnpm workspace with one lockfile. The logger and the backend share no code, only the tables.
 
 ## Set-up
@@ -36,6 +38,7 @@ Then set `DATABASE_URL` in `.env` to your Postgres. Every command below reads `.
 | `pnpm test` | runs every test |
 | `pnpm typecheck` | type-checks every folder |
 | `pnpm db:setup` | applies the SQL files the database doesn't have yet |
+| `pnpm check-data` | loads `data/` the way the backend does, and says what is wrong with a file it can't load |
 
 The logger and the backend run as TypeScript with `node file.ts`, with no build step. So a relative import carries its extension (`./apply.ts`), and a type is imported with `import type`.
 

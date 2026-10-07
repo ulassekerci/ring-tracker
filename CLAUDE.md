@@ -13,3 +13,7 @@ Default vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+## `data/`
+
+Before changing a file in `data/`, a timetable included, read `data/README.md`, and run `pnpm check-data` before committing.

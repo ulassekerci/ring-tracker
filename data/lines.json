@@ -159,6 +159,7 @@
           "name": "Gri Ring Sabah",
           "color": "#737373",
           "geojson": "gray-day-ring.geojson",
+          "headsigns": ["doguYurtlar", "a2Metro"],
           "stops": [
             "a2Metro",
             "kolej",
@@ -206,6 +207,7 @@
           "name": "Gri Ring Akşam",
           "color": "#737373",
           "geojson": "gray-night-ring.geojson",
+          "headsigns": ["doguYurtlar", "a2Metro"],
           "stops": [
             "a2Metro",
             "kolej",
