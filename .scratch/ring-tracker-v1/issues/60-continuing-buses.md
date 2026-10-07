@@ -1,0 +1,46 @@
+# 60: Continuing buses
+
+Status: ready-for-agent
+Blocked by: 56, 58
+
+## What to build
+
+A bus that is finishing one trip is expected for the next departure it can make, and the rider is told so.
+
+- **On its trip**, the bus is expected for the first departure of the same line it can be back in time for. That departure's row reads "The 14:30 bus should be back by 15:22 to drive it."
+- **Once back**, with its trip arrived and upstream still listing it, the bus is expected for the first departure from the first stop it is nearest to, whatever the line. It then reads like a waiting bus.
+
+Example: the 14:30 Gri Ring Sabah is on its trip at 15:10, and the profile puts it at its last stop at 15:22.
+
+- **15:10**: the 15:30's row reads "The 14:30 bus should be back by 15:22 to drive it." The bus has no ⏱ pin: its pin is its trip's tracked pin.
+- **15:22**: the bus arrives. It is waiting at A2 Metro Çıkışı with a ⏱ pin, and the row reads "Bus is waiting at A2 Metro Çıkışı, departs at 15:30."
+- **15:30, still on its trip instead**: the 15:30 is due, and its row reads "The 14:30 bus is on its way back, due to depart now."
+
+Rules and numbers: [part 6](../spec.md#6-live-rules), the Continuing bus lines of Expected vehicles; [part 7](../spec.md#7-the-two-responses-and-the-page), The map and the Due and Not departed yet rows of The stop sheet. Detail: [How often does the expected-vehicle rule get ghost buses wrong?](10-expected-vehicle-accuracy.md), [What should the expected-vehicle rule do with a listed vehicle that doesn't drive a departure?](14-listed-vehicle-not-driving.md), [How should the map show a waiting or continuing bus once its departure time has passed?](16-waiting-bus-after-departure-time.md). The look is on branch `prototype/waiting-bus-after-departure`.
+
+## Acceptance criteria
+
+On its trip:
+
+- [ ] A bus on a trip is expected for the first departure of the same line it can be back in time for.
+- [ ] Its return is its start plus the line's median trip duration in that semester status, taken from departures within ±30 min. It is in time if that is before the departure's window closes.
+- [ ] A continuing bus still on its trip that upstream unlists keeps the departure it is expected for.
+- [ ] A bus that reaches its trip's last stop after the time of the departure it is expected for keeps that departure.
+
+Once back:
+
+- [ ] "Back" means its trip arrived and upstream still lists it. A trip that ended lost is not "back".
+- [ ] On each fix, the bus is expected for the first departure after its return from the first stop it is nearest to then, whatever the line.
+- [ ] A departure whose time has passed is never chosen. With none to choose, the vehicle is expected for nothing.
+- [ ] The choice is fixed at the departure's time. One departure only: the vehicle starts it or loses it.
+- [ ] A change of choice before then is not a loss.
+
+The page:
+
+- [ ] A continuing bus still on its trip has no ⏱ pin.
+- [ ] Under "Not departed yet", its departure's row reads "The 14:30 bus should be back by 15:22 to drive it." The time is the likely time at the last stop of the trip the bus is on.
+- [ ] On a line whose estimates don't show, that sentence is left out.
+- [ ] A due row reads "The 14:30 bus is on its way back, due to depart now."
+- [ ] Once the bus is back, the row reads like a waiting bus's, by where the bus is. Another line's departure time is never shown.
+- [ ] Tests on made-up records cover both phases, a bus that is back late, a change of choice, and a restart in each phase.
+- [ ] Checked in a phone-sized browser window by feeding a recorded weekend day through a local logger's tables.
