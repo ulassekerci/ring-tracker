@@ -1,0 +1,14 @@
+{
+  "name": "@ring/db",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "postgres": "^3.4.9"
+  }
+}
