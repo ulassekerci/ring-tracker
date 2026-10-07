@@ -34,3 +34,10 @@ Rules and numbers: [part 4](../spec.md#4-derivation), The legacy import. Detail:
   - the sources' sizes then (`ring_history` 856,239 rows, `ring_archive` 106,466, the backup 511,089);
   - 27% of `ring_history` rows being the same fix served again;
   - no rows for 2026-01-18..02-07 and 2026-07-06..07-12.
+
+## Comments
+
+Notes for the builder, checked against the legacy databases on 2026-10-07:
+
+- **214 rows in `ring_archive` have no `timestamp`.** They are ids 1010669 to 1010908, all of plate 06 GE 5352. With no time, they can't become observations, so the import leaves them out. `ring_history` and the backup have no such rows.
+- **Test each row for `fix_ts` itself, not its date.** `fix_ts` starts partway through 2026-08-02, so rows of that day come both with and without it. After the first row that has it, no row is without it.

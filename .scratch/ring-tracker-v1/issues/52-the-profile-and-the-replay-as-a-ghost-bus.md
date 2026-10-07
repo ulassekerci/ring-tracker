@@ -40,3 +40,10 @@ The replay:
   - ghost-bus arrival error p90 is 3.4 min overall, and 3.7 min for Gri Sabah out of semester;
   - Kahverengi, Lacivert and Gri Akşam out of semester have 17–29 scored trips and show no estimates.
 - [ ] How long the replay takes is reported. The research replays took 7–10 s for a year.
+
+## Comments
+
+Notes for the builder, from reading the research code on 2026-10-07. Nothing here was measured again, so check it before relying on it:
+
+- **The 3.4 min in the comparison may be the old profile's.** It looks like the figure from before the 182-day rule. With the 182-day rule the research seems to give 3.3 min. If your run confirms that, correct the number in the criterion itself.
+- **The research code and this ticket differ on a departure with no past trips in its semester status.** The Python falls back to the other semester status. This ticket and the spec say it has no profile. That can explain a difference in the scored-trip counts.

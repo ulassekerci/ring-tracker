@@ -29,3 +29,9 @@ Rules and numbers: [part 5](../spec.md#5-the-predictor), the tracked-bus line of
 - [ ] The replay scores each tracked trip as a tracked bus too: on arrival error at each stop ahead, with the pace, predicting each day from earlier days only.
 - [ ] Tests on made-up trips cover the clip, the weights, the prior and the 5-min rule.
 - [ ] Run over the imported record, it is compared with the research, and each difference is explained: tracked-bus arrival error p90 is 1.19 min up to 10 min ahead and 3.33 min beyond.
+
+## Comments
+
+Note for the builder, from reading the research code on 2026-10-07. Nothing here was measured again, so check it before relying on it:
+
+- **The comparison numbers may be the replay without the pace.** 1.19 min and 3.33 min look like the research's figures for a tracked bus estimated from its latest fix with the pace left at 1. With the pace, the research seems to give about 0.98 min up to 10 min ahead and about 2.65 min beyond. Find the with-pace figures on the `research/own-vehicle-pace` branch, and correct the numbers in the criterion itself.
