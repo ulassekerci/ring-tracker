@@ -53,7 +53,7 @@ The operating day a departure belongs to, running from 06:00 to 06:00 the next m
 _Avoid_: calendar date (when the service day is meant)
 
 **Service time**:
-A moment placed on its service day, counted from 06:00, so 00:30 comes after 23:30. People still read and write it as HH:MM.
+A time placed on its service day, counted from 06:00, so 00:30 comes after 23:30. People still read and write it as HH:MM.
 _Avoid_: time of day, clock time
 
 **Default schedule**:
@@ -113,7 +113,7 @@ _Avoid_: outage, dead bus, missing bus
 ### The record
 
 **Fix**:
-A single position reading a tracker produced, with its own moment. Upstream serves the same fix over and over until the tracker produces a new one, so one fix is seen many times.
+A single position reading a tracker produced, with its own time. Upstream serves the same fix over and over until the tracker produces a new one, so one fix is seen many times.
 _Avoid_: ping, sample, position (when a fix is meant)
 
 **Observation**:

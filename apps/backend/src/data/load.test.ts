@@ -1,14 +1,14 @@
+import { DateTime } from 'luxon'
 import { expect, test } from 'vitest'
-import { loadData } from './load.ts'
+import { loadData, serviceDayOf } from './load.ts'
 import type { ServiceDay } from './load.ts'
-import { ServiceTime } from './service-time.ts'
 
 // The files as committed.
 const data = loadData()
 
 /** One line's departures on a day, as HH:MM, in the order they depart. */
 const times = (day: ServiceDay, line: string) =>
-  day.departures.filter((departure) => departure.line.id === line).map((departure) => departure.time.hhmm)
+  day.departures.filter(({ line: { id } }) => id === line).map((departure) => departure.time.toHuman())
 
 const unavailable = { noTimetable: { kind: 'unavailable' }, departures: [] }
 
@@ -32,9 +32,8 @@ test("departures are held in service time, so Mor Ring's 00:30 comes after its 2
   const [tenToMidnight, halfPastMidnight] = day.departures.slice(-2).map((departure) => departure.time)
   expect(tenToMidnight.seconds).toBe(64200)
   expect(halfPastMidnight.seconds).toBe(66600)
-  expect(halfPastMidnight.diff(tenToMidnight)).toBe(40 * 60)
+  expect(halfPastMidnight.diff(tenToMidnight).as('minutes')).toBe(40)
   expect(day.departures[0]).toMatchObject({ line: { id: 'yellow-red' }, time: { seconds: 10800 } })
-  expect(day.departures.every((departure) => departure.time.day === '2026-10-07')).toBe(true)
   const inOrder = day.departures.every(({ time }, i) => i === 0 || day.departures[i - 1].time <= time)
   expect(inOrder).toBe(true)
 })
@@ -61,8 +60,8 @@ test("each line has its first and 3rd stop from lines.json, and its window from 
 test("a departure's window is its line's window around its departure time", () => {
   const day = data.serviceDay('2026-10-07')
   const window = (line: string, hhmm: string) => {
-    const departure = day.departures.find(({ line: { id }, time }) => id === line && time.hhmm === hhmm)!
-    return [departure.window.from.hhmm, departure.window.to.hhmm]
+    const departure = day.departures.find(({ line: { id }, time }) => id === line && time.toHuman() === hhmm)!
+    return [departure.window.from.toHuman(), departure.window.to.toHuman()]
   }
 
   expect(window('yellow-red', '09:00')).toEqual(['08:57', '09:10'])
@@ -151,14 +150,21 @@ test('both the start and the end of a semester and of an entry count', () => {
   expect(departures('2026-09-28')).toBe(44)
 })
 
+test("one service day's list of departures is its own", () => {
+  const wednesday = data.serviceDay('2026-10-07')
+  wednesday.departures.length = 0
+
+  expect(data.serviceDay('2026-10-08').departures).toHaveLength(44)
+})
+
 test("Mor Ring's Friday-night 00:30 is a weekday departure of Friday's service day", () => {
   // Saturday 2026-10-10 on the calendar.
-  const halfPastMidnight = new Date('2026-10-10T00:30:00+03:00')
-  const day = data.serviceDay(ServiceTime.fromDate(halfPastMidnight).day)
+  const halfPastMidnight = DateTime.fromISO('2026-10-10T00:30:00+03:00')
+  const day = data.serviceDay(serviceDayOf(halfPastMidnight))
 
   expect(day.date).toBe('2026-10-09')
   expect(day.dayType).toBe('weekday')
-  expect(day.departures.at(-1)!.time.toDate()).toEqual(halfPastMidnight)
+  expect(day.departures.at(-1)!.time.toLuxon(day.date).toMillis()).toBe(halfPastMidnight.toMillis())
   expect(times(data.serviceDay('2026-10-10'), 'purple')).toEqual([])
 })
 

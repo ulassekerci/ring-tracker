@@ -1,104 +1,109 @@
-import { DateTime } from 'luxon'
+import { DateTime, Duration } from 'luxon'
 
 const zone = 'Europe/Istanbul'
 
 /** The hour a service day starts and ends at. */
 const startHour = 6
 
+/** What `plus` and `minus` move a service time by. */
+type Length = { hours?: number; minutes?: number; seconds?: number }
+
+const toMilliseconds = (seconds: number) => Math.round(seconds * 1000)
+
 /**
- * A moment placed on its service day: the day it belongs to, and how far into that day it is. A service day
- * runs from 06:00 to 06:00, so Friday's 00:30 is on Friday, after its 23:50, though the calendar says
- * Saturday.
+ * A time of a service day, as the seconds from the day's 06:00. A service day runs from 06:00 to 06:00, so
+ * 00:30 comes after 23:50. Two of them compare with `<` and `>`.
  *
- * It is held to the millisecond, as a `Date` is, so a moment comes back as it went in. Two of them compare
- * with `<` and `>`, as moments.
+ * It doesn't know which service day it is on: a timetable's 09:00 is the same service time on every day it
+ * runs. A time that does is a luxon `DateTime`, which `fromLuxon` reads and `toLuxon` gives.
  */
 export class ServiceTime {
-  /** The service day, as the date it starts on: YYYY-MM-DD. */
-  readonly day: string
-  /** Seconds counted from the service day's 06:00, under 86400: 09:00 is 10800 and 00:30 is 66600. */
-  readonly seconds: number
   /**
-   * The moment itself, in Istanbul's zone. `day` and `seconds` are read from it once. It is `#` private so
-   * that two service times are equal when their day and seconds are.
+   * Seconds from the service day's 06:00, held to the millisecond: 09:00 is 10800 and 00:30 is 66600. `plus`
+   * and `minus` can take it under 0 or past 86400, and it is then still counted from the same 06:00.
    */
-  readonly #at: DateTime
+  readonly seconds: number
 
-  /** `milliseconds` since 1970. */
-  private constructor(milliseconds: number) {
-    this.#at = DateTime.fromMillis(Math.round(milliseconds), { zone })
-    // Counted from 06:00, the service day is a calendar day counted from midnight.
-    const shifted = this.#at.minus({ hours: startHour })
-    this.day = shifted.toISODate()!
-    this.seconds = (shifted.toMillis() - shifted.startOf('day').toMillis()) / 1000
+  constructor(seconds: number) {
+    this.seconds = toMilliseconds(seconds) / 1000
   }
 
   static now(): ServiceTime {
     return ServiceTime.fromLuxon(DateTime.now())
   }
 
-  static fromDate(moment: Date): ServiceTime {
-    return ServiceTime.fromLuxon(DateTime.fromJSDate(moment))
+  /** The service time of a `DateTime`, whatever zone it is in. `serviceDayOf` gives its service day. */
+  static fromLuxon(luxon: DateTime): ServiceTime {
+    const shifted = shift(luxon)
+    return new ServiceTime((shifted.toMillis() - shifted.startOf('day').toMillis()) / 1000)
   }
 
-  static fromLuxon(moment: DateTime): ServiceTime {
-    if (!moment.isValid) throw new Error(`not a moment: ${moment.invalidExplanation ?? moment.invalidReason}`)
-    return new ServiceTime(moment.toMillis())
+  /** Reads a text written in a luxon format, as files write HH:mm. Null when the text isn't written so. */
+  static fromFormat(text: string, format: string): ServiceTime | null {
+    const luxon = DateTime.fromFormat(text, format, { zone })
+    // Luxon also reads what the format wouldn't write, such as 24:00.
+    return luxon.isValid && luxon.toFormat(format) === text ? ServiceTime.fromLuxon(luxon) : null
   }
 
-  /**
-   * The moment `seconds` after 06:00 of service day `day`. Seconds before 0 or from 86400 on land on the
-   * service day they belong to.
-   */
-  static on(day: string, seconds: number): ServiceTime {
-    if (!ServiceTime.isDay(day)) {
-      throw new Error(`"${day}" is not a service day: expected a date as YYYY-MM-DD`)
-    }
-    const start = DateTime.fromISO(day, { zone }).plus({ hours: startHour })
-    return new ServiceTime(start.toMillis() + seconds * 1000)
+  /** The `DateTime` it is on service day `day`. Friday's 00:30 is Saturday 00:30 on the calendar. */
+  toLuxon(day: string): DateTime {
+    return startOf(day).plus({ milliseconds: toMilliseconds(this.seconds) })
   }
 
-  /** Whether a text names a service day: a real date, written YYYY-MM-DD. */
-  static isDay(text: string): boolean {
-    return /^\d{4}-\d{2}-\d{2}$/.test(text) && DateTime.fromISO(text, { zone }).isValid
+  /** How far this one is after `other`. Negative when it is the earlier, as luxon's own `diff` is. */
+  diff(other: ServiceTime): Duration {
+    return Duration.fromObject({ seconds: toMilliseconds(this.seconds - other.seconds) / 1000 })
   }
 
-  /** How many seconds after 06:00 an HH:MM is, as files write it. Null when the text isn't an HH:MM. */
-  static secondsOf(hhmm: string): number | null {
-    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(hhmm)) return null
-    const [hours, minutes] = hhmm.split(':').map(Number)
-    return (((hours - startHour + 24) % 24) * 60 + minutes) * 60
+  plus(length: Length): ServiceTime {
+    return new ServiceTime(this.seconds + Duration.fromObject(length).as('seconds'))
   }
 
-  /** Whether its service day is a weekend day, by the date the day starts on. */
-  get isWeekend(): boolean {
-    return this.#at.minus({ hours: startHour }).weekday >= 6
+  minus(length: Length): ServiceTime {
+    return new ServiceTime(this.seconds - Duration.fromObject(length).as('seconds'))
   }
 
-  /** As files and people write it: HH:MM. */
-  get hhmm(): string {
-    return this.#at.toFormat('HH:mm')
+  /** As people read and write it: HH:MM. */
+  toHuman(): string {
+    const start = DateTime.fromObject({ hour: startHour }, { zone })
+    return start.plus({ seconds: this.seconds }).toFormat('HH:mm')
   }
 
-  /** The seconds from `other` to this one. Negative when this one is the earlier. */
-  diff(other: ServiceTime): number {
-    return (this.valueOf() - other.valueOf()) / 1000
+  toJSON(): number {
+    return this.seconds
   }
 
-  plus(seconds: number): ServiceTime {
-    return new ServiceTime(this.valueOf() + seconds * 1000)
-  }
-
-  toLuxon(): DateTime {
-    return this.#at
-  }
-
-  toDate(): Date {
-    return this.#at.toJSDate()
-  }
-
-  /** The moment in milliseconds since 1970, which is what `<` and `>` compare. */
+  /** Its seconds, which is what `<` and `>` compare. */
   valueOf(): number {
-    return this.#at.toMillis()
+    return this.seconds
   }
+}
+
+/** The service day a `DateTime` is on, as the date the day starts on: YYYY-MM-DD. */
+export function serviceDayOf(luxon: DateTime): string {
+  return shift(luxon).toISODate()!
+}
+
+/** Whether a text names a service day: a real date, written YYYY-MM-DD. */
+export function isServiceDay(text: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(text) && DateTime.fromISO(text, { zone }).isValid
+}
+
+/** Whether a service day is a weekend day, by the date it starts on. */
+export function isWeekend(day: string): boolean {
+  return startOf(day).weekday >= 6
+}
+
+/** Counted from 06:00, a service day is a calendar day counted from midnight. */
+function shift(luxon: DateTime): DateTime {
+  if (!luxon.isValid) {
+    throw new Error(`not a valid DateTime: ${luxon.invalidExplanation ?? luxon.invalidReason}`)
+  }
+  return luxon.setZone(zone).minus({ hours: startHour })
+}
+
+/** The 06:00 a service day starts at. */
+function startOf(day: string): DateTime {
+  if (!isServiceDay(day)) throw new Error(`"${day}" is not a service day: expected a date as YYYY-MM-DD`)
+  return DateTime.fromISO(day, { zone }).plus({ hours: startHour })
 }
