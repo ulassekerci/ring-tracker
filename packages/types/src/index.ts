@@ -1,2 +1,69 @@
-// The two responses' types, used by apps/backend and apps/web. None yet.
-export {}
+// The two responses' types, used by apps/backend and apps/web. Only the route data so far.
+
+/** A point as GeoJSON writes it: longitude first. */
+export type Position = [lng: number, lat: number]
+
+/**
+ * The route data: what the page knows about the lines, their stops and the vehicles. The page fetches it once
+ * per load, and it has no version.
+ */
+export interface RouteData {
+  /** Stop id to stop. */
+  stops: Record<string, RouteStop>
+  lines: RouteLine[]
+  /** Plate to vehicle. A vehicle `vehicles.json` doesn't have isn't here. */
+  vehicles: Record<string, RouteVehicle>
+}
+
+export interface RouteStop {
+  name: string
+  lat: number
+  lng: number
+}
+
+export interface RouteLine {
+  id: string
+  name: string
+  /**
+   * The colored parts of the line, in the order they are driven. The line's path is their paths joined in
+   * that order.
+   */
+  sections: RouteSection[]
+  /** The line's stop order. A stop it passes twice is here twice, and one where two sections meet once. */
+  stops: RouteLineStop[]
+}
+
+export interface RouteSection {
+  name: string
+  /** As `#RRGGBB`. */
+  color: string
+  /** In the direction the section is driven. */
+  path: Position[]
+}
+
+/** One position of a line's stop order. */
+export interface RouteLineStop {
+  /** The stop's id. */
+  stop: string
+  /**
+   * Where the stop sits along the line's path, in metres from its start. A metre is measured as turf does:
+   * the great-circle distance between two points of the path, on a sphere of radius 6,371,008.8 m.
+   */
+  place: number
+  /**
+   * The section a vehicle departs the stop on, as its position in the line's `sections`. Where two sections
+   * meet that is the later one. The line's last stop has the section it is reached on.
+   */
+  section: number
+  /**
+   * Where a vehicle is heading from the stop, as a stop id. Only at a stop its section passes twice.
+   */
+  headsign?: string
+}
+
+/** A vehicle's make and doors. */
+export interface RouteVehicle {
+  brand: string
+  model: string
+  doors: number
+}

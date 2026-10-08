@@ -82,7 +82,7 @@ From [How do phones get live positions and estimates from the server?](30-servin
   - A scan of MapLibre 6.11.2 found one thing iOS 15 lacks: static blocks in classes, which is syntax Vite rewrites. Everything else it uses is in iOS 15.4.
 - **Nobody has run it on iOS 15.** The user has no such phone, and the simulator doesn't run on their Mac. So the reach is an aim, not a promise:
   - iPhone 6s and later (2015), on iOS 15.4 or newer;
-  - Android 6 and later (2015). The Chrome cut-offs behind this are from memory, not looked up.
+  - Android 7 and later (2016). Its last Chrome is 119, which the build names as a target next to iOS 15.
 - **Tailwind 4 is designed for Safari 16.4, Chrome 111 and Firefox 128.** Since 4.1 it carries fallbacks that keep a page usable on Safari 15, where the odd shadow or colour can differ ([Tailwind CSS v4.1](https://tailwindcss.com/blog/tailwindcss-v4-1#improved-compatibility-with-older-browsers)).
 - **MapLibre 6 can't run without WebGL2**, which iPhones have from iOS 15. An iPhone 6 or older gets no map.
 - **A map that fails to start doesn't take the page down.** The stop finder and the stop sheets need no map. Vehicle sheets open only from pins, so they are out of reach then.

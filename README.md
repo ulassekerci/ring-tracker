@@ -35,12 +35,19 @@ Then set `DATABASE_URL` in `.env` to your Postgres. Every command below reads `.
 | `pnpm --filter logger start` | starts the logger |
 | `pnpm --filter backend start` | starts the backend on `PORT`, or on 3000 |
 | `pnpm --filter web dev` | starts the page at `http://localhost:5173` (`--port` changes it) |
+| `pnpm --filter web build` | builds the page into `apps/web/dist` |
 | `pnpm test` | runs every test |
 | `pnpm typecheck` | type-checks every folder |
 | `pnpm db:setup` | applies the SQL files the database doesn't have yet |
 | `pnpm check-data` | loads `data/` the way the backend does, and says what is wrong with a file it can't load |
 
 The logger and the backend run as TypeScript with `node file.ts`, with no build step. So a relative import carries its extension (`./apply.ts`), and a type is imported with `import type`.
+
+## The page and the backend
+
+- **The page asks the backend at `http://localhost:3000` when started with `dev`**, and at `https://api.ringnerede.com` when built. `VITE_BACKEND_URL`, set in the shell, names another one for either.
+- **The backend lets one origin read its answers**, `https://ringnerede.com`. For a page on your own machine, set `PAGE_ORIGIN=http://localhost:5173` in `.env`.
+- **The map's tiles, fonts and icons come from OpenFreeMap's public servers**, as `apps/web/src/basemap-style.json` names them.
 
 ## Tables
 
@@ -51,7 +58,9 @@ The logger and the backend run as TypeScript with `node file.ts`, with no build 
 
 ## Tests
 
-Tests run on Vitest and sit next to the code as `*.test.ts`. `pnpm test apps/logger` runs one folder's.
+Tests run on Vitest and sit next to the code as `*.test.ts`, or `*.test.tsx` in the page. `pnpm test apps/logger` runs one folder's.
+
+The page's tests render the whole page in jsdom, with `fetch` answering as the backend and a stand-in for the map library, which needs WebGL.
 
 A test that needs Postgres gets a database of its own, with every numbered SQL file applied:
 
