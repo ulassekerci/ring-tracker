@@ -10,6 +10,7 @@ import type { ServiceDay } from './schedule.ts'
 
 export { DataError } from './files.ts'
 export type { Path, Polygon, Position } from './geojson.ts'
+export type { LinePath, Pass } from './line-path.ts'
 export type { Line, Section } from './lines.ts'
 export type { Departure, NoTimetable, ServiceDay } from './schedule.ts'
 export { serviceDayOf, ServiceTime } from './service-time.ts'

@@ -45,3 +45,20 @@ test('on a file it rejects, it prints what is wrong and exits with 1', async () 
   )
   expect(code).toBe(1)
 })
+
+test("it rejects a line whose stops can't be placed in order along its path", async () => {
+  dir = mkdtempSync(join(tmpdir(), 'ring-data-'))
+  cpSync(join(repoRoot, 'data'), dir, { recursive: true })
+  const stops = JSON.parse(readFileSync(join(dir, 'stops.json'), 'utf8'))
+  // Over 1 km north of every path.
+  stops.ydyo.lat += 0.01
+  writeFileSync(join(dir, 'stops.json'), JSON.stringify(stops))
+
+  const { code, stdout, stderr } = await checkData(dir)
+
+  expect(stdout).toBe('')
+  expect(stderr).toBe(
+    `lines.json: line "yellow-red": its stops can't be placed in order along its path, which doesn't pass "ydyo" after "mimarlik"\n`,
+  )
+  expect(code).toBe(1)
+})

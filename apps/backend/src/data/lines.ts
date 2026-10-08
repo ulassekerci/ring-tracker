@@ -1,6 +1,8 @@
 import { DataError } from './files.ts'
 import type { Value } from './files.ts'
-import type { Path } from './geojson.ts'
+import type { Path, Position } from './geojson.ts'
+import { LinePath } from './line-path.ts'
+import { placeStops } from './places.ts'
 
 /** One colored part of a line's path, with its own ordered stops. */
 export interface Section {
@@ -20,8 +22,12 @@ export interface Line {
   id: string
   name: string
   sections: Section[]
+  /** Its sections' paths joined in order. */
+  path: LinePath
   /** The line's stop order: its sections' stops joined, the stop where two sections meet counted once. */
   stops: string[]
+  /** Where each stop of `stops` sits along `path`, in metres from its start. A stop passed twice has two. */
+  places: number[]
   firstStop: string
   /** The stop a start confirms at. */
   thirdStop: string
@@ -33,7 +39,7 @@ export interface Line {
  */
 export function readLines(
   file: Value,
-  stops: Record<string, unknown>,
+  stops: Record<string, { lat: number; lng: number }>,
   readPath: (geojson: string) => Path,
 ): Line[] {
   const ids: string[] = []
@@ -62,11 +68,23 @@ export function readLines(
       const lineStops = sections.flatMap((section, i) => (i === 0 ? section.stops : section.stops.slice(1)))
       if (lineStops.length < 3) fail(`it has ${lineStops.length} stops, and needs at least 3`)
 
+      const path = new LinePath(sections.map((section) => section.path))
+      const drawn = lineStops.map((stop): Position => [stops[stop].lng, stops[stop].lat])
+      const places = placeStops(path, drawn, (i) => {
+        const stop = lineStops[i]
+        let missed = `pass "${stop}" after "${lineStops[i - 1]}"`
+        if (i === 0) missed = `start at "${stop}"`
+        if (i === lineStops.length - 1) missed = `end at "${stop}"`
+        return fail(`its stops can't be placed in order along its path, which doesn't ${missed}`)
+      })
+
       return {
         id,
         name: line.get('name').text(),
         sections,
+        path,
         stops: lineStops,
+        places,
         firstStop: lineStops[0],
         thirdStop: lineStops[2],
       }

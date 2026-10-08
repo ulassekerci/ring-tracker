@@ -330,6 +330,39 @@ test('a line with under three stops has no 3rd stop, and fails', () => {
   expect(failure()).toBe('lines.json: line "brown": it has 2 stops, and needs at least 3')
 })
 
+test("a line whose stops can't be placed in order along its path fails, naming the line and the stop", () => {
+  edit('lines.json', (json) => {
+    // Kahverengi Ring passes ydyo last, on its way back to A1 Kapısı, and iibf long before it.
+    const { stops } = line(json, 'brown').sections[0]
+    stops.splice(1, 0, ...stops.splice(stops.indexOf('ydyo'), 1))
+    expect(stops.slice(0, 3)).toEqual(['a1Kapisi', 'ydyo', 'iibf'])
+  })
+  expect(failure()).toBe(
+    `lines.json: line "brown": its stops can't be placed in order along its path, which doesn't pass "iibf" after "ydyo"`,
+  )
+})
+
+test("a line whose path doesn't start at its first stop fails, naming the line and the stop", () => {
+  edit('stops.json', (json) => {
+    // Over 1 km north of where Sarı Ring starts.
+    json.a2Metro.lat += 0.01
+  })
+  expect(failure()).toBe(
+    `lines.json: line "yellow-red": its stops can't be placed in order along its path, which doesn't start at "a2Metro"`,
+  )
+})
+
+test("a line whose path doesn't end at its last stop fails, naming the line and the stop", () => {
+  edit('lines.json', (json) => {
+    // Kahverengi Ring ends at A1 Kapısı, and doesn't pass havacilik at all.
+    const { stops } = line(json, 'brown').sections[0]
+    stops[stops.length - 1] = 'havacilik'
+  })
+  expect(failure()).toBe(
+    `lines.json: line "brown": its stops can't be placed in order along its path, which doesn't end at "havacilik"`,
+  )
+})
+
 test('a field of the wrong kind is named by where it sits', () => {
   edit('lines.json', (json) => {
     line(json, 'purple').sections[0].color = 9600

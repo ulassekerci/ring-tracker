@@ -69,6 +69,8 @@ Stop id to stop.
 
 - **A stop serves one direction.** The two sides of a road are two stops, such as `isaOutbound` and `isaInbound`.
 - **A stop id that a section lists must be here.** Renaming an id means renaming it in `lines.json` too.
+- **A stop is drawn where the lines that list it drive past.** A line's path must come within 60 m of each of its stops, in the order it lists them. It must start within 60 m of its first stop and end within 60 m of its last.
+- **The side of the road says which way a stop is on.** Where a line drives down a road and back up it, a stop belongs to the way that has it on the right. A stop drawn within 1.5 m of the road line is on neither side, and belongs to the way the line drives first.
 
 ## `vehicles.json`
 
