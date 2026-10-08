@@ -55,7 +55,7 @@ Rules and numbers: [part 4](../spec.md#4-derivation), The projection and Where a
 - **Checked against the Python reference on every legacy trip**, 809 left out that have under 2 fixes or none over 150 m from the first stop.
   - With the reference's ends: the four first traces agree within 3 m and on every kept flag. Over all trips the kept flag differs on 60 fixes and `s` is over 10 m apart on 472, in 68 trips, each a tie or an edge of one of the distances.
   - As committed: the kept flag differs on 2,454 fixes and `s` is over 10 m apart on 679.
-- **Five traces are saved in `apps/backend/src/projection/traces/`**, each the line's id and its fixes' time, `lat` and `lng`, and nothing else.
+- **Five traces are saved in `apps/backend/src/projection/test-traces/`**, each the line's id and its fixes' time, `lat` and `lng`, and nothing else.
   - `havacilik`: Sarı-Kırmızı, 2026-04-28 12:39, legacy trip `5TXZJoJkt4QaLjOcsiLus`.
   - `dogu-yurtlari`: Mor, 2026-07-27 17:30, `PwsaUlpt8KCBj06G6oUYe`.
   - `a1-kapisi`: Gri Ring Sabah, 2026-03-22 15:28, `klEpB4cC4W08DoLxcAyVR`.

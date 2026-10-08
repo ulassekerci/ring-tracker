@@ -44,7 +44,7 @@ const apart = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180)
 /** A recorded trace: the fixes of one vehicle on one trip, from the legacy logs. */
 function recorded(name: string): { line: Line; fixes: Fix[] } {
   const trace: { line: string; fixes: { time: string; lat: number; lng: number }[] } = JSON.parse(
-    readFileSync(join(import.meta.dirname, 'traces', `${name}.json`), 'utf8'),
+    readFileSync(join(import.meta.dirname, 'test-traces', `${name}.json`), 'utf8'),
   )
   const fixes = trace.fixes.map((fix) => ({ ...fix, time: DateTime.fromISO(fix.time) }))
   return { line: line(trace.line), fixes }
