@@ -15,7 +15,7 @@ data/             lines, stops, vehicles, semesters and timetables
 
 `data/README.md` says what each file in `data/` holds and how to change it.
 
-One pnpm workspace with one lockfile. The logger and the backend share no code, only the tables.
+One pnpm workspace with one lockfile. The logger and the backend share no code, only the tables and the Postgres channel `read_now`: the logger sends a notification on it, carrying nothing, with each write the map can show.
 
 ## Set-up
 
