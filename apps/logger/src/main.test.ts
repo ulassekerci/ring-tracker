@@ -5,7 +5,7 @@ import type { AddressInfo } from 'node:net'
 import { join } from 'node:path'
 import { createTestDatabase } from '@ring/db/testing'
 import type { TestDatabase } from '@ring/db/testing'
-import { afterAll, beforeAll, expect, onTestFinished, test, vi } from 'vitest'
+import { afterAll, beforeAll, beforeEach, expect, onTestFinished, test, vi } from 'vitest'
 
 let db: TestDatabase
 
@@ -15,6 +15,10 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await db.drop()
+})
+
+beforeEach(async () => {
+  await db.sql`truncate observations, listings, blind_spots, last_successful_poll restart identity`
 })
 
 /** A made-up upstream over HTTP. It answers each poll with one vehicle, until it is told to answer no more. */
@@ -44,14 +48,26 @@ async function startUpstream() {
   }
 }
 
-test('started as a process, it polls upstream once a second, writes what a poll shows, and exits at once on the stop signal', async () => {
-  const upstream = await startUpstream()
+/** Starts the logger as a process, polling this upstream into the test database. */
+function startLogger(upstreamUrl: string) {
   const logger = spawn(process.execPath, ['src/main.ts'], {
     cwd: join(import.meta.dirname, '..'),
-    env: { ...process.env, DATABASE_URL: db.url, UPSTREAM_URL: upstream.url },
+    env: { ...process.env, DATABASE_URL: db.url, UPSTREAM_URL: upstreamUrl },
     stdio: ['ignore', 'ignore', 'inherit'],
   })
   onTestFinished(() => void logger.kill('SIGKILL'))
+  return logger
+}
+
+/** The time of the last successful poll as Postgres holds it, in ms. 0 before there is one. */
+async function lastSuccessfulPollMs(): Promise<number> {
+  const [last] = await db.sql<{ polled_at: Date }[]>`select polled_at from last_successful_poll`
+  return last ? last.polled_at.getTime() : 0
+}
+
+test('started as a process, it polls upstream once a second, writes what a poll shows, and exits at once on the stop signal', async () => {
+  const upstream = await startUpstream()
+  const logger = startLogger(upstream.url)
 
   await vi.waitFor(() => expect(upstream.askedAt.length).toBeGreaterThanOrEqual(3), { timeout: 8000 })
   const [first, second, third] = upstream.askedAt
@@ -75,3 +91,20 @@ test('started as a process, it polls upstream once a second, writes what a poll 
   expect(code).toBe(0)
   expect(performance.now() - signalled).toBeLessThan(500)
 }, 15_000)
+
+test('killed and started again within 10 s, it carries on from what Postgres holds, and no row says it stopped', async () => {
+  const upstream = await startUpstream()
+  const killed = startLogger(upstream.url)
+  await vi.waitFor(async () => expect(await lastSuccessfulPollMs()).toBeGreaterThan(0), { timeout: 8000 })
+  killed.kill('SIGKILL')
+  await once(killed, 'exit')
+  const lastBefore = await lastSuccessfulPollMs()
+
+  startLogger(upstream.url)
+  await vi.waitFor(async () => expect(await lastSuccessfulPollMs()).toBeGreaterThan(lastBefore), { timeout: 8000 })
+
+  expect(await db.sql`select * from blind_spots`).toEqual([])
+  // The vehicle is served unchanged, so its listing stays the one open and it has no new fix.
+  expect(await db.sql`select plate, unlisted_at from listings`).toEqual([{ plate: '06 DF 8064', unlisted_at: null }])
+  expect(await db.sql`select plate, ago from observations`).toEqual([{ plate: '06 DF 8064', ago: 0.2 }])
+}, 20_000)
