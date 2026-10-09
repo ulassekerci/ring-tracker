@@ -4,7 +4,7 @@ import { serviceDayOf, ServiceTime } from '../data/load.ts'
 import type { Data, Line, Polygon } from '../data/load.ts'
 import type { Listing, Observation, RecordRead } from '../record/record.ts'
 import { Departures } from './departures.ts'
-import type { FinishedLine, UnfinishedDeparture } from './departures.ts'
+import type { FinishedLine, NoTimetableDays, UnfinishedDeparture } from './departures.ts'
 import { Garage } from './garage.ts'
 
 /**
@@ -59,6 +59,11 @@ export class Today {
   /** Every line, in the order of `lines.json`. */
   get lines(): Line[] {
     return this.data.lines
+  }
+
+  /** What today says of having no timetable. */
+  get noTimetable(): NoTimetableDays {
+    return this.departures.noTimetable
   }
 
   /** The 06:00 today runs from. A row of the record from before it isn't today's. */

@@ -1,17 +1,18 @@
-import type { RouteData } from '@ring/types'
+import type { LiveTimetableBack, RouteData } from '@ring/types'
 import { DateTime } from 'luxon'
 import { cn } from './cn.ts'
 import { copy } from './copy.ts'
 import type { Live } from './live.ts'
 import { SheetFrame } from './SheetFrame.tsx'
-import { finishedLines, stopRows } from './stop-rows.ts'
+import { finishedLines, firstDeparturesAt, stopRows } from './stop-rows.ts'
 import type { StopRow } from './stop-rows.ts'
 import { dayAfter, formatDay, formatTime, serviceDayOf } from './time.ts'
 
 /**
  * A stop's sheet, under the map: the departures of the service day that serve the stop, and the lines that
- * are finished for today. `stop` is the stop's id. What the sheet says of the live response is grey while the
- * response is stale, and gone once the page holds none.
+ * are finished for today. On a day with no timetable it lists no departures, and says when the timetable is back.
+ * `stop` is the stop's id. What the sheet says of the live response is grey while the response is stale, and
+ * gone once the page holds none.
  */
 export function StopSheet({
   stop,
@@ -43,6 +44,10 @@ export function StopSheet({
           ),
         }))
       : []
+  /** When the timetable is back, on a day with no timetable that the response gives that for. */
+  const back = response?.day?.today?.back
+  /** Why tomorrow has no timetable, on the eve of a day that has none. */
+  const noTimetableTomorrow = response?.day?.tomorrow
   const list = (rows: StopRow[]) => (
     <ul>
       {rows.map((row) => (
@@ -54,7 +59,12 @@ export function StopSheet({
   return (
     <SheetFrame title={data.stops[stop].name} onClose={onClose}>
       <div data-stale={stale} className="data-[stale=true]:opacity-50 data-[stale=true]:grayscale">
-        {response && rows.length === 0 && <p className="py-3.5 text-[13.5px] text-ink-2">{copy.stop.none}</p>}
+        {response && rows.length === 0 && (
+          <p className="py-3.5 text-[13.5px] text-ink-2">
+            {response.day?.today ? copy.noTimetable.stop : copy.stop.none}
+          </p>
+        )}
+        {back && today && <TimetableBack stop={stop} data={data} back={back} today={today} />}
         {others.length > 0 && list(others)}
         {notDeparted.length > 0 && (
           <>
@@ -69,10 +79,41 @@ export function StopSheet({
             {finished.map(({ line, reads }) => (
               <p key={line.id}>{reads}</p>
             ))}
+            {noTimetableTomorrow && (
+              <p className="text-[13px] text-ink-2">{copy.noTimetable.tomorrow(noTimetableTomorrow)}</p>
+            )}
           </div>
         )}
       </div>
     </SheetFrame>
+  )
+}
+
+/**
+ * When the timetable is back, and the first departure that day of each line a rider can board at the stop.
+ * `today` is the service day it is.
+ */
+function TimetableBack({
+  stop,
+  data,
+  back,
+  today,
+}: {
+  stop: string
+  data: RouteData
+  back: LiveTimetableBack
+  today: string
+}) {
+  const first = firstDeparturesAt(stop, data, back.firstDepartures)
+  const backTomorrow = back.serviceDay === dayAfter(today)
+
+  return (
+    <div className="mt-2 text-xs leading-normal text-ink-3 tabular-nums">
+      <p>{copy.noTimetable.back(formatDay(back.serviceDay), { tomorrow: backTomorrow, noLine: first.length === 0 })}</p>
+      {first.map(({ line, time }) => (
+        <p key={line.id}>{copy.noTimetable.first(line.name, formatTime(DateTime.fromISO(time)))}</p>
+      ))}
+    </div>
   )
 }
 

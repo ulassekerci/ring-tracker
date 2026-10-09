@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto'
 import { gzipSync } from 'node:zlib'
-import type { LiveLine, LiveResponse, LiveTime } from '@ring/types'
+import type { LiveDay, LiveLine, LiveResponse, LiveTime } from '@ring/types'
 import type { DateTime } from 'luxon'
+import type { NoTimetableDays } from '../today/departures.ts'
 import type { Today } from '../today/today.ts'
 
 /** The live response at `time`, made from today as it is then. */
@@ -14,6 +15,7 @@ export function liveResponse(today: Today, time: DateTime): LiveResponse {
     lines[line.id].finished = true
     if (next) lines[line.id].nextFirstDeparture = { serviceDay: next.serviceDay, time: liveTime(next.time) }
   }
+  const day = liveDay(today.noTimetable)
   return {
     vehicles: today.shown(time).map(({ plate, fix, listedAt }) => ({
       plate,
@@ -23,8 +25,25 @@ export function liveResponse(today: Today, time: DateTime): LiveResponse {
     })),
     departures: today.unfinished(time).map(({ line, time, state }) => ({ line: line.id, time: liveTime(time), state })),
     lines,
+    ...(day && { day }),
     ...(today.upstreamUnreachable && { upstreamUnreachable: true }),
   }
+}
+
+/** What the response says of the day: nothing, unless today or tomorrow has no timetable. */
+function liveDay({ day, nextDay }: NoTimetableDays): LiveDay | undefined {
+  if (!day && !nextDay) return undefined
+  const said: LiveDay = {}
+  if (day) {
+    const { back, ...why } = day
+    said.today = why
+    if (back) {
+      const firstDepartures = back.firstDepartures.map(({ line, time }) => [line.id, liveTime(time)])
+      said.today.back = { serviceDay: back.serviceDay, firstDepartures: Object.fromEntries(firstDepartures) }
+    }
+  }
+  if (nextDay) said.tomorrow = nextDay
+  return said
 }
 
 /** The zone a time is written in, so that it reads as a clock on campus does. */

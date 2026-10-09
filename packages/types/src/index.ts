@@ -79,6 +79,8 @@ export interface LiveResponse {
   departures: LiveDeparture[]
   /** Line id to what there is to say of the line. A line with nothing to say isn't here. */
   lines: Record<string, LiveLine>
+  /** What there is to say of the day. Sent only when today or tomorrow has no timetable. */
+  day?: LiveDay
   /** That upstream can't be reached. Sent only while that is so. */
   upstreamUnreachable?: true
 }
@@ -118,4 +120,26 @@ export interface LiveLine {
     serviceDay: string
     time: LiveTime
   }
+}
+
+/** Why a service day has no timetable: it is a holiday, by its name, or its timetable is unavailable. */
+export type LiveNoTimetable = { kind: 'holiday'; name: string } | { kind: 'unavailable' }
+
+/** What there is to say of the day. Today and tomorrow are service days. */
+export interface LiveDay {
+  /** Why today has no timetable. Sent only when it has none. */
+  today?: LiveNoTimetable & {
+    /** When the timetable is back. Left out when no later day with a timetable is entered. */
+    back?: LiveTimetableBack
+  }
+  /** Why tomorrow has no timetable. Sent only when it has none. */
+  tomorrow?: LiveNoTimetable
+}
+
+/** When the timetable is back after a day with no timetable. */
+export interface LiveTimetableBack {
+  /** The next service day with a timetable, as the date it starts on: YYYY-MM-DD. */
+  serviceDay: string
+  /** Line id to the line's first departure that day. A line that doesn't run then isn't here. */
+  firstDepartures: Record<string, LiveTime>
 }

@@ -30,13 +30,15 @@ export function App() {
   useEffect(() => {
     if (gone) close()
   }, [gone, close])
+  /** Why today has no timetable, on a day that has none. */
+  const noTimetable = live.response?.day?.today
   // No answer for the route data is no lost connection while the live response has answers. A page that has
   // lost contact with the backend can't know what upstream does, so it says the one thing.
   const banner =
     live.noConnection || (noAnswer && live.stale)
       ? copy.noConnection(live.updated && formatTime(live.updated, { seconds: true }))
       : live.response?.upstreamUnreachable && !live.stale
-        ? copy.upstreamUnreachable
+        ? copy.upstreamUnreachable(!noTimetable)
         : undefined
 
   return (
@@ -52,15 +54,18 @@ export function App() {
           onVehicle={(plate) => open({ kind: 'vehicle', plate })}
           stale={live.stale}
         />
-        {banner !== undefined && (
-          // It stops short of the map's buttons, at the top right.
-          <p
-            role="status"
-            className="absolute top-2.5 left-2.5 max-w-[calc(100%-62px)] rounded-xl border border-line bg-surface px-3 py-2 text-[13px] font-semibold tabular-nums shadow-sheet"
-          >
-            {banner}
-          </p>
-        )}
+        {/* The banners stop short of the map's buttons, at the top right, and are over the pins. */}
+        <div className="absolute top-2.5 left-2.5 z-10 flex max-w-[calc(100%-62px)] flex-col items-start gap-2">
+          {noTimetable && <NoTimetableBanner {...copy.noTimetable.banner(noTimetable)} />}
+          {banner !== undefined && (
+            <p
+              role="status"
+              className="rounded-xl border border-line bg-surface px-3 py-2 text-[13px] font-semibold tabular-nums shadow-sheet"
+            >
+              {banner}
+            </p>
+          )}
+        </div>
         {data && stop === undefined && sheet?.kind !== 'vehicle' && !finding && (
           <button
             type="button"
@@ -72,8 +77,28 @@ export function App() {
         )}
       </div>
       {data && stop !== undefined && <StopSheet stop={stop} data={data} live={live} onClose={close} />}
-      {vehicle && <VehicleSheet vehicle={vehicle} known={data?.vehicles[vehicle.plate]} onClose={close} />}
+      {vehicle && (
+        <VehicleSheet
+          vehicle={vehicle}
+          known={data?.vehicles[vehicle.plate]}
+          noTimetable={noTimetable}
+          onClose={close}
+        />
+      )}
       {finding && <StopFinder stops={data.stops} onPick={openStop} onClose={close} />}
     </div>
+  )
+}
+
+/** The banner of a day with no timetable. It stays for the whole day, so it is quieter than one of lost contact. */
+function NoTimetableBanner({ lead, rest }: { lead: string; rest: string }) {
+  return (
+    <p
+      role="status"
+      className="rounded-xl border border-l-4 border-line border-l-warn bg-surface px-3 py-[9px] text-[12.5px] text-pretty text-ink-2 shadow-sheet"
+    >
+      <strong className="font-semibold text-ink">{lead}</strong>
+      {rest}
+    </p>
   )
 }

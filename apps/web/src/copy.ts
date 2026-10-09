@@ -1,3 +1,5 @@
+import type { LiveNoTimetable } from '@ring/types'
+
 /** Every word the page shows a rider or reads out to one. */
 export const copy = {
   finder: {
@@ -9,7 +11,37 @@ export const copy = {
   /** `updated` is the backend's time in the last answer it gave, when it has given one. */
   noConnection: (updated?: string) =>
     updated === undefined ? 'No connection' : `No connection · last updated ${updated}`,
-  upstreamUnreachable: 'Live positions unavailable right now. Showing estimates.',
+  /** `estimates` is whether there are any to show in the positions' place: a day with no timetable has none. */
+  upstreamUnreachable: (estimates: boolean) =>
+    estimates ? 'Live positions unavailable right now. Showing estimates.' : 'Live positions unavailable right now.',
+  /** A day with no timetable. */
+  noTimetable: {
+    /** The banner on the map: what stands out in it, and what follows that. `why` is why the day has none. */
+    banner: (why: LiveNoTimetable) => {
+      const shown = 'Buses are shown live, without their line or arrival times.'
+      return why.kind === 'holiday'
+        ? { lead: why.name, rest: ` · no timetable today. ${shown}` }
+        : { lead: 'Timetable unavailable', rest: ` today. ${shown}` }
+    },
+    /** Under a vehicle sheet's title: why the vehicle has no line. */
+    vehicle: (why: LiveNoTimetable) =>
+      `Line unknown · ${why.kind === 'holiday' ? why.name : 'timetable unavailable'}`,
+    vehicleNote: 'No timetable today, so no line and no arrival estimate.',
+    /** What a stop sheet says in the place of its rows. */
+    stop: 'No timetable today, so no arrival times here.',
+    /**
+     * When the timetable is back, on a stop sheet. `day` is that service day as a rider reads it, and
+     * `tomorrow` whether it is tomorrow. It stands over the first departures of the lines that stop there, or
+     * with `noLine` says that none does.
+     */
+    back: (day: string, { tomorrow, noLine }: { tomorrow: boolean; noLine: boolean }) =>
+      `Timetable back ${tomorrow ? `tomorrow (${day})` : day}${noLine ? ', no line stops here.' : ':'}`,
+    /** A line's first departure on the day the timetable is back. */
+    first: (line: string, time: string) => `${line} first ${time}`,
+    /** Under a stop sheet's finished lines on the eve, once: why none names its first departure tomorrow. */
+    tomorrow: (why: LiveNoTimetable) =>
+      why.kind === 'holiday' ? `No timetable tomorrow (${why.name})` : 'Timetable unavailable tomorrow',
+  },
   unmatched: {
     title: 'Unknown Ring',
     /** What a pin is read out as: pins carry no labels on the map. */

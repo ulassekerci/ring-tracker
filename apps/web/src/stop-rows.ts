@@ -1,4 +1,12 @@
-import type { LiveDeparture, LiveLine, LiveResponse, RouteData, RouteLine, RouteSection } from '@ring/types'
+import type {
+  LiveDeparture,
+  LiveLine,
+  LiveResponse,
+  LiveTime,
+  RouteData,
+  RouteLine,
+  RouteSection,
+} from '@ring/types'
 
 /** A row of a stop sheet: one stop passage a rider can board, of one departure. */
 export interface StopRow {
@@ -28,6 +36,9 @@ export interface FinishedLine {
  */
 const boardable = (line: RouteLine) => line.stops.slice(0, -1)
 
+/** Whether a rider can board the line at a stop. */
+const boards = (line: RouteLine, stop: string) => boardable(line).some((passed) => passed.stop === stop)
+
 /**
  * The rows of a stop's sheet: for each departure of the live response in turn, each stop passage of its trip
  * at the stop that a rider can board.
@@ -50,7 +61,23 @@ export function stopRows(stop: string, { stops, lines }: RouteData, live: LiveRe
 export function finishedLines(stop: string, { lines }: RouteData, live: LiveResponse): FinishedLine[] {
   return lines.flatMap((line) => {
     const said = live.lines[line.id]
-    if (!said?.finished || !boardable(line).some((passed) => passed.stop === stop)) return []
+    if (!said?.finished || !boards(line, stop)) return []
     return [{ line, nextFirstDeparture: said.nextFirstDeparture }]
+  })
+}
+
+/**
+ * Each line's first departure on the day the timetable is back, of the lines a rider can board at a stop, in
+ * the order of the lines. `firstDepartures` is the response's: line id to that departure's time.
+ */
+export function firstDeparturesAt(
+  stop: string,
+  { lines }: RouteData,
+  firstDepartures: Record<string, LiveTime>,
+): { line: RouteLine; time: LiveTime }[] {
+  return lines.flatMap((line) => {
+    const time = firstDepartures[line.id]
+    if (time === undefined || !boards(line, stop)) return []
+    return [{ line, time }]
   })
 }

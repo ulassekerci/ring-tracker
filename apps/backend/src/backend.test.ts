@@ -127,6 +127,13 @@ function backendByHand(databaseUrl = db.url) {
       backend.refresh()
     },
     ask,
+    /** What a page gets at `clock`, after a refresh then and no read of the record: the response and its ETag. */
+    async served(clock: string) {
+      time = at(clock)
+      backend.refresh()
+      const answer = await ask(clock)
+      return { etag: answer.headers.get('ETag'), ...((await answer.json()) as LiveResponse) }
+    },
     /** Moves the clock to `clock`, with nothing asked of the backend. */
     setClock(clock: string) {
       time = at(clock)
@@ -721,11 +728,7 @@ test('a departure is not departed until its departure time and a ghost bus from 
 test("the clock alone changes the response: at a departure time, when a window closes, and at 06:00 to the new service day's departures", async () => {
   const backend = backendByHand()
   await backend.live('08:59:00')
-  const served = async (clock: string) => {
-    backend.refresh(clock)
-    const answer = await backend.ask(clock)
-    return { etag: answer.headers.get('ETag'), departures: ((await answer.json()) as LiveResponse).departures }
-  }
+  const { served } = backend
 
   const notDeparted = await served('08:59:59')
   const ghostBus = await served('09:00:00')
@@ -824,15 +827,7 @@ test("a line's next first departure is on the next service day it runs: Monday f
 })
 
 test("a day with no timetable is passed over for a line's next first departure, and with no later timetable entered there is none", async () => {
-  // Cumhuriyet Bayramı is on Wednesday 28 and Thursday 29 October.
-  const tuesday = backendByHand()
-  expect((await tuesday.live('2026-10-27 17:45:00')).lines['yellow-red']).toEqual({
-    noEstimates: true,
-    finished: true,
-    nextFirstDeparture: { serviceDay: '2026-10-30', time: '2026-10-30T09:00:00+03:00' },
-  })
-
-  // Gri's next Saturday is after the holiday.
+  // Cumhuriyet Bayramı is on Wednesday 28 and Thursday 29 October. Gri's next Saturday is after it.
   const sunday = backendByHand()
   expect((await sunday.live('2026-10-25 18:50:00')).lines['gray-day']).toEqual({
     noEstimates: true,
@@ -880,4 +875,185 @@ test("the departures stay in the response while upstream can't be reached", asyn
   expect(upstreamUnreachable).toBe(true)
   expect(departures).toHaveLength(44)
   expect(departures[0]).toEqual({ line: 'yellow-red', time: written('09:00:00'), state: 'ghostBus' })
+})
+
+test('a holiday has no departures: every listed vehicle outside the garage and inside the campus polygon is shown, and the response names the holiday', async () => {
+  // Cumhuriyet Bayramı is on Wednesday 28 and Thursday 29 October.
+  await record.listed('06 DF 8064', '2026-10-28 09:00:00')
+  await record.fix('06 DF 8064', '2026-10-28 09:00:00', a1Gate)
+  await record.listed('06 DF 8063', '2026-10-28 09:00:00')
+  await record.fix('06 DF 8063', '2026-10-28 09:00:00', inGarage)
+  await record.listed('06 GE 5351', '2026-10-28 09:00:00')
+  await record.fix('06 GE 5351', '2026-10-28 09:00:00', outsideCampus)
+  const backend = backendByHand()
+
+  const { vehicles, departures, day } = await backend.live('2026-10-28 09:05:00')
+
+  expect(departures).toEqual([])
+  expect(vehicles.map((vehicle) => vehicle.plate)).toEqual(['06 DF 8064'])
+  expect(day?.today).toMatchObject({ kind: 'holiday', name: 'Cumhuriyet Bayramı' })
+})
+
+test("on a day with no timetable the response gives the date the timetable is back, and each line's first departure that day", async () => {
+  const holiday = backendByHand()
+
+  // The holiday's second day is passed over: the timetable is back on Friday.
+  expect((await holiday.live('2026-10-28 09:05:00')).day?.today).toEqual({
+    kind: 'holiday',
+    name: 'Cumhuriyet Bayramı',
+    back: {
+      serviceDay: '2026-10-30',
+      firstDepartures: {
+        'yellow-red': '2026-10-30T09:00:00+03:00',
+        brown: '2026-10-30T18:20:00+03:00',
+        blue: '2026-10-30T18:00:00+03:00',
+        purple: '2026-10-30T20:30:00+03:00',
+      },
+    },
+  })
+})
+
+test('a day whose timetable is unavailable says so, with the date the timetable is back', async () => {
+  // September 2026 ran on a timetable nobody has, until the semester started on Monday 28 September.
+  await record.listed('06 DF 8064', '2026-09-20 09:00:00')
+  await record.fix('06 DF 8064', '2026-09-20 09:00:00', a1Gate)
+  const backend = backendByHand()
+
+  const { vehicles, departures, day } = await backend.live('2026-09-20 09:05:00')
+
+  expect(departures).toEqual([])
+  expect(vehicles.map((vehicle) => vehicle.plate)).toEqual(['06 DF 8064'])
+  expect(day).toEqual({
+    today: {
+      kind: 'unavailable',
+      back: {
+        serviceDay: '2026-09-28',
+        firstDepartures: {
+          'yellow-red': '2026-09-28T09:00:00+03:00',
+          brown: '2026-09-28T18:20:00+03:00',
+          blue: '2026-09-28T18:00:00+03:00',
+          purple: '2026-09-28T20:30:00+03:00',
+        },
+      },
+    },
+    tomorrow: { kind: 'unavailable' },
+  })
+})
+
+test("on the eve of a day with no timetable the response says why tomorrow has none, and a finished line's next first departure is left out", async () => {
+  // Tuesday 27 October, the day before Cumhuriyet Bayramı.
+  const backend = backendByHand()
+  const tomorrow = { kind: 'holiday', name: 'Cumhuriyet Bayramı' }
+
+  const morning = await backend.live('2026-10-27 08:00:00')
+  expect(morning.day).toEqual({ tomorrow })
+  expect(morning.departures).toHaveLength(44)
+
+  // Sarı-Kırmızı's last window closes at 17:45. On another day it would give Friday's 09:00.
+  const evening = await backend.live('2026-10-27 17:45:00')
+  expect(evening.day).toEqual({ tomorrow })
+  expect(evening.lines['yellow-red']).toEqual({ noEstimates: true, finished: true })
+})
+
+test('the response carries the day only when today or tomorrow has no timetable', async () => {
+  const backend = backendByHand()
+
+  // An ordinary Thursday, and the Monday before the holiday.
+  expect(await backend.live('09:00:00')).not.toHaveProperty('day')
+  expect(await backend.live('2026-10-26 09:00:00')).not.toHaveProperty('day')
+
+  // The holiday's second day: tomorrow has a timetable again.
+  expect((await backend.live('2026-10-29 09:00:00')).day).toEqual({
+    today: {
+      kind: 'holiday',
+      name: 'Cumhuriyet Bayramı',
+      back: {
+        serviceDay: '2026-10-30',
+        firstDepartures: {
+          'yellow-red': '2026-10-30T09:00:00+03:00',
+          brown: '2026-10-30T18:20:00+03:00',
+          blue: '2026-10-30T18:00:00+03:00',
+          purple: '2026-10-30T20:30:00+03:00',
+        },
+      },
+    },
+  })
+  expect(await backend.live('2026-10-30 09:00:00')).not.toHaveProperty('day')
+})
+
+test('with no later day with a timetable entered, the date the timetable is back and the first departures are left out', async () => {
+  // The last semester entered ends on Saturday 19 June 2027.
+  const lastDay = backendByHand()
+  expect((await lastDay.live('2027-06-19 09:00:00')).day).toEqual({ tomorrow: { kind: 'unavailable' } })
+
+  const after = backendByHand()
+  const { departures, day } = await after.live('2027-06-20 09:00:00')
+  expect(departures).toEqual([])
+  expect(day).toEqual({ today: { kind: 'unavailable' }, tomorrow: { kind: 'unavailable' } })
+})
+
+test('the clock alone changes the response at 06:00, from the eve to the day with no timetable: "today" and "tomorrow" are service days', async () => {
+  const backend = backendByHand()
+  await backend.live('2026-10-27 23:00:00')
+  const { served } = backend
+
+  // Wednesday on the calendar, and Tuesday's service day: Mor's 00:30 is still to finish.
+  const eve = await served('2026-10-28 00:40:00')
+  expect(eve.day).toEqual({ tomorrow: { kind: 'holiday', name: 'Cumhuriyet Bayramı' } })
+  expect(eve.departures).toEqual([{ line: 'purple', time: '2026-10-28T00:30:00+03:00', state: 'ghostBus' }])
+  expect((await served('2026-10-28 05:59:59')).day).toEqual(eve.day)
+
+  const holiday = await served('2026-10-28 06:00:00')
+  expect(holiday.etag).not.toBe(eve.etag)
+  expect(holiday.day).toMatchObject({
+    today: { kind: 'holiday', name: 'Cumhuriyet Bayramı', back: { serviceDay: '2026-10-30' } },
+    tomorrow: { kind: 'holiday', name: 'Cumhuriyet Bayramı' },
+  })
+  expect(holiday.departures).toEqual([])
+  // No line had a departure today, so none is finished.
+  expect(holiday.lines['yellow-red']).toEqual({ noEstimates: true })
+})
+
+test('the live side never changes a timetable by what the vehicles do: a vehicle that drives on a holiday as one starting a trip does makes no departure', async () => {
+  // Out of the garage and past A1 Kapısı at 09:00, when Sarı-Kırmızı departs on a day with a timetable.
+  await record.listed('06 DF 8064', '2026-10-28 08:52:00')
+  await record.fix('06 DF 8064', '2026-10-28 08:52:00', inGarage)
+  await record.fix('06 DF 8064', '2026-10-28 09:00:00', a1Gate)
+  await record.fix('06 DF 8064', '2026-10-28 09:03:00', [39.9051, 32.7829])
+  const holiday = backendByHand()
+
+  const driven = await holiday.live('2026-10-28 09:03:01')
+  expect(driven.departures).toEqual([])
+  expect(driven.day?.today).toMatchObject({ kind: 'holiday' })
+  expect(driven.vehicles.map((vehicle) => vehicle.plate)).toEqual(['06 DF 8064'])
+})
+
+test('the live side never drops a timetable by what the vehicles do: a day upstream lists no vehicle on keeps every departure', async () => {
+  // The Friday after the holiday, with its timetable back.
+  const friday = backendByHand()
+  const quiet = await friday.live('2026-10-30 17:00:00')
+  expect(quiet.vehicles).toEqual([])
+  expect(quiet).not.toHaveProperty('day')
+  expect(quiet.departures.map(({ line, time }) => [line, time])).toEqual([
+    ['yellow-red', '2026-10-30T17:05:00+03:00'],
+    ['yellow-red', '2026-10-30T17:35:00+03:00'],
+    ['blue', '2026-10-30T18:00:00+03:00'],
+    ['brown', '2026-10-30T18:20:00+03:00'],
+    ['blue', '2026-10-30T18:30:00+03:00'],
+    ['brown', '2026-10-30T18:40:00+03:00'],
+    ['brown', '2026-10-30T19:00:00+03:00'],
+    ['blue', '2026-10-30T19:00:00+03:00'],
+    ['brown', '2026-10-30T19:20:00+03:00'],
+    ['blue', '2026-10-30T19:30:00+03:00'],
+    ['brown', '2026-10-30T19:40:00+03:00'],
+    ['brown', '2026-10-30T20:00:00+03:00'],
+    ['blue', '2026-10-30T20:00:00+03:00'],
+    ['purple', '2026-10-30T20:30:00+03:00'],
+    ['purple', '2026-10-30T21:10:00+03:00'],
+    ['purple', '2026-10-30T21:50:00+03:00'],
+    ['purple', '2026-10-30T22:30:00+03:00'],
+    ['purple', '2026-10-30T23:10:00+03:00'],
+    ['purple', '2026-10-30T23:50:00+03:00'],
+    ['purple', '2026-10-31T00:30:00+03:00'],
+  ])
 })
