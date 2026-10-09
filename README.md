@@ -77,6 +77,7 @@ The logger and the backend run as TypeScript with `node file.ts`, with no build 
 - **It refuses a service day that hasn't ended**, whose record isn't whole yet.
 - **A blind spot that is still open counts**, from the last successful poll, though it has no row yet.
 - **It derives each day on its own**, from 06:00 with nothing carried over but the listings open then. The rules are in `apps/backend/src/trips`, and take the record one row at a time, with no lookahead.
+- **It declines a start that never confirmed**: one whose vehicle was never seen past its line's 3rd stop, and that nothing took back. That start is no trip, and its departure is stored as one no vehicle started.
 - **It prints a line for each line**: its departures, how many are tracked, and of those how many arrived and how many were lost, then the ghost buses and the blind ones. Under them come the leave-events the start rule refused because the windows of two lines held them.
 
 ## Tests

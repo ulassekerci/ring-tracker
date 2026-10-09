@@ -36,7 +36,12 @@ export class Garage {
    * vehicle counts as outside.
    */
   holds(plate: string, time: DateTime): boolean {
+    return this.since(plate, time) !== undefined
+  }
+
+  /** Since when a vehicle that is in the garage at `time` has been: the first fix of its stay. */
+  since(plate: string, time: DateTime): DateTime | undefined {
     const since = this.staying.get(plate)
-    return since !== undefined && time.diff(since).as('minutes') >= stayOf
+    return since !== undefined && time.diff(since).as('minutes') >= stayOf ? since : undefined
   }
 }

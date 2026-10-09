@@ -64,9 +64,15 @@ const sariKirmizi = along('yellow-red')
 const kahverengi = along('brown')
 /** Lacivert's path, from `doguYurtlar` round to it: 8.2 km. */
 const lacivert = along('blue')
+/** Mor's path, from `a1Kapisi` round to it: 11.5 km. It parts from Kahverengi's 1,600 m along. */
+const mor = along('purple')
+/** Gri Sabah's path, from `a2Metro` round to it: 16.7 km, with `a1Kapisi` 9,685 m along. */
+const griSabah = along('gray-day')
 
 /** Two places inside the garage polygon, 460 m from `a2Metro`. */
 const yard: LatLng[] = [[39.90525, 32.7707], [39.9052, 32.7706]] // prettier-ignore
+/** Two more by its edge, within 25 m of Sarı-Kırmızı's path on its way back, 12.1 km along. */
+const yardEdge: LatLng[] = [[39.904, 32.7701], [39.9041, 32.7702]] // prettier-ignore
 
 /**
  * The files as committed, with a timetable made up for every day: these departures, each a line's id and an
@@ -178,7 +184,7 @@ test('a vehicle that leaves a first stop inside a departure’s window drives it
   expect(await trip('yellow-red', '09:20')).toEqual([ghostBus])
 })
 
-/** A vehicle listed at `a2Metro`, that leaves it at `clock` and drives on. */
+/** A vehicle listed at `a2Metro`, that leaves it at `clock` and drives on, past `boteOutbound` 990 m along. */
 async function leavesA2Metro(plate: string, clock: string) {
   const time = DateTime.fromJSDate(at(clock), { zone: 'Europe/Istanbul' })
   const before = (seconds: number) => time.minus({ seconds }).toFormat('HH:mm:ss')
@@ -186,7 +192,7 @@ async function leavesA2Metro(plate: string, clock: string) {
   await record.fixes(plate, [
     [before(20), sariKirmizi(0)],
     [clock, sariKirmizi(400)],
-    [time.plus({ seconds: 20 }).toFormat('HH:mm:ss'), sariKirmizi(800)],
+    [time.plus({ seconds: 40 }).toFormat('HH:mm:ss'), sariKirmizi(1200)],
   ])
 }
 
@@ -287,6 +293,7 @@ test('a vehicle back from a trip starts the next departure', async () => {
     ['09:18:00', sariKirmizi(-100)],
     ['09:18:20', sariKirmizi(0)],
     ['09:19:00', sariKirmizi(400)],
+    ['09:19:40', sariKirmizi(1200)],
   ])
 
   await derive()
@@ -328,6 +335,7 @@ test('a listing that was open at 06:00 is carried into the day', async () => {
     ['2026-03-09 23:50:00', sariKirmizi(0)],
     ['08:58:40', sariKirmizi(0)],
     ['08:59:00', sariKirmizi(400)],
+    ['08:59:40', sariKirmizi(1200)],
   ])
 
   await derive()
@@ -341,6 +349,7 @@ async function drivesToDoguYurtlar(plate: string, clock: string) {
   await record.fixes(plate, [
     ['17:35:40', sariKirmizi(0)],
     ['17:36:00', sariKirmizi(400)],
+    ['17:36:40', sariKirmizi(1200)],
     [clock, sariKirmizi(7900)],
   ])
 }
@@ -358,7 +367,11 @@ test('a vehicle on a trip that leaves another line’s first stop starts nothing
 
 test('40 min after its start a trip no longer keeps its vehicle from starting, and ends lost where it does', async () => {
   await drivesToDoguYurtlar('06 BK 1001', '18:29:40')
-  await record.fixes('06 BK 1001', [['18:30:00', sariKirmizi(8300)]])
+  await record.fixes('06 BK 1001', [
+    ['18:30:00', sariKirmizi(8300)],
+    // Past `kkm`, Lacivert's 3rd stop, on the road the two lines share.
+    ['18:30:40', sariKirmizi(8800)],
+  ])
 
   await derive()
 
@@ -374,6 +387,7 @@ test('a trip whose listing closed doesn’t keep its vehicle from starting', asy
   await record.fixes('06 BK 1001', [
     ['17:59:40', lacivert(0)],
     ['18:00:00', lacivert(400)],
+    ['18:00:40', lacivert(900)],
   ])
 
   await derive()
@@ -382,16 +396,20 @@ test('a trip whose listing closed doesn’t keep its vehicle from starting', asy
 })
 
 test('a Lacivert start doesn’t keep its vehicle from starting another departure', async () => {
+  // Only these two lines run, so no other line passes `doguYurtlar`, and the road the vehicle takes isn't read.
+  const files = withTimetable([['blue', '18:00'], ['brown', '18:20']]) // prettier-ignore
   await record.listed('06 BK 1001', '17:52:00')
   await record.fixes('06 BK 1001', [
     ['18:00:40', lacivert(0)],
     ['18:01:00', lacivert(400)],
+    ['18:01:40', lacivert(900)],
     // `a1Kapisi`, where Kahverengi starts. Its 18:20's window opens at 18:17.
     ['18:20:40', kahverengi(0)],
     ['18:21:00', kahverengi(400)],
+    ['18:22:40', kahverengi(1400)],
   ])
 
-  await derive()
+  await derive({ files })
 
   expect(await trip('blue', '18:00')).toEqual([{ ...lost, plate: '06 BK 1001', startedAt: '18:01:00' }])
   expect(await trip('brown', '18:20')).toMatchObject([{ plate: '06 BK 1001', startedAt: '18:21:00' }])
@@ -527,6 +545,7 @@ test('the 40 min of a trip that resumed still count from its start', async () =>
     ['18:10:00', sariKirmizi(7900)],
     ['18:29:40', sariKirmizi(7900)],
     ['18:30:00', sariKirmizi(8300)],
+    ['18:30:40', sariKirmizi(8800)],
   ])
 
   await derive()
@@ -540,6 +559,7 @@ test('a trip whose vehicle is in the garage before it arrives is lost', async ()
   await record.fixes('06 BK 1001', [
     ['08:58:40', sariKirmizi(0)],
     ['08:59:00', sariKirmizi(400)],
+    ['09:00:00', sariKirmizi(1200)],
     ['09:05:00', yard[0]],
     ['09:07:30', yard[1]],
     ['09:12:00', sariKirmizi(-100)],
@@ -555,6 +575,7 @@ test('a stay of under 2 min inside the garage polygon doesn’t lose a trip', as
   await record.fixes('06 BK 1001', [
     ['08:58:40', sariKirmizi(0)],
     ['08:59:00', sariKirmizi(400)],
+    ['09:00:00', sariKirmizi(1200)],
     ['09:05:00', yard[0]],
     ['09:06:00', yard[1]],
     ['09:06:50', sariKirmizi(-300)],
@@ -571,10 +592,12 @@ test('a trip whose vehicle is in the garage doesn’t keep it from starting', as
   await record.fixes('06 BK 1001', [
     ['17:35:40', sariKirmizi(0)],
     ['17:36:00', sariKirmizi(400)],
+    ['17:37:00', sariKirmizi(1200)],
     ['17:40:00', yard[0]],
     ['17:43:00', yard[1]],
     ['17:59:40', lacivert(0)],
     ['18:00:00', lacivert(400)],
+    ['18:00:40', lacivert(900)],
   ])
 
   await derive()
@@ -588,6 +611,7 @@ test('a lost trip doesn’t resume when its vehicle has been in the garage since
   await record.fixes('06 BK 1001', [
     ['08:58:40', sariKirmizi(0)],
     ['08:59:00', sariKirmizi(400)],
+    ['09:00:00', sariKirmizi(1200)],
     ['09:04:00', yard[0]],
   ])
   await record.unlisted('06 BK 1001', '09:04:10')
@@ -714,6 +738,7 @@ test('a fix’s time is its poll’s time less its `ago`', async () => {
     [
       ['08:59:40', sariKirmizi(0)],
       ['09:00:00', sariKirmizi(400)],
+      ['09:00:40', sariKirmizi(1200)],
       ['09:20:00', sariKirmizi(-100)],
     ],
     { ago: 1.5 },
@@ -731,6 +756,7 @@ test('a trip’s line is its departure’s, whatever color and key upstream gave
     [
       ['08:58:40', sariKirmizi(0)],
       ['08:59:00', sariKirmizi(400)],
+      ['08:59:40', sariKirmizi(1200)],
     ],
     // Mor's color.
     { clr: '#9600CD', key: ' - ODTU A1 Kapisi - purple' },
@@ -739,6 +765,337 @@ test('a trip’s line is its departure’s, whatever color and key upstream gave
   await derive()
 
   expect(await trip('yellow-red', '09:00')).toMatchObject([{ status: 'tracked', plate: '06 BK 1001' }])
+})
+
+test('a start whose vehicle is in the garage before it passes the 3rd stop is taken back, and its departure is a ghost bus', async () => {
+  // It leaves `a2Metro` inside the 16:40's window, and drives into the garage.
+  await record.listed('06 BK 1001', '16:30:00')
+  await record.fixes('06 BK 1001', [
+    ['16:38:40', sariKirmizi(0)],
+    ['16:39:00', sariKirmizi(400)],
+    ['16:44:00', yard[0]],
+    ['16:47:00', yard[1]],
+  ])
+
+  await derive()
+
+  expect(await trip('yellow-red', '16:40')).toEqual([ghostBus])
+})
+
+test('a start whose vehicle is first seen past the 3rd stop inside the garage is taken back: it was in the garage before it confirmed', async () => {
+  await record.listed('06 BK 1001', '16:30:00')
+  await record.fixes('06 BK 1001', [
+    ['16:38:40', sariKirmizi(0)],
+    ['16:39:00', sariKirmizi(400)],
+    // Its tracker is silent, and the next fix is by the path's last stretch: that is past `boteOutbound`.
+    ['16:45:30', yardEdge[0]],
+    ['16:46:10', yardEdge[1]],
+  ])
+
+  await derive()
+
+  expect(await trip('yellow-red', '16:40')).toEqual([ghostBus])
+})
+
+test('a start that never confirms, and was never taken back, is declined: its departure is a ghost bus', async () => {
+  await record.listed('06 BK 1001', '08:52:00')
+  await record.fixes('06 BK 1001', [
+    ['08:58:40', sariKirmizi(0)],
+    ['08:59:00', sariKirmizi(400)],
+    // It stops before `boteOutbound`, which is 990 m along, and stays listed there.
+    ['08:59:20', sariKirmizi(800)],
+    ['09:30:00', sariKirmizi(800)],
+  ])
+
+  await derive()
+
+  expect(await trip('yellow-red', '09:00')).toEqual([ghostBus])
+})
+
+test('a start confirms on the first fix past the 3rd stop: none is needed at the stop', async () => {
+  await record.listed('06 BK 1001', '16:30:00')
+  await record.fixes('06 BK 1001', [
+    ['16:38:40', sariKirmizi(0)],
+    ['16:39:00', sariKirmizi(400)],
+    // `boteOutbound` is 990 m along.
+    ['16:40:40', sariKirmizi(900)],
+    ['16:41:00', sariKirmizi(1100)],
+  ])
+
+  await derive()
+
+  expect(await trip('yellow-red', '16:40')).toEqual([{ ...lost, plate: '06 BK 1001', startedAt: '16:39:00' }])
+})
+
+test('a start confirms up to 25 min after its leave-event, and not after', async () => {
+  await record.listed('06 BK 1001', '08:52:00')
+  await record.fixes('06 BK 1001', [
+    ['08:58:40', sariKirmizi(0)],
+    ['08:59:00', sariKirmizi(400)],
+    ['09:24:00', sariKirmizi(1200)],
+  ])
+  await record.listed('06 BK 1002', '09:12:00')
+  await record.fixes('06 BK 1002', [
+    ['09:18:40', sariKirmizi(0)],
+    ['09:19:00', sariKirmizi(400)],
+    ['09:44:20', sariKirmizi(1200)],
+  ])
+
+  await derive()
+
+  expect(await trip('yellow-red', '09:00')).toMatchObject([{ status: 'tracked', plate: '06 BK 1001' }])
+  expect(await trip('yellow-red', '09:20')).toEqual([ghostBus])
+})
+
+test('a departure whose start was taken back can be started by another vehicle', async () => {
+  await record.listed('06 BK 1001', '16:30:00')
+  await record.fixes('06 BK 1001', [
+    ['16:38:40', sariKirmizi(0)],
+    ['16:39:00', sariKirmizi(400)],
+    ['16:41:00', yard[0]],
+    ['16:44:00', yard[1]],
+  ])
+  // The first vehicle is in the garage at 16:43, 2 min after it drove in.
+  await leavesA2Metro('06 BK 1002', '16:42:40')
+  await leavesA2Metro('06 BK 1003', '16:43:20')
+
+  await derive()
+
+  expect(await trip('yellow-red', '16:40')).toMatchObject([{ plate: '06 BK 1003', startedAt: '16:43:20' }])
+})
+
+/** A vehicle that starts the 09:00 Sarı-Kırmızı at 08:59, whose listing closes 400 m along, before `boteOutbound`. */
+async function lostBeforeBoteOutbound(plate: string) {
+  await record.listed(plate, '08:52:00')
+  await record.fixes(plate, [
+    ['08:58:40', sariKirmizi(0)],
+    ['08:59:00', sariKirmizi(400)],
+  ])
+  await record.unlisted(plate, '08:59:10')
+}
+
+test('a start that loses its listing before it confirms, and never resumes, is no trip: its departure is a ghost bus', async () => {
+  await lostBeforeBoteOutbound('06 BK 1001')
+
+  await derive()
+
+  expect(await trip('yellow-red', '09:00')).toEqual([ghostBus])
+})
+
+test('a start whose listing closed before it confirmed is taken back when its vehicle is listed again at the first stop', async () => {
+  await lostBeforeBoteOutbound('06 BK 1001')
+  await record.listed('06 BK 1001', '09:01:00')
+  await record.fixes('06 BK 1001', [
+    ['09:01:00', sariKirmizi(0)],
+    ['09:02:00', sariKirmizi(400)],
+    ['09:02:40', sariKirmizi(1200)],
+  ])
+
+  await derive()
+
+  expect(await trip('yellow-red', '09:00')).toEqual([{ ...lost, plate: '06 BK 1001', startedAt: '09:02:00' }])
+})
+
+test('a start whose listing closed before it confirmed is taken back when its vehicle is in the garage: a stay goes on while unlisted', async () => {
+  await record.listed('06 BK 1001', '16:30:00')
+  await record.fixes('06 BK 1001', [
+    ['16:38:40', sariKirmizi(0)],
+    ['16:39:00', sariKirmizi(400)],
+    ['16:41:00', yard[0]],
+  ])
+  await record.unlisted('06 BK 1001', '16:41:10')
+  // The first vehicle is in the garage at 16:43, 2 min after it drove in.
+  await leavesA2Metro('06 BK 1002', '16:43:20')
+
+  await derive()
+
+  expect(await trip('yellow-red', '16:40')).toMatchObject([{ plate: '06 BK 1002', startedAt: '16:43:20' }])
+})
+
+test('a start confirms across a resume, at the first fix past the 3rd stop', async () => {
+  await lostBeforeBoteOutbound('06 BK 1001')
+  await record.listed('06 BK 1001', '09:05:00')
+  await record.fixes('06 BK 1001', [['09:05:00', sariKirmizi(3000)]])
+  await record.unlisted('06 BK 1001', '09:05:10')
+
+  await derive()
+
+  expect(await trip('yellow-red', '09:00')).toEqual([{ ...lost, plate: '06 BK 1001', startedAt: '08:59:00' }])
+})
+
+test('a start whose vehicle comes back within 200 m of the first stop before it confirms is taken back, and the vehicle can start the departure again', async () => {
+  await record.listed('06 BK 1001', '08:52:00')
+  await record.fixes('06 BK 1001', [
+    ['08:57:40', sariKirmizi(0)],
+    ['08:58:00', sariKirmizi(400)],
+    // 172 m from `a2Metro`.
+    ['08:58:40', sariKirmizi(250)],
+    ['08:59:00', sariKirmizi(0)],
+    ['09:02:00', sariKirmizi(400)],
+    ['09:02:40', sariKirmizi(1200)],
+  ])
+
+  await derive()
+
+  expect(await trip('yellow-red', '09:00')).toEqual([{ ...lost, plate: '06 BK 1001', startedAt: '09:02:00' }])
+})
+
+test('a vehicle that has only just left the first stop, and is within 150 m of it again, is back too', async () => {
+  await record.listed('06 BK 1001', '08:52:00')
+  await record.fixes('06 BK 1001', [
+    ['08:57:40', sariKirmizi(0)],
+    // It has left `a2Metro`, and hasn't been over 200 m from it.
+    ['08:58:00', sariKirmizi(250)],
+    ['08:58:20', sariKirmizi(100)],
+    ['09:02:00', sariKirmizi(400)],
+    ['09:02:40', sariKirmizi(1200)],
+  ])
+
+  await derive()
+
+  expect(await trip('yellow-red', '09:00')).toEqual([{ ...lost, plate: '06 BK 1001', startedAt: '09:02:00' }])
+})
+
+/**
+ * A vehicle first seen at `doguYurtlar`, that leaves it at 17:58 inside the 18:00 Lacivert's window and passes
+ * `kkm`, Lacivert's 3rd stop. Kırmızı drives the same road from there, for 3.4 km.
+ */
+async function leavesDoguYurtlar(plate: string) {
+  await record.listed(plate, '17:57:00')
+  await record.fixes(plate, [
+    ['17:57:40', sariKirmizi(7900)],
+    ['17:58:00', sariKirmizi(8300)],
+    ['17:59:00', sariKirmizi(8800)],
+  ])
+}
+
+test('a start whose vehicle then takes another line’s road is rejected, though it had confirmed, and it starts no departure of that line', async () => {
+  await leavesDoguYurtlar('06 BK 1001')
+  await record.fixes('06 BK 1001', [
+    ['18:05:00', sariKirmizi(11300)],
+    // Kırmızı's road, 380 m from Lacivert's and Mor's.
+    ['18:06:00', sariKirmizi(11700)],
+    ['18:08:00', sariKirmizi(-100)],
+  ])
+
+  await derive()
+
+  expect(await trip('blue', '18:00')).toEqual([ghostBus])
+  expect(await trip('yellow-red', '17:35')).toEqual([ghostBus])
+})
+
+test('a departure whose start was rejected can be started by another vehicle', async () => {
+  await leavesDoguYurtlar('06 BK 1001')
+  await record.fixes('06 BK 1001', [['18:06:00', sariKirmizi(11700)]])
+  await record.listed('06 BK 1002', '18:00:00')
+  await record.fixes('06 BK 1002', [
+    ['18:06:40', lacivert(0)],
+    ['18:07:00', lacivert(400)],
+    ['18:07:40', lacivert(900)],
+  ])
+
+  await derive()
+
+  expect(await trip('blue', '18:00')).toMatchObject([{ plate: '06 BK 1002', startedAt: '18:07:00' }])
+})
+
+test('the road a vehicle takes is read at the first fix of its next listing too, though its trip can’t resume there', async () => {
+  await leavesDoguYurtlar('06 BK 1001')
+  await record.unlisted('06 BK 1001', '17:59:30')
+  await record.listed('06 BK 1001', '18:06:00')
+  // Kırmızı's road, off Lacivert's path.
+  await record.fixes('06 BK 1001', [['18:06:00', sariKirmizi(11700)]])
+
+  await derive()
+
+  expect(await trip('blue', '18:00')).toEqual([ghostBus])
+})
+
+test('a fix on one line’s road that is within 150 m of another’s doesn’t decide', async () => {
+  await leavesDoguYurtlar('06 BK 1001')
+  // Kırmızı's road just after the two part, 100 m from Lacivert's and Mor's.
+  await record.fixes('06 BK 1001', [['18:05:00', sariKirmizi(11420)]])
+
+  await derive()
+
+  expect(await trip('blue', '18:00')).toEqual([{ ...lost, plate: '06 BK 1001', startedAt: '17:58:00' }])
+})
+
+test('the road a line comes to a first stop on isn’t one it drives away on: at `doguYurtlar` Sarı doesn’t count', async () => {
+  // Without Mor, whose road Sarı's joins on the way to `doguYurtlar`.
+  const files = withTimetable([['yellow-red', '17:35'], ['blue', '18:00']]) // prettier-ignore
+  await leavesDoguYurtlar('06 BK 1001')
+  // Sarı's road, 270 m from Kırmızı's and from Lacivert's.
+  await record.fixes('06 BK 1001', [['18:05:00', sariKirmizi(6500)]])
+
+  await derive({ files })
+
+  expect(await trip('blue', '18:00')).toEqual([{ ...lost, plate: '06 BK 1001', startedAt: '17:58:00' }])
+})
+
+test('the road a vehicle takes is read up to its arrival, and not after', async () => {
+  await leavesDoguYurtlar('06 BK 1001')
+  await record.fixes('06 BK 1001', [
+    // Lacivert's road, which is Mor's too: no fix on it is on one line's road alone.
+    ['18:10:00', lacivert(4000)],
+    ['18:22:00', lacivert(-100)],
+    // It leaves `doguYurtlar` again, outside every window, and takes Kırmızı's road.
+    ['18:22:20', lacivert(0)],
+    ['18:23:00', sariKirmizi(8300)],
+    ['18:26:00', sariKirmizi(11700)],
+  ])
+
+  await derive()
+
+  expect(await trip('blue', '18:00')).toEqual([
+    { status: 'tracked', plate: '06 BK 1001', startedAt: '17:58:00', finishedAt: '18:22:00', ended: 'arrived' },
+  ])
+})
+
+/** A vehicle that leaves `a1Kapisi` at 18:21, inside the 18:20 Kahverengi's window, and passes `rektorluk`, its 3rd stop. */
+async function leavesA1Kapisi(plate: string) {
+  await record.listed(plate, '18:15:00')
+  await record.fixes(plate, [
+    ['18:20:40', kahverengi(0)],
+    ['18:21:00', kahverengi(400)],
+    ['18:23:00', kahverengi(1400)],
+  ])
+}
+
+test('where no line passes a first stop but the ones that start there, the road a vehicle takes isn’t read', async () => {
+  // Kahverengi and Mor both start at `a1Kapisi`, and on a weekday no other line passes it.
+  await leavesA1Kapisi('06 BK 1001')
+  // Mor's road, 410 m from Kahverengi's.
+  await record.fixes('06 BK 1001', [['18:25:00', mor(2000)]])
+
+  await derive()
+
+  expect(await trip('brown', '18:20')).toEqual([{ ...lost, plate: '06 BK 1001', startedAt: '18:21:00' }])
+})
+
+test('Gri Sabah and Gri Akşam count as one line: a fix on the road they share is on one line’s road alone', async () => {
+  // Both Gri lines pass `a1Kapisi`, and go on to `boteInbound`, 3 km from Kahverengi's road.
+  const files = withTimetable([['gray-day', '09:00'], ['brown', '18:20'], ['gray-night', '20:00']]) // prettier-ignore
+  await leavesA1Kapisi('06 BK 1001')
+  await record.fixes('06 BK 1001', [['18:35:00', griSabah(15740)]])
+
+  await derive({ files })
+
+  expect(await trip('brown', '18:20')).toEqual([ghostBus])
+})
+
+test('the first fix on one line’s road alone decides: a later one on another line’s doesn’t reject the start', async () => {
+  const files = withTimetable([['gray-day', '09:00'], ['brown', '18:20']]) // prettier-ignore
+  await leavesA1Kapisi('06 BK 1001')
+  await record.fixes('06 BK 1001', [
+    // Kahverengi's road, 250 m from Gri's.
+    ['18:28:00', kahverengi(3000)],
+    ['18:40:00', griSabah(15740)],
+  ])
+
+  await derive({ files })
+
+  expect(await trip('brown', '18:20')).toEqual([{ ...lost, plate: '06 BK 1001', startedAt: '18:21:00' }])
 })
 
 /** How many trips each service day has, in the order of the days. */
@@ -761,11 +1118,12 @@ test('it derives every service day from the first to the last, each with one tri
 })
 
 test('a departure after midnight is of the service day before, and so is the trip that starts then', async () => {
-  const mor = along('purple')
   await record.listed('06 BK 1001', '+1 00:22:00')
   await record.fixes('06 BK 1001', [
     ['+1 00:30:40', mor(0)],
     ['+1 00:31:00', mor(400)],
+    // Past `rektorluk`, Mor's 3rd stop.
+    ['+1 00:32:40', mor(1400)],
   ])
 
   await derive()
@@ -906,8 +1264,10 @@ test('pnpm derive prints, for each line, how its departures came out', async () 
   await record.fixes('06 BK 1001', [
     ['08:58:40', sariKirmizi(0)],
     ['08:59:00', sariKirmizi(400)],
+    ['08:59:40', sariKirmizi(1200)],
     ['09:18:00', sariKirmizi(-100)],
     ['09:19:00', sariKirmizi(400)],
+    ['09:19:40', sariKirmizi(1200)],
   ])
   await record.unlisted('06 BK 1001', '09:25:00')
   await record.blindSpot('17:50:00', '18:22:00')

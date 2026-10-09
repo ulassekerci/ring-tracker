@@ -62,7 +62,7 @@ export async function deriveTrips({
         if (serviceDay.noTimetable) continue
         const trips = new Trips(data, serviceDay)
         for (const row of await readServiceDay(tx, day)) take(trips, row)
-        const rows = trips.trips(endOf(day)).map((trip) => tripRow(day, trip, report))
+        const rows = trips.settled(endOf(day)).map((trip) => tripRow(day, trip, report))
         if (rows.length > 0) await tx`insert into trips ${tx(rows)}`
         report.refused.push(...trips.refused)
       }
