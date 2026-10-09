@@ -1,5 +1,5 @@
 import type { DateTime } from 'luxon'
-import { serviceDayOf, ServiceTime } from '../data/load.ts'
+import { dayAfter, serviceDayOf } from '../data/load.ts'
 import type { Data, Line, NoTimetable, ServiceDay } from '../data/load.ts'
 
 /** A departure that hasn't finished. */
@@ -125,6 +125,3 @@ function timetableBack(data: Pick<Data, 'lines' | 'serviceDay'>, day: string): T
   }
   return undefined
 }
-
-/** The service day after `day`. */
-const dayAfter = (day: string) => serviceDayOf(new ServiceTime(0).toLuxon(day).plus({ days: 1 }))

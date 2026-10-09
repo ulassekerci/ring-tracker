@@ -3,9 +3,9 @@ import type { DateTime } from 'luxon'
 import { serviceDayOf, ServiceTime } from '../data/load.ts'
 import type { Data, Line, Polygon } from '../data/load.ts'
 import type { Listing, Observation, RecordRead } from '../record/record.ts'
+import { Garage } from '../trips/garage.ts'
 import { Departures } from './departures.ts'
 import type { FinishedLine, NoTimetableDays, UnfinishedDeparture } from './departures.ts'
-import { Garage } from './garage.ts'
 
 /**
  * Upstream can't be reached once the last successful poll is this old, in seconds. It is when the logger's

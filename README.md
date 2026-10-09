@@ -41,6 +41,7 @@ Then set `DATABASE_URL` in `.env` to your Postgres. Every command below reads `.
 | `pnpm db:setup` | applies the SQL files the database doesn't have yet |
 | `pnpm check-data` | loads `data/` the way the backend does, and says what is wrong with a file it can't load |
 | `pnpm legacy-import` | brings the legacy logs into the record, and prints what it read and wrote |
+| `pnpm derive <first service day> [<last service day>]` | derives those days' trips from the record, and prints how each line's departures came out |
 
 The logger and the backend run as TypeScript with `node file.ts`, with no build step. So a relative import carries its extension (`./apply.ts`), and a type is imported with `import type`.
 
@@ -66,6 +67,17 @@ The logger and the backend run as TypeScript with `node file.ts`, with no build 
 - **It opens both read-only** and writes to neither.
 - **It can be run again.** It reads on from the last legacy row it wrote an observation for, and writes what one run over all the rows would have written. With no new legacy rows it writes nothing.
 - **It stops where the logger's record begins**: at the logger's first observation, the start of its first blind spot or its last successful poll, whichever is first. No legacy row from then on is read.
+
+## The derivation
+
+`pnpm derive 2025-09-25 2026-09-13` is run by hand. It derives the trips of every service day in the range from the record: one row per departure, saying whether a vehicle drove it. With one day it derives that day.
+
+- **It replaces those days' trips**, in one transaction, so it can be run again. A day with no timetable gets none.
+- **It reads the record and never writes to it.**
+- **It refuses a service day that hasn't ended**, whose record isn't whole yet.
+- **A blind spot that is still open counts**, from the last successful poll, though it has no row yet.
+- **It derives each day on its own**, from 06:00 with nothing carried over but the listings open then. The rules are in `apps/backend/src/trips`, and take the record one row at a time, with no lookahead.
+- **It prints a line for each line**: its departures, how many are tracked, and of those how many arrived and how many were lost, then the ghost buses and the blind ones. Under them come the leave-events the start rule refused because the windows of two lines held them.
 
 ## Tests
 

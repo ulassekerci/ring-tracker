@@ -63,7 +63,7 @@ export interface RecordReader {
   close(): Promise<void>
 }
 
-type ObservationRow = {
+export type ObservationRow = {
   id: number
   timestamp: Date
   plate: string
@@ -71,8 +71,8 @@ type ObservationRow = {
   lng: number
   ago: number | null
 }
-type ListingRow = { id: number; plate: string; listed_at: Date; unlisted_at: Date | null }
-type BlindSpotRow = { id: number; started_at: Date; ended_at: Date }
+export type ListingRow = { id: number; plate: string; listed_at: Date; unlisted_at: Date | null }
+export type BlindSpotRow = { id: number; started_at: Date; ended_at: Date }
 
 /** What one read brings from Postgres. */
 type Rows = [ObservationRow[], ListingRow[], ListingRow[], BlindSpotRow[], { polled_at: Date }[]]
@@ -139,23 +139,10 @@ export function openRecord(databaseUrl: string, { readWithin = 3_000 }: RecordOp
     for (const row of closed) open.delete(row.id)
 
     return {
-      observations: observations.map((row) => {
-        const polledAt = DateTime.fromJSDate(row.timestamp)
-        // `ago` is in minutes.
-        return {
-          plate: row.plate,
-          polledAt,
-          time: polledAt.minus({ minutes: row.ago ?? 0 }),
-          lat: row.lat,
-          lng: row.lng,
-        }
-      }),
+      observations: observations.map(observation),
       listings: listings.map(listing),
       closed: closed.map(listing),
-      blindSpots: blindSpots.map((row) => ({
-        startedAt: DateTime.fromJSDate(row.started_at),
-        endedAt: DateTime.fromJSDate(row.ended_at),
-      })),
+      blindSpots: blindSpots.map(blindSpot),
       lastSuccessfulPoll: polls[0] && DateTime.fromJSDate(polls[0].polled_at),
       rows: observations.length + listings.length + closed.length + blindSpots.length,
     }
@@ -175,13 +162,29 @@ function lastId(rows: { id: number }[], last: number): number {
   return rows.reduce((id, row) => Math.max(id, row.id), last)
 }
 
-function listing(row: ListingRow): Listing {
+export function observation(row: ObservationRow): Observation {
+  const polledAt = DateTime.fromJSDate(row.timestamp)
+  // `ago` is in minutes.
+  return {
+    plate: row.plate,
+    polledAt,
+    time: polledAt.minus({ minutes: row.ago ?? 0 }),
+    lat: row.lat,
+    lng: row.lng,
+  }
+}
+
+export function listing(row: ListingRow): Listing {
   return {
     id: row.id,
     plate: row.plate,
     listedAt: DateTime.fromJSDate(row.listed_at),
     ...(row.unlisted_at && { unlistedAt: DateTime.fromJSDate(row.unlisted_at) }),
   }
+}
+
+export function blindSpot(row: BlindSpotRow): BlindSpot {
+  return { startedAt: DateTime.fromJSDate(row.started_at), endedAt: DateTime.fromJSDate(row.ended_at) }
 }
 
 /** A read that Postgres didn't answer in time. */
