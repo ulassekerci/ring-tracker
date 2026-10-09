@@ -1,4 +1,4 @@
-// The two responses' types, used by apps/backend and apps/web. Only the route data so far.
+// The two responses' types, used by apps/backend and apps/web.
 
 /** A point as GeoJSON writes it: longitude first. */
 export type Position = [lng: number, lat: number]
@@ -66,4 +66,28 @@ export interface RouteVehicle {
   brand: string
   model: string
   doors: number
+}
+
+/**
+ * The live response: what the map shows now. The page asks for it every 3 s, and every phone gets the same
+ * bytes. It holds times, never values that depend on the clock.
+ */
+export interface LiveResponse {
+  /** The vehicles shown, in the order of their plates. */
+  vehicles: LiveVehicle[]
+  /** That upstream can't be reached. Sent only while that is so. */
+  upstreamUnreachable?: true
+}
+
+/** A time, as whole seconds since 1970-01-01 00:00 UTC. */
+export type LiveTime = number
+
+/** A vehicle shown. Until departures are in the response, every one is an unmatched vehicle. */
+export interface LiveVehicle {
+  plate: string
+  /** Where its latest fix is. */
+  lat: number
+  lng: number
+  /** When its listing opened. */
+  listedAt: LiveTime
 }

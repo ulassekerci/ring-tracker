@@ -6,9 +6,13 @@ import { length } from '@turf/length'
 import { expect, test } from 'vitest'
 import { loadData } from '../data/load.ts'
 import { createApp } from './app.ts'
+import { liveCopy } from './live.ts'
+
+/** A backend that has rebuilt today has a live response to serve. */
+const live = () => liveCopy('{"vehicles":[]}')
 
 // The files as committed.
-const app = createApp(loadData())
+const app = createApp(loadData(), { live })
 
 const pageOrigin = 'https://ringnerede.com'
 
@@ -138,7 +142,7 @@ test('the backend allows the page at https://ringnerede.com to read its answers,
 })
 
 test('a backend started for a page somewhere else allows that origin instead', async () => {
-  const local = createApp(loadData(), { pageOrigin: 'http://localhost:5173' })
+  const local = createApp(loadData(), { pageOrigin: 'http://localhost:5173', live })
 
   expect(await allows('http://localhost:5173', local)).toBe(true)
   expect(await allows('https://ringnerede.com', local)).toBe(false)

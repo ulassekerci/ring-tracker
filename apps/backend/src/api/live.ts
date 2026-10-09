@@ -1,0 +1,46 @@
+import { createHash } from 'node:crypto'
+import { gzipSync } from 'node:zlib'
+import type { LiveResponse } from '@ring/types'
+import type { DateTime } from 'luxon'
+import type { Today } from '../today/today.ts'
+
+/** The live response at `time`, made from today as it is then. */
+export function liveResponse(today: Today, time: DateTime): LiveResponse {
+  return {
+    vehicles: today.shown(time).map(({ plate, fix, listedAt }) => ({
+      plate,
+      lat: fix.lat,
+      lng: fix.lng,
+      listedAt: liveTime(listedAt),
+    })),
+    ...(today.upstreamUnreachable && { upstreamUnreachable: true }),
+  }
+}
+
+const liveTime = (time: DateTime) => Math.floor(time.toSeconds())
+
+/** The live response as the backend serves it: made once, and sent to every phone from memory. */
+export interface LiveCopy {
+  /** The response as JSON. */
+  json: string
+  /** The same, compressed. */
+  gzipped: Uint8Array<ArrayBuffer>
+  /** A weak ETag in double quotes. The same response has the same one, from whichever backend. */
+  etag: string
+}
+
+/** The copy to serve of a live response, given as JSON. */
+export function liveCopy(json: string): LiveCopy {
+  const hash = createHash('sha256').update(json).digest('base64url').slice(0, 22)
+  return { json, gzipped: new Uint8Array(gzipSync(json)), etag: `W/"${hash}"` }
+}
+
+/**
+ * Whether a request's `If-None-Match` names an ETag. The two are compared without the `W/` in front, which
+ * the sender may have added or dropped.
+ */
+export function matchesEtag(ifNoneMatch: string | undefined, etag: string): boolean {
+  if (!ifNoneMatch) return false
+  const opaque = (tag: string) => tag.trim().replace(/^W\//, '')
+  return ifNoneMatch.split(',').some((tag) => opaque(tag) === opaque(etag))
+}
