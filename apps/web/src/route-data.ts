@@ -21,7 +21,7 @@ export function useRouteData(): { data?: RouteData; noAnswer: boolean } {
     let timer: ReturnType<typeof setTimeout> | undefined
     const ask = async () => {
       try {
-        const response = await fetch(`${backend}/route-data`)
+        const response = await fetch(`${backend}/network`)
         // An error page in the backend's place, such as Cloudflare's, is no answer either.
         if (!response.ok) throw new Error(`the backend answered ${response.status}`)
         const answer = (await response.json()) as RouteData

@@ -35,11 +35,11 @@ afterEach(async () => {
  * A time of 8 October, from its HH:MM:SS: one from 06:00 on is of the service day most tests are on, and an
  * earlier one of the service day before. `+1 HH:MM:SS` is that time of 9 October.
  */
-const at = (clock: string) =>
-  new Date(clock.startsWith('+1 ') ? `2026-10-09T${clock.slice(3)}+03:00` : `2026-10-08T${clock}+03:00`)
+const at = (clock: string) => new Date(written(clock))
 
-/** That time as the response gives a time. */
-const seconds = (clock: string) => at(clock).getTime() / 1000
+/** That time as the response writes a time. */
+const written = (clock: string) =>
+  clock.startsWith('+1 ') ? `2026-10-09T${clock.slice(3)}+03:00` : `2026-10-08T${clock}+03:00`
 
 /** Where a fix is. */
 type LatLng = [lat: number, lng: number]
@@ -143,8 +143,18 @@ test('a vehicle upstream lists is shown: its plate, where its latest fix is and 
   const backend = backendByHand()
 
   expect(await backend.live('09:00:01')).toEqual({
-    vehicles: [{ plate: '06 DF 8064', lat: 39.907168, lng: 32.784343, listedAt: seconds('09:00:00') }],
+    vehicles: [{ plate: '06 DF 8064', lat: 39.907168, lng: 32.784343, listedAt: '2026-10-08T09:00:00+03:00' }],
   })
+})
+
+test("a time is written to the whole second, with Turkey's offset from UTC", async () => {
+  await db.sql`insert into listings (plate, listed_at) values ('06 DF 8064', '2026-10-08T06:30:15.750Z')`
+  await record.fix('06 DF 8064', '09:30:16', a1Gate)
+  const backend = backendByHand()
+
+  const { vehicles } = await backend.live('09:30:17')
+
+  expect(vehicles.map((vehicle) => vehicle.listedAt)).toEqual(['2026-10-08T09:30:15+03:00'])
 })
 
 test('a vehicle that moves is shown where its latest fix is', async () => {
@@ -157,7 +167,7 @@ test('a vehicle that moves is shown where its latest fix is', async () => {
   await record.fix('06 DF 8064', '09:00:13', [39.9051, 32.7829])
 
   expect((await backend.live('09:00:14')).vehicles).toEqual([
-    { plate: '06 DF 8064', lat: 39.9051, lng: 32.7829, listedAt: seconds('09:00:00') },
+    { plate: '06 DF 8064', lat: 39.9051, lng: 32.7829, listedAt: written('09:00:00') },
   ])
 })
 
@@ -184,7 +194,7 @@ test('a vehicle listed again after upstream dropped it is shown with the time it
   await record.fix('06 DF 8064', '09:20:00', a1Gate, 0.2)
 
   expect((await backend.live('09:20:01')).vehicles).toEqual([
-    { plate: '06 DF 8064', lat: 39.907168, lng: 32.784343, listedAt: seconds('09:20:00') },
+    { plate: '06 DF 8064', lat: 39.907168, lng: 32.784343, listedAt: written('09:20:00') },
   ])
 })
 
@@ -280,7 +290,7 @@ test("once the last successful poll is 10 s old no vehicle is shown, and the res
   const backend = backendByHand()
 
   expect(await backend.liveWhileQuiet('09:00:14')).toEqual({
-    vehicles: [{ plate: '06 DF 8064', lat: 39.907168, lng: 32.784343, listedAt: seconds('09:00:00') }],
+    vehicles: [{ plate: '06 DF 8064', lat: 39.907168, lng: 32.784343, listedAt: written('09:00:00') }],
   })
   // The logger has written nothing: the listing's row is still open.
   expect(await backend.liveWhileQuiet('09:00:15')).toEqual({ vehicles: [], upstreamUnreachable: true })
@@ -304,7 +314,7 @@ test('after a blind spot, the vehicles upstream still lists are shown again, lis
   await record.blindSpot('09:00:05', '09:00:40', { '06 DF 8064': [39.9051, 32.7829] })
 
   expect(await backend.liveWhileQuiet('09:00:41')).toEqual({
-    vehicles: [{ plate: '06 DF 8064', lat: 39.9051, lng: 32.7829, listedAt: seconds('09:00:40') }],
+    vehicles: [{ plate: '06 DF 8064', lat: 39.9051, lng: 32.7829, listedAt: written('09:00:40') }],
   })
 })
 
@@ -322,7 +332,7 @@ test("a row from before today's 06:00 is skipped, and a listing already open at 
 
   await record.fix('06 DF 8064', '06:10:30', [39.9051, 32.7829])
   expect((await backend.live('06:10:31')).vehicles).toEqual([
-    { plate: '06 DF 8064', lat: 39.9051, lng: 32.7829, listedAt: seconds('05:50:00') },
+    { plate: '06 DF 8064', lat: 39.9051, lng: 32.7829, listedAt: written('05:50:00') },
   ])
 })
 
@@ -337,7 +347,7 @@ test('at 06:00 the service day rolls over, and today starts empty', async () => 
   // Its listing is still open, so its first fix of the new day shows it.
   await record.fix('06 DF 8064', '+1 06:00:20', a1Gate)
   expect((await backend.live('+1 06:00:21')).vehicles).toEqual([
-    { plate: '06 DF 8064', lat: 39.907168, lng: 32.784343, listedAt: seconds('23:50:00') },
+    { plate: '06 DF 8064', lat: 39.907168, lng: 32.784343, listedAt: written('23:50:00') },
   ])
 })
 
@@ -366,7 +376,7 @@ test('a fix polled after 06:00 is of the new day, also when its read was asked f
   await asked
 
   expect((await backend.liveWhileQuiet('+1 06:00:01')).vehicles).toEqual([
-    { plate: '06 DF 8064', lat: 39.9051, lng: 32.7829, listedAt: seconds('23:50:00') },
+    { plate: '06 DF 8064', lat: 39.9051, lng: 32.7829, listedAt: written('23:50:00') },
   ])
 })
 
@@ -424,8 +434,8 @@ test('a backend started mid-day serves the same response as one that ran all day
   const served = await restarted.live('10:05:00')
   expect(served).toEqual({
     vehicles: [
-      { plate: '06 DF 8063', lat: 39.9062, lng: 32.7836, listedAt: seconds('10:00:40') },
-      { plate: '06 XX 0000', lat: 39.907168, lng: 32.784343, listedAt: seconds('10:00:40') },
+      { plate: '06 DF 8063', lat: 39.9062, lng: 32.7836, listedAt: written('10:00:40') },
+      { plate: '06 XX 0000', lat: 39.907168, lng: 32.784343, listedAt: written('10:00:40') },
     ],
   })
   expect(await allDay.live('10:05:00')).toEqual(served)
@@ -442,7 +452,7 @@ test('a rebuild takes the record in time order, also a row written later than it
   const backend = backendByHand()
 
   expect((await backend.live('10:00:01')).vehicles).toEqual([
-    { plate: '06 DF 8064', lat: 39.907168, lng: 32.784343, listedAt: seconds('09:00:00') },
+    { plate: '06 DF 8064', lat: 39.907168, lng: 32.784343, listedAt: written('09:00:00') },
   ])
 })
 
@@ -468,7 +478,7 @@ test('the backend never writes to the record', async () => {
 test("until today is rebuilt the backend answers \"not ready\", and `/health` isn't healthy", async () => {
   const backend = backendByHand()
 
-  for (const path of ['/live', '/route-data', '/health']) {
+  for (const path of ['/live', '/network', '/health']) {
     const early = await backend.ask('09:00:00', path)
     expect(early.status).toBe(503)
     expect(await early.text()).toBe('not ready')
@@ -476,7 +486,7 @@ test("until today is rebuilt the backend answers \"not ready\", and `/health` is
 
   await backend.read('09:00:01')
 
-  for (const path of ['/live', '/route-data', '/health']) {
+  for (const path of ['/live', '/network', '/health']) {
     expect((await backend.ask('09:00:01', path)).status).toBe(200)
   }
 })
@@ -554,7 +564,7 @@ test('the page at https://ringnerede.com may read the live response and its Date
 test('the live response is sent compressed to a browser that takes it so, and plain to one that does not', async () => {
   const backend = await backendWithOneVehicle()
   const expected = {
-    vehicles: [{ plate: '06 DF 8064', lat: 39.907168, lng: 32.784343, listedAt: seconds('09:00:00') }],
+    vehicles: [{ plate: '06 DF 8064', lat: 39.907168, lng: 32.784343, listedAt: written('09:00:00') }],
   }
 
   const compressed = await backend.ask('09:00:04', '/live', { 'Accept-Encoding': 'gzip, deflate, br' })
@@ -625,7 +635,7 @@ async function stopPostgres() {
 test("while Postgres is stopped the backend answers from memory, and says that upstream can't be reached once the last poll it knows of is 10 s old", async () => {
   const backend = await backendWithOneVehicle()
   const oneVehicle = {
-    vehicles: [{ plate: '06 DF 8064', lat: 39.907168, lng: 32.784343, listedAt: seconds('09:00:00') }],
+    vehicles: [{ plate: '06 DF 8064', lat: 39.907168, lng: 32.784343, listedAt: written('09:00:00') }],
   }
   const live = async (clock: string) => {
     backend.refresh(clock)

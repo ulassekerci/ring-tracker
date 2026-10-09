@@ -53,10 +53,12 @@ How it is served:
 
 - **The live response is `GET /live`.** Its types are `LiveResponse`, `LiveVehicle` and `LiveTime` in `packages/types/src/index.ts`.
   - `vehicles` holds each vehicle shown: `plate`, the `lat` and `lng` of its latest fix, and `listedAt`. They come in the order of their plates, so the same today always makes the same bytes.
-  - **A time is whole seconds since 1970-01-01 00:00 UTC.** The user should know this one. The spec doesn't say how a time is written, and ticket 44's page reads this.
+  - **A time is ISO 8601 with Turkey's offset from UTC, to the whole second**: `2026-10-08T09:00:00+03:00`. The user asked for it on 2026-10-09, so that a response reads as a clock on campus does.
+    - It was whole seconds since 1970 before. The spec doesn't say how a time is written, and ticket 44's page reads this.
   - `upstreamUnreachable` is `true` while upstream can't be reached, and is not sent otherwise.
-  - With seven vehicles it is 651 bytes, and 243 gzipped.
-- **"Not ready" is status 503 with the text `not ready`, on every path**, `/route-data` too, until the first successful read of the record. The page already asks for the route data again every 3 s on such an answer.
+  - With seven vehicles it is 770 bytes, and 262 gzipped. With times as seconds it was 651 and 243.
+- **"Not ready" is status 503 with the text `not ready`, on every path**, `/network` too, until the first successful read of the record. The page already asks for the route data again every 3 s on such an answer.
+- **The route data is `GET /network`.** It was `/route-data` until 2026-10-09, when the user asked for the new name. Its types and the files keep the words route data.
 - **`main.ts` needs `DATABASE_URL`** and stops without it. It loads `data/`, starts answering "not ready", and reads the record.
   - A backend that can't reach Postgres keeps running and stays not ready. It tries again every 3 s and says so in its log once.
 - **One read is one read-only transaction**, so its five queries see the record at one time: a listing and the fix written with it come together.
@@ -101,18 +103,19 @@ How it is served:
   - No test starts the process on a `data/` file that can't be loaded. That code is from before this ticket, unchanged.
   - No test asks as a browser does. That a poll needs no permission request follows from the page setting no header of its own.
 - **`Today`, a stay, the live response and "not ready" are not in `GLOSSARY.md`.** They are the spec's words.
-- **Tests**: 31 in `apps/backend/src/backend.test.ts` and 2 in `main.test.ts`. The whole suite passes, 235 tests, against a throwaway Postgres in Docker.
-  - The 31 write made-up rows into a test database and read the response through the app. The backend's clock, its reads and its refreshes are driven by hand.
+- **Tests**: 32 in `apps/backend/src/backend.test.ts` and 2 in `main.test.ts`. The whole suite passes, 236 tests, against a throwaway Postgres in Docker.
+  - The 32 write made-up rows into a test database and read the response through the app. The backend's clock, its reads and its refreshes are driven by hand.
   - One closes the test database to new connections, as a stopped Postgres does, and opens it again.
   - The 2 start `src/main.ts` as a process on the real clock. Four notified fixes are each served within 1.5 s, and one with no notification within 4.5 s. With the notifications ignored, that test fails.
 - **Checked by hand on 2026-10-09**, with curl against the backend started on the made-up record:
   - `/live` gave the seven vehicles, with `Date`, the weak ETag, and the allowed origin with `Date` exposed.
   - The ETag sent back without its `W/` got a 304 with no body, with `Date` and the same headers.
   - With `Accept-Encoding: gzip` the answer was the gzip copy, and unpacked to the same JSON.
-  - `/health` and `/route-data` answered 200 once today was rebuilt.
+  - `/health` and the route data answered 200 once today was rebuilt.
+  - After the two changes the user asked for: `/live` gave `"listedAt":"2026-10-09T09:45:26+03:00"`, `/network` answered 200 and `/route-data` 404.
 - **The review** found no rule broken. Against the spec it found three faults, each now a test:
   - The rebuild read the record in the order of its ids, where the spec has a restart put today back in time order.
   - A fix polled after 06:00 was lost when its read was asked for before 06:00.
-  - `/route-data` answered before today was rebuilt.
+  - The route data was answered before today was rebuilt.
   - Also from it: the garage uses the projection's `Fix`, `Today.from` and `Today.noteRead` are renamed, and the log's time is counted from the first read.
   - Left as it is: `gzip;q=0` counts as taking gzip. Both the reader and today keep which listings are open, each for its own use.

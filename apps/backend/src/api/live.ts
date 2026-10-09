@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { gzipSync } from 'node:zlib'
-import type { LiveResponse } from '@ring/types'
+import type { LiveResponse, LiveTime } from '@ring/types'
 import type { DateTime } from 'luxon'
 import type { Today } from '../today/today.ts'
 
@@ -17,7 +17,12 @@ export function liveResponse(today: Today, time: DateTime): LiveResponse {
   }
 }
 
-const liveTime = (time: DateTime) => Math.floor(time.toSeconds())
+/** The zone a time is written in, so that it reads as a clock on campus does. */
+const zone = 'Europe/Istanbul'
+
+/** A time as the response writes it. */
+const liveTime = (time: DateTime): LiveTime =>
+  time.setZone(zone).startOf('second').toISO({ suppressMilliseconds: true })!
 
 /** The live response as the backend serves it: made once, and sent to every phone from memory. */
 export interface LiveCopy {

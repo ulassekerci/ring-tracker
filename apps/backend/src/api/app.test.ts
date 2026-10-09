@@ -17,7 +17,7 @@ const app = createApp(loadData(), { live })
 const pageOrigin = 'https://ringnerede.com'
 
 /** The route data, as `backend` answers a page on `origin`. */
-const ask = (origin = pageOrigin, backend = app) => backend.request('/route-data', { headers: { Origin: origin } })
+const ask = (origin = pageOrigin, backend = app) => backend.request('/network', { headers: { Origin: origin } })
 
 /** Whether `backend` lets a page on `origin` read its answers. */
 const allows = async (origin: string, backend = app) =>
@@ -149,7 +149,7 @@ test('a backend started for a page somewhere else allows that origin instead', a
 })
 
 test('the route data is sent compressed to a browser that takes it so', async () => {
-  const response = await app.request('/route-data', { headers: { 'Accept-Encoding': 'gzip, deflate, br' } })
+  const response = await app.request('/network', { headers: { 'Accept-Encoding': 'gzip, deflate, br' } })
 
   expect(response.headers.get('Content-Encoding')).toBe('gzip')
   const sent = Buffer.from(await response.arrayBuffer())

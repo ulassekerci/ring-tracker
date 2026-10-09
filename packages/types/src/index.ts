@@ -79,8 +79,8 @@ export interface LiveResponse {
   upstreamUnreachable?: true
 }
 
-/** A time, as whole seconds since 1970-01-01 00:00 UTC. */
-export type LiveTime = number
+/** A time, to the whole second, as ISO 8601 with Turkey's offset from UTC: `2026-10-08T09:00:00+03:00`. */
+export type LiveTime = string
 
 /** A vehicle shown. Until departures are in the response, every one is an unmatched vehicle. */
 export interface LiveVehicle {

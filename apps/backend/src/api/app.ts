@@ -38,7 +38,7 @@ export function createApp(data: Data, options: AppOptions): Hono {
 
   // `data/` doesn't change while the backend runs, so the route data is made once.
   const answer = routeData(data)
-  app.get('/route-data', compress(), onceRebuilt((c) => c.json(answer)))
+  app.get('/network', compress(), onceRebuilt((c) => c.json(answer)))
 
   const liveAnswer = onceRebuilt((c, copy) => {
     c.header('ETag', copy.etag)

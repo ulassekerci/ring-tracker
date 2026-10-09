@@ -47,7 +47,7 @@ test('the page asks the backend for the route data once, and then offers the sto
   render(<App />)
 
   await offered()
-  expect(asked()).toEqual([expect.stringMatching(/\/route-data$/)])
+  expect(asked()).toEqual([expect.stringMatching(/\/network$/)])
 })
 
 /** The page, loaded, with its stop finder opened. */

@@ -37,7 +37,7 @@ Rules and numbers: [part 7](../spec.md#7-the-two-responses-and-the-page), Route 
 
 ## Comments
 
-- **The route data is `GET /route-data`**, made once when the backend starts. Its types are in `packages/types/src/index.ts`.
+- **The route data is `GET /network`**, made once when the backend starts. It was `/route-data` until 2026-10-09, when the user asked for the new name. Its types are in `packages/types/src/index.ts`.
   - `stops` is stop id to name, `lat` and `lng`. `vehicles` is plate to brand, model and doors. A stop's `address` in `data/stops.json` is not sent.
   - `lines` come in `data/lines.json`'s order. A line has `sections` (name, color, path as `[lng, lat]` points) and `stops`, its stop order.
   - Each stop of a line has `place`, in metres along the line's path from its start, not rounded. A metre is turf's, which the comment on `place` spells out, so the page can measure the same way.
