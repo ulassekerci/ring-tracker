@@ -40,6 +40,7 @@ Then set `DATABASE_URL` in `.env` to your Postgres. Every command below reads `.
 | `pnpm typecheck` | type-checks every folder |
 | `pnpm db:setup` | applies the SQL files the database doesn't have yet |
 | `pnpm check-data` | loads `data/` the way the backend does, and says what is wrong with a file it can't load |
+| `pnpm legacy-import` | brings the legacy logs into the record, and prints what it read and wrote |
 
 The logger and the backend run as TypeScript with `node file.ts`, with no build step. So a relative import carries its extension (`./apply.ts`), and a type is imported with `import type`.
 
@@ -56,6 +57,15 @@ The logger and the backend run as TypeScript with `node file.ts`, with no build 
 - **`pnpm db:setup` applies them by hand** to the database `DATABASE_URL` names: every file that database doesn't have yet, lowest number first, each in its own transaction. The table `applied_sql_files` remembers them.
 - **A file that has been applied is never edited.** A change is a new file.
 - **Nothing applies them when a process starts.**
+
+## The legacy import
+
+`pnpm legacy-import` is run by hand. It writes the legacy logger's rows to the record as observations, one for each fix, and rebuilds the listings, which the legacy logger never stored. It writes no blind spots.
+
+- **It reads three tables**: `ring_history` and `ring_archive` in the Postgres `LEGACY_DATABASE_URL` names, and the `ring_history` of the 2026-01-18 backup in the one `RESTORED_DATABASE_URL` names. A row that two of them hold is taken once.
+- **It opens both read-only** and writes to neither.
+- **It can be run again.** It reads on from the last legacy row it wrote an observation for, and writes what one run over all the rows would have written. With no new legacy rows it writes nothing.
+- **It stops where the logger's record begins**: at the logger's first observation, the start of its first blind spot or its last successful poll, whichever is first. No legacy row from then on is read.
 
 ## Tests
 
@@ -82,4 +92,5 @@ afterAll(async () => {
 
 - `db.sql` is a postgres.js client on it, and `db.url` is its address for code that opens its own connection.
 - The database is named `ring_test_` and a random id, and is made on the server `DATABASE_URL` points at, so that role must be allowed to create databases. The database `DATABASE_URL` names is itself left alone.
+- `createEmptyDatabase` from the same place makes one with no SQL file applied, for a test that makes up another Postgres than ours, such as a legacy one.
 - `@ring/db/testing` is for tests only. `apps/logger` and `apps/backend` have `@ring/db` as a dev dependency, and nothing they run imports it.
