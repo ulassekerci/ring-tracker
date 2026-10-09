@@ -1,34 +1,67 @@
+import { useEffect } from 'react'
 import { CampusMap } from './CampusMap.tsx'
 import { copy } from './copy.ts'
+import { useLive } from './live.ts'
 import { useRouteData } from './route-data.ts'
-import { useSheet } from './sheet.ts'
+import { stopOf, useSheet } from './sheet.ts'
 import { StopFinder } from './StopFinder.tsx'
 import { StopSheet } from './StopSheet.tsx'
+import { formatTime } from './time.ts'
+import { VehicleSheet } from './VehicleSheet.tsx'
 
 /** The page: the map, and under or over it the one sheet that is open. */
 export function App() {
   const { data, noAnswer } = useRouteData()
+  const live = useLive()
   const { sheet, open, close } = useSheet(data?.stops)
-  const selected = sheet?.kind === 'stop' ? sheet.stop : undefined
+  // The stop sheet under a vehicle's is the one × returns to, and its stop stays the selected one.
+  const selected = stopOf(sheet)
   // A stop sheet waits for the route data, which has the stop's name.
-  const stop = selected === undefined ? undefined : data?.stops[selected]
+  const stop = sheet?.kind === 'stop' ? data?.stops[sheet.stop] : undefined
   const finding = sheet?.kind === 'finder' && data !== undefined
   const openStop = (stop: string) => open({ kind: 'stop', stop })
+  // A vehicle sheet is of a vehicle the page shows.
+  const vehicle =
+    sheet?.kind === 'vehicle' ? live.response?.vehicles.find(({ plate }) => plate === sheet.plate) : undefined
+  // A vehicle sheet closes when its vehicle isn't shown any more. One that isn't shown only because the page
+  // was hidden for long stays: the answer the page asks for as it comes back has the vehicle again. Until
+  // then nothing shows in the sheet's place.
+  const gone = sheet?.kind === 'vehicle' && (live.response ? !vehicle : live.noConnection)
+  useEffect(() => {
+    if (gone) close()
+  }, [gone, close])
+  // No answer for the route data is no lost connection while the live response has answers. A page that has
+  // lost contact with the backend can't know what upstream does, so it says the one thing.
+  const banner =
+    live.noConnection || (noAnswer && live.stale)
+      ? copy.noConnection(live.updated && formatTime(live.updated, { seconds: true }))
+      : live.response?.upstreamUnreachable && !live.stale
+        ? copy.upstreamUnreachable
+        : undefined
 
   return (
     <div className="fixed inset-0 flex flex-col overflow-hidden">
       {/* The stop finder's search covers the map, which then isn't there to a keyboard or a screen reader. */}
       <div className="relative min-h-0 flex-1" inert={finding} aria-hidden={finding}>
-        <CampusMap stops={data?.stops} selected={selected} onStop={openStop} />
-        {noAnswer && (
+        <CampusMap
+          stops={data?.stops}
+          selected={selected}
+          onStop={openStop}
+          vehicles={live.response?.vehicles}
+          selectedVehicle={vehicle?.plate}
+          onVehicle={(plate) => open({ kind: 'vehicle', plate })}
+          stale={live.stale}
+        />
+        {banner !== undefined && (
+          // It stops short of the map's buttons, at the top right.
           <p
             role="status"
-            className="absolute top-2.5 left-2.5 rounded-xl border border-line bg-surface px-3 py-2 text-[13px] font-semibold shadow-sheet"
+            className="absolute top-2.5 left-2.5 max-w-[calc(100%-62px)] rounded-xl border border-line bg-surface px-3 py-2 text-[13px] font-semibold tabular-nums shadow-sheet"
           >
-            {copy.noConnection}
+            {banner}
           </p>
         )}
-        {data && !stop && !finding && (
+        {data && !stop && sheet?.kind !== 'vehicle' && !finding && (
           <button
             type="button"
             onClick={() => open({ kind: 'finder' })}
@@ -39,6 +72,7 @@ export function App() {
         )}
       </div>
       {stop && <StopSheet stop={stop} onClose={close} />}
+      {vehicle && <VehicleSheet vehicle={vehicle} known={data?.vehicles[vehicle.plate]} onClose={close} />}
       {finding && <StopFinder stops={data.stops} onPick={openStop} onClose={close} />}
     </div>
   )

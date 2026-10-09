@@ -2,14 +2,17 @@ import { act, cleanup, render, screen, waitFor, within } from '@testing-library/
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from './App.tsx'
+import { liveAnswer, pathOf } from './test/backend.ts'
 import { routeData } from './test/route-data.ts'
 
 vi.mock('react-map-gl/maplibre', () => import('./test/map-stand-in.tsx'))
 
-/** What the backend answers the page. One that throws is a backend the page can't reach. */
-let answer: () => Response
+/** What the backend answers the page at a path. One that throws is a backend the page can't reach. */
+let answer: (path: string) => Response
 
-const up = (data = routeData) => () => Response.json(data)
+/** A backend with the route data, and no vehicle to show. */
+const up = (data = routeData) => (path: string) =>
+  path === '/live' ? liveAnswer({ vehicles: [] }, new Date()) : Response.json(data)
 
 const down = () => {
   throw new TypeError('Failed to fetch')
@@ -21,7 +24,7 @@ beforeEach(() => {
   answer = up()
   vi.stubGlobal(
     'fetch',
-    vi.fn(async () => answer()),
+    vi.fn(async (url: unknown) => answer(pathOf(url))),
   )
 })
 
@@ -32,7 +35,8 @@ afterEach(() => {
   localStorage.clear()
 })
 
-const asked = () => vi.mocked(fetch).mock.calls.map(([url]) => String(url))
+/** The asks for the route data so far. */
+const asked = () => vi.mocked(fetch).mock.calls.filter(([url]) => pathOf(url) === '/network')
 
 /** The stop finder's pill, if it is on the map. */
 const pill = () => screen.queryByRole('button', { name: 'Which stop are you at?' })
@@ -47,7 +51,7 @@ test('the page asks the backend for the route data once, and then offers the sto
   render(<App />)
 
   await offered()
-  expect(asked()).toEqual([expect.stringMatching(/\/network$/)])
+  expect(asked()).toHaveLength(1)
 })
 
 /** The page, loaded, with its stop finder opened. */

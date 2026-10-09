@@ -11,8 +11,10 @@
   --color-surface-2: #f5f6f8;
   --color-ink: #172026;
   --color-ink-2: #4f5d68;
+  --color-ink-3: #8592a0;
   --color-line: #d6dbe0;
   --color-accent: #0e6f7a;
+  --color-unmatched: #333333;
 
   --shadow-sheet: 0 6px 24px rgb(23 32 38 / 0.16);
 }

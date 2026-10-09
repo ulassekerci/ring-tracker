@@ -1,9 +1,6 @@
 import type { RouteData } from '@ring/types'
 import { useEffect, useState } from 'react'
-
-/** Where the backend answers. `VITE_BACKEND_URL` is for a backend somewhere else, such as a local one. */
-const backend =
-  import.meta.env.VITE_BACKEND_URL ?? (import.meta.env.DEV ? 'http://localhost:3000' : 'https://api.ringnerede.com')
+import { backend } from './backend.ts'
 
 /** How long after an ask that got no answer the page asks again, in ms. */
 const askAgainAfter = 3_000

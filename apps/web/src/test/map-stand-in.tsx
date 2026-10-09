@@ -4,7 +4,20 @@ import type { ReactNode } from 'react'
 
 export const Map = ({ children }: { children?: ReactNode }) => <div data-testid="map">{children}</div>
 
-export const Marker = ({ children }: { children?: ReactNode }) => <>{children}</>
+/** A marker says where it was put, as the real one shows it. */
+export const Marker = ({
+  longitude,
+  latitude,
+  children,
+}: {
+  longitude: number
+  latitude: number
+  children?: ReactNode
+}) => (
+  <div data-lng={longitude} data-lat={latitude}>
+    {children}
+  </div>
+)
 
 export const NavigationControl = () => null
 

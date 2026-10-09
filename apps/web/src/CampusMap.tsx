@@ -1,4 +1,4 @@
-import type { RouteStop } from '@ring/types'
+import type { LiveVehicle, RouteStop } from '@ring/types'
 import type { LngLatBoundsLike, StyleSpecification } from 'maplibre-gl'
 // MapLibre looks for its worker next to its own file, which is nowhere once the page is bundled.
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
@@ -6,6 +6,8 @@ import { useEffect } from 'react'
 import { GeolocateControl, Map, Marker, NavigationControl, useMap } from 'react-map-gl/maplibre'
 import basemap from './basemap-style.json'
 import { cn } from './cn.ts'
+import { copy } from './copy.ts'
+import { UnmatchedMark } from './UnmatchedMark.tsx'
 
 /** The campus, corner to corner: what the map shows when it opens, before it knows of any stop. */
 const campus: LngLatBoundsLike = [
@@ -14,17 +16,27 @@ const campus: LngLatBoundsLike = [
 ]
 
 /**
- * The map, filling what it is given, with a dot for each stop there is. `selected` is the stop whose dot stands
- * out, and `onStop` is told the stop whose dot is tapped.
+ * The map, filling what it is given, with a dot for each stop there is and a pin for each vehicle. `selected`
+ * is the stop whose dot stands out, and `onStop` is told the stop whose dot is tapped. `selectedVehicle` is the
+ * plate of the vehicle whose pin has a ring, and `onVehicle` is told the plate of the vehicle whose pin is
+ * tapped. Pins are grey while `stale`.
  */
 export function CampusMap({
   stops = {},
   selected,
   onStop,
+  vehicles = [],
+  selectedVehicle,
+  onVehicle,
+  stale = false,
 }: {
   stops?: Record<string, RouteStop>
   selected?: string
   onStop: (stop: string) => void
+  vehicles?: LiveVehicle[]
+  selectedVehicle?: string
+  onVehicle: (plate: string) => void
+  stale?: boolean
 }) {
   return (
     <Map
@@ -55,6 +67,25 @@ export function CampusMap({
               className={cn(
                 'block size-2.5 rounded-full border-2 border-ink-2 bg-surface',
                 id === selected && 'size-[18px] border-4 border-accent shadow-[0_0_0_3px_rgb(14_111_122/0.25)]',
+              )}
+            />
+          </button>
+        </Marker>
+      ))}
+      {vehicles.map(({ plate, lat, lng }) => (
+        <Marker key={plate} longitude={lng} latitude={lat} style={{ zIndex: plate === selectedVehicle ? 3 : 2 }}>
+          <button
+            type="button"
+            aria-label={copy.unmatched.pin(plate)}
+            aria-current={plate === selectedVehicle || undefined}
+            data-stale={stale}
+            onClick={() => onVehicle(plate)}
+            className="grid size-[42px] place-items-center data-[stale=true]:opacity-50 data-[stale=true]:grayscale"
+          >
+            <UnmatchedMark
+              className={cn(
+                'size-[30px] border-[3px] text-sm',
+                plate === selectedVehicle && 'shadow-[0_0_0_3px_var(--color-accent),0_2px_6px_rgb(0_0_0/0.35)]',
               )}
             />
           </button>

@@ -1,0 +1,16 @@
+import type { LiveResponse, LiveVehicle } from '@ring/types'
+
+/** The live response as the backend answers with it at `time`, which travels in `Date`. */
+export const liveAnswer = (live: LiveResponse, time: Date) =>
+  new Response(JSON.stringify(live), { headers: { 'Content-Type': 'application/json', Date: time.toUTCString() } })
+
+/** The path of the backend that `fetch` was asked for. */
+export const pathOf = (url: unknown) => new URL(String(url)).pathname
+
+/** A vehicle the live response holds, listed at 16:44:10 on campus. */
+export const vehicle = (plate: string, lat = 39.8912, lng = 32.7841): LiveVehicle => ({
+  plate,
+  lat,
+  lng,
+  listedAt: '2026-10-09T16:44:10+03:00',
+})
