@@ -1,8 +1,10 @@
 import { booleanPointInPolygon } from '@turf/boolean-point-in-polygon'
 import type { DateTime } from 'luxon'
 import { serviceDayOf, ServiceTime } from '../data/load.ts'
-import type { Data, Polygon } from '../data/load.ts'
+import type { Data, Line, Polygon } from '../data/load.ts'
 import type { Listing, Observation, RecordRead } from '../record/record.ts'
+import { Departures } from './departures.ts'
+import type { FinishedLine, UnfinishedDeparture } from './departures.ts'
 import { Garage } from './garage.ts'
 
 /**
@@ -25,9 +27,12 @@ export interface ShownVehicle {
  * the record's rows alone, so a backend started mid-day holds the same today as one that ran all day.
  */
 export class Today {
+  private readonly data: Pick<Data, 'lines' | 'serviceDay'>
   private readonly campus: Polygon
   /** The service day today is. */
   private day: string
+  /** The service day's departures. */
+  private departures: Departures
   /** The open listings, by the id of their rows. One that opened before today's 06:00 is held too. */
   private readonly open = new Map<number, Listing>()
   /** Each vehicle's latest fix of today, by plate. */
@@ -43,10 +48,17 @@ export class Today {
   upstreamUnreachable = true
 
   /** `time` is the time it is: today is the service day it is on. */
-  constructor(data: Pick<Data, 'campus' | 'garage'>, time: DateTime) {
+  constructor(data: Pick<Data, 'campus' | 'garage' | 'lines' | 'serviceDay'>, time: DateTime) {
+    this.data = data
     this.campus = data.campus
     this.garage = new Garage(data.garage)
     this.day = serviceDayOf(time)
+    this.departures = new Departures(data, this.day)
+  }
+
+  /** Every line, in the order of `lines.json`. */
+  get lines(): Line[] {
+    return this.data.lines
   }
 
   /** The 06:00 today runs from. A row of the record from before it isn't today's. */
@@ -56,13 +68,14 @@ export class Today {
 
   /**
    * Moves today on to `time`. At 06:00 the service day rolls over and today starts empty: it holds no fix
-   * and no stay in the garage. The listings still open stay open.
+   * and no stay in the garage, and its departures are the new day's. The listings still open stay open.
    */
   advance(time: DateTime): void {
     const day = serviceDayOf(time)
     // A clock set back over 06:00 doesn't bring the day before back.
     if (day <= this.day) return
     this.day = day
+    this.departures = new Departures(this.data, day)
     this.latest.clear()
     this.garage.clear()
   }
@@ -105,5 +118,15 @@ export class Today {
       if (booleanPointInPolygon([fix.lng, fix.lat], this.campus)) shown.push({ plate, fix, listedAt })
     }
     return shown.sort((a, b) => (a.plate < b.plate ? -1 : 1))
+  }
+
+  /** The departures of today that haven't finished at `time`, in the order they depart. */
+  unfinished(time: DateTime): UnfinishedDeparture[] {
+    return this.departures.unfinished(time)
+  }
+
+  /** The lines that have no departure left today at `time`, of those that had one. */
+  finishedLines(time: DateTime): FinishedLine[] {
+    return this.departures.finishedLines(time)
   }
 }

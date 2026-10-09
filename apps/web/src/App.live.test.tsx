@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { Settings } from 'luxon'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from './App.tsx'
-import { liveAnswer, pathOf, vehicle } from './test/backend.ts'
+import { liveAnswer, liveWith, pathOf, vehicle } from './test/backend.ts'
 import { routeData } from './test/route-data.ts'
 
 vi.mock('react-map-gl/maplibre', () => import('./test/map-stand-in.tsx'))
@@ -40,7 +40,7 @@ const dated = () => ({ Date: backendTime().toUTCString() })
 beforeEach(() => {
   history.pushState(null, '')
   phoneStartedAt = Date.now()
-  live = { vehicles: [] }
+  live = liveWith()
   answerLive = up
   answerRouteData = () => Response.json(routeData)
   vi.stubGlobal(
@@ -102,7 +102,7 @@ afterEach(() => {
   localStorage.clear()
 })
 
-/** The pins on the map. Until departures are in the response, every one is an unmatched vehicle's. */
+/** The pins on the map. Until a vehicle is matched to a departure, every one is an unmatched vehicle's. */
 const pins = () => screen.queryAllByRole('button', { name: /^Unknown Ring / })
 
 /** Whether a pin shows grey, as what the page holds does once it has lost contact with the backend. */
@@ -118,7 +118,7 @@ const place = (pin: HTMLElement) => {
 }
 
 test('the page asks for the live response, and puts a pin on the latest fix of each vehicle in it', async () => {
-  live = { vehicles: [vehicle('06 DF 8063', 39.8912, 32.7841), vehicle('06 GE 5351', 39.9052, 32.7702)] }
+  live = liveWith({ vehicles: [vehicle('06 DF 8063', 39.8912, 32.7841), vehicle('06 GE 5351', 39.9052, 32.7702)] })
 
   render(<App />)
 
@@ -131,14 +131,14 @@ test('the page asks for the live response, and puts a pin on the latest fix of e
 
 test("the page asks every 3 s, and a pin follows its vehicle's fixes", async () => {
   ownClock()
-  live = { vehicles: [vehicle('06 DF 8063', 39.8912, 32.7841)] }
+  live = liveWith({ vehicles: [vehicle('06 DF 8063', 39.8912, 32.7841)] })
 
   render(<App />)
   await after(0)
   expect(asks()).toHaveLength(1)
   expect(pins().map(place)).toEqual([{ plate: '06 DF 8063', lat: 39.8912, lng: 32.7841 }])
 
-  live = { vehicles: [vehicle('06 DF 8063', 39.892, 32.785)] }
+  live = liveWith({ vehicles: [vehicle('06 DF 8063', 39.892, 32.785)] })
   await after(2_900)
   expect(asks()).toHaveLength(1)
   await after(100)
@@ -146,7 +146,7 @@ test("the page asks every 3 s, and a pin follows its vehicle's fixes", async () 
   expect(pins().map(place)).toEqual([{ plate: '06 DF 8063', lat: 39.892, lng: 32.785 }])
 
   // A vehicle upstream no longer lists is in no answer, and its pin goes with it.
-  live = { vehicles: [] }
+  live = liveWith()
   await after(3_000)
   expect(asks()).toHaveLength(3)
   expect(pins()).toEqual([])
@@ -161,7 +161,7 @@ test('the page keeps asking every 3 s through failures', async () => {
   await after(9_000)
   expect(asks()).toHaveLength(4)
 
-  live = { vehicles: [vehicle('06 DF 8063')] }
+  live = liveWith({ vehicles: [vehicle('06 DF 8063')] })
   answerLive = up
   await after(3_000)
   expect(asks()).toHaveLength(5)
@@ -202,7 +202,7 @@ test("a page opened where it can't be seen asks once it shows", async () => {
 
 test('an ask with no answer after 3 s is abandoned, and counts as no answer', async () => {
   ownClock()
-  live = { vehicles: [vehicle('06 DF 8063')] }
+  live = liveWith({ vehicles: [vehicle('06 DF 8063')] })
   answerLive = slow(4_000)
 
   render(<App />)
@@ -221,7 +221,7 @@ test('an ask with no answer after 3 s is abandoned, and counts as no answer', as
 
 test('an ask still waiting when the page is hidden is abandoned', async () => {
   ownClock()
-  live = { vehicles: [vehicle('06 DF 8063')] }
+  live = liveWith({ vehicles: [vehicle('06 DF 8063')] })
   answerLive = slow(2_000)
 
   render(<App />)
@@ -235,7 +235,7 @@ test('an ask still waiting when the page is hidden is abandoned', async () => {
 
 test('once the newest answer is 10 s old the pins turn grey, at 60 s they go, and the next answer brings them back', async () => {
   ownClock()
-  live = { vehicles: [vehicle('06 DF 8063')] }
+  live = liveWith({ vehicles: [vehicle('06 DF 8063')] })
   render(<App />)
   await after(0)
   expect(pins().map(grey)).toEqual([false])
@@ -281,7 +281,7 @@ test("once the newest answer is 10 s old, a banner says so with the backend's ti
 
 test('a page that comes back from hidden and gets an answer shows no banner', async () => {
   ownClock()
-  live = { vehicles: [vehicle('06 DF 8063')] }
+  live = liveWith({ vehicles: [vehicle('06 DF 8063')] })
   render(<App />)
   await after(0)
 
@@ -301,7 +301,7 @@ test('a page that comes back from hidden and gets an answer shows no banner', as
 
 test('a page that comes back from hidden and gets no answer says so once it has been visible for 10 s', async () => {
   ownClock()
-  live = { vehicles: [vehicle('06 DF 8063')] }
+  live = liveWith({ vehicles: [vehicle('06 DF 8063')] })
   render(<App />)
   await after(0)
 
@@ -338,7 +338,7 @@ test('a page that has had no answer says "No connection" with no time', async ()
 
 test('a page that has the live response and not yet the route data says nothing of the connection', async () => {
   ownClock()
-  live = { vehicles: [vehicle('06 DF 8063')] }
+  live = liveWith({ vehicles: [vehicle('06 DF 8063')] })
   answerRouteData = down
   render(<App />)
   await after(0)
@@ -351,7 +351,7 @@ test('a page that has the live response and not yet the route data says nothing 
 
 test("an unchanged answer has no body: the page keeps what it holds, and takes the answer's time", async () => {
   ownClock()
-  live = { vehicles: [vehicle('06 DF 8063')] }
+  live = liveWith({ vehicles: [vehicle('06 DF 8063')] })
   render(<App />)
   await after(0)
 
@@ -391,7 +391,7 @@ test.each([
   ],
 ])('%s counts as no answer', async (_, answer) => {
   ownClock()
-  live = { vehicles: [vehicle('06 DF 8063')] }
+  live = liveWith({ vehicles: [vehicle('06 DF 8063')] })
   render(<App />)
   await after(0)
 
@@ -406,19 +406,19 @@ test.each([
 
 test("while the response says that upstream can't be reached, a banner says that live positions are unavailable", async () => {
   ownClock()
-  live = { vehicles: [vehicle('06 DF 8063')], upstreamUnreachable: true }
+  live = liveWith({ vehicles: [vehicle('06 DF 8063')], upstreamUnreachable: true })
   render(<App />)
   await after(0)
   expect(banners()).toEqual(['Live positions unavailable right now. Showing estimates.'])
 
-  live = { vehicles: [vehicle('06 DF 8063')] }
+  live = liveWith({ vehicles: [vehicle('06 DF 8063')] })
   await after(3_000)
   expect(banners()).toEqual([])
 })
 
 test("a page that has lost contact with the backend says only that: it can't know what upstream does", async () => {
   ownClock()
-  live = { vehicles: [vehicle('06 DF 8063')], upstreamUnreachable: true }
+  live = liveWith({ vehicles: [vehicle('06 DF 8063')], upstreamUnreachable: true })
   render(<App />)
   await after(0)
 
@@ -443,18 +443,18 @@ const atTheBareMap = async () => {
 
 test('a vehicle sheet closes when its vehicle is in the answer no longer, as × closes it', async () => {
   ownClock()
-  live = { vehicles: [vehicle('06 DF 8063'), vehicle('06 GE 5351', 39.9052, 32.7702)] }
+  live = liveWith({ vehicles: [vehicle('06 DF 8063'), vehicle('06 GE 5351', 39.9052, 32.7702)] })
   render(<App />)
   await after(0)
   fireEvent.click(pin('06 DF 8063'))
   expect(vehicleSheet()).not.toBeNull()
 
-  live = { vehicles: [vehicle('06 GE 5351', 39.9052, 32.7702)] }
+  live = liveWith({ vehicles: [vehicle('06 GE 5351', 39.9052, 32.7702)] })
   await after(3_000)
   expect(vehicleSheet()).toBeNull()
   expect(await atTheBareMap()).toBe(true)
 
-  live = { vehicles: [vehicle('06 DF 8063')] }
+  live = liveWith({ vehicles: [vehicle('06 DF 8063')] })
   await after(3_000)
   expect(pins()).toHaveLength(1)
   expect(vehicleSheet()).toBeNull()
@@ -462,7 +462,7 @@ test('a vehicle sheet closes when its vehicle is in the answer no longer, as × 
 
 test('a vehicle sheet closes with its pin, once the newest answer is 60 s old', async () => {
   ownClock()
-  live = { vehicles: [vehicle('06 DF 8063')] }
+  live = liveWith({ vehicles: [vehicle('06 DF 8063')] })
   render(<App />)
   await after(0)
   fireEvent.click(pin('06 DF 8063'))
@@ -483,7 +483,7 @@ test('a vehicle sheet closes with its pin, once the newest answer is 60 s old', 
 
 test('a vehicle sheet is still open when the page comes back from hidden, however long that was', async () => {
   ownClock()
-  live = { vehicles: [vehicle('06 DF 8063')] }
+  live = liveWith({ vehicles: [vehicle('06 DF 8063')] })
   render(<App />)
   await after(0)
   fireEvent.click(screen.getByRole('button', { name: 'İsa Demiray' }))
@@ -510,7 +510,7 @@ test('times show in 24-hour Turkey time, whatever the phone is set to', async ()
   Settings.defaultLocale = 'fa-IR'
   ownClock()
   expect(new Date().toLocaleTimeString('fa-IR')).toBe('۲۳:۰۷:۴۱')
-  live = { vehicles: [vehicle('06 DF 8063')] }
+  live = liveWith({ vehicles: [vehicle('06 DF 8063')] })
   render(<App />)
   await after(0)
 

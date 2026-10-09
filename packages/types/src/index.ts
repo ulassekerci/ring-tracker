@@ -75,6 +75,10 @@ export interface RouteVehicle {
 export interface LiveResponse {
   /** The vehicles shown, in the order of their plates. */
   vehicles: LiveVehicle[]
+  /** Each departure of the service day that hasn't finished, in the order they depart. */
+  departures: LiveDeparture[]
+  /** Line id to what there is to say of the line. A line with nothing to say isn't here. */
+  lines: Record<string, LiveLine>
   /** That upstream can't be reached. Sent only while that is so. */
   upstreamUnreachable?: true
 }
@@ -82,7 +86,7 @@ export interface LiveResponse {
 /** A time, to the whole second, as ISO 8601 with Turkey's offset from UTC: `2026-10-08T09:00:00+03:00`. */
 export type LiveTime = string
 
-/** A vehicle shown. Until departures are in the response, every one is an unmatched vehicle. */
+/** A vehicle shown. Until a vehicle is matched to a departure, every one is an unmatched vehicle. */
 export interface LiveVehicle {
   plate: string
   /** Where its latest fix is. */
@@ -90,4 +94,28 @@ export interface LiveVehicle {
   lng: number
   /** When its listing opened. */
   listedAt: LiveTime
+}
+
+/** A departure of the service day that hasn't finished. */
+export interface LiveDeparture {
+  /** Its line's id. */
+  line: string
+  /** Its departure time. */
+  time: LiveTime
+  /** Not departed until its departure time, and a ghost bus from then. */
+  state: 'notDeparted' | 'ghostBus'
+}
+
+/** What there is to say of a line. */
+export interface LiveLine {
+  /** That its estimates don't show. Sent only while that is so. */
+  noEstimates?: true
+  /** That it has no departure left today, of a line that had one. Sent only while that is so. */
+  finished?: true
+  /** Its next first departure and the service day that is on, once it is finished and a timetable has one. */
+  nextFirstDeparture?: {
+    /** The date the service day starts on, as YYYY-MM-DD. */
+    serviceDay: string
+    time: LiveTime
+  }
 }

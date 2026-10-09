@@ -4,6 +4,8 @@ import { along } from '@turf/along'
 import { distance } from '@turf/distance'
 import { length } from '@turf/length'
 import { expect, test } from 'vitest'
+// The page's tests of which stop passages get a row read the six lines from this copy made by hand.
+import { sixLines } from '../../../web/src/test/six-lines.ts'
 import { loadData } from '../data/load.ts'
 import { createApp } from './app.ts'
 import { liveCopy } from './live.ts'
@@ -61,6 +63,22 @@ test('a line has its sections in the order they are driven, each with its color 
     [32.790628, 39.889331],
     [32.790615, 39.889477],
   ])
+})
+
+test("the page's tests have the stops and the six lines as the route data has them", async () => {
+  const data = await routeData()
+  /** What a stop sheet reads of the route data: each stop's name, and each line's sections and stop order. */
+  const read = ({ stops, lines }: RouteData) => ({
+    stops: Object.fromEntries(Object.entries(stops).map(([id, { name }]) => [id, name])),
+    lines: lines.map(({ id, name, sections, stops }) => ({
+      id,
+      name,
+      sections: sections.map(({ name, color }) => ({ name, color })),
+      stops: stops.map(({ stop, section, headsign }) => ({ stop, section, headsign })),
+    })),
+  })
+
+  expect(read(sixLines)).toEqual(read(data))
 })
 
 test("a line's stops come in its stop order, the stop where two sections meet counted once", async () => {

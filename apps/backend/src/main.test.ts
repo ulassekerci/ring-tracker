@@ -96,7 +96,7 @@ test('started as a process, it sends an unchanged answer with no body and with i
   await vi.waitFor(async () => expect((await fetch(`${backend}/live`)).status).toBe(200), { timeout: 8000 })
 
   const whole = await fetch(`${backend}/live`, { headers: { Origin: 'https://ringnerede.com' } })
-  expect(await whole.json()).toEqual({ vehicles: [] })
+  expect(await whole.json()).toMatchObject({ vehicles: [] })
   const unchanged = await fetch(`${backend}/live`, {
     headers: { Origin: 'https://ringnerede.com', 'If-None-Match': whole.headers.get('ETag')! },
   })

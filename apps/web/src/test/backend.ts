@@ -4,6 +4,14 @@ import type { LiveResponse, LiveVehicle } from '@ring/types'
 export const liveAnswer = (live: LiveResponse, time: Date) =>
   new Response(JSON.stringify(live), { headers: { 'Content-Type': 'application/json', Date: time.toUTCString() } })
 
+/** A live response with these parts, and otherwise empty: no vehicle, and no departure of any line today. */
+export const liveWith = (parts: Partial<LiveResponse> = {}): LiveResponse => ({
+  vehicles: [],
+  departures: [],
+  lines: {},
+  ...parts,
+})
+
 /** The path of the backend that `fetch` was asked for. */
 export const pathOf = (url: unknown) => new URL(String(url)).pathname
 

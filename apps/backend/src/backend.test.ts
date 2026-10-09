@@ -32,14 +32,18 @@ afterEach(async () => {
 })
 
 /**
- * A time of 8 October, from its HH:MM:SS: one from 06:00 on is of the service day most tests are on, and an
- * earlier one of the service day before. `+1 HH:MM:SS` is that time of 9 October.
+ * A time of Thursday 8 October, from its HH:MM:SS: one from 06:00 on is of the service day most tests are on,
+ * and an earlier one of the service day before. `+1 HH:MM:SS` is that time of 9 October, and
+ * `2026-10-10 HH:MM:SS` that time of the date it names.
  */
 const at = (clock: string) => new Date(written(clock))
 
 /** That time as the response writes a time. */
-const written = (clock: string) =>
-  clock.startsWith('+1 ') ? `2026-10-09T${clock.slice(3)}+03:00` : `2026-10-08T${clock}+03:00`
+const written = (clock: string) => {
+  if (clock.startsWith('+1 ')) return `2026-10-09T${clock.slice(3)}+03:00`
+  const [time, date = '2026-10-08'] = clock.split(' ').reverse()
+  return `${date}T${time}+03:00`
+}
 
 /** Where a fix is. */
 type LatLng = [lat: number, lng: number]
@@ -137,12 +141,15 @@ function backendByHand(databaseUrl = db.url) {
   }
 }
 
+/** A response without its departures and lines: what it says of the vehicles and of upstream. */
+const withoutDepartures = ({ departures, lines, ...rest }: LiveResponse) => rest
+
 test('a vehicle upstream lists is shown: its plate, where its latest fix is and when it was listed', async () => {
   await record.listed('06 DF 8064', '09:00:00')
   await record.fix('06 DF 8064', '09:00:00', a1Gate)
   const backend = backendByHand()
 
-  expect(await backend.live('09:00:01')).toEqual({
+  expect(withoutDepartures(await backend.live('09:00:01'))).toEqual({
     vehicles: [{ plate: '06 DF 8064', lat: 39.907168, lng: 32.784343, listedAt: '2026-10-08T09:00:00+03:00' }],
   })
 })
@@ -289,17 +296,23 @@ test("once the last successful poll is 10 s old no vehicle is shown, and the res
   await record.polled('09:00:05')
   const backend = backendByHand()
 
-  expect(await backend.liveWhileQuiet('09:00:14')).toEqual({
+  expect(withoutDepartures(await backend.liveWhileQuiet('09:00:14'))).toEqual({
     vehicles: [{ plate: '06 DF 8064', lat: 39.907168, lng: 32.784343, listedAt: written('09:00:00') }],
   })
   // The logger has written nothing: the listing's row is still open.
-  expect(await backend.liveWhileQuiet('09:00:15')).toEqual({ vehicles: [], upstreamUnreachable: true })
+  expect(withoutDepartures(await backend.liveWhileQuiet('09:00:15'))).toEqual({
+    vehicles: [],
+    upstreamUnreachable: true,
+  })
 })
 
 test("with no successful poll in the record at all, the response says that upstream can't be reached", async () => {
   const backend = backendByHand()
 
-  expect(await backend.liveWhileQuiet('09:00:00')).toEqual({ vehicles: [], upstreamUnreachable: true })
+  expect(withoutDepartures(await backend.liveWhileQuiet('09:00:00'))).toEqual({
+    vehicles: [],
+    upstreamUnreachable: true,
+  })
 })
 
 test('after a blind spot, the vehicles upstream still lists are shown again, listed from its end', async () => {
@@ -309,11 +322,14 @@ test('after a blind spot, the vehicles upstream still lists are shown again, lis
   await record.fix('06 DF 8063', '09:00:00', a1Gate)
   await record.polled('09:00:05')
   const backend = backendByHand()
-  expect(await backend.liveWhileQuiet('09:00:20')).toEqual({ vehicles: [], upstreamUnreachable: true })
+  expect(withoutDepartures(await backend.liveWhileQuiet('09:00:20'))).toEqual({
+    vehicles: [],
+    upstreamUnreachable: true,
+  })
 
   await record.blindSpot('09:00:05', '09:00:40', { '06 DF 8064': [39.9051, 32.7829] })
 
-  expect(await backend.liveWhileQuiet('09:00:41')).toEqual({
+  expect(withoutDepartures(await backend.liveWhileQuiet('09:00:41'))).toEqual({
     vehicles: [{ plate: '06 DF 8064', lat: 39.9051, lng: 32.7829, listedAt: written('09:00:40') }],
   })
 })
@@ -432,7 +448,7 @@ test('a backend started mid-day serves the same response as one that ran all day
   const restarted = backendByHand()
 
   const served = await restarted.live('10:05:00')
-  expect(served).toEqual({
+  expect(withoutDepartures(served)).toEqual({
     vehicles: [
       { plate: '06 DF 8063', lat: 39.9062, lng: 32.7836, listedAt: written('10:00:40') },
       { plate: '06 XX 0000', lat: 39.907168, lng: 32.784343, listedAt: written('10:00:40') },
@@ -569,11 +585,11 @@ test('the live response is sent compressed to a browser that takes it so, and pl
 
   const compressed = await backend.ask('09:00:04', '/live', { 'Accept-Encoding': 'gzip, deflate, br' })
   expect(compressed.headers.get('Content-Encoding')).toBe('gzip')
-  expect(JSON.parse(gunzipSync(Buffer.from(await compressed.arrayBuffer())).toString())).toEqual(expected)
+  expect(JSON.parse(gunzipSync(Buffer.from(await compressed.arrayBuffer())).toString())).toMatchObject(expected)
 
   const plain = await backend.ask('09:00:04')
   expect(plain.headers.get('Content-Encoding')).toBeNull()
-  expect(await plain.json()).toEqual(expected)
+  expect(await plain.json()).toMatchObject(expected)
 })
 
 test('what a read brought is served from the next refresh on, and a refresh with nothing new keeps the copy', async () => {
@@ -639,7 +655,7 @@ test("while Postgres is stopped the backend answers from memory, and says that u
   }
   const live = async (clock: string) => {
     backend.refresh(clock)
-    return (await backend.ask(clock)).json()
+    return withoutDepartures((await (await backend.ask(clock)).json()) as LiveResponse)
   }
   const postgres = await stopPostgres()
 
@@ -653,5 +669,215 @@ test("while Postgres is stopped the backend answers from memory, and says that u
   await postgres.back()
   const readAgain = async () => expect(await backend.read('09:00:20')).toMatchObject({ successful: true })
   await vi.waitFor(readAgain, 3000)
-  expect(await backend.live('09:00:21')).toEqual(oneVehicle)
+  expect(withoutDepartures(await backend.live('09:00:21'))).toEqual(oneVehicle)
+})
+
+test('the response holds each departure of the service day, in the order they depart: its line, departure time and state', async () => {
+  const backend = backendByHand()
+
+  const { departures } = await backend.live('08:00:00')
+
+  expect(departures).toHaveLength(44)
+  expect(departures.slice(0, 2)).toEqual([
+    { line: 'yellow-red', time: '2026-10-08T09:00:00+03:00', state: 'notDeparted' },
+    { line: 'yellow-red', time: '2026-10-08T09:20:00+03:00', state: 'notDeparted' },
+  ])
+  expect(departures.slice(25, 28)).toEqual([
+    { line: 'yellow-red', time: '2026-10-08T17:35:00+03:00', state: 'notDeparted' },
+    { line: 'blue', time: '2026-10-08T18:00:00+03:00', state: 'notDeparted' },
+    { line: 'brown', time: '2026-10-08T18:20:00+03:00', state: 'notDeparted' },
+  ])
+  // The service day runs to 06:00: its last departure is after midnight.
+  expect(departures.slice(-2)).toEqual([
+    { line: 'purple', time: '2026-10-08T23:50:00+03:00', state: 'notDeparted' },
+    { line: 'purple', time: '2026-10-09T00:30:00+03:00', state: 'notDeparted' },
+  ])
+})
+
+test('a departure is not departed until its departure time and a ghost bus from then, and when its window closes it is finished and leaves the response', async () => {
+  const backend = backendByHand()
+  const first = async (clock: string) => (await backend.live(clock)).departures[0]
+
+  expect(await first('08:59:59')).toEqual({ line: 'yellow-red', time: written('09:00:00'), state: 'notDeparted' })
+  expect(await first('09:00:00')).toEqual({ line: 'yellow-red', time: written('09:00:00'), state: 'ghostBus' })
+  // Sarı-Kırmızı departs every 20 min, so its windows stay open for 10.
+  expect(await first('09:09:59')).toEqual({ line: 'yellow-red', time: written('09:00:00'), state: 'ghostBus' })
+  expect(await first('09:10:00')).toEqual({ line: 'yellow-red', time: written('09:20:00'), state: 'notDeparted' })
+
+  // Two lines depart at 19:00. Kahverengi's windows stay open for 10 min and Lacivert's for 15.
+  const ghostBuses = async (clock: string) =>
+    (await backend.live(clock)).departures.filter(({ state }) => state === 'ghostBus').map(({ line }) => line)
+  expect(await ghostBuses('19:09:59')).toEqual(['brown', 'blue'])
+  expect(await ghostBuses('19:10:00')).toEqual(['blue'])
+  expect(await ghostBuses('19:15:00')).toEqual([])
+
+  // Mor's last departure is after midnight, and its windows stay open for 20 min.
+  expect((await backend.live('+1 00:49:59')).departures).toEqual([
+    { line: 'purple', time: written('+1 00:30:00'), state: 'ghostBus' },
+  ])
+  expect((await backend.live('+1 00:50:00')).departures).toEqual([])
+})
+
+test("the clock alone changes the response: at a departure time, when a window closes, and at 06:00 to the new service day's departures", async () => {
+  const backend = backendByHand()
+  await backend.live('08:59:00')
+  const served = async (clock: string) => {
+    backend.refresh(clock)
+    const answer = await backend.ask(clock)
+    return { etag: answer.headers.get('ETag'), departures: ((await answer.json()) as LiveResponse).departures }
+  }
+
+  const notDeparted = await served('08:59:59')
+  const ghostBus = await served('09:00:00')
+  expect(ghostBus.etag).not.toBe(notDeparted.etag)
+  // The response holds no value that depends on the clock, so it stays the same bytes in between.
+  expect((await served('09:09:59')).etag).toBe(ghostBus.etag)
+  const finished = await served('09:10:00')
+  expect(finished.etag).not.toBe(ghostBus.etag)
+  expect(finished.departures).toHaveLength(43)
+
+  expect((await served('+1 05:59:59')).departures).toEqual([])
+  const friday = await served('+1 06:00:00')
+  expect(friday.departures).toHaveLength(44)
+  expect(friday.departures[0]).toEqual({
+    line: 'yellow-red',
+    time: '2026-10-09T09:00:00+03:00',
+    state: 'notDeparted',
+  })
+
+  // Saturday has the weekend's timetable.
+  expect((await served('2026-10-10 05:59:59')).departures).toEqual([])
+  const saturday = await served('2026-10-10 06:00:00')
+  expect(saturday.departures).toHaveLength(16)
+  expect(saturday.departures[0]).toEqual({
+    line: 'gray-day',
+    time: '2026-10-10T08:30:00+03:00',
+    state: 'notDeparted',
+  })
+  expect(saturday.departures[11]).toEqual({
+    line: 'gray-night',
+    time: '2026-10-10T19:30:00+03:00',
+    state: 'notDeparted',
+  })
+})
+
+test("with no finished nightly run, every line says that its estimates don't show", async () => {
+  const backend = backendByHand()
+
+  expect((await backend.live('08:00:00')).lines).toEqual({
+    'yellow-red': { noEstimates: true },
+    brown: { noEstimates: true },
+    blue: { noEstimates: true },
+    purple: { noEstimates: true },
+    'gray-day': { noEstimates: true },
+    'gray-night': { noEstimates: true },
+  })
+})
+
+test('once a line has no departure left today, it says that it is finished, and gives its next first departure and the service day that is on', async () => {
+  const backend = backendByHand()
+  const line = async (clock: string, id: string) => (await backend.live(clock)).lines[id]
+
+  // Sarı-Kırmızı's last departure is at 17:35, and its window closes at 17:45.
+  expect(await line('17:44:59', 'yellow-red')).toEqual({ noEstimates: true })
+  expect(await line('17:45:00', 'yellow-red')).toEqual({
+    noEstimates: true,
+    finished: true,
+    nextFirstDeparture: { serviceDay: '2026-10-09', time: '2026-10-09T09:00:00+03:00' },
+  })
+  expect(await line('17:45:00', 'blue')).toEqual({ noEstimates: true })
+
+  // Mor's last departure is after midnight. Its next first departure is on Friday's service day.
+  expect(await line('+1 00:49:59', 'purple')).toEqual({ noEstimates: true })
+  expect(await line('+1 00:50:00', 'purple')).toEqual({
+    noEstimates: true,
+    finished: true,
+    nextFirstDeparture: { serviceDay: '2026-10-09', time: '2026-10-09T20:30:00+03:00' },
+  })
+
+  // A line with no departure at all today isn't finished.
+  expect(await line('+1 00:50:00', 'gray-day')).toEqual({ noEstimates: true })
+})
+
+test("a line's next first departure is on the next service day it runs: Monday for a weekday's line on a Friday, and Saturday for a weekend's on a Sunday", async () => {
+  const friday = backendByHand()
+  expect((await friday.live('+1 17:45:00')).lines['yellow-red']).toEqual({
+    noEstimates: true,
+    finished: true,
+    nextFirstDeparture: { serviceDay: '2026-10-12', time: '2026-10-12T09:00:00+03:00' },
+  })
+
+  // Gri Sabah's last departure is at 18:30 and Gri Akşam's at 23:30, and their windows stay open for 20 min.
+  const sunday = backendByHand()
+  expect((await sunday.live('2026-10-11 18:50:00')).lines).toMatchObject({
+    'gray-day': {
+      finished: true,
+      nextFirstDeparture: { serviceDay: '2026-10-17', time: '2026-10-17T08:30:00+03:00' },
+    },
+    'gray-night': { noEstimates: true },
+  })
+  expect((await sunday.live('2026-10-11 23:50:00')).lines['gray-night']).toEqual({
+    noEstimates: true,
+    finished: true,
+    nextFirstDeparture: { serviceDay: '2026-10-17', time: '2026-10-17T19:30:00+03:00' },
+  })
+})
+
+test("a day with no timetable is passed over for a line's next first departure, and with no later timetable entered there is none", async () => {
+  // Cumhuriyet Bayramı is on Wednesday 28 and Thursday 29 October.
+  const tuesday = backendByHand()
+  expect((await tuesday.live('2026-10-27 17:45:00')).lines['yellow-red']).toEqual({
+    noEstimates: true,
+    finished: true,
+    nextFirstDeparture: { serviceDay: '2026-10-30', time: '2026-10-30T09:00:00+03:00' },
+  })
+
+  // Gri's next Saturday is after the holiday.
+  const sunday = backendByHand()
+  expect((await sunday.live('2026-10-25 18:50:00')).lines['gray-day']).toEqual({
+    noEstimates: true,
+    finished: true,
+    nextFirstDeparture: { serviceDay: '2026-10-31', time: '2026-10-31T08:30:00+03:00' },
+  })
+
+  // The last day of the last semester entered.
+  const lastDay = backendByHand()
+  expect((await lastDay.live('2027-06-19 18:50:00')).lines['gray-day']).toEqual({
+    noEstimates: true,
+    finished: true,
+  })
+})
+
+test("on a weekend day the lines that run are Gri's, and a line with no departure at all today is never finished", async () => {
+  const backend = backendByHand()
+
+  const { departures, lines } = await backend.live('2026-10-10 23:50:00')
+
+  expect(departures).toEqual([])
+  expect(lines).toEqual({
+    'yellow-red': { noEstimates: true },
+    brown: { noEstimates: true },
+    blue: { noEstimates: true },
+    purple: { noEstimates: true },
+    'gray-day': {
+      noEstimates: true,
+      finished: true,
+      nextFirstDeparture: { serviceDay: '2026-10-11', time: '2026-10-11T08:30:00+03:00' },
+    },
+    'gray-night': {
+      noEstimates: true,
+      finished: true,
+      nextFirstDeparture: { serviceDay: '2026-10-11', time: '2026-10-11T19:30:00+03:00' },
+    },
+  })
+})
+
+test("the departures stay in the response while upstream can't be reached", async () => {
+  const backend = backendByHand()
+
+  const { upstreamUnreachable, departures } = await backend.liveWhileQuiet('09:05:00')
+
+  expect(upstreamUnreachable).toBe(true)
+  expect(departures).toHaveLength(44)
+  expect(departures[0]).toEqual({ line: 'yellow-red', time: written('09:00:00'), state: 'ghostBus' })
 })

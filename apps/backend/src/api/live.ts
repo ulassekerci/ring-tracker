@@ -1,11 +1,19 @@
 import { createHash } from 'node:crypto'
 import { gzipSync } from 'node:zlib'
-import type { LiveResponse, LiveTime } from '@ring/types'
+import type { LiveLine, LiveResponse, LiveTime } from '@ring/types'
 import type { DateTime } from 'luxon'
 import type { Today } from '../today/today.ts'
 
 /** The live response at `time`, made from today as it is then. */
 export function liveResponse(today: Today, time: DateTime): LiveResponse {
+  // With no finished nightly run, no line shows estimates.
+  const lines: Record<string, LiveLine> = Object.fromEntries(
+    today.lines.map((line) => [line.id, { noEstimates: true }]),
+  )
+  for (const { line, nextFirstDeparture: next } of today.finishedLines(time)) {
+    lines[line.id].finished = true
+    if (next) lines[line.id].nextFirstDeparture = { serviceDay: next.serviceDay, time: liveTime(next.time) }
+  }
   return {
     vehicles: today.shown(time).map(({ plate, fix, listedAt }) => ({
       plate,
@@ -13,6 +21,8 @@ export function liveResponse(today: Today, time: DateTime): LiveResponse {
       lng: fix.lng,
       listedAt: liveTime(listedAt),
     })),
+    departures: today.unfinished(time).map(({ line, time, state }) => ({ line: line.id, time: liveTime(time), state })),
+    lines,
     ...(today.upstreamUnreachable && { upstreamUnreachable: true }),
   }
 }

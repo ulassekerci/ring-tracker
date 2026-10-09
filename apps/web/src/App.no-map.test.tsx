@@ -2,7 +2,7 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import { App } from './App.tsx'
-import { liveAnswer, pathOf } from './test/backend.ts'
+import { liveAnswer, liveWith, pathOf } from './test/backend.ts'
 import { routeData } from './test/route-data.ts'
 
 // The map library is the real one here. jsdom has no WebGL, so the map fails to start, as it does on a phone
@@ -19,7 +19,7 @@ test('with a map that fails to start, the stop finder and the stop sheets still 
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: unknown) =>
-      pathOf(url) === '/live' ? liveAnswer({ vehicles: [] }, new Date()) : Response.json(routeData),
+      pathOf(url) === '/live' ? liveAnswer(liveWith(), new Date()) : Response.json(routeData),
     ),
   )
   const user = userEvent.setup()

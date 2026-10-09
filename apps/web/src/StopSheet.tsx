@@ -1,7 +1,120 @@
-import type { RouteStop } from '@ring/types'
+import type { RouteData } from '@ring/types'
+import { DateTime } from 'luxon'
+import { cn } from './cn.ts'
+import { copy } from './copy.ts'
+import type { Live } from './live.ts'
 import { SheetFrame } from './SheetFrame.tsx'
+import { finishedLines, stopRows } from './stop-rows.ts'
+import type { StopRow } from './stop-rows.ts'
+import { dayAfter, formatDay, formatTime, serviceDayOf } from './time.ts'
 
-/** A stop's sheet, under the map. It has the stop's name and nothing to list yet. */
-export function StopSheet({ stop, onClose }: { stop: RouteStop; onClose: () => void }) {
-  return <SheetFrame title={stop.name} onClose={onClose} />
+/**
+ * A stop's sheet, under the map: the departures of the service day that serve the stop, and the lines that
+ * are finished for today. `stop` is the stop's id. What the sheet says of the live response is grey while the
+ * response is stale, and gone once the page holds none.
+ */
+export function StopSheet({
+  stop,
+  data,
+  live: { response, updated, stale },
+  onClose,
+}: {
+  stop: string
+  data: RouteData
+  live: Live
+  onClose: () => void
+}) {
+  const rows = response ? stopRows(stop, data, response) : []
+  const notDeparted = rows.filter((row) => row.departure.state === 'notDeparted')
+  /** The rows above the heading: those of every other state. */
+  const others = rows.filter((row) => row.departure.state !== 'notDeparted')
+  // "Today" and "tomorrow" are service days, by the backend's time.
+  const today = updated && serviceDayOf(updated)
+  const finished =
+    response && today
+      ? finishedLines(stop, data, response).map(({ line, nextFirstDeparture: next }) => ({
+          line,
+          reads: copy.stop.finished(
+            line.name,
+            next && {
+              time: formatTime(DateTime.fromISO(next.time)),
+              day: next.serviceDay === dayAfter(today) ? undefined : formatDay(next.serviceDay),
+            },
+          ),
+        }))
+      : []
+  const list = (rows: StopRow[]) => (
+    <ul>
+      {rows.map((row) => (
+        <Row key={`${row.departure.line} ${row.departure.time} ${row.position}`} row={row} />
+      ))}
+    </ul>
+  )
+
+  return (
+    <SheetFrame title={data.stops[stop].name} onClose={onClose}>
+      <div data-stale={stale} className="data-[stale=true]:opacity-50 data-[stale=true]:grayscale">
+        {response && rows.length === 0 && <p className="py-3.5 text-[13.5px] text-ink-2">{copy.stop.none}</p>}
+        {others.length > 0 && list(others)}
+        {notDeparted.length > 0 && (
+          <>
+            <h3 className="mt-3.5 border-b border-line pb-1 text-[11px] font-semibold tracking-[0.06em] text-ink-3 uppercase">
+              {copy.stop.notDeparted}
+            </h3>
+            {list(notDeparted)}
+          </>
+        )}
+        {finished.length > 0 && (
+          <div className="border-t border-line py-2.5 text-xs text-ink-3 tabular-nums">
+            {finished.map(({ line, reads }) => (
+              <p key={line.id}>{reads}</p>
+            ))}
+          </div>
+        )}
+      </div>
+    </SheetFrame>
+  )
+}
+
+/** One row: a departure that hasn't departed, or a ghost bus. Neither has an estimate to show. */
+function Row({ row: { departure, line, section, headsign, firstStop, noEstimates } }: { row: StopRow }) {
+  const [first] = line.sections
+  const time = copy.stop.departureTime(
+    formatTime(DateTime.fromISO(departure.time)),
+    section === first ? undefined : first.name,
+  )
+  const notDeparted = departure.state === 'notDeparted'
+
+  return (
+    <li
+      className={cn(
+        'grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 border-t border-line py-2.5 first:border-t-0',
+        notDeparted && 'py-[7px]',
+      )}
+    >
+      <p className={cn('flex items-center gap-2 font-semibold', notDeparted && 'font-medium text-ink-2')}>
+        <span
+          aria-hidden
+          className="size-2.5 flex-none rounded-[3px] border border-black/25"
+          style={{ background: section.color }}
+        />
+        <span>
+          {section.name}
+          {headsign !== undefined && <span className="font-normal text-ink-2"> {copy.stop.to(headsign)}</span>}
+        </span>
+      </p>
+      {!notDeparted && (
+        // The first over the second, which a screen reader reads as one phrase.
+        <p className="text-right text-[15px] leading-none font-semibold text-ink-3">
+          {copy.stop.running}
+          <span className="sr-only"> · </span>
+          <small className="mt-[3px] block text-[11px] font-medium">{copy.stop.positionUnknown}</small>
+        </p>
+      )}
+      <p className="col-span-full text-[12.5px] text-ink-2 tabular-nums">
+        {notDeparted ? copy.stop.departs(firstStop, time) : copy.stop.noSignal(time)}
+      </p>
+      {noEstimates && <p className="col-span-full text-xs text-ink-3">{copy.stop.noEstimates(line.name)}</p>}
+    </li>
+  )
 }

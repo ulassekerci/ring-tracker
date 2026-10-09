@@ -3,7 +3,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from './App.tsx'
-import { liveAnswer, pathOf, vehicle } from './test/backend.ts'
+import { liveAnswer, liveWith, pathOf, vehicle } from './test/backend.ts'
 import { routeData } from './test/route-data.ts'
 
 vi.mock('react-map-gl/maplibre', () => import('./test/map-stand-in.tsx'))
@@ -15,7 +15,7 @@ beforeEach(() => {
   // A new entry at the end of the tab's history, so that a test can count the entries the page adds.
   history.pushState(null, '')
   // The route data has the first vehicle and not the second.
-  live = { vehicles: [vehicle('06 DF 8063'), vehicle('06 GE 5351', 39.9052, 32.7702)] }
+  live = liveWith({ vehicles: [vehicle('06 DF 8063'), vehicle('06 GE 5351', 39.9052, 32.7702)] })
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: unknown) => (pathOf(url) === '/live' ? liveAnswer(live, new Date()) : Response.json(routeData))),

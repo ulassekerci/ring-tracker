@@ -1,4 +1,7 @@
-import type { DateTime } from 'luxon'
+import { DateTime } from 'luxon'
+
+/** Turkey's zone, which every time and day on the page is read in. */
+const zone = 'Europe/Istanbul'
 
 /**
  * How a time reads on the page: 24-hour and in Turkey's time, whatever the phone is set to. `seconds` adds
@@ -6,7 +9,25 @@ import type { DateTime } from 'luxon'
  */
 export function formatTime(time: DateTime, { seconds = false } = {}) {
   return time
-    .setZone('Europe/Istanbul')
+    .setZone(zone)
     .setLocale('en-GB')
     .toFormat(seconds ? 'HH:mm:ss' : 'HH:mm')
+}
+
+/**
+ * The service day a time is on, as the date it starts on: YYYY-MM-DD. A service day runs from 06:00 to 06:00,
+ * so 00:30 is still on the day before's.
+ */
+export function serviceDayOf(time: DateTime): string {
+  return time.setZone(zone).minus({ hours: 6 }).toISODate()!
+}
+
+/** The service day after `day`. */
+export function dayAfter(day: string): string {
+  return DateTime.fromISO(day, { zone }).plus({ days: 1 }).toISODate()!
+}
+
+/** How a service day reads on the page: its day of the week and its date, as "Mon 12 Oct". */
+export function formatDay(day: string): string {
+  return DateTime.fromISO(day, { zone }).setLocale('en-GB').toFormat('ccc d LLL')
 }

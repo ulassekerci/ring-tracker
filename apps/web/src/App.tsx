@@ -17,7 +17,7 @@ export function App() {
   // The stop sheet under a vehicle's is the one × returns to, and its stop stays the selected one.
   const selected = stopOf(sheet)
   // A stop sheet waits for the route data, which has the stop's name.
-  const stop = sheet?.kind === 'stop' ? data?.stops[sheet.stop] : undefined
+  const stop = sheet?.kind === 'stop' && data?.stops[sheet.stop] ? sheet.stop : undefined
   const finding = sheet?.kind === 'finder' && data !== undefined
   const openStop = (stop: string) => open({ kind: 'stop', stop })
   // A vehicle sheet is of a vehicle the page shows.
@@ -61,7 +61,7 @@ export function App() {
             {banner}
           </p>
         )}
-        {data && !stop && sheet?.kind !== 'vehicle' && !finding && (
+        {data && stop === undefined && sheet?.kind !== 'vehicle' && !finding && (
           <button
             type="button"
             onClick={() => open({ kind: 'finder' })}
@@ -71,7 +71,7 @@ export function App() {
           </button>
         )}
       </div>
-      {stop && <StopSheet stop={stop} onClose={close} />}
+      {data && stop !== undefined && <StopSheet stop={stop} data={data} live={live} onClose={close} />}
       {vehicle && <VehicleSheet vehicle={vehicle} known={data?.vehicles[vehicle.plate]} onClose={close} />}
       {finding && <StopFinder stops={data.stops} onPick={openStop} onClose={close} />}
     </div>

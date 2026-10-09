@@ -2,7 +2,7 @@ import { act, cleanup, render, screen, waitFor, within } from '@testing-library/
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from './App.tsx'
-import { liveAnswer, pathOf } from './test/backend.ts'
+import { liveAnswer, liveWith, pathOf } from './test/backend.ts'
 import { routeData } from './test/route-data.ts'
 
 vi.mock('react-map-gl/maplibre', () => import('./test/map-stand-in.tsx'))
@@ -12,7 +12,7 @@ let answer: (path: string) => Response
 
 /** A backend with the route data, and no vehicle to show. */
 const up = (data = routeData) => (path: string) =>
-  path === '/live' ? liveAnswer({ vehicles: [] }, new Date()) : Response.json(data)
+  path === '/live' ? liveAnswer(liveWith(), new Date()) : Response.json(data)
 
 const down = () => {
   throw new TypeError('Failed to fetch')

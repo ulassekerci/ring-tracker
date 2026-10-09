@@ -7,8 +7,8 @@ import { formatTime } from './time.ts'
 import { UnmatchedMark } from './UnmatchedMark.tsx'
 
 /**
- * A vehicle's sheet, under the map. Until departures are in the response, every vehicle is an unmatched one.
- * `known` is what the route data has of the vehicle: nothing, for one `vehicles.json` doesn't have.
+ * A vehicle's sheet, under the map. Until a vehicle is matched to a departure, every vehicle is an unmatched
+ * one. `known` is what the route data has of the vehicle: nothing, for one `vehicles.json` doesn't have.
  */
 export function VehicleSheet({
   vehicle,
