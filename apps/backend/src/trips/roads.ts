@@ -8,16 +8,9 @@ const onRoad = 80
 /** A vehicle over this from a line's road is clear of it, in metres. */
 const clearOf = 150
 
-/**
- * Gri Ring Sabah and Gri Ring Akşam, by their ids. They drive one road, so a fix on it could never be on one
- * line's road alone: here the two count as one line.
- */
-const gri = ['gray-day', 'gray-night']
-
 /** The road a line drives away from a first stop. */
 export interface Road {
-  /** The line, or Gri Sabah and Gri Akşam. */
-  lines: Line[]
+  line: Line
   /**
    * The paths of its continuation sections there, each whole: the sections that have the stop, but for one
    * that ends at it. So at `doguYurtlar` Kırmızı counts and Sarı doesn't.
@@ -32,22 +25,15 @@ export interface Road {
  * A line passes a stop that one of its sections has. That is within 150 m of it on every line of `data/`.
  */
 export function roadsFrom(firstStop: string, lines: Line[]): Road[] | undefined {
-  const groups: Line[][] = []
-  for (const line of lines) {
-    const others = gri.includes(line.id) && groups.find(([first]) => gri.includes(first.id))
-    if (others) others.push(line)
-    else groups.push([line])
-  }
-  const roads = groups
-    .map((group) => ({
-      lines: group,
-      paths: group
-        .flatMap(({ sections }) => sections)
+  const roads = lines
+    .map((line) => ({
+      line,
+      paths: line.sections
         .filter(({ stops }) => stops.slice(0, -1).includes(firstStop))
         .map(({ path }) => new LinePath([path])),
     }))
     .filter(({ paths }) => paths.length > 0)
-  const passedBy = roads.some((road) => road.lines.every((line) => line.firstStop !== firstStop))
+  const passedBy = roads.some(({ line }) => line.firstStop !== firstStop)
   return passedBy ? roads : undefined
 }
 

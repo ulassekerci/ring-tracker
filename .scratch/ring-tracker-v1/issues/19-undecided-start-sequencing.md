@@ -91,3 +91,5 @@ The same result follows from a more general rule: an open trip refuses a start o
 From [What should the expected-vehicle rule do with a listed vehicle that doesn't drive a departure?](14-listed-vehicle-not-driving.md):
 
 - **In the garage now means a stay of at least 2 min** inside the garage polygon, from the first fix of that stay. Step 3's "enters the garage" close uses it, so measure the cascade with that definition.
+
+On 2026-10-10 the rule this ticket recommended was taken out of the start rule. With step 4 run live as well, it changes no departure in the imported range, and no leave-event there is of a vehicle with a Lacivert trip underway. See [49's comments](49-rejecting-and-confirming-a-start.md).

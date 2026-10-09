@@ -116,3 +116,5 @@ Built on 2026-10-09:
 - **After the code review**:
   - Three faults were found and fixed, each with a test. A trip lost within 200 m of its first stop and resumed further on could never arrive. A start across a blind spot was missed when the vehicle's next listing opened after the blind spot's end. A blind spot that was still open wasn't counted.
   - `dayAfter` is now in `data/service-time.ts`, for `today/departures.ts` and the derivation.
+
+On 2026-10-10 "A Lacivert start opens no such trip" was taken out of the start rule. It changed no departure in the imported range. See [49's comments](49-rejecting-and-confirming-a-start.md).

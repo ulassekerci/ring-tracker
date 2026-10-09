@@ -143,3 +143,24 @@ Built on 2026-10-09:
   - `Trips.trips()` went, since nothing called it. `Road` holds `paths` now, where it said `sections` for what were paths, and `roads.ts` keeps no cache of them.
   - Left as they are: step 5 reads the 3rd stop's place as `line.places[2]`, and each test of a start spells out its own leave-event.
   - Left for the user: a departure held by a start that has gone, above.
+
+Changed on 2026-10-10, on the user's decisions:
+
+- **A start that hasn't confirmed still holds its departure until it is taken back.** It stays as built. The two departures it costs in the imported range stay ghost buses.
+- **"A Lacivert start opens no such trip" is gone**, from the spec's step 3 and from `trips.ts`. A Lacivert trip is open like any other, and keeps its vehicle from starting another departure.
+  - The imported range was derived twice, with the rule and without it. All 10,061 departures come out the same: the same vehicle at the same leave-event, with the same end and the same confirm time.
+  - The rule never had a say. It decides only at a leave-event of a vehicle with a Lacivert trip underway, and of the 10,409 leave-events in the range none is one. 3,199 are of a vehicle on a Sarı-Kırmızı trip at `doguYurtlar`, 620 of one on a Mor trip there, and 6,590 of a vehicle on no trip.
+  - Step 4 gets there first. On 2026-06-10, the one case 19 found, the road takes 06 DN 6789's false Lacivert start back at about 18:07. Its Kahverengi start at 18:20:51 stands with the rule or without it.
+  - 19 measured the rule against a live side that didn't run step 4. The spec has had live run all five steps since.
+  - What is left open: a vehicle that reaches another first stop within 40 min of a false Lacivert start, still listed, with no fix on another line's road on the way. Its start there would be refused. It didn't happen in the range.
+- **"Gri Sabah and Gri Akşam count as one line in step 4" is gone**, from the spec and from `roads.ts`. The user's reason: they are two lines, with a real difference in route and stop order.
+  - Their stops do differ. After `isaInbound` Gri Sabah goes by `odtukentSporInbound`, `teknokentInbound`, `ydyo`, `iibf` and `rektorluk`, and Gri Akşam by `gida`, `jeoloji`, `yukselInbound` and `insaatInbound`.
+  - Their paths: Gri Akşam's is never over 11 m off Gri Sabah's. Gri Sabah's is up to 284 m off Gri Akşam's, on 3% of its length.
+  - It changes nothing on any timetable in `data/`. Gri runs on weekends, and no other line does. Step 4 doesn't run where every line that passes a first stop starts at it.
+  - What it would cost: on a day both Gri lines ran with Kahverengi, Mor or Lacivert, a Gri bus taken for a start of one of those couldn't be rejected on the road the two Gri lines share. A fix there is on two lines' roads, so it doesn't decide. A test says so.
+- **No line id is left in the code**, outside the tests.
+- **The spec's step 4 now says which lines count**: it runs "only where a line running that day passes within 150 m of this first stop and doesn't start there". The user should know this one.
+  - That is how it was built and tested, and how the research counted: step 4 never ran at `a1Kapisi`, where Kahverengi and Mor both start.
+  - It said "another line". With the Gri sentence gone, that could be read as running step 4 on a weekend between the two Gri lines.
+- **After both changes** the imported range derives the same, departure by departure. The suite has 448 tests: the test of the Lacivert rule went, and the test of the Gri rule now says a fix on the road two lines share doesn't decide.
+- **What was read from the legacy databases**: the three tables in full again, by `pnpm legacy-import` into a throwaway Postgres in Docker. Nothing of them is in the repo.

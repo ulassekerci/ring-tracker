@@ -32,12 +32,6 @@ const confirmWithin = 25
  */
 const blindFrom = 8
 
-/**
- * Lacivert Ring, by its id. Its starts open no trip: its path lies on Mor's, so the road a vehicle takes from
- * `doguYurtlar` can't tell its start from a Sarı-Kırmızı trip passing through.
- */
-const lacivert = 'blue'
-
 /** A departure a vehicle started, and so drives. */
 export interface TrackedTrip {
   status: 'tracked'
@@ -353,7 +347,7 @@ export class Trips {
     const taken = underway.roads && roadTaken(underway.roads, fix)
     if (!taken) return false
     underway.roads = undefined
-    return !taken.lines.includes(underway.trip.departure.line)
+    return taken.line !== underway.trip.departure.line
   }
 
   /**
@@ -395,5 +389,5 @@ export class Trips {
  * departure. The 40 min decide this alone: they never end a trip.
  */
 function isOpen(trip: TrackedTrip, time: DateTime): boolean {
-  return trip.departure.line.id !== lacivert && time.diff(trip.startedAt).as('minutes') <= openFor
+  return time.diff(trip.startedAt).as('minutes') <= openFor
 }

@@ -158,16 +158,15 @@ A trip's projection starts at its vehicle's last fix within 150 m of the first s
 
 ### Starts
 
-At a leave-event, the steps run in order and stop at the first one that rules a start out. Gri Sabah and Gri Akşam count as one line in step 4.
+At a leave-event, the steps run in order and stop at the first one that rules a start out.
 
 1. **Candidates**: the lines with departures that service day whose first stop this is. A departure that already has a start isn't a candidate, unless that start was taken back. No candidate: not a start.
 2. **Window**: the candidates with a departure whose window holds the leave-event. None: not a start, with no fallback. More than one line: refuse and flag, since the loader's check should have rejected that timetable. One line: its departure. When two of its departures hold the leave-event, the one whose departure time is nearest, and the earlier one on a tie.
 3. **The vehicle's open trip**: a vehicle with an open trip can't start another, so this is that trip passing through.
    - A trip is open until the vehicle comes back within 200 m of its own first stop, is in the garage, its listing ends, or 40 min pass.
    - A trip that resumes is open again. The 40 min still count from its start.
-   - A Lacivert start opens no such trip.
    - The 40 min only decide whether a new leave-event can be a start. They never end a trip on the map.
-4. **Road geometry**, only where another line running that day passes within 150 m of this first stop. It may only reject.
+4. **Road geometry**, only where a line running that day passes within 150 m of this first stop and doesn't start there. It may only reject.
    - Take the plain distance from each following observation to each running line's continuation sections: the sections it drives away from this stop on. At `doguYurtlar` Sarı doesn't count and Kırmızı does. This is distance to the path, not the projection.
    - The first fix within 80 m of exactly one line and over 150 m from every other decides. If that line isn't the candidate, the start is rejected.
    - Scanning stops when the vehicle comes back within 200 m of the first stop.

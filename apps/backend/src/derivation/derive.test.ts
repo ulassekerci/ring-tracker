@@ -395,26 +395,6 @@ test('a trip whose listing closed doesn’t keep its vehicle from starting', asy
   expect(await trip('blue', '18:00')).toMatchObject([{ plate: '06 BK 1001', startedAt: '18:00:00' }])
 })
 
-test('a Lacivert start doesn’t keep its vehicle from starting another departure', async () => {
-  // Only these two lines run, so no other line passes `doguYurtlar`, and the road the vehicle takes isn't read.
-  const files = withTimetable([['blue', '18:00'], ['brown', '18:20']]) // prettier-ignore
-  await record.listed('06 BK 1001', '17:52:00')
-  await record.fixes('06 BK 1001', [
-    ['18:00:40', lacivert(0)],
-    ['18:01:00', lacivert(400)],
-    ['18:01:40', lacivert(900)],
-    // `a1Kapisi`, where Kahverengi starts. Its 18:20's window opens at 18:17.
-    ['18:20:40', kahverengi(0)],
-    ['18:21:00', kahverengi(400)],
-    ['18:22:40', kahverengi(1400)],
-  ])
-
-  await derive({ files })
-
-  expect(await trip('blue', '18:00')).toEqual([{ ...lost, plate: '06 BK 1001', startedAt: '18:01:00' }])
-  expect(await trip('brown', '18:20')).toMatchObject([{ plate: '06 BK 1001', startedAt: '18:21:00' }])
-})
-
 /** A vehicle on the 09:00 Sarı-Kırmızı from its leave-event at 08:59, whose listing closes 3 km along at 09:04:10. */
 async function lostAfter3Km(plate: string) {
   await record.listed(plate, '08:52:00')
@@ -1073,15 +1053,15 @@ test('where no line passes a first stop but the ones that start there, the road 
   expect(await trip('brown', '18:20')).toEqual([{ ...lost, plate: '06 BK 1001', startedAt: '18:21:00' }])
 })
 
-test('Gri Sabah and Gri Akşam count as one line: a fix on the road they share is on one line’s road alone', async () => {
-  // Both Gri lines pass `a1Kapisi`, and go on to `boteInbound`, 3 km from Kahverengi's road.
+test('a fix on a road two lines share doesn’t decide: Gri Sabah and Gri Akşam are two lines', async () => {
+  // Both Gri lines pass `a1Kapisi`, and go on to `boteInbound` on one road, 3 km from Kahverengi's.
   const files = withTimetable([['gray-day', '09:00'], ['brown', '18:20'], ['gray-night', '20:00']]) // prettier-ignore
   await leavesA1Kapisi('06 BK 1001')
   await record.fixes('06 BK 1001', [['18:35:00', griSabah(15740)]])
 
   await derive({ files })
 
-  expect(await trip('brown', '18:20')).toEqual([ghostBus])
+  expect(await trip('brown', '18:20')).toEqual([{ ...lost, plate: '06 BK 1001', startedAt: '18:21:00' }])
 })
 
 test('the first fix on one line’s road alone decides: a later one on another line’s doesn’t reject the start', async () => {
