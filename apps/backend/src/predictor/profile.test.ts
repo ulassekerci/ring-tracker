@@ -30,6 +30,7 @@ const past = (
   serviceDay,
   inSemester: true,
   time: clock(time),
+  plate: '06 BK 1001',
   passages: minutes.flatMap((after, position): PastPassage[] => {
     if (after === null) return []
     return position === 0 ? [{ position, departed: after * 60 }] : [{ position, reached: after * 60 }]
@@ -261,4 +262,21 @@ test('a departure no vehicle has started is estimated at each stop as its depart
     '09:09:00',
     '09:12:00',
   ])
+})
+
+test('a tracked trip is estimated from its latest fix: the fix’s time, and the median time from there to each stop times the pace', () => {
+  // The median reaches the second stop's mark, 960 m along, 5 min after the departure time, and the third's
+  // and the last's 10 and 15 min after it.
+  const profile = profileOf([past('2026-03-09', '09:00', [0, 5, 10, 15])], tuesday, departure('09:00'))!
+  const minutes = (estimates: number[]) => estimates.map((after) => after / 60)
+
+  // A fix at the second stop's mark, 6 min after the departure time: the stops ahead are 5 and 10 min ahead.
+  const atTheMark = { after: 6 * 60, s: 960 }
+  expect(minutes(profile.estimatesFrom(atTheMark, 1)).slice(2)).toEqual([11, 16])
+  // At a pace of 1.1 a stop the profile puts 5 min ahead is 5.5 min ahead.
+  expect(minutes(profile.estimatesFrom(atTheMark, 1.1)).slice(2)).toEqual([expect.closeTo(11.5), expect.closeTo(17)])
+
+  // A fix half way between two marks is read half way between their times, 7.5 min. A stop the trip is past
+  // is estimated at the fix's time, never before it.
+  expect(minutes(profile.estimatesFrom({ after: 8 * 60, s: 1460 }, 1))).toEqual([8, 8, 10.5, 15.5])
 })

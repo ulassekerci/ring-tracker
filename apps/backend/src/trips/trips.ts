@@ -52,6 +52,14 @@ export interface TrackedTrip {
   finishedAt?: DateTime
   /** Its stop passages so far, in its line's stop order. */
   passages: StopPassage[]
+  /** The fixes its projection has kept, from its leave-event on, in their order. */
+  fixes: KeptFix[]
+}
+
+/** A fix a trip's projection kept: its time, and the trip's progress along its line's path there, in metres. */
+export interface KeptFix {
+  time: DateTime
+  s: number
 }
 
 /** A departure no vehicle started: a ghost bus, or blind where the record can't speak for it. */
@@ -254,6 +262,7 @@ export class Trips {
       else {
         underway.trip.ended = 'lost'
         underway.passages.lostAt(since)
+        underway.trip.fixes = underway.trip.fixes.filter((fix) => fix.time <= since)
       }
       vehicle.underway = vehicle.lost = undefined
     }
@@ -325,6 +334,7 @@ export class Trips {
       plate,
       startedAt: fix.time,
       passages: passages.timed,
+      fixes: [],
     }
     this.started.set(departure, trip)
     const projection = new Projection(departure.line, this.stops)
@@ -337,11 +347,14 @@ export class Trips {
 
   /**
    * A trip's progress along its line's path at its vehicle's next fix. A fix the projection kept times the
-   * stops the trip has passed since the kept fix before.
+   * stops the trip has passed since the kept fix before, and the trip keeps it once it has started.
    */
-  private project({ projection, passages }: Underway, fix: Fix): Projected {
+  private project({ trip, projection, passages }: Underway, fix: Fix): Projected {
     const projected = projection.add(fix)
-    if (projected.kept) passages.add(fix.time, projected.s)
+    if (projected.kept) {
+      passages.add(fix.time, projected.s)
+      if (fix.time >= trip.startedAt) trip.fixes.push({ time: fix.time, s: projected.s })
+    }
     return projected
   }
 

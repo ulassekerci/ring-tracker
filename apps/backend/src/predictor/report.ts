@@ -15,6 +15,17 @@ export interface ReplayResult {
    * with no scored trip.
    */
   p90: number | null
+  /** The same of their arrival errors as tracked buses. */
+  trackedP90: ByHorizon<number | null>
+}
+
+/**
+ * Something of a tracked bus's estimates by their horizon: of those that put the stop up to 10 min ahead of
+ * the fix they were made from, and of those that put it beyond.
+ */
+export interface ByHorizon<T> {
+  upTo10Min: T
+  beyond: T
 }
 
 /** What the replay did in one nightly run. */
@@ -24,7 +35,7 @@ export interface ReplayReport {
   /** Every line in semester and out of it, in the order of `lines.json`. */
   results: ReplayResult[]
   /** Every line and semester status as one. */
-  all: Pick<ReplayResult, 'scoredTrips' | 'p90'>
+  all: Pick<ReplayResult, 'scoredTrips' | 'p90' | 'trackedP90'>
   /** How long it took, in seconds. */
   seconds: number
 }
@@ -35,24 +46,29 @@ export interface ReplayReport {
  */
 export function replayText(report: ReplayReport): string {
   const { first, last } = report.days
+  const errors = ({ p90, trackedP90 }: ReplayReport['all']) => [
+    minutes(p90),
+    minutes(trackedP90.upTo10Min),
+    minutes(trackedP90.beyond),
+  ]
   const table = [
-    ['', '', 'scored trips', 'arrival error p90', 'estimates'],
+    ['', '', 'scored trips', 'as a ghost bus', 'tracked, up to 10 min ahead', 'tracked, beyond', 'estimates'],
     ...report.results.map((result) => [
       result.name,
       result.inSemester ? 'in semester' : 'out of semester',
       figure(result.scoredTrips),
-      minutes(result.p90),
+      ...errors(result),
       result.estimatesShow ? 'show' : "don't show",
     ]),
-    ['all', '', figure(report.all.scoredTrips), minutes(report.all.p90), ''],
+    ['all', '', figure(report.all.scoredTrips), ...errors(report.all), ''],
   ]
   return [
-    `The replay of ${first}..${last}, each tracked trip as a ghost bus:`,
+    `The replay of ${first}..${last}, each tracked trip as a ghost bus and as a tracked bus, by its arrival error p90:`,
     // The figures are set to the right, the words to the left.
-    ...tableLines(table, (column) => column === 2 || column === 3),
+    ...tableLines(table, (column) => column >= 2 && column <= 5),
     `The replay took ${Math.round(report.seconds)} s.`,
   ].join('\n')
 }
 
-/** An arrival error as it is printed: 3.7 min. Nothing where there is none. */
-const minutes = (error: number | null) => (error === null ? '' : `${error.toFixed(1)} min`)
+/** An arrival error as it is printed: 3.72 min. Nothing where there is none. */
+const minutes = (error: number | null) => (error === null ? '' : `${error.toFixed(2)} min`)

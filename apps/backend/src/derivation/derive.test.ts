@@ -22,7 +22,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await db.sql`
-    truncate observations, listings, blind_spots, last_successful_poll, trips, stop_passages,
+    truncate observations, listings, blind_spots, last_successful_poll, trips, stop_passages, trip_fixes,
       service_day_fingerprints, nightly_runs, replay_results restart identity`
 })
 
@@ -1342,6 +1342,81 @@ test('a stop on the way back of an out-and-back is timed on the way back: `havac
 
   expect(await passages('yellow-red', '09:00')).toEqual([
     { position: 8, stop: 'havacilik', reached: '09:04:26', departed: '09:04:34' },
+  ])
+})
+
+/**
+ * The fixes the table holds of a departure of the Tuesday, of the line with this id, at this HH:MM: each with
+ * its clock and the trip's progress there, in metres. None when it holds no row for it.
+ */
+async function fixes(line: string, departure: string) {
+  const [row] = await db.sql<{ times: Date[]; progress: number[] }[]>`
+    select times, progress from trip_fixes join trips on trips.id = trip_id
+    where service_day = ${tuesday} and line = ${line} and departure = ${at(`${departure}:00`)}`
+  return row?.times.map((time, i) => [clockOf(time), row.progress[i]])
+}
+
+/** A trip's progress as the table holds it, where it is within half a metre of `metres`. */
+const about = (metres: number) => expect.closeTo(metres, 0)
+
+test('a trip keeps the fixes its projection kept, from its leave-event on, each with its progress along its line’s path', async () => {
+  const [kolej, boteOutbound] = [placeOf('yellow-red', 1), placeOf('yellow-red', 2)]
+  const [lat, lng] = sariKirmizi(kolej + 60)
+  await record.listed('06 BK 1001', '08:52:00')
+  await record.fixes('06 BK 1001', [
+    // By `a2Metro`: the trip hasn't started.
+    ['08:58:40', sariKirmizi(100)],
+    ['08:59:00', sariKirmizi(kolej - 120)],
+    ['08:59:20', sariKirmizi(kolej - 20)],
+    // Over a kilometre off the path: the projection doesn't keep it.
+    ['08:59:30', [lat + 0.01, lng]],
+    ['08:59:40', sariKirmizi(kolej + 60)],
+    ['09:00:20', sariKirmizi(boteOutbound - 100)],
+    ['09:00:40', sariKirmizi(boteOutbound + 100)],
+  ])
+
+  await derive()
+  // A second run replaces them with their trip.
+  await derive()
+
+  expect(await fixes('yellow-red', '09:00')).toEqual([
+    ['08:59:00', about(kolej - 120)],
+    ['08:59:20', about(kolej - 20)],
+    ['08:59:40', about(kolej + 60)],
+    ['09:00:20', about(boteOutbound - 100)],
+    ['09:00:40', about(boteOutbound + 100)],
+  ])
+  // A ghost bus has none.
+  expect(await trip('yellow-red', '09:20')).toEqual([ghostBus])
+  expect(await fixes('yellow-red', '09:20')).toBeUndefined()
+  expect(await db.sql`select from trip_fixes`).toHaveLength(1)
+})
+
+test('a trip lost to the garage keeps its fixes up to the first fix of its vehicle’s stay there', async () => {
+  const place = (position: number) => placeOf('yellow-red', position)
+  const [doguYurtlar, garajlar] = [place(20), place(31)]
+  await record.listed('06 BK 1001', '08:52:00')
+  await record.fixes('06 BK 1001', [
+    ['08:58:40', sariKirmizi(100)],
+    ['08:59:00', sariKirmizi(400)],
+    ['09:12:00', sariKirmizi(doguYurtlar - 100)],
+    ['09:12:20', sariKirmizi(doguYurtlar + 100)],
+    ['09:24:20', sariKirmizi(garajlar - 120)],
+    // The first fix of the stay, 9 m before `garajlar` along the path.
+    ['09:24:40', byGarajlar[1]],
+    ['09:25:00', byGarajlar[2]],
+    ['09:27:00', byGarajlar[2]],
+  ])
+
+  await derive()
+
+  expect(await trip('yellow-red', '09:00')).toMatchObject([{ ended: 'lost' }])
+  expect(await fixes('yellow-red', '09:00')).toEqual([
+    ['08:59:00', about(400)],
+    ['09:12:00', about(doguYurtlar - 100)],
+    ['09:12:20', about(doguYurtlar + 100)],
+    ['09:24:20', about(garajlar - 120)],
+    ['09:24:40', expect.any(Number)],
   ])
 })
 

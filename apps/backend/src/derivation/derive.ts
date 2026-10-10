@@ -33,9 +33,19 @@ interface StopPassageRow {
   departed_at: Date | null
 }
 
+/** A row of the trip-fixes table. */
+interface TripFixesRow {
+  trip_id: number
+  times: postgres.ArrayParameter<Date[]>
+  progress: postgres.ArrayParameter<number[]>
+}
+
+/** Postgres' id for `double precision`: an array of numbers is sent as one of these. */
+const float8 = 701
+
 /**
- * Derives one service day's trips from the record, each with its stop passages, and replaces the day's trips
- * and stop passages with them. A day with no timetable gets none. `report` counts what it made.
+ * Derives one service day's trips from the record, each with its stop passages and its fixes, and replaces the
+ * day's trips, stop passages and fixes with them. A day with no timetable gets none. `report` counts what it made.
  */
 export async function deriveServiceDay(
   tx: postgres.TransactionSql,
@@ -44,7 +54,7 @@ export async function deriveServiceDay(
   report: DerivationReport,
 ): Promise<void> {
   const day = serviceDay.date
-  // A trip's stop passages go with it.
+  // A trip's stop passages and fixes go with it.
   await tx`delete from trips where service_day = ${day}`
   noteDay(report, serviceDay)
   if (serviceDay.noTimetable) return
@@ -54,10 +64,13 @@ export async function deriveServiceDay(
   const rows = settled.map((trip) => tripRow(day, trip, report))
   if (rows.length > 0) {
     const stored = await tx<StoredTrip[]>`insert into trips ${tx(rows)} returning id, line, departure`
-    const passages = settled.flatMap((trip, i) =>
-      trip.status === 'tracked' ? stopPassageRows(idOf(stored, rows[i]), trip) : [],
+    const tracked = settled.flatMap((trip, i) =>
+      trip.status === 'tracked' ? [{ id: idOf(stored, rows[i]), trip }] : [],
     )
+    const passages = tracked.flatMap(({ id, trip }) => stopPassageRows(id, trip))
     if (passages.length > 0) await tx`insert into stop_passages ${tx(passages)}`
+    const fixes = tracked.flatMap(({ id, trip }) => tripFixesRows(tx, id, trip))
+    if (fixes.length > 0) await tx`insert into trip_fixes ${tx(fixes)}`
   }
   report.refused.push(...trips.refused)
 }
@@ -108,6 +121,21 @@ function stopPassageRows(tripId: number, { departure, passages }: TrackedTrip): 
     reached_at: reachedAt?.toJSDate() ?? null,
     departed_at: departedAt?.toJSDate() ?? null,
   }))
+}
+
+/** A trip's fixes as their row. A trip with no fix has none. */
+function tripFixesRows(tx: postgres.TransactionSql, tripId: number, { fixes }: TrackedTrip): TripFixesRow[] {
+  if (fixes.length === 0) return []
+  return [
+    {
+      trip_id: tripId,
+      times: tx.array(fixes.map(({ time }) => time.toJSDate())),
+      progress: tx.array(
+        fixes.map(({ s }) => s),
+        float8,
+      ),
+    },
+  ]
 }
 
 /** The 06:00 a service day ends at. */

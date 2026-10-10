@@ -27,7 +27,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await db.sql`
-    truncate observations, listings, blind_spots, last_successful_poll, trips, stop_passages,
+    truncate observations, listings, blind_spots, last_successful_poll, trips, stop_passages, trip_fixes,
       service_day_fingerprints, nightly_runs, replay_results restart identity`
 })
 
@@ -508,8 +508,12 @@ test('pnpm nightly-run with two days derives every day from the first to the las
   ])
   // The replay's report: a first line, a heading, each of the six lines in semester and out of it, and all.
   expect(printed).toHaveLength(9 + 15 + 3)
-  expect(printed[9]).toMatch(/^The replay of \d{4}-\d\d-\d\d\.\.\d{4}-\d\d-\d\d, each tracked trip as a ghost bus:$/)
-  expect(printed[11]).toBe("Sarı-Kırmızı Ring  in semester                 0                     don't show")
+  expect(printed[9]).toMatch(
+    /^The replay of \d{4}-\d\d-\d\d\.\.\d{4}-\d\d-\d\d, each tracked trip as a ghost bus and as a tracked bus, /,
+  )
+  expect(printed[11]).toBe(
+    "Sarı-Kırmızı Ring  in semester                 0                                                                don't show",
+  )
   expect(printed.slice(-3)).toEqual([
     expect.stringMatching(/^The replay took \d+ s\.$/),
     expect.stringMatching(/^The run took \d+ s\.$/),

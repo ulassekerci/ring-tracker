@@ -31,8 +31,9 @@ export interface NightlyRunReport {
 
 /**
  * The nightly run: derives service days from the record, then replays the last 365 days, and writes the days'
- * trips and stop passages, their fingerprints, the replay's results and a row saying when the run finished,
- * all in one transaction. It then sends a Postgres notification. It reads the record and never writes to it.
+ * trips with their stop passages and fixes, the days' fingerprints, the replay's results and a row saying when
+ * the run finished, all in one transaction. It then sends a Postgres notification. It reads the record and never
+ * writes to it.
  *
  * It derives the service day that just ended, and every past one that was never derived or whose fingerprint
  * no longer matches the files. By hand it derives the days it is given, which must have ended: a day's record

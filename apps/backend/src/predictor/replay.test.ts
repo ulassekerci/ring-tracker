@@ -21,7 +21,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await db.sql`
-    truncate observations, listings, blind_spots, last_successful_poll, trips, stop_passages,
+    truncate observations, listings, blind_spots, last_successful_poll, trips, stop_passages, trip_fixes,
       service_day_fingerprints, nightly_runs, replay_results restart identity`
 })
 
@@ -35,12 +35,19 @@ const runAt = (clock: string) =>
 /**
  * A tracked trip as the derivation leaves it: of the line with this id, on this service day, departing at this
  * HH:MM. `minutes` is how long after its departure time it departed its line's first stop and reached each of
- * the stops after it, as far as they are given. A null is a stop it has no time at.
+ * the stops after it, as far as they are given. A null is a stop it has no time at. `fixes` are the fixes it
+ * kept: each how many minutes after its departure time, and its progress along its line's path there in metres.
  */
-async function tracked(day: string, line: string, clock: string, minutes: (number | null)[]) {
+async function tracked(
+  day: string,
+  line: string,
+  clock: string,
+  minutes: (number | null)[],
+  { plate = '06 BK 1001', fixes = [] as [minutes: number, metres: number][] } = {},
+) {
   const departure = at(`${day} ${clock}:00`)
   const after = (minutes: number) => new Date(departure.getTime() + minutes * 60_000)
-  const trip = { service_day: day, line, departure, status: 'tracked', plate: '06 BK 1001' }
+  const trip = { service_day: day, line, departure, status: 'tracked', plate }
   const [{ id }] = await db.sql`
     insert into trips ${db.sql({ ...trip, started_at: departure, finished_at: null, ended: 'lost' })}
     returning id`
@@ -51,7 +58,25 @@ async function tracked(day: string, line: string, clock: string, minutes: (numbe
     return [{ trip_id: id, position, stop: stops[position], reached_at: null, departed_at: null, ...times }]
   })
   if (passages.length > 0) await db.sql`insert into stop_passages ${db.sql(passages)}`
+  if (fixes.length > 0) {
+    const row = {
+      trip_id: id,
+      times: db.sql.array(fixes.map(([minutes]) => after(minutes))),
+      progress: db.sql.array(fixes.map(([, metres]) => metres), 701),
+    }
+    await db.sql`insert into trip_fixes ${db.sql(row)}`
+  }
 }
+
+/** How far along its line's path a stop of Kahverengi is reached, in metres: 40 m before it, by its position. */
+const reachedAlong = (position: number) => data.lines.find(({ id }) => id === 'brown')!.places[position]! - 40
+
+/** Where Kahverengi's first stop is departed: 40 m along its path. */
+const departedAlong = 40
+
+/** What the replay found of Kahverengi in semester. */
+const ofBrown = ({ results }: Awaited<ReturnType<typeof runAt>>['replay']) =>
+  results.find(({ line, inSemester }) => line === 'brown' && inSemester)!
 
 /**
  * What the results table holds: by a line's id and `in semester` or `out of semester`, how many trips the
@@ -104,7 +129,7 @@ test('the replay scores each tracked trip as a ghost bus, on its arrival error a
   // alone, 2 min early at each of its three stops, and the third from the median of both, on time at each.
   const brown = replay.results.find(({ line, inSemester }) => line === 'brown' && inSemester)
   expect(brown).toMatchObject({ scoredTrips: 2, p90: 2 })
-  expect(replay.all).toEqual({ scoredTrips: 2, p90: 2 })
+  expect(replay.all).toMatchObject({ scoredTrips: 2, p90: 2 })
   expect(await results()).toMatchObject({ 'brown in semester': [2, false] })
 })
 
@@ -180,8 +205,74 @@ test('a ghost bus teaches the replay nothing and isn’t scored, and neither is 
   const { replay } = await runAt('2026-03-10 06:05:00')
 
   // The last trip alone is scored, 1 min early at each stop by the first trip, the only one that reached them.
-  expect(replay.all).toEqual({ scoredTrips: 1, p90: 1 })
+  expect(replay.all).toMatchObject({ scoredTrips: 1, p90: 1 })
   expect(await results()).toMatchObject({ 'brown in semester': [1, false] })
+})
+
+test('the replay scores each tracked trip as a tracked bus too: from each of its fixes, on its arrival error at each stop ahead, with the pace', async () => {
+  // Kahverengi's 18:20 on two weekdays in semester. The first is the second's profile: 10 min from stop to stop.
+  await tracked('2026-03-03', 'brown', '18:20', [0, 10, 20, 30])
+  await tracked('2026-03-04', 'brown', '18:20', [0, 12, 24, 36], {
+    fixes: [
+      [0, departedAlong],
+      [12, reachedAlong(1)],
+    ],
+  })
+
+  const { replay } = await runAt('2026-03-10 06:05:00')
+
+  // From the fix it departs at, with nothing read, its pace is 1: the stops are estimated 10, 20 and 30 min
+  // after the departure time, 2, 4 and 6 min early. The first of them is up to 10 min ahead.
+  // From the fix it reaches the second stop at, its pace is (12 + 10) / (10 + 10): the two stops ahead are
+  // estimated 11 and 22 min after the fix, 1 and 2 min early. Beyond 10 min that is 1, 2, 4 and 6 min.
+  expect(ofBrown(replay).trackedP90.upTo10Min).toBeCloseTo(2, 10)
+  expect(ofBrown(replay).trackedP90.beyond).toBeCloseTo(5.4, 10)
+  expect(replay.all.trackedP90.upTo10Min).toBeCloseTo(2, 10)
+  expect(replay.all.trackedP90.beyond).toBeCloseTo(5.4, 10)
+  // As a ghost bus it is scored as before: 2, 4 and 6 min early.
+  expect(ofBrown(replay)).toMatchObject({ scoredTrips: 1, p90: 5.6 })
+})
+
+test('a tracked trip with no fix is scored as a ghost bus alone', async () => {
+  await tracked('2026-03-03', 'brown', '18:20', [0, 10, 20, 30])
+  await tracked('2026-03-04', 'brown', '18:20', [0, 12, 24, 36])
+
+  const { replay } = await runAt('2026-03-10 06:05:00')
+
+  expect(ofBrown(replay)).toMatchObject({
+    scoredTrips: 1,
+    p90: 5.6,
+    trackedP90: { upTo10Min: null, beyond: null },
+  })
+})
+
+test('the pace of the replay reads the vehicle’s earlier trips that service day, on any line', async () => {
+  // Both lines' profiles: 10 min from stop to stop.
+  await tracked('2026-03-03', 'yellow-red', '17:38', [0, 10, 20, 30])
+  await tracked('2026-03-03', 'brown', '18:20', [0, 10, 20, 30])
+  // The vehicle takes 12 min over the first 10 of Sarı-Kırmızı, up to 17:50, then drives Kahverengi's 18:20 as
+  // the profile has it.
+  await tracked('2026-03-04', 'yellow-red', '17:38', [0, 12])
+  await tracked('2026-03-04', 'brown', '18:20', [0, 10, 20, 30], { fixes: [[0, departedAlong]] })
+
+  const { replay } = await runAt('2026-03-10 06:05:00')
+
+  // At 18:20 that counts half: a pace of (6 + 10) / (5 + 10). The stops are estimated 10 ⅔, 21 ⅓ and 32 min
+  // ahead, all beyond 10 min, and ⅔, 1 ⅓ and 2 min late.
+  expect(ofBrown(replay).trackedP90.beyond).toBeCloseTo(4 / 3 + 0.8 * (2 / 3), 10)
+})
+
+test('and it is drawn towards the vehicle’s pace on the line over the 7 service days before', async () => {
+  await tracked('2026-03-03', 'brown', '18:20', [0, 10, 20, 30])
+  // The day after, the vehicle takes 12 min over each 10 of that profile: a pace of (36 + 30) / (30 + 30).
+  await tracked('2026-03-04', 'brown', '18:20', [0, 12, 24, 36])
+  // The third day's profile is the median of both, 11 min from stop to stop, and the vehicle takes 1.1 times that.
+  await tracked('2026-03-05', 'brown', '18:20', [0, 12.1, 24.2, 36.3], { fixes: [[0, departedAlong]] })
+
+  const { replay } = await runAt('2026-03-10 06:05:00')
+
+  // With nothing read that day the pace is that 1.1, and each estimate is right.
+  expect(ofBrown(replay).trackedP90.beyond).toBeCloseTo(0, 10)
 })
 
 /** The service days from `first` on, this many. */
@@ -246,29 +337,31 @@ test('the results are written with everything else a run writes: a run that cras
   expect(await results()).toMatchObject({ 'brown in semester': [2, false] })
 })
 
-test('the replay’s report is each line in semester and out of it: its scored trips, their arrival error and whether its estimates show', async () => {
+test('the replay’s report is each line in semester and out of it: its scored trips, their arrival error as ghost buses and as tracked buses, and whether its estimates show', async () => {
   for (const day of daysFrom('2026-02-16', 31)) await tracked(day, 'brown', '18:20', [1, 4, 7, 10])
-  await tracked('2026-07-21', 'yellow-red', '09:00', [1, 4, 7, 10])
-  await tracked('2026-07-22', 'yellow-red', '09:00', [1, 6, 9, 12])
+  await tracked('2026-07-21', 'yellow-red', '09:00', [1, 4, 7, 10, 12])
+  // From the fix it departs at, 1 min after its departure time, its stops are estimated 3, 6, 9 and 11 min
+  // ahead, each 2 min early.
+  await tracked('2026-07-22', 'yellow-red', '09:00', [1, 6, 9, 12, 14], { fixes: [[1, 40]] })
 
   const { replay } = await runAt('2026-08-03 06:05:00')
 
   expect(replayText(replay).split('\n')).toEqual([
-    'The replay of 2025-08-03..2026-08-02, each tracked trip as a ghost bus:',
-    '                                    scored trips  arrival error p90  estimates',
-    "Sarı-Kırmızı Ring  in semester                 0                     don't show",
-    "Sarı-Kırmızı Ring  out of semester             1            2.0 min  don't show",
-    'Kahverengi Ring    in semester                30            0.0 min  show',
-    "Kahverengi Ring    out of semester             0                     don't show",
-    "Lacivert Ring      in semester                 0                     don't show",
-    "Lacivert Ring      out of semester             0                     don't show",
-    "Mor Ring           in semester                 0                     don't show",
-    "Mor Ring           out of semester             0                     don't show",
-    "Gri Ring Sabah     in semester                 0                     don't show",
-    "Gri Ring Sabah     out of semester             0                     don't show",
-    "Gri Ring Akşam     in semester                 0                     don't show",
-    "Gri Ring Akşam     out of semester             0                     don't show",
-    'all                                           31            0.0 min',
+    'The replay of 2025-08-03..2026-08-02, each tracked trip as a ghost bus and as a tracked bus, by its arrival error p90:',
+    '                                    scored trips  as a ghost bus  tracked, up to 10 min ahead  tracked, beyond  estimates',
+    "Sarı-Kırmızı Ring  in semester                 0                                                                don't show",
+    "Sarı-Kırmızı Ring  out of semester             1        2.00 min                     2.00 min         2.00 min  don't show",
+    'Kahverengi Ring    in semester                30        0.00 min                                                show',
+    "Kahverengi Ring    out of semester             0                                                                don't show",
+    "Lacivert Ring      in semester                 0                                                                don't show",
+    "Lacivert Ring      out of semester             0                                                                don't show",
+    "Mor Ring           in semester                 0                                                                don't show",
+    "Mor Ring           out of semester             0                                                                don't show",
+    "Gri Ring Sabah     in semester                 0                                                                don't show",
+    "Gri Ring Sabah     out of semester             0                                                                don't show",
+    "Gri Ring Akşam     in semester                 0                                                                don't show",
+    "Gri Ring Akşam     out of semester             0                                                                don't show",
+    'all                                           31        0.00 min                     2.00 min         2.00 min',
     expect.stringMatching(/^The replay took \d+ s\.$/),
   ])
 })

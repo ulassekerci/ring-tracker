@@ -13,6 +13,8 @@ export interface PastTrip {
   inSemester: boolean
   /** Its departure time. */
   time: ServiceTime
+  /** The vehicle that drove it. */
+  plate: string
   /** Its stop passages, in its line's stop order. It has at least one. */
   passages: PastPassage[]
 }
@@ -23,6 +25,23 @@ export interface PastPassage {
   position: number
   reached?: number
   departed?: number
+}
+
+/** A fix of a trip that its projection kept, its time counted from the trip's departure time, in seconds. */
+export interface PastFix {
+  after: number
+  /** The trip's progress along its line's path there, in metres. */
+  s: number
+}
+
+/** Two times of a trip's stop passages, one after the other, with what a profile says of them. */
+export interface Pair {
+  /** When the later one is, as a service time on the trip's service day, in seconds. */
+  endedAt: number
+  /** How long the trip took from one to the other, in seconds. */
+  took: number
+  /** How long the profile's median takes, in seconds. */
+  median: number
 }
 
 /** A profile learns from the trips of the service days up to this many days before its departure's. */
@@ -42,6 +61,12 @@ interface Mark {
   s: number
 }
 
+/** Where each stop's two marks are among a line's marks, by the stop's position. −1 for a mark it lacks. */
+interface MarksOfStops {
+  reached: number[]
+  departed: number[]
+}
+
 /** A mark with the median time a trip is there, in seconds after the departure time. */
 type TimedMark = Mark & { after: number }
 
@@ -54,13 +79,18 @@ export class Profile {
   readonly trips: PastTrip[]
   /** Where a time is taken, each with its median time, in the order a trip passes them. */
   private readonly marks: TimedMark[]
+  /** Where each stop's two marks are in that order, by the stop's position. */
+  private readonly markOf: MarksOfStops
   /** The median time to each stop of the line's stop order, in seconds after the departure time. */
   private readonly toStops: number[]
 
-  private constructor(trips: PastTrip[], marks: TimedMark[], toStops: number[]) {
+  private constructor(trips: PastTrip[], marks: TimedMark[], markOf: MarksOfStops) {
     this.trips = trips
     this.marks = marks
-    this.toStops = toStops
+    this.markOf = markOf
+    this.toStops = markOf.reached.map(
+      (reached, position) => marks[position === 0 ? markOf.departed[0] : reached].after,
+    )
   }
 
   /** The profile of these past trips on a line. None when they have no time at a stop the line has. */
@@ -72,16 +102,14 @@ export class Profile {
         ...(position < last ? [{ position, gives: 'departed' as const, s: place + around }] : []),
       ])
       .sort((a, b) => a.s - b.s)
-    // Where each stop's two marks are in that order, by the stop's position.
-    const reachedAt: number[] = []
-    const departedAt: number[] = []
-    marks.forEach((mark, i) => ((mark.gives === 'reached' ? reachedAt : departedAt)[mark.position] = i))
+    const markOf: MarksOfStops = { reached: line.places.map(() => -1), departed: line.places.map(() => -1) }
+    marks.forEach((mark, i) => (markOf[mark.gives][mark.position] = i))
     // The trips' times at each mark. A passage at a position the line doesn't have gives none.
     const times: number[][] = marks.map(() => [])
     for (const trip of trips) {
       for (const { position, reached, departed } of trip.passages) {
-        if (reached !== undefined) times[reachedAt[position]]?.push(reached)
-        if (departed !== undefined) times[departedAt[position]]?.push(departed)
+        if (reached !== undefined) times[markOf.reached[position]]?.push(reached)
+        if (departed !== undefined) times[markOf.departed[position]]?.push(departed)
       }
     }
     const timed = marks.flatMap((mark, i): TimedMark[] =>
@@ -95,10 +123,7 @@ export class Profile {
       latest = Math.max(latest, readAlong(timed, mark.s))
       return { ...mark, after: latest }
     })
-    const toStops = line.places.map(
-      (_, position) => filled[position === 0 ? departedAt[0] : reachedAt[position]].after,
-    )
-    return new Profile(trips, filled, toStops)
+    return new Profile(trips, filled, markOf)
   }
 
   /**
@@ -115,6 +140,36 @@ export class Profile {
    */
   estimates(departure: DateTime): DateTime[] {
     return this.toStops.map((after) => departure.plus(Math.round(after * 1000)))
+  }
+
+  /**
+   * When a tracked trip is likely to reach each stop of its line's stop order, in seconds after the departure
+   * time, counted from its latest fix: the fix's time, and the median time from where the trip is to the stop
+   * times its vehicle's pace. A stop the trip is past gets the fix's time.
+   */
+  estimatesFrom(fix: PastFix, pace: number): number[] {
+    const here = this.at(fix.s)
+    return this.toStops.map((after) => fix.after + pace * Math.max(0, after - here))
+  }
+
+  /**
+   * A trip's pairs against this profile: every two times of its stop passages that follow each other, among
+   * the times it has. A time at a stop the line doesn't have is left out.
+   */
+  pairs(trip: Pick<PastTrip, 'time' | 'passages'>): Pair[] {
+    // The trip's times in the order it passed their marks, each with the median time at its mark.
+    const timed: { after: number; median: number }[] = []
+    for (const { position, reached, departed } of trip.passages) {
+      const reachedMark = this.marks[this.markOf.reached[position]]
+      const departedMark = this.marks[this.markOf.departed[position]]
+      if (reached !== undefined && reachedMark) timed.push({ after: reached, median: reachedMark.after })
+      if (departed !== undefined && departedMark) timed.push({ after: departed, median: departedMark.after })
+    }
+    return timed.slice(1).map((later, i) => ({
+      endedAt: trip.time.seconds + later.after,
+      took: later.after - timed[i].after,
+      median: later.median - timed[i].median,
+    }))
   }
 
   /**
