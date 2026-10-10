@@ -470,23 +470,26 @@ test('the results are written with everything else a run writes: a run that cras
 })
 
 test('the replay’s report is each line in semester and out of it: its scored trips, their arrival error as ghost buses and as tracked buses, and whether its estimates show, then the factors of their ranges and the share of arrivals inside', async () => {
-  // Each of Kahverengi's 30 scored trips reaches its three stops when the trips before it did, up to 10 min
-  // into the trip: every arrival is inside a range that is 0 wide, and its own factors are 0.
-  for (const day of daysFrom('2026-02-16', 31)) await tracked(day, 'brown', '18:20', [1, 4, 7, 10])
-  await tracked('2026-07-21', 'yellow-red', '09:00', [1, 4, 7, 10, 12])
+  // Each of Kahverengi's 34 scored trips reaches its three stops when the trips before it did, up to 10 min
+  // into the trip. The first four have under 5 trips before them, and so no range. The other 30 are each inside
+  // a range that is 0 wide, and its own factors are 0.
+  for (const day of daysFrom('2026-02-16', 35)) await tracked(day, 'brown', '18:20', [1, 4, 7, 10])
+  for (const day of longBefore.slice(0, 5)) await tracked(day, 'yellow-red', '09:00', [1, 4, 7, 10, 12])
   // From the fix it departs at, 1 min after its departure time, its stops are estimated 3, 6, 9 and 11 min
-  // ahead, each 2 min early. The one trip before it makes every range 0 wide, so no arrival is inside, and no
-  // high factor would take one in: a factor that nothing is fitted on is 1.
+  // ahead, each 2 min early. The five trips before it are as one, which makes every range 0 wide, so no arrival
+  // is inside, and no high factor would take one in: a factor that nothing is fitted on is 1.
   await tracked('2026-07-22', 'yellow-red', '09:00', [1, 6, 9, 12, 14], { fixes: [[1, 40]] })
 
   const { replay } = await runAt('2026-08-03 06:05:00')
 
+  // The factors are fitted on the estimates that have a range: three of each of Kahverengi's 30.
+  expect(ofBrown(replay).ranges.ghost.upTo10Min).toMatchObject({ pooled: false, estimates: 90, inside: 90 })
   expect(replayText(replay).split('\n')).toEqual([
     'The replay of 2025-08-03..2026-08-02, each tracked trip as a ghost bus and as a tracked bus, by its arrival error p90:',
     '                                    scored trips  as a ghost bus  tracked, up to 10 min ahead  tracked, beyond  estimates',
     "Sarı-Kırmızı Ring  in semester                 0                                                                don't show",
     "Sarı-Kırmızı Ring  out of semester             1        2.00 min                     2.00 min         2.00 min  don't show",
-    'Kahverengi Ring    in semester                30        0.00 min                                                show',
+    'Kahverengi Ring    in semester                34        0.00 min                                                show',
     "Kahverengi Ring    out of semester             0                                                                don't show",
     "Lacivert Ring      in semester                 0                                                                don't show",
     "Lacivert Ring      out of semester             0                                                                don't show",
@@ -496,7 +499,7 @@ test('the replay’s report is each line in semester and out of it: its scored t
     "Gri Ring Sabah     out of semester             0                                                                don't show",
     "Gri Ring Akşam     in semester                 0                                                                don't show",
     "Gri Ring Akşam     out of semester             0                                                                don't show",
-    'all                                           31        0.00 min                     2.00 min         2.00 min',
+    'all                                           35        0.00 min                     2.00 min         2.00 min',
     'The ranges of those estimates, by their factors, f_low / f_high, and the share of arrivals inside the range:',
     '                                    ghost bus, up to 10 min  inside  ghost bus, beyond   inside  tracked, up to 10 min ahead  inside  tracked, beyond     inside',
     'Sarı-Kırmızı Ring  in semester      0.00 / 0.00 pooled               0.00 / 1.00 pooled          0.00 / 1.00 pooled                   0.00 / 1.00 pooled',

@@ -280,6 +280,7 @@ Built from the same past trips as the median, read trip by trip.
 - **A departure that is not departed or due** gets no range.
 - **Ghost bus**: over those trips, the p10, p50 and p90 of the time from the departure time to the stop. The range runs from the estimate minus `f_low × (p50 − p10)` to the estimate plus `f_high × (p90 − p50)`.
 - **Tracked bus**: over those trips, the p10, p50 and p90 of the time from the latest known stop passage to the stop. The range runs from the estimate minus `pace × f_low × (p50 − p10)` to the estimate plus `pace × f_high × (p90 − p50)`.
+- **A range takes at least 5 of those trips.** At a stop where fewer have the times its percentiles are read from, the estimate has no range, and the factors aren't fitted on it.
 - **A ghost bus's position range** is the stretch of route between the last stop whose range has ended and the first stop whose range hasn't begun. The page reads it from the stop ranges it holds (part 7).
 - A range never starts before now or ends before the estimate.
 - Both formulas build the range outward from the estimate, so a ghost pin is always inside its position range.

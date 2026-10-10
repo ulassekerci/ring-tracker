@@ -67,6 +67,26 @@ test('a tracked bus’s range is built from the spread of the past trips’ time
   expect(range).toEqual({ from: 600 - 216, to: 600 + 108 })
 })
 
+test('a stop has no spread, and so no range, where under 5 past trips have the times it is read from', () => {
+  // Four trips have a time at the second stop, and all five at the third.
+  const profile = profileFrom(
+    past([
+      [0, 5, 20, 30],
+      [0, 6, 20, 30],
+      [0, 4, 22, 30],
+      [0, 7, 25, 30],
+      [null, null, 25, 30],
+    ]),
+  )
+
+  expect(profile.spreads()[1]).toBeUndefined()
+  // Its estimate is still the median of the four.
+  expect(profile.toStop(1)).toBe(5.5 * 60)
+  expect(profile.spreads()[2]).toEqual({ low: 2 * 60, high: 3 * 60 })
+  // Counted from the first stop, the third has four trips with both times.
+  expect(profile.spreadsFrom([{ position: 0, departed: 60 }], 90)[2]).toBeUndefined()
+})
+
 test('a range never starts before the time its estimate is made at, and never ends before the estimate', () => {
   const spread = { low: 2 * 60, high: 3 * 60 }
 

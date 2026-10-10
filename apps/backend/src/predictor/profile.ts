@@ -62,6 +62,9 @@ const fewest = 8
 /** The trips that count departed within this of the departure's service time, in seconds. */
 const within = 30 * 60
 
+/** A spread is read from the times of at least this many trips. */
+const fewestForSpread = 5
+
 /** A place along a line's path where one time of a stop passage is taken. */
 interface Mark {
   position: number
@@ -163,7 +166,7 @@ export class Profile {
 
   /**
    * How far the past trips' times to each stop of the line's stop order are spread, counted from their
-   * departure times, as a ghost bus's range reads them. None at a stop no past trip has a time at.
+   * departure times, as a ghost bus's range reads them. None at a stop under 5 past trips have a time at.
    */
   spreads(): (Spread | undefined)[] {
     return this.stopMarks.map((mark) => spreadOf(this.times[mark].filter((time) => !Number.isNaN(time))))
@@ -175,7 +178,7 @@ export class Profile {
    * the trip's, and a time of theirs is known when it is up to `after`, in seconds after the departure time. A
    * trip with none known is counted from where its line's first stop is departed.
    *
-   * None at a stop that isn't ahead of there, and none where no past trip has both times.
+   * None at a stop that isn't ahead of there, and none where under 5 past trips have both times.
    */
   spreadsFrom(passages: PastPassage[], after: number): (Spread | undefined)[] {
     let latest = this.stopMarks[0]
@@ -243,9 +246,9 @@ export class Profile {
   }
 }
 
-/** How far some times are spread around their median. None of no times. `times` is put in its order. */
+/** How far some times are spread around their median. None of too few times. `times` is put in its order. */
 function spreadOf(times: Float64Array): Spread | undefined {
-  if (times.length === 0) return undefined
+  if (times.length < fewestForSpread) return undefined
   times.sort()
   const [p10, p50, p90] = [0.1, 0.5, 0.9].map((share) => percentileOfSorted(times, share))
   return { low: p50 - p10, high: p90 - p50 }
