@@ -1,4 +1,4 @@
-import type { LiveDeparture, LiveResponse } from '@ring/types'
+import type { LiveDeparture, LiveResponse, LiveUnstartedDeparture } from '@ring/types'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -40,7 +40,11 @@ afterEach(() => {
 })
 
 /** A departure of 8 October, from its line's id and its departure time as HH:MM. */
-const departure = (line: string, time: string, state: LiveDeparture['state'] = 'notDeparted'): LiveDeparture => ({
+const departure = (
+  line: string,
+  time: string,
+  state: LiveUnstartedDeparture['state'] = 'notDeparted',
+): LiveDeparture => ({
   line,
   time: `2026-10-08T${time}:00+03:00`,
   state,

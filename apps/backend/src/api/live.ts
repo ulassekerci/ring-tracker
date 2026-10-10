@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto'
 import { gzipSync } from 'node:zlib'
-import type { LiveDay, LiveLine, LiveResponse, LiveTime } from '@ring/types'
+import type { LiveDay, LiveDeparture, LiveLine, LiveResponse, LiveTime, LiveVehicle } from '@ring/types'
 import type { DateTime } from 'luxon'
-import type { NoTimetableDays } from '../today/departures.ts'
-import type { Today } from '../today/today.ts'
+import type { NoTimetableDays, UnfinishedDeparture } from '../today/departures.ts'
+import type { ShownVehicle, Today } from '../today/today.ts'
 
 /** The live response at `time`, made from today as it is then. */
 export function liveResponse(today: Today, time: DateTime): LiveResponse {
@@ -17,16 +17,33 @@ export function liveResponse(today: Today, time: DateTime): LiveResponse {
   }
   const day = liveDay(today.noTimetable)
   return {
-    vehicles: today.shown(time).map(({ plate, fix, listedAt }) => ({
-      plate,
-      lat: fix.lat,
-      lng: fix.lng,
-      listedAt: liveTime(listedAt),
-    })),
-    departures: today.unfinished(time).map(({ line, time, state }) => ({ line: line.id, time: liveTime(time), state })),
+    vehicles: today.shown(time).map(liveVehicle),
+    departures: today.unfinished(time).map(liveDeparture),
     lines,
     ...(day && { day }),
     ...(today.upstreamUnreachable && { upstreamUnreachable: true }),
+  }
+}
+
+/** What the response says of a vehicle shown. A tracked departure's vehicle is where its departure says. */
+function liveVehicle({ plate, fix, listedAt, tracked }: ShownVehicle): LiveVehicle {
+  if (tracked) return { plate }
+  return { plate, lat: fix.lat, lng: fix.lng, listedAt: liveTime(listedAt) }
+}
+
+/** What the response says of a departure that hasn't finished. */
+function liveDeparture(departure: UnfinishedDeparture): LiveDeparture {
+  const said = { line: departure.line.id, time: liveTime(departure.time) }
+  if (departure.state !== 'tracked') return { ...said, state: departure.state }
+  const { trip } = departure
+  // A trip has no fix yet when its projection didn't keep the one that left the first stop.
+  const fix = trip.fixes.at(-1) ?? { time: trip.startedAt, s: 0 }
+  return {
+    ...said,
+    state: 'tracked',
+    vehicle: trip.plate,
+    startedAt: liveTime(trip.startedAt),
+    fix: { place: Math.round(fix.s), time: liveTime(fix.time) },
   }
 }
 

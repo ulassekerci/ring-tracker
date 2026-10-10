@@ -1,16 +1,19 @@
-import type { LiveNoTimetable, LiveVehicle, RouteVehicle } from '@ring/types'
+import type { LiveNoTimetable, RouteVehicle } from '@ring/types'
 import { DateTime } from 'luxon'
 import type { ReactNode } from 'react'
 import { copy } from './copy.ts'
 import { SheetFrame } from './SheetFrame.tsx'
+import { Swatch } from './Swatch.tsx'
 import { formatTime } from './time.ts'
+import { TrackedMark } from './TrackedMark.tsx'
 import { UnmatchedMark } from './UnmatchedMark.tsx'
+import type { ShownVehicle, TrackedVehicle, UnmatchedVehicle } from './vehicles.ts'
 
 /**
- * A vehicle's sheet, under the map. Until a vehicle is matched to a departure, every vehicle is an unmatched
- * one. `known` is what the route data has of the vehicle: nothing, for one `vehicles.json` doesn't have.
- * `noTimetable` is why today has no timetable, on a day that has none: the sheet then says that in the place
- * of a departure, as the day has none to be unknown.
+ * A vehicle's sheet, under the map: a tracked bus's, or an unmatched vehicle's. `known` is what the route data
+ * has of the vehicle: nothing, for one `vehicles.json` doesn't have. `noTimetable` is why today has no
+ * timetable, on a day that has none: an unmatched vehicle's sheet then says that in the place of a departure,
+ * as the day has none to be unknown.
  */
 export function VehicleSheet({
   vehicle,
@@ -18,7 +21,57 @@ export function VehicleSheet({
   noTimetable,
   onClose,
 }: {
-  vehicle: LiveVehicle
+  vehicle: ShownVehicle
+  known?: RouteVehicle
+  noTimetable?: LiveNoTimetable
+  onClose: () => void
+}) {
+  return vehicle.kind === 'tracked' ? (
+    <TrackedSheet vehicle={vehicle} known={known} onClose={onClose} />
+  ) : (
+    <UnmatchedSheet vehicle={vehicle} known={known} noTimetable={noTimetable} onClose={onClose} />
+  )
+}
+
+/** A tracked bus's sheet: the section it is on, when it departed, and what is known of it. */
+function TrackedSheet({
+  vehicle: { plate, section, departure },
+  known,
+  onClose,
+}: {
+  vehicle: TrackedVehicle
+  known?: RouteVehicle
+  onClose: () => void
+}) {
+  return (
+    <SheetFrame
+      title={
+        <>
+          <Swatch color={section.color} />
+          {section.name}
+          <TrackedMark color={section.color} className="size-[22px] border-2" />
+        </>
+      }
+      status={copy.tracked.status(formatTime(DateTime.fromISO(departure.startedAt)))}
+      onClose={onClose}
+    >
+      <Rows>
+        <Row term={copy.vehicle.departure}>
+          <span className="tabular-nums">{formatTime(DateTime.fromISO(departure.time))}</span>
+        </Row>
+        <Known plate={plate} known={known} />
+      </Rows>
+    </SheetFrame>
+  )
+}
+
+function UnmatchedSheet({
+  vehicle,
+  known,
+  noTimetable,
+  onClose,
+}: {
+  vehicle: UnmatchedVehicle
   known?: RouteVehicle
   noTimetable?: LiveNoTimetable
   onClose: () => void
@@ -34,27 +87,40 @@ export function VehicleSheet({
       status={noTimetable && copy.noTimetable.vehicle(noTimetable)}
       onClose={onClose}
     >
-      <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-3.5 gap-y-2 text-sm">
+      <Rows>
         {!noTimetable && <Row term={copy.vehicle.departure}>{copy.unmatched.departure}</Row>}
-        <Row term={copy.vehicle.plate}>
-          <span className="rounded-sm border border-line bg-surface-2 px-1.5 py-px text-xs font-semibold tracking-[0.02em] whitespace-nowrap tabular-nums">
-            {vehicle.plate}
-          </span>
-        </Row>
-        {known && (
-          <>
-            <Row term={copy.vehicle.makeAndModel}>
-              {known.brand} {known.model}
-            </Row>
-            <Row term={copy.vehicle.doors}>{known.doors}</Row>
-          </>
-        )}
+        <Known plate={vehicle.plate} known={known} />
         <Row term={copy.vehicle.listedAt}>
           <span className="tabular-nums">{formatTime(DateTime.fromISO(vehicle.listedAt))}</span>
         </Row>
-      </dl>
+      </Rows>
       <p className="mt-3 text-xs text-ink-3">{noTimetable ? copy.noTimetable.vehicleNote : copy.unmatched.note}</p>
     </SheetFrame>
+  )
+}
+
+function Rows({ children }: { children: ReactNode }) {
+  return <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-3.5 gap-y-2 text-sm">{children}</dl>
+}
+
+/** The rows of the vehicle itself: its plate, and its make and doors when the route data has them. */
+function Known({ plate, known }: { plate: string; known?: RouteVehicle }) {
+  return (
+    <>
+      <Row term={copy.vehicle.plate}>
+        <span className="rounded-sm border border-line bg-surface-2 px-1.5 py-px text-xs font-semibold tracking-[0.02em] whitespace-nowrap tabular-nums">
+          {plate}
+        </span>
+      </Row>
+      {known && (
+        <>
+          <Row term={copy.vehicle.makeAndModel}>
+            {known.brand} {known.model}
+          </Row>
+          <Row term={copy.vehicle.doors}>{known.doors}</Row>
+        </>
+      )}
+    </>
   )
 }
 

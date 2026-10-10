@@ -168,7 +168,7 @@ test("a time is written to the whole second, with Turkey's offset from UTC", asy
 
   const { vehicles } = await backend.live('09:30:17')
 
-  expect(vehicles.map((vehicle) => vehicle.listedAt)).toEqual(['2026-10-08T09:30:15+03:00'])
+  expect(vehicles).toEqual([expect.objectContaining({ listedAt: '2026-10-08T09:30:15+03:00' })])
 })
 
 test('a vehicle that moves is shown where its latest fix is', async () => {
@@ -1056,4 +1056,363 @@ test('the live side never drops a timetable by what the vehicles do: a day upstr
     ['purple', '2026-10-30T23:50:00+03:00'],
     ['purple', '2026-10-31T00:30:00+03:00'],
   ])
+})
+
+/**
+ * The places along a line's path, by the line's id: `metres` from its first stop, or, below zero, that far
+ * before its last, which is its first again.
+ */
+const along = (id: string) => {
+  const { path } = data.lines.find((line) => line.id === id)!
+  return (metres: number): LatLng => {
+    const [lng, lat] = path.pointAt(metres < 0 ? path.length + metres : metres)
+    return [lat, lng]
+  }
+}
+
+/** Sarı-Kırmızı's path, from `a2Metro` round to it: 12.6 km, with `boteOutbound`, its 3rd stop, 990 m along. */
+const sariKirmizi = along('yellow-red')
+
+/** A vehicle's new fixes: each the clock of the poll that showed it first, and where it is. */
+async function fixes(plate: string, fixes: [clock: string, place: LatLng][]) {
+  for (const [clock, place] of fixes) await record.fix(plate, clock, place)
+}
+
+/** What the response at `clock` says of the departure of a line at an HH:MM, after a read of the record then. */
+const departureAt = async (backend: ReturnType<typeof backendByHand>, clock: string, line: string, time: string) =>
+  (await backend.live(clock)).departures.find(
+    (departure) => departure.line === line && departure.time === written(`${time}:00`),
+  )
+
+test("a vehicle that leaves a first stop inside a departure's window has started it: the departure is tracked from the leave-event, names its vehicle and says when it started", async () => {
+  await record.listed('06 BK 1001', '08:52:00')
+  await fixes('06 BK 1001', [
+    ['08:58:40', sariKirmizi(0)],
+    // Still within 150 m of `a2Metro`.
+    ['08:59:00', sariKirmizi(100)],
+  ])
+  const backend = backendByHand()
+  expect(await departureAt(backend, '08:59:01', 'yellow-red', '09:00')).toEqual({
+    line: 'yellow-red',
+    time: written('09:00:00'),
+    state: 'notDeparted',
+  })
+
+  await record.fix('06 BK 1001', '08:59:20', sariKirmizi(400))
+
+  expect(await departureAt(backend, '08:59:21', 'yellow-red', '09:00')).toEqual({
+    line: 'yellow-red',
+    time: written('09:00:00'),
+    state: 'tracked',
+    vehicle: '06 BK 1001',
+    startedAt: written('08:59:20'),
+    fix: { place: 400, time: written('08:59:20') },
+  })
+})
+
+/** A vehicle listed at `a2Metro`, that leaves it at 08:59:20 and so starts the 09:00 Sarı-Kırmızı. */
+async function startsThe0900(plate: string) {
+  await record.listed(plate, '08:52:00')
+  await fixes(plate, [
+    ['08:58:40', sariKirmizi(0)],
+    ['08:59:20', sariKirmizi(400)],
+  ])
+}
+
+const the0900 = (backend: ReturnType<typeof backendByHand>, clock: string) =>
+  departureAt(backend, clock, 'yellow-red', '09:00')
+
+test("a start is taken back when its vehicle is in the garage before it confirms, which is known 2 min after it goes in: its departure is unstarted again, and the vehicle isn't shown", async () => {
+  await startsThe0900('06 BK 1001')
+  await record.fix('06 BK 1001', '09:00:00', inGarage)
+  const backend = backendByHand()
+  // A second short of 2 min in the garage.
+  expect((await backend.live('09:01:59')).vehicles).toEqual([{ plate: '06 BK 1001' }])
+  expect(await the0900(backend, '09:01:59')).toMatchObject({ state: 'tracked', vehicle: '06 BK 1001' })
+
+  const live = await backend.live('09:02:00')
+
+  expect(live.vehicles).toEqual([])
+  expect(live.departures[0]).toEqual({ line: 'yellow-red', time: written('09:00:00'), state: 'ghostBus' })
+})
+
+test('a start is taken back when its vehicle comes back by the first stop before it confirms: its departure is unstarted again and the vehicle is an unmatched vehicle, which can start it again', async () => {
+  await startsThe0900('06 BK 1001')
+  const backend = backendByHand()
+  expect(await the0900(backend, '08:59:21')).toMatchObject({ state: 'tracked' })
+
+  // 172 m from `a2Metro`.
+  await record.fix('06 BK 1001', '08:59:40', sariKirmizi(250))
+
+  const [lng, lat] = data.lines.find((line) => line.id === 'yellow-red')!.path.pointAt(250)
+  const live = await backend.live('08:59:41')
+  expect(live.vehicles).toEqual([{ plate: '06 BK 1001', lat, lng, listedAt: written('08:52:00') }])
+  expect(live.departures[0]).toEqual({ line: 'yellow-red', time: written('09:00:00'), state: 'notDeparted' })
+
+  await fixes('06 BK 1001', [
+    ['09:01:00', sariKirmizi(0)],
+    ['09:01:20', sariKirmizi(400)],
+  ])
+
+  expect(await the0900(backend, '09:01:21')).toMatchObject({
+    state: 'tracked',
+    vehicle: '06 BK 1001',
+    startedAt: written('09:01:20'),
+  })
+})
+
+test('a departure whose start was taken back is started by another vehicle that leaves its first stop inside its window', async () => {
+  await startsThe0900('06 BK 1001')
+  await record.fix('06 BK 1001', '09:00:00', inGarage)
+  await record.listed('06 BK 1002', '08:55:00')
+  await record.fix('06 BK 1002', '09:02:20', sariKirmizi(0))
+  const backend = backendByHand()
+  expect(await the0900(backend, '09:02:21')).toMatchObject({ state: 'ghostBus' })
+
+  await record.fix('06 BK 1002', '09:02:40', sariKirmizi(400))
+
+  const live = await backend.live('09:02:41')
+  expect(live.vehicles).toEqual([{ plate: '06 BK 1002' }])
+  expect(live.departures[0]).toMatchObject({ state: 'tracked', vehicle: '06 BK 1002', startedAt: written('09:02:40') })
+})
+
+/**
+ * A vehicle first seen at `doguYurtlar`, that leaves it at 17:58 inside the 18:00 Lacivert's window and passes
+ * `kkm`, Lacivert's 3rd stop, so that its start confirms. Kırmızı drives the same road from there, for 3.4 km.
+ */
+async function startsThe1800Lacivert(plate: string) {
+  await record.listed(plate, '17:57:00')
+  await fixes(plate, [
+    ['17:57:40', sariKirmizi(7900)],
+    ['17:58:00', sariKirmizi(8300)],
+    ['17:59:00', sariKirmizi(8800)],
+  ])
+}
+
+test('a start is taken back when its vehicle takes the road of another line, though it had confirmed: its departure is unstarted again, and the vehicle is an unmatched vehicle', async () => {
+  await startsThe1800Lacivert('06 BK 1001')
+  await record.fix('06 BK 1001', '18:05:00', sariKirmizi(11300))
+  const backend = backendByHand()
+  expect(await departureAt(backend, '18:05:01', 'blue', '18:00')).toMatchObject({
+    state: 'tracked',
+    vehicle: '06 BK 1001',
+    startedAt: written('17:58:00'),
+  })
+
+  // Kırmızı's road, 380 m from Lacivert's and Mor's.
+  await record.fix('06 BK 1001', '18:06:00', sariKirmizi(11700))
+
+  const live = await backend.live('18:06:01')
+  expect(live.vehicles).toEqual([expect.objectContaining({ plate: '06 BK 1001', listedAt: written('17:57:00') })])
+  expect(live.departures[0]).toEqual({ line: 'blue', time: written('18:00:00'), state: 'ghostBus' })
+})
+
+test('a start that hasn’t confirmed 25 min after its leave-event still stands, while its vehicle is listed and out of the garage', async () => {
+  await startsThe0900('06 BK 1001')
+  // 600 m along, short of `boteOutbound`, Sarı-Kırmızı's 3rd stop.
+  await record.fix('06 BK 1001', '09:30:00', sariKirmizi(600))
+  const backend = backendByHand()
+
+  expect(await the0900(backend, '09:30:01')).toEqual({
+    line: 'yellow-red',
+    time: written('09:00:00'),
+    state: 'tracked',
+    vehicle: '06 BK 1001',
+    startedAt: written('08:59:20'),
+    fix: { place: 600, time: written('09:30:00') },
+  })
+})
+
+/** A vehicle that starts the 09:00 Sarı-Kırmızı, and whose start confirms past `boteOutbound`, 990 m along. */
+async function drivesThe0900(plate: string) {
+  await startsThe0900(plate)
+  await record.fix(plate, '08:59:40', sariKirmizi(1200))
+}
+
+test('a tracked trip ends on arrival: its departure is finished and leaves the response, and its vehicle is an unmatched vehicle again', async () => {
+  await drivesThe0900('06 BK 1001')
+  // 300 m before `a2Metro`: not back within 200 m yet.
+  await record.fix('06 BK 1001', '09:24:40', sariKirmizi(-300))
+  const backend = backendByHand()
+  expect(await the0900(backend, '09:24:41')).toMatchObject({
+    state: 'tracked',
+    fix: { place: 12326, time: written('09:24:40') },
+  })
+
+  await record.fix('06 BK 1001', '09:25:00', sariKirmizi(-100))
+
+  const live = await backend.live('09:25:01')
+  expect(live.departures[0]).toEqual({ line: 'yellow-red', time: written('09:20:00'), state: 'ghostBus' })
+  expect(live.vehicles).toEqual([expect.objectContaining({ plate: '06 BK 1001', listedAt: written('08:52:00') })])
+})
+
+/**
+ * A vehicle that starts the 17:35 Sarı-Kırmızı at 17:36, and is at `doguYurtlar`, Lacivert's first stop, at
+ * `clock`.
+ */
+async function drivesToDoguYurtlar(plate: string, clock: string) {
+  await record.listed(plate, '17:28:00')
+  await fixes(plate, [
+    ['17:35:40', sariKirmizi(0)],
+    ['17:36:00', sariKirmizi(400)],
+    ['17:36:40', sariKirmizi(1200)],
+    [clock, sariKirmizi(7900)],
+  ])
+}
+
+test('a vehicle on a trip that leaves another line’s first stop inside a window there starts nothing: it is its trip passing through', async () => {
+  // The 18:00 Lacivert's window opens at 17:57.
+  await drivesToDoguYurtlar('06 BK 1001', '17:59:40')
+  await record.fix('06 BK 1001', '18:00:00', sariKirmizi(8300))
+  const backend = backendByHand()
+
+  const live = await backend.live('18:00:01')
+
+  expect(live.departures.slice(0, 2)).toEqual([
+    expect.objectContaining({ line: 'yellow-red', state: 'tracked', fix: { place: 8300, time: written('18:00:00') } }),
+    { line: 'blue', time: written('18:00:00'), state: 'ghostBus' },
+  ])
+})
+
+test('a tracked trip ends when its vehicle starts another trip', async () => {
+  // Over 40 min after its start, the trip no longer keeps its vehicle from starting.
+  await drivesToDoguYurtlar('06 BK 1001', '18:29:40')
+  const backend = backendByHand()
+  expect((await backend.live('18:29:41')).departures[0]).toMatchObject({ line: 'yellow-red', state: 'tracked' })
+
+  await record.fix('06 BK 1001', '18:30:00', sariKirmizi(8300))
+
+  const live = await backend.live('18:30:01')
+  expect(live.departures[0]).toEqual({
+    line: 'blue',
+    time: written('18:30:00'),
+    state: 'tracked',
+    vehicle: '06 BK 1001',
+    startedAt: written('18:30:00'),
+    // Lacivert's path starts at `doguYurtlar`, 7,902 m along Sarı-Kırmızı's.
+    fix: { place: 398, time: written('18:30:00') },
+  })
+  expect(live.vehicles).toEqual([{ plate: '06 BK 1001' }])
+})
+
+test('until lost tracking is on the map, a tracked trip ends there when its listing closes, and is back if it resumes', async () => {
+  await drivesThe0900('06 BK 1001')
+  await record.fix('06 BK 1001', '09:04:00', sariKirmizi(3000))
+  const backend = backendByHand()
+  expect(await the0900(backend, '09:04:01')).toMatchObject({ state: 'tracked' })
+
+  await record.unlisted('06 BK 1001', '09:04:10')
+
+  const lost = await backend.live('09:04:40')
+  expect(lost.vehicles).toEqual([])
+  // Its window is open until 09:10.
+  expect(lost.departures[0]).toEqual({ line: 'yellow-red', time: written('09:20:00'), state: 'notDeparted' })
+
+  // Listed again within 15 min, ahead on its line's path.
+  await record.listed('06 BK 1001', '09:12:00')
+  await record.fix('06 BK 1001', '09:12:00', sariKirmizi(7000))
+
+  const resumed = await backend.live('09:12:01')
+  expect(resumed.vehicles).toEqual([{ plate: '06 BK 1001' }])
+  expect(resumed.departures[0]).toEqual({
+    line: 'yellow-red',
+    time: written('09:00:00'),
+    state: 'tracked',
+    vehicle: '06 BK 1001',
+    startedAt: written('08:59:20'),
+    fix: { place: 7000, time: written('09:12:00') },
+  })
+})
+
+test('while upstream can’t be reached every listing counts as closed, so no trip is on the map', async () => {
+  await drivesThe0900('06 BK 1001')
+  const backend = backendByHand()
+  expect(await the0900(backend, '08:59:41')).toMatchObject({ state: 'tracked' })
+
+  const quiet = await backend.liveWhileQuiet('08:59:51')
+
+  expect(quiet.upstreamUnreachable).toBe(true)
+  expect(quiet.vehicles).toEqual([])
+  expect(quiet.departures[0]).toEqual({ line: 'yellow-red', time: written('09:20:00'), state: 'notDeparted' })
+  expect(await the0900(backend, '08:59:52')).toMatchObject({ state: 'tracked' })
+})
+
+test('a line isn’t finished while its last departure is tracked, and is once that trip ends', async () => {
+  // Sarı-Kırmızı's last departure is the 17:35, and its window closes at 17:45.
+  await drivesToDoguYurtlar('06 BK 1001', '17:50:00')
+  const backend = backendByHand()
+  const underway = await backend.live('17:50:01')
+  expect(underway.departures[0]).toMatchObject({ line: 'yellow-red', state: 'tracked' })
+  expect(underway.lines['yellow-red']).toEqual({ noEstimates: true })
+
+  await record.fix('06 BK 1001', '18:02:00', sariKirmizi(-100))
+
+  const arrived = await backend.live('18:02:01')
+  expect(arrived.lines['yellow-red']).toMatchObject({ finished: true })
+})
+
+test('a backend started mid-trip shows the same trips as one that ran all day', async () => {
+  const allDay = backendByHand()
+  // Listed since before 06:00, it drives the 09:00 Sarı-Kırmızı.
+  await record.listed('06 BK 1001', '05:50:00')
+  await record.fix('06 BK 1001', '05:50:00', sariKirmizi(0))
+  await allDay.live('05:55:00')
+  await fixes('06 BK 1001', [
+    ['08:58:40', sariKirmizi(100)],
+    ['08:59:20', sariKirmizi(400)],
+  ])
+  await allDay.live('08:59:21')
+  await fixes('06 BK 1001', [
+    ['08:59:40', sariKirmizi(1200)],
+    ['09:04:00', sariKirmizi(3000)],
+  ])
+  // Another leaves `a2Metro` inside the 09:20's window, and drives into the garage.
+  await record.listed('06 BK 1002', '09:10:00')
+  await fixes('06 BK 1002', [
+    ['09:17:00', sariKirmizi(0)],
+    ['09:17:20', sariKirmizi(400)],
+  ])
+  await allDay.live('09:17:21')
+  // The first one's listing closes at 09:04:10, which the logger writes ten polls later.
+  await record.fix('06 BK 1002', '09:18:00', inGarage)
+  await record.unlisted('06 BK 1001', '09:04:10')
+  await allDay.live('09:18:01')
+  // It is listed again ahead on its line's path, and its trip resumes.
+  await record.listed('06 BK 1001', '09:19:00')
+  await record.fix('06 BK 1001', '09:19:00', sariKirmizi(9000))
+  await allDay.live('09:19:01')
+  // The one in the garage has its start taken back at 09:20, and a third starts the 09:20 after that.
+  await record.listed('06 BK 1003', '09:15:00')
+  await fixes('06 BK 1003', [
+    ['09:19:40', sariKirmizi(0)],
+    ['09:20:20', sariKirmizi(400)],
+  ])
+  await allDay.live('09:20:21')
+
+  const restarted = backendByHand()
+
+  const served = await restarted.live('09:21:00')
+  expect(served.vehicles).toEqual([{ plate: '06 BK 1001' }, { plate: '06 BK 1003' }])
+  expect(served.departures.slice(0, 2)).toEqual([
+    {
+      line: 'yellow-red',
+      time: written('09:00:00'),
+      state: 'tracked',
+      vehicle: '06 BK 1001',
+      startedAt: written('08:59:20'),
+      fix: { place: 9000, time: written('09:19:00') },
+    },
+    {
+      line: 'yellow-red',
+      time: written('09:20:00'),
+      state: 'tracked',
+      vehicle: '06 BK 1003',
+      startedAt: written('09:20:20'),
+      fix: { place: 400, time: written('09:20:20') },
+    },
+  ])
+  expect(await allDay.live('09:21:00')).toEqual(served)
+  // The same bytes.
+  const etagOf = async (backend: typeof allDay) => (await backend.ask('09:21:00')).headers.get('ETag')
+  expect(await etagOf(restarted)).toBe(await etagOf(allDay))
 })

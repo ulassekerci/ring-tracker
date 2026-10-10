@@ -85,6 +85,18 @@ importers:
       '@ring/types':
         specifier: workspace:*
         version: link:../../packages/types
+      '@turf/along':
+        specifier: ^7.4.0
+        version: 7.4.0
+      '@turf/bearing':
+        specifier: ^7.4.0
+        version: 7.4.0
+      '@turf/length':
+        specifier: ^7.4.0
+        version: 7.4.0
+      '@turf/line-slice-along':
+        specifier: ^7.4.0
+        version: 7.4.0
       clsx:
         specifier: ^2.1.1
         version: 2.1.1

@@ -1,15 +1,34 @@
 import type { DateTime } from 'luxon'
 import { dayAfter, serviceDayOf } from '../data/load.ts'
-import type { Data, Line, NoTimetable, ServiceDay } from '../data/load.ts'
+import type { Data, Departure, Line, NoTimetable, ServiceDay } from '../data/load.ts'
+import type { TrackedTrip } from '../trips/trips.ts'
 
 /** A departure that hasn't finished. */
-export interface UnfinishedDeparture {
+export type UnfinishedDeparture = UnstartedDeparture | TrackedDeparture
+
+/** A departure no vehicle has started. */
+export interface UnstartedDeparture {
   line: Line
   /** Its departure time. */
   time: DateTime
   /** Not departed until its departure time, and a ghost bus from then. */
   state: 'notDeparted' | 'ghostBus'
 }
+
+/** A departure a vehicle started, while that vehicle's trip is on the map. */
+export interface TrackedDeparture {
+  line: Line
+  /** Its departure time. */
+  time: DateTime
+  state: 'tracked'
+  trip: TrackedTrip
+}
+
+/**
+ * The starts that stand, by their departures, each with its trip while that is on the map. A departure whose
+ * trip has gone from the map has none.
+ */
+export type Starts = ReadonlyMap<Departure, TrackedTrip | undefined>
 
 /** A line that had a departure on the service day and has none left. */
 export interface FinishedLine {
@@ -41,49 +60,52 @@ export interface NoTimetableDays {
 }
 
 /**
- * One service day's departures, and what the clock alone makes of them: no vehicle is matched to a departure
- * yet. With no profile, a ghost bus is finished when its window closes. A day with no timetable has none.
+ * One service day's departures, and what the starts that stand and the clock make of them. A departure a
+ * vehicle started is tracked until its trip ends, and finished from then. One no vehicle started is as the
+ * clock has it: with no profile, a ghost bus is finished when its window closes. A day with no timetable has
+ * none.
  */
 export class Departures {
   /** What the day says of having no timetable: of itself, and of the day after it. */
   readonly noTimetable: NoTimetableDays
-  /** In the order they depart. */
-  private readonly departures: { line: Line; time: DateTime; finishedAt: DateTime }[]
-  /** The lines that have a departure on the day, each with when its last one is finished. */
-  private readonly lines: (FinishedLine & { finishedAt: DateTime })[]
+  /** In the order they depart. `finishedAt` is when one no vehicle started is finished. */
+  private readonly departures: { departure: Departure; time: DateTime; finishedAt: DateTime }[]
+  /** The lines that have a departure on the day. */
+  private readonly lines: FinishedLine[]
 
-  constructor(data: Pick<Data, 'lines' | 'serviceDay'>, day: string) {
-    const { noTimetable, departures } = data.serviceDay(day)
+  constructor(data: Pick<Data, 'lines' | 'serviceDay'>, { date: day, noTimetable, departures }: ServiceDay) {
     const nextDay = data.serviceDay(dayAfter(day)).noTimetable
     this.noTimetable = {
       ...(noTimetable && { day: { ...noTimetable, back: timetableBack(data, day) } }),
       ...(nextDay && { nextDay }),
     }
-    this.departures = departures.map(({ line, time, window }) => ({
-      line,
-      time: time.toLuxon(day),
-      finishedAt: window.to.toLuxon(day),
+    this.departures = departures.map((departure) => ({
+      departure,
+      time: departure.time.toLuxon(day),
+      finishedAt: departure.window.to.toLuxon(day),
     }))
     this.lines = data.lines.flatMap((line) => {
-      const finishedAt = this.departures.findLast((departure) => departure.line === line)?.finishedAt
-      if (!finishedAt) return []
+      if (!departures.some((departure) => departure.line === line)) return []
       // Before a day with no timetable no line names its next first departure: the day after says why, once.
-      return { line, finishedAt, nextFirstDeparture: nextDay ? undefined : nextFirstDeparture(data, line, day) }
+      return { line, nextFirstDeparture: nextDay ? undefined : nextFirstDeparture(data, line, day) }
     })
   }
 
   /** The departures that haven't finished at `time`, in the order they depart. */
-  unfinished(time: DateTime): UnfinishedDeparture[] {
-    return this.departures
-      .filter((departure) => time < departure.finishedAt)
-      .map(({ line, time: departs }) => ({ line, time: departs, state: time < departs ? 'notDeparted' : 'ghostBus' }))
+  unfinished(time: DateTime, starts: Starts): UnfinishedDeparture[] {
+    return this.departures.flatMap(({ departure, time: departs, finishedAt }): UnfinishedDeparture[] => {
+      const { line } = departure
+      const trip = starts.get(departure)
+      if (trip) return [{ line, time: departs, state: 'tracked', trip }]
+      if (starts.has(departure) || time >= finishedAt) return []
+      return [{ line, time: departs, state: time < departs ? 'notDeparted' : 'ghostBus' }]
+    })
   }
 
   /** The lines that have no departure left at `time`, of those that had one, in the order of the lines. */
-  finishedLines(time: DateTime): FinishedLine[] {
-    return this.lines
-      .filter((line) => time >= line.finishedAt)
-      .map(({ line, nextFirstDeparture }) => ({ line, nextFirstDeparture }))
+  finishedLines(time: DateTime, starts: Starts): FinishedLine[] {
+    const unfinished = new Set(this.unfinished(time, starts).map(({ line }) => line))
+    return this.lines.filter(({ line }) => !unfinished.has(line))
   }
 }
 

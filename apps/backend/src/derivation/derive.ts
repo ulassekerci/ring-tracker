@@ -3,7 +3,6 @@ import type postgres from 'postgres'
 import { dayAfter, ServiceTime } from '../data/load.ts'
 import type { Data, ServiceDay } from '../data/load.ts'
 import { readServiceDay } from '../record/service-day.ts'
-import type { RecordRow } from '../record/service-day.ts'
 import { Trips } from '../trips/trips.ts'
 import type { TrackedTrip, Trip } from '../trips/trips.ts'
 import { noteDay } from './report.ts'
@@ -59,7 +58,7 @@ export async function deriveServiceDay(
   noteDay(report, serviceDay)
   if (serviceDay.noTimetable) return
   const trips = new Trips(data, serviceDay)
-  for (const row of await readServiceDay(tx, day)) take(trips, row)
+  for (const row of await readServiceDay(tx, day)) trips.take(row)
   const settled = trips.settled(endOf(day))
   const rows = settled.map((trip) => tripRow(day, trip, report))
   if (rows.length > 0) {
@@ -73,14 +72,6 @@ export async function deriveServiceDay(
     if (fixes.length > 0) await tx`insert into trip_fixes ${tx(fixes)}`
   }
   report.refused.push(...trips.refused)
-}
-
-/** Gives the trip rules the record's next row. */
-function take(trips: Trips, row: RecordRow): void {
-  if (row.kind === 'blindSpot') trips.blindSpot(row.blindSpot)
-  else if (row.kind === 'listed') trips.listed(row.listing)
-  else if (row.kind === 'observed') trips.observed(row.observation)
-  else trips.unlisted(row.listing)
 }
 
 /** A trip as its row, counted in the report. */

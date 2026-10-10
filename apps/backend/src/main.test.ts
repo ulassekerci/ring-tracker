@@ -75,7 +75,7 @@ async function servedAfter(backend: string, lat: number): Promise<number> {
     async () => {
       await polled()
       const live = (await (await fetch(`${backend}/live`)).json()) as LiveResponse
-      expect(live.vehicles.map((vehicle) => vehicle.lat)).toEqual([lat])
+      expect(live.vehicles).toEqual([expect.objectContaining({ lat })])
     },
     { timeout: 8000, interval: 50 },
   )

@@ -88,8 +88,19 @@ export interface LiveResponse {
 /** A time, to the whole second, as ISO 8601 with Turkey's offset from UTC: `2026-10-08T09:00:00+03:00`. */
 export type LiveTime = string
 
-/** A vehicle shown. Until a vehicle is matched to a departure, every one is an unmatched vehicle. */
-export interface LiveVehicle {
+/**
+ * A vehicle shown. What it is isn't sent: a tracked departure's vehicle is tracked, and a vehicle no departure
+ * names is an unmatched vehicle.
+ */
+export type LiveVehicle = LiveTrackedVehicle | LiveUnmatchedVehicle
+
+/** A tracked departure's vehicle. Its departure says where it is. */
+export interface LiveTrackedVehicle {
+  plate: string
+}
+
+/** A vehicle no departure names. */
+export interface LiveUnmatchedVehicle {
   plate: string
   /** Where its latest fix is. */
   lat: number
@@ -99,13 +110,35 @@ export interface LiveVehicle {
 }
 
 /** A departure of the service day that hasn't finished. */
-export interface LiveDeparture {
+export type LiveDeparture = LiveUnstartedDeparture | LiveTrackedDeparture
+
+/** A departure no vehicle has started. */
+export interface LiveUnstartedDeparture {
   /** Its line's id. */
   line: string
   /** Its departure time. */
   time: LiveTime
   /** Not departed until its departure time, and a ghost bus from then. */
   state: 'notDeparted' | 'ghostBus'
+}
+
+/** A departure a vehicle started, while that vehicle's trip is on the map. */
+export interface LiveTrackedDeparture {
+  /** Its line's id. */
+  line: string
+  /** Its departure time. */
+  time: LiveTime
+  state: 'tracked'
+  /** Its vehicle's plate. */
+  vehicle: string
+  /** When it started: its leave-event. */
+  startedAt: LiveTime
+  /** Its vehicle's latest fix. */
+  fix: {
+    /** Where the fix is along the line's path, in whole metres from its start, as a stop's `place` is. */
+    place: number
+    time: LiveTime
+  }
 }
 
 /** What there is to say of a line. */

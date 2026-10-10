@@ -49,12 +49,23 @@ export function stopRows(stop: string, { stops, lines }: RouteData, live: LiveRe
     if (!line) return []
     const firstStop = stops[line.stops[0].stop].name
     const noEstimates = live.lines[line.id]?.noEstimates === true
-    return boardable(line).flatMap(({ stop: passed, section, headsign }, position) => {
+    return boardable(line).flatMap(({ stop: passed, place, section, headsign }, position) => {
       if (passed !== stop) return []
+      // A tracked bus has a row only at a stop passage still ahead of it.
+      if (departure.state === 'tracked' && place <= departure.fix.place) return []
       const heading = headsign === undefined ? undefined : stops[headsign].name
       return [{ departure, line, position, section: line.sections[section], headsign: heading, firstStop, noEstimates }]
     })
   })
+}
+
+/**
+ * How many stops away a vehicle is from a stop passage ahead of it: the stop passages it has still to reach,
+ * up to that one and with it. `position` is the stop passage's, in the line's stop order, and `place` is where
+ * the vehicle is along the line's path.
+ */
+export function stopsAway(line: RouteLine, position: number, place: number): number {
+  return line.stops.slice(0, position + 1).filter((stop) => stop.place > place).length
 }
 
 /** The lines the live response says are finished for today, of those a rider can board at a stop. */

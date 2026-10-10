@@ -4,9 +4,11 @@ import { cn } from './cn.ts'
 import { copy } from './copy.ts'
 import type { Live } from './live.ts'
 import { SheetFrame } from './SheetFrame.tsx'
-import { finishedLines, firstDeparturesAt, stopRows } from './stop-rows.ts'
+import { Swatch } from './Swatch.tsx'
+import { finishedLines, firstDeparturesAt, stopRows, stopsAway } from './stop-rows.ts'
 import type { StopRow } from './stop-rows.ts'
 import { dayAfter, formatDay, formatTime, serviceDayOf } from './time.ts'
+import { TrackedMark } from './TrackedMark.tsx'
 
 /**
  * A stop's sheet, under the map: the departures of the service day that serve the stop, and the lines that
@@ -117,14 +119,16 @@ function TimetableBack({
   )
 }
 
-/** One row: a departure that hasn't departed, or a ghost bus. Neither has an estimate to show. */
-function Row({ row: { departure, line, section, headsign, firstStop, noEstimates } }: { row: StopRow }) {
+/**
+ * One row: a departure that hasn't departed, a ghost bus, or a tracked bus. None has an estimate to show.
+ */
+function Row({ row: { departure, line, position, section, headsign, firstStop, noEstimates } }: { row: StopRow }) {
   const [first] = line.sections
-  const time = copy.stop.departureTime(
-    formatTime(DateTime.fromISO(departure.time)),
-    section === first ? undefined : first.name,
-  )
+  /** A time as the row says it: one of a section that isn't the line's first names the departure by the first. */
+  const said = (time: string) =>
+    copy.stop.departureTime(formatTime(DateTime.fromISO(time)), section === first ? undefined : first.name)
   const notDeparted = departure.state === 'notDeparted'
+  const tracked = departure.state === 'tracked'
 
   return (
     <li
@@ -134,17 +138,19 @@ function Row({ row: { departure, line, section, headsign, firstStop, noEstimates
       )}
     >
       <p className={cn('flex items-center gap-2 font-semibold', notDeparted && 'font-medium text-ink-2')}>
-        <span
-          aria-hidden
-          className="size-2.5 flex-none rounded-[3px] border border-black/25"
-          style={{ background: section.color }}
-        />
+        <Swatch color={section.color} />
         <span>
           {section.name}
           {headsign !== undefined && <span className="font-normal text-ink-2"> {copy.stop.to(headsign)}</span>}
         </span>
+        {tracked && <TrackedMark color={section.color} className="size-[22px] border-2" />}
       </p>
-      {!notDeparted && (
+      {tracked && (
+        <p className="text-right text-[15px] leading-none font-semibold text-ink-3 tabular-nums">
+          {copy.stop.stopsAway(stopsAway(line, position, departure.fix.place))}
+        </p>
+      )}
+      {departure.state === 'ghostBus' && (
         // The first over the second, which a screen reader reads as one phrase.
         <p className="text-right text-[15px] leading-none font-semibold text-ink-3">
           {copy.stop.running}
@@ -153,7 +159,11 @@ function Row({ row: { departure, line, section, headsign, firstStop, noEstimates
         </p>
       )}
       <p className="col-span-full text-[12.5px] text-ink-2 tabular-nums">
-        {notDeparted ? copy.stop.departs(firstStop, time) : copy.stop.noSignal(time)}
+        {tracked
+          ? copy.stop.departed(said(departure.startedAt))
+          : notDeparted
+            ? copy.stop.departs(firstStop, said(departure.time))
+            : copy.stop.noSignal(said(departure.time))}
       </p>
       {noEstimates && <p className="col-span-full text-xs text-ink-3">{copy.stop.noEstimates(line.name)}</p>}
     </li>

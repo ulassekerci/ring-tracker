@@ -42,6 +42,12 @@ export const copy = {
     tomorrow: (why: LiveNoTimetable) =>
       why.kind === 'holiday' ? `No timetable tomorrow (${why.name})` : 'Timetable unavailable tomorrow',
   },
+  tracked: {
+    /** What a pin is read out as: the section its vehicle is on, and the vehicle's plate. */
+    pin: (section: string, plate: string) => `${section} ${plate}`,
+    /** Under a vehicle sheet's title. `departed` is when the vehicle started its departure. */
+    status: (departed: string) => `Tracked · departed ${departed}`,
+  },
   unmatched: {
     title: 'Unknown Ring',
     /** What a pin is read out as: pins carry no labels on the map. */
@@ -63,6 +69,10 @@ export const copy = {
     departureTime: (time: string, as?: string) => (as === undefined ? time : `${time} as ${as}`),
     /** What a departure that hasn't departed reads. `firstStop` is its line's first stop. */
     departs: (firstStop: string, time: string) => `departs ${firstStop} at ${time}`,
+    /** What a tracked bus reads on a line whose estimates don't show: how many stops away it is. */
+    stopsAway: (stops: number) => (stops === 1 ? '1 stop away' : `${stops} stops away`),
+    /** Under that, when it departed: `time` is its start, as a row says a departure's time. */
+    departed: (time: string) => `departed ${time}`,
     /** What a ghost bus reads on a line whose estimates don't show: the first over the second. */
     running: 'running',
     positionUnknown: 'position unknown',

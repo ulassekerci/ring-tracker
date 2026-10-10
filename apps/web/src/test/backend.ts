@@ -1,4 +1,4 @@
-import type { LiveResponse, LiveVehicle } from '@ring/types'
+import type { LiveResponse, LiveUnmatchedVehicle } from '@ring/types'
 
 /** The live response as the backend answers with it at `time`, which travels in `Date`. */
 export const liveAnswer = (live: LiveResponse, time: Date) =>
@@ -16,7 +16,7 @@ export const liveWith = (parts: Partial<LiveResponse> = {}): LiveResponse => ({
 export const pathOf = (url: unknown) => new URL(String(url)).pathname
 
 /** A vehicle the live response holds, listed at 16:44:10 on campus. */
-export const vehicle = (plate: string, lat = 39.8912, lng = 32.7841): LiveVehicle => ({
+export const vehicle = (plate: string, lat = 39.8912, lng = 32.7841): LiveUnmatchedVehicle => ({
   plate,
   lat,
   lng,

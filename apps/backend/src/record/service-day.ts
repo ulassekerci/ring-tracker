@@ -1,3 +1,4 @@
+import type { DateTime } from 'luxon'
 import type postgres from 'postgres'
 import { ServiceTime } from '../data/load.ts'
 import { blindSpot, listing, observation } from './record.ts'
@@ -41,25 +42,38 @@ export async function readServiceDay(sql: postgres.TransactionSql, day: string):
     where polled_at < ${until}`
   if (stillOpen) blindSpots.push(stillOpen)
 
-  const rows: { at: Date; id: number; row: RecordRow }[] = []
-  for (const row of observations) {
-    rows.push({ at: row.timestamp, id: row.id, row: { kind: 'observed', observation: observation(row) } })
-  }
+  const rows: IdentifiedRow[] = []
+  for (const row of observations) rows.push({ id: row.id, row: { kind: 'observed', observation: observation(row) } })
   for (const row of listings) {
-    rows.push({ at: row.listed_at, id: row.id, row: { kind: 'listed', listing: listing(row) } })
+    rows.push({ id: row.id, row: { kind: 'listed', listing: listing(row) } })
     if (row.unlisted_at && row.unlisted_at < until) {
-      rows.push({ at: row.unlisted_at, id: row.id, row: { kind: 'unlisted', listing: listing(row) } })
+      rows.push({ id: row.id, row: { kind: 'unlisted', listing: listing(row) } })
     }
   }
-  for (const row of blindSpots) {
-    rows.push({ at: row.ended_at, id: row.id, row: { kind: 'blindSpot', blindSpot: blindSpot(row) } })
-  }
+  for (const row of blindSpots) rows.push({ id: row.id, row: { kind: 'blindSpot', blindSpot: blindSpot(row) } })
+  return inTimeOrder(rows)
+}
+
+/** A row of the record, with what orders it among the rows of its kind that come at the same time. */
+export interface IdentifiedRow {
+  id: number
+  row: RecordRow
+}
+
+/**
+ * Rows of the record in time order. An observation comes at its poll's time and a blind spot at its end. The
+ * rows of one time come by their kind, and those of one kind by their ids.
+ */
+export function inTimeOrder(rows: IdentifiedRow[]): RecordRow[] {
   return rows
-    .sort(
-      (a, b) =>
-        a.at.getTime() - b.at.getTime() ||
-        order.indexOf(a.row.kind) - order.indexOf(b.row.kind) ||
-        a.id - b.id,
-    )
+    .map(({ id, row }) => ({ at: timeOf(row).toMillis(), kind: order.indexOf(row.kind), id, row }))
+    .sort((a, b) => a.at - b.at || a.kind - b.kind || a.id - b.id)
     .map(({ row }) => row)
+}
+
+/** When a row comes. A listing that closes has the time it closed at. */
+function timeOf(row: RecordRow): DateTime {
+  if (row.kind === 'blindSpot') return row.blindSpot.endedAt
+  if (row.kind === 'observed') return row.observation.polledAt
+  return row.kind === 'listed' ? row.listing.listedAt : row.listing.unlistedAt!
 }

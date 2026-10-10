@@ -19,6 +19,11 @@ export const Marker = ({
   </div>
 )
 
+/** A source says what it holds. Its layers, which say how that is drawn, show nothing. */
+export const Source = ({ data }: { data: unknown }) => <div data-testid="source" data-holds={JSON.stringify(data)} />
+
+export const Layer = () => null
+
 export const NavigationControl = () => null
 
 export const GeolocateControl = () => null

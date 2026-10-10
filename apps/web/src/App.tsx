@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { CampusMap } from './CampusMap.tsx'
 import { copy } from './copy.ts'
 import { useLive } from './live.ts'
@@ -7,6 +7,7 @@ import { stopOf, useSheet } from './sheet.ts'
 import { StopFinder } from './StopFinder.tsx'
 import { StopSheet } from './StopSheet.tsx'
 import { formatTime } from './time.ts'
+import { shownVehicles } from './vehicles.ts'
 import { VehicleSheet } from './VehicleSheet.tsx'
 
 /** The page: the map, and under or over it the one sheet that is open. */
@@ -20,9 +21,9 @@ export function App() {
   const stop = sheet?.kind === 'stop' && data?.stops[sheet.stop] ? sheet.stop : undefined
   const finding = sheet?.kind === 'finder' && data !== undefined
   const openStop = (stop: string) => open({ kind: 'stop', stop })
+  const vehicles = useMemo(() => live.response && shownVehicles(live.response, data), [live.response, data])
   // A vehicle sheet is of a vehicle the page shows.
-  const vehicle =
-    sheet?.kind === 'vehicle' ? live.response?.vehicles.find(({ plate }) => plate === sheet.plate) : undefined
+  const vehicle = sheet?.kind === 'vehicle' ? vehicles?.find(({ plate }) => plate === sheet.plate) : undefined
   // A vehicle sheet closes when its vehicle isn't shown any more. One that isn't shown only because the page
   // was hidden for long stays: the answer the page asks for as it comes back has the vehicle again. Until
   // then nothing shows in the sheet's place.
@@ -49,7 +50,7 @@ export function App() {
           stops={data?.stops}
           selected={selected}
           onStop={openStop}
-          vehicles={live.response?.vehicles}
+          vehicles={vehicles}
           selectedVehicle={vehicle?.plate}
           onVehicle={(plate) => open({ kind: 'vehicle', plate })}
           stale={live.stale}

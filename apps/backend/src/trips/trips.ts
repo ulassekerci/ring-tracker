@@ -4,6 +4,7 @@ import type { Data, Departure, Line, ServiceDay, Stop } from '../data/load.ts'
 import { Projection } from '../projection/projection.ts'
 import type { Fix, Projected } from '../projection/projection.ts'
 import type { BlindSpot, Listing, Observation } from '../record/record.ts'
+import type { RecordRow } from '../record/service-day.ts'
 import { Garage } from './garage.ts'
 import { FirstStopWait, StopPassages } from './passages.ts'
 import type { StopPassage } from './passages.ts'
@@ -218,6 +219,24 @@ export class Trips {
     vehicle.previous = fix
     vehicle.wait = this.waitFrom(wait, fix)
     this.garage.add(plate, fix)
+  }
+
+  /** Takes the record's next row. */
+  take(row: RecordRow): void {
+    if (row.kind === 'blindSpot') this.blindSpot(row.blindSpot)
+    else if (row.kind === 'listed') this.listed(row.listing)
+    else if (row.kind === 'observed') this.observed(row.observation)
+    else this.unlisted(row.listing)
+  }
+
+  /**
+   * The starts that stand at `time`, by their departures, each with its trip: the day's trips as they are
+   * while the day goes on. A start stands from its leave-event, whether it has confirmed or not, until it is
+   * taken back. Its trip is underway until it has ended.
+   */
+  standing(time: DateTime): ReadonlyMap<Departure, TrackedTrip> {
+    this.advance(time)
+    return this.started
   }
 
   /**

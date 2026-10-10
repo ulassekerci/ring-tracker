@@ -3,9 +3,13 @@ import type { DateTime } from 'luxon'
 import { serviceDayOf, ServiceTime } from '../data/load.ts'
 import type { Data, Line, Polygon } from '../data/load.ts'
 import type { Listing, Observation, RecordRead } from '../record/record.ts'
+import { inTimeOrder } from '../record/service-day.ts'
+import type { IdentifiedRow } from '../record/service-day.ts'
 import { Garage } from '../trips/garage.ts'
+import { Trips } from '../trips/trips.ts'
+import type { TrackedTrip } from '../trips/trips.ts'
 import { Departures } from './departures.ts'
-import type { FinishedLine, NoTimetableDays, UnfinishedDeparture } from './departures.ts'
+import type { FinishedLine, NoTimetableDays, Starts, UnfinishedDeparture } from './departures.ts'
 
 /**
  * Upstream can't be reached once the last successful poll is this old, in seconds. It is when the logger's
@@ -20,6 +24,8 @@ export interface ShownVehicle {
   fix: Observation
   /** When its listing opened. */
   listedAt: DateTime
+  /** Whether it is a tracked departure's vehicle. */
+  tracked: boolean
 }
 
 /**
@@ -27,12 +33,14 @@ export interface ShownVehicle {
  * the record's rows alone, so a backend started mid-day holds the same today as one that ran all day.
  */
 export class Today {
-  private readonly data: Pick<Data, 'lines' | 'serviceDay'>
+  private readonly data: Pick<Data, 'garage' | 'lines' | 'serviceDay' | 'stops'>
   private readonly campus: Polygon
   /** The service day today is. */
   private day: string
   /** The service day's departures. */
-  private departures: Departures
+  private departures!: Departures
+  /** The service day's trips, as the rows taken so far make them. */
+  private trips!: Trips
   /** The open listings, by the id of their rows. One that opened before today's 06:00 is held too. */
   private readonly open = new Map<number, Listing>()
   /** Each vehicle's latest fix of today, by plate. */
@@ -48,12 +56,19 @@ export class Today {
   upstreamUnreachable = true
 
   /** `time` is the time it is: today is the service day it is on. */
-  constructor(data: Pick<Data, 'campus' | 'garage' | 'lines' | 'serviceDay'>, time: DateTime) {
+  constructor(data: Pick<Data, 'campus' | 'garage' | 'lines' | 'serviceDay' | 'stops'>, time: DateTime) {
     this.data = data
     this.campus = data.campus
     this.garage = new Garage(data.garage)
     this.day = serviceDayOf(time)
-    this.departures = new Departures(data, this.day)
+    this.startDay()
+  }
+
+  /** Starts the service day today is: its departures, with no trip yet. */
+  private startDay(): void {
+    const day = this.data.serviceDay(this.day)
+    this.departures = new Departures(this.data, day)
+    this.trips = new Trips(this.data, day)
   }
 
   /** Every line, in the order of `lines.json`. */
@@ -72,31 +87,52 @@ export class Today {
   }
 
   /**
-   * Moves today on to `time`. At 06:00 the service day rolls over and today starts empty: it holds no fix
-   * and no stay in the garage, and its departures are the new day's. The listings still open stay open.
+   * Moves today on to `time`. At 06:00 the service day rolls over and today starts empty: it holds no fix,
+   * no stay in the garage and no trip, and its departures are the new day's. The listings still open stay
+   * open, and the new day's trips have them from the start.
    */
   advance(time: DateTime): void {
     const day = serviceDayOf(time)
     // A clock set back over 06:00 doesn't bring the day before back.
     if (day <= this.day) return
     this.day = day
-    this.departures = new Departures(this.data, day)
+    this.startDay()
     this.latest.clear()
     this.garage.clear()
+    const open = [...this.open.values()].map((listing) => listed(listing))
+    for (const row of inTimeOrder(open)) this.trips.take(row)
   }
 
-  /** Takes what one read of the record holds. `time` is when the read came back. */
+  /**
+   * Takes what one read of the record holds. `time` is when the read came back. The trip rules get its rows
+   * in time order, as the derivation gives them a day's. A read holds every row up to its last successful
+   * poll but a listing's close, which the logger writes a few polls after the time it gives it. That row is
+   * its listing's last whenever it comes, and the trip rules read it for its vehicle alone, so they make the
+   * same of it as the derivation does.
+   */
   take(read: RecordRead, time: DateTime): void {
     this.advance(time)
     const from = this.from
-    for (const listing of read.listings) if (!listing.unlistedAt) this.open.set(listing.id, listing)
-    for (const listing of read.closed) this.open.delete(listing.id)
-    for (const observation of read.observations) {
+    const rows: IdentifiedRow[] = []
+    for (const listing of read.listings) {
+      rows.push(listed(listing))
+      if (listing.unlistedAt) rows.push(unlisted(listing))
+      else this.open.set(listing.id, listing)
+    }
+    for (const listing of read.closed) {
+      rows.push(unlisted(listing))
+      this.open.delete(listing.id)
+    }
+    // A blind spot and an observation come in the order of their ids, which the read doesn't carry.
+    read.blindSpots.forEach((blindSpot, id) => rows.push({ id, row: { kind: 'blindSpot', blindSpot } }))
+    read.observations.forEach((observation, id) => {
       // The read may have been asked for before 06:00.
-      if (observation.polledAt < from) continue
+      if (observation.polledAt < from) return
       this.latest.set(observation.plate, observation)
       this.garage.add(observation.plate, observation)
-    }
+      rows.push({ id, row: { kind: 'observed', observation } })
+    })
+    for (const row of inTimeOrder(rows)) this.trips.take(row)
     this.lastSuccessfulPoll = read.lastSuccessfulPoll
     this.noteRead(time)
   }
@@ -111,27 +147,49 @@ export class Today {
   }
 
   /**
-   * The vehicles shown at `time`, in the order of their plates: those upstream lists that are outside the
-   * garage and inside the campus polygon.
+   * The vehicles shown at `time`, in the order of their plates: of those upstream lists, a tracked
+   * departure's vehicle, and any other that is outside the garage and inside the campus polygon.
    */
   shown(time: DateTime): ShownVehicle[] {
     const shown: ShownVehicle[] = []
     if (this.upstreamUnreachable) return shown
+    const tracked = new Set([...this.starts().values()].flatMap((trip) => (trip ? [trip.plate] : [])))
     for (const { plate, listedAt } of this.open.values()) {
       const fix = this.latest.get(plate)
-      if (!fix || this.garage.holds(plate, time)) continue
-      if (booleanPointInPolygon([fix.lng, fix.lat], this.campus)) shown.push({ plate, fix, listedAt })
+      if (!fix) continue
+      if (tracked.has(plate)) shown.push({ plate, fix, listedAt, tracked: true })
+      else if (!this.garage.holds(plate, time) && booleanPointInPolygon([fix.lng, fix.lat], this.campus)) {
+        shown.push({ plate, fix, listedAt, tracked: false })
+      }
     }
     return shown.sort((a, b) => (a.plate < b.plate ? -1 : 1))
   }
 
   /** The departures of today that haven't finished at `time`, in the order they depart. */
   unfinished(time: DateTime): UnfinishedDeparture[] {
-    return this.departures.unfinished(time)
+    return this.departures.unfinished(time, this.starts())
   }
 
   /** The lines that have no departure left today at `time`, of those that had one. */
   finishedLines(time: DateTime): FinishedLine[] {
-    return this.departures.finishedLines(time)
+    return this.departures.finishedLines(time, this.starts())
+  }
+
+  /**
+   * Today's starts that stand, each with its trip while that is on the map. A trip is on the map until it
+   * ends: on arrival, when its listing closes, or when its vehicle starts another trip. While upstream can't
+   * be reached every listing counts as closed, so no trip is on the map then.
+   *
+   * The starts are the record's as far as its last successful poll, not as far as the clock: a vehicle is in
+   * the garage once a poll has been successful 2 min into its stay. So a backend that ran all day, one
+   * started mid-day and the derivation take the same start back before the same row.
+   */
+  private starts(): Starts {
+    const standing = this.trips.standing(this.lastSuccessfulPoll ?? this.from)
+    const onTheMap = (trip: TrackedTrip) => !trip.ended && !this.upstreamUnreachable
+    return new Map([...standing].map(([departure, trip]) => [departure, onTheMap(trip) ? trip : undefined]))
   }
 }
+
+const listed = (listing: Listing): IdentifiedRow => ({ id: listing.id, row: { kind: 'listed', listing } })
+const unlisted = (listing: Listing): IdentifiedRow => ({ id: listing.id, row: { kind: 'unlisted', listing } })
