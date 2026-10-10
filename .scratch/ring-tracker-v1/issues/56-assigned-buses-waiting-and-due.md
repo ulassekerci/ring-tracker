@@ -61,3 +61,9 @@ The page:
 - [ ] With [57](57-estimates-for-departures-that-havent-started.md) built: a waiting row leads with minutes to the stop, and a due row with minutes as if the bus departed now.
 - [ ] Tests on made-up records cover each assignment rule, each way of losing a departure, the three ways a ghost bus begins, and a restart in each state.
 - [ ] Checked in a phone-sized browser window by feeding a recorded day through a local logger's tables: a bus waiting at the garage, on its way, at the first stop, due, and one that never departs.
+
+## Comments
+
+Note for the builder, from building 55 on 2026-10-10:
+
+- **"departed 20:32, 2 min late" is on the page already**, in a tracked row and in the vehicle sheet's status. The user asked for it with 55. It is `copy.tracked.departed` and `minutesLate` in `apps/web/src/time.ts`: the minutes between the start and the departure time as the page reads the two. So that criterion is to check here, with an assigned bus that starts late, not to build.

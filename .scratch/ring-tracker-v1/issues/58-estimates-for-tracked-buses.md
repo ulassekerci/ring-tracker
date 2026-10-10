@@ -40,3 +40,10 @@ The page:
 - [ ] On a line whose estimates don't show, the pin sits on its latest fix and the row reads "N stops away".
 - [ ] Tests feed a recorded trip through the backend one fix at a time and compare each estimate with the replay's for the same fix.
 - [ ] Checked in a phone-sized browser window by feeding a recorded day through a local logger's tables: the pin glides, the minutes count down, and the row reads "now" and drops.
+
+## Comments
+
+Note for the builder, from building 55 on 2026-10-10:
+
+- **A tracked row already reads "now" and drops**, on a line whose estimates don't show. The user asked for it with 55. It reads "now" from 40 m before the stop along the path to 40 m after, in place of "N stops away", and drops beyond that. It is read from the latest fix's place: `isAtStop` and `stopRows` in `apps/web/src/stop-rows.ts`.
+  - Here the bus's place is where its estimate puts it now, so the same two should be read from that place, and "now" stands in place of the minutes.

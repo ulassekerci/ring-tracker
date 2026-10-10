@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { copy } from './copy.ts'
 import { SheetFrame } from './SheetFrame.tsx'
 import { Swatch } from './Swatch.tsx'
-import { formatTime } from './time.ts'
+import { formatTime, minutesLate } from './time.ts'
 import { TrackedMark } from './TrackedMark.tsx'
 import { UnmatchedMark } from './UnmatchedMark.tsx'
 import type { ShownVehicle, TrackedVehicle, UnmatchedVehicle } from './vehicles.ts'
@@ -43,6 +43,9 @@ function TrackedSheet({
   known?: RouteVehicle
   onClose: () => void
 }) {
+  const due = DateTime.fromISO(departure.time)
+  const started = DateTime.fromISO(departure.startedAt)
+
   return (
     <SheetFrame
       title={
@@ -52,12 +55,12 @@ function TrackedSheet({
           <TrackedMark color={section.color} className="size-[22px] border-2" />
         </>
       }
-      status={copy.tracked.status(formatTime(DateTime.fromISO(departure.startedAt)))}
+      status={copy.tracked.status(copy.tracked.departed(formatTime(started), minutesLate(due, started)))}
       onClose={onClose}
     >
       <Rows>
         <Row term={copy.vehicle.departure}>
-          <span className="tabular-nums">{formatTime(DateTime.fromISO(departure.time))}</span>
+          <span className="tabular-nums">{formatTime(due)}</span>
         </Row>
         <Known plate={plate} known={known} />
       </Rows>

@@ -79,16 +79,16 @@ async function page() {
 const nextAnswer = () => after(3_000)
 
 /**
- * The 16:40 Sarı-Kırmızı as `06 BK 1001` drives it: started at 16:39, with its latest fix `place` metres along
- * the line's path. The line's estimates don't show.
+ * The 16:40 Sarı-Kırmızı as `06 BK 1001` drives it: started at 16:39, or at `startedAt`, with its latest fix
+ * `place` metres along the line's path. The line's estimates don't show.
  */
-const tracking = (place: number): LiveResponse => {
+const tracking = (place: number, startedAt = '2026-10-08T16:39:20+03:00'): LiveResponse => {
   const departure: LiveDeparture = {
     line: 'yellow-red',
     time: '2026-10-08T16:40:00+03:00',
     state: 'tracked',
     vehicle: '06 BK 1001',
-    startedAt: '2026-10-08T16:39:20+03:00',
+    startedAt,
     fix: { place, time: '2026-10-08T16:44:57+03:00' },
   }
   return liveWith({
@@ -179,6 +179,26 @@ test('a tracked bus has a row at each stop passage still ahead of it, which read
   expect(said()).toEqual(['No more buses here today.'])
 })
 
+test('a tracked row reads "now" while its vehicle is at the stop, from 40 m before it along the path to 40 m after, and drops beyond that', async () => {
+  live = tracking(359)
+  await page()
+  await openStop('Kolej')
+  expect(said()).toEqual([['Sarı Ring', '1 stop away', 'departed 16:39', noEstimates]])
+
+  // Kolej is 400 m along the path.
+  live = tracking(360)
+  await nextAnswer()
+  expect(said()).toEqual([['Sarı Ring', 'now', 'departed 16:39', noEstimates]])
+
+  live = tracking(440)
+  await nextAnswer()
+  expect(said()).toEqual([['Sarı Ring', 'now', 'departed 16:39', noEstimates]])
+
+  live = tracking(441)
+  await nextAnswer()
+  expect(said()).toEqual(['No more buses here today.'])
+})
+
 test("at its line's first stop, a departure's row drops at its start and comes back if the start is taken back", async () => {
   /** The 16:40 with no vehicle having started it. */
   const unstarted = liveWith({
@@ -256,6 +276,26 @@ test("a tracked bus's pin opens its vehicle sheet: its section with the status i
 
   expect(fillsOf(screen.getByRole('heading', { name: 'Kırmızı Ring' }))).toEqual(['rgb(255, 0, 0)', 'rgb(255, 0, 0)'])
   expect(pin('Kırmızı Ring 06 BK 1001').getAttribute('aria-current')).toBe('true')
+})
+
+test('a start in a later minute than its departure time reads how many minutes late it was, in its rows and on its sheet', async () => {
+  live = tracking(250, '2026-10-08T16:44:53+03:00')
+  await page()
+
+  await openStop('Makine Mühendisliği')
+  expect(said()).toEqual([
+    ['Sarı Ring', '2 stops away', 'departed 16:44, 4 min late', noEstimates],
+    ['Kırmızı Ring', '4 stops away', 'departed 16:44 as Sarı Ring, 4 min late', noEstimates],
+  ])
+
+  await openVehicle('Sarı Ring 06 BK 1001')
+  expect(screen.getByText('Tracked · departed 16:44, 4 min late')).toBeDefined()
+  expect(rows()).toContainEqual(['Departure', '16:40'])
+
+  // In its departure time's own minute.
+  live = tracking(250, '2026-10-08T16:40:59+03:00')
+  await nextAnswer()
+  expect(screen.getByText('Tracked · departed 16:40')).toBeDefined()
 })
 
 /** The route lines the map draws: each as its colour and the points it runs through. */

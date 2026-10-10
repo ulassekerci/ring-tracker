@@ -45,8 +45,14 @@ export const copy = {
   tracked: {
     /** What a pin is read out as: the section its vehicle is on, and the vehicle's plate. */
     pin: (section: string, plate: string) => `${section} ${plate}`,
-    /** Under a vehicle sheet's title. `departed` is when the vehicle started its departure. */
-    status: (departed: string) => `Tracked · departed ${departed}`,
+    /**
+     * When a tracked bus departed. `time` is its start, as a row or a sheet says a time, and `late` how many
+     * minutes after its departure time that reads, when it reads later.
+     */
+    departed: (time: string, late?: number) =>
+      late === undefined ? `departed ${time}` : `departed ${time}, ${late} min late`,
+    /** Under a vehicle sheet's title. `departed` is the line above. */
+    status: (departed: string) => `Tracked · ${departed}`,
   },
   unmatched: {
     title: 'Unknown Ring',
@@ -71,8 +77,8 @@ export const copy = {
     departs: (firstStop: string, time: string) => `departs ${firstStop} at ${time}`,
     /** What a tracked bus reads on a line whose estimates don't show: how many stops away it is. */
     stopsAway: (stops: number) => (stops === 1 ? '1 stop away' : `${stops} stops away`),
-    /** Under that, when it departed: `time` is its start, as a row says a departure's time. */
-    departed: (time: string) => `departed ${time}`,
+    /** What it reads in that place while it is at the stop. */
+    now: 'now',
     /** What a ghost bus reads on a line whose estimates don't show: the first over the second. */
     running: 'running',
     positionUnknown: 'position unknown',

@@ -74,8 +74,13 @@ Built on 2026-10-10:
   - **A tracked bus has no pin until the route data has arrived**, as its place means nothing without the path.
   - The bus in the pin is dark on a light section, as Sarı Ring is, and white on the others. The notch has a dark edge, which the prototype's doesn't, so that it shows on the map's light ground.
 - **A row's status icon is in the row's section's colour**, as in the prototype. So at a stop on Kırmızı Ring the icon is red while the pin is still yellow on Sarı Ring. The user should know this one.
-- **"departed 16:40" is when the trip started**, its leave-event, as part 7's "departed 20:32, 2 min late" has it. The vehicle sheet's Departure row is the timetable's time. "2 min late" is 56's.
-- **"N stops away" counts the stop passages from the vehicle to the row's**, with the row's. A row drops once the vehicle's place is at the stop's or past it. "now", and dropping at the departed stop passage, come with 58.
+- **"departed 16:40" is when the trip started**, its leave-event, as part 7's "departed 20:32, 2 min late" has it. The vehicle sheet's Departure row is the timetable's time.
+  - **", 4 min late" follows it** when the start reads a later minute than the departure time: the minutes between the two as the page reads them. A start at 16:44:53 for the 16:40 reads "departed 16:44, 4 min late". One in 16:40's own minute, or before it, has none. The user asked for it here, ahead of 56.
+  - It is in the rows and in the vehicle sheet's status: "Tracked · departed 16:44, 4 min late". On a Kırmızı row it comes last: "departed 16:44 as Sarı Ring, 4 min late".
+- **"N stops away" counts the stop passages from the vehicle to the row's**, with the row's.
+  - **A row reads "now" while its vehicle is at the stop**, from 40 m before it along the path to 40 m after, and drops beyond that: where a stop passage has the stop reached and departed. The user asked for it here, ahead of 58: a bus at the stop is when a rider most needs its row.
+  - The page reads it from `fix.place`. At a line's first stop a departure's row still drops at its start.
+  - With estimates, "now" in place of the minutes stays 58's.
 - **The route line** is a GeoJSON source of the map with two line layers: a dark edge, then the sections' colours. It stays in colour while the pins are grey.
 - **`Swatch`** is the section's square, taken out of the stop sheet for the vehicle sheet to use.
 - **Every recorded day through the live rules**: 328 days, 2025-09-29 to 2026-10-09, on the imported record. No day differs from what the derivation gives. 7 starts stand live that the derivation declines: never confirmed, never taken back.
@@ -90,3 +95,4 @@ Built on 2026-10-10:
   - The 16:00 arrived at 16:42:50: its pin and rows went, and its vehicle was an unmatched vehicle until it started the 16:40.
   - Pins were yellow on Sarı Ring and red on Kırmızı Ring, each with its notch. The open sheet's route line ran yellow, then red, from the pin to the line's end.
   - **No start was taken back in that window**, so the page wasn't seen taking one back. That is in the tests.
+- **"now" and "4 min late" were looked at apart**, 375 × 812, with a made-up live response on the real route data: Teknokent's sheet read "now" over "departed 20:45, 4 min late" for a vehicle 10 m past the stop, and "3 stops away" over "departed 20:49" for the one behind it. The first one's sheet read "Tracked · departed 20:46, 4 min late", a minute on.

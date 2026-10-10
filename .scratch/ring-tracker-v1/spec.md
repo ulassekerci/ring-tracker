@@ -494,7 +494,7 @@ Opened by a stop dot or the stop finder. One row per arrival, in time order. A r
 
 How each row reads:
 
-- **Tracked**: one number, "2 min", with "usually 2–3 min" under it, and "2 stops away · departed 16:40". A late start reads "departed 20:32, 2 min late". The row reads "now" while the bus is at the stop and drops at its departed stop passage.
+- **Tracked**: one number, "2 min", with "usually 2–3 min" under it, and "2 stops away · departed 16:40". A late start reads "departed 20:32, 2 min late", and on a Kırmızı row "departed 20:32 as Sarı Ring, 2 min late": a start that reads a later minute than its departure time, by the minutes between the two. The row reads "now" while the bus is at the stop and drops at its departed stop passage.
 - **Ghost bus**: the range leads, "10–13 min", with "most likely 12 min" under it, and "Departure 17:05, no signal. Probably between BÖTE Karşısı and ODTÜKENT Spor Salonu." The row drops once the late end of its range has passed.
   - "Probably between X and Y" is read from the ghost bus's stop ranges: X is the last stop along the route whose range has ended, and Y is the first whose range hasn't begun.
   - Until a range has ended, X is the line's first stop. With none still to begin, Y is the line's last stop.
@@ -510,7 +510,7 @@ How each row reads:
   - Once that bus is back it reads like a waiting bus, by where it is. Another line's departure time is never shown.
 - **Which bus a waiting, due or not-departed row describes**: the first expected vehicle the response names, the one nearest the departure's first stop. Every expected vehicle that is waiting has its own ⏱ pin. When the response names none, because the only expected vehicle isn't listed, the row says nothing about a bus: a due row reads its minutes and "due 20:30".
 - **A range more than 6 min wide** gets a "!" next to it, on tracked and ghost rows.
-- **On a line whose estimates don't show**: a tracked row reads "N stops away", a ghost row "running · position unknown", both with "Estimates for Lacivert Ring aren't reliable enough to show." The ghost row stays at every stop until the ghost bus is finished (part 6), since the page holds no range to drop it by. A departure that is not departed or due has no stop times, so its row shows no minutes: "departs Doğu Yurtlar at 19:00", naming the line's first stop, with the same sentence.
+- **On a line whose estimates don't show**: a tracked row reads "N stops away", and "now" while the bus is at the stop, a ghost row "running · position unknown", both with "Estimates for Lacivert Ring aren't reliable enough to show." The ghost row stays at every stop until the ghost bus is finished (part 6), since the page holds no range to drop it by. A departure that is not departed or due has no stop times, so its row shows no minutes: "departs Doğu Yurtlar at 19:00", naming the line's first stop, with the same sentence.
 - **A line finished for today**: "Mor Ring finished for today · first tomorrow 20:30", naming the service day its next first departure is on. Only a line that had a departure today reads this. A line that doesn't run today isn't mentioned in the sheet.
 - **At a first stop**, a departure's row drops at its start and comes back if the start is taken back.
 - **Unmatched vehicles** appear in no stop sheet.
@@ -521,7 +521,7 @@ Words, not percentiles, in every row: "usually", "most likely", "probably betwee
 
 Opened by a pin. The pin gets a ring, and the map draws what is left of that bus's route, from the bus to the end of the line. A waiting bus gets the whole line.
 
-- **Title**: section swatch, section name, status icon. Under it a line of status: "Tracked · departed 16:40".
+- **Title**: section swatch, section name, status icon. Under it a line of status: "Tracked · departed 16:40", and after a late start "Tracked · departed 20:32, 2 min late".
 - **Tracked or waiting**: Departure, Plate, Bus (make and model), Doors. A waiting bus adds Listed at.
   - A due bus's status reads "Not departed · due 20:30, departs now · waiting at A1 Kapısı".
 - **Ghost bus**: Departure, Probably between, and Confidence as "p10–p90 ±1.4 min". A bus that lost its tracking reads the same: no plate and no "last seen".

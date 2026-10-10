@@ -15,6 +15,15 @@ export function formatTime(time: DateTime, { seconds = false } = {}) {
 }
 
 /**
+ * How many minutes late a time is for when it was due, as the page reads the two: the minutes between what
+ * they read, to the minute. None when it reads no later.
+ */
+export function minutesLate(due: DateTime, time: DateTime): number | undefined {
+  const late = Math.round(time.startOf('minute').diff(due.startOf('minute')).as('minutes'))
+  return late > 0 ? late : undefined
+}
+
+/**
  * The service day a time is on, as the date it starts on: YYYY-MM-DD. A service day runs from 06:00 to 06:00,
  * so 00:30 is still on the day before's.
  */

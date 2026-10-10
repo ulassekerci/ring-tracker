@@ -5,9 +5,9 @@ import { copy } from './copy.ts'
 import type { Live } from './live.ts'
 import { SheetFrame } from './SheetFrame.tsx'
 import { Swatch } from './Swatch.tsx'
-import { finishedLines, firstDeparturesAt, stopRows, stopsAway } from './stop-rows.ts'
+import { finishedLines, firstDeparturesAt, isAtStop, stopRows, stopsAway } from './stop-rows.ts'
 import type { StopRow } from './stop-rows.ts'
-import { dayAfter, formatDay, formatTime, serviceDayOf } from './time.ts'
+import { dayAfter, formatDay, formatTime, minutesLate, serviceDayOf } from './time.ts'
 import { TrackedMark } from './TrackedMark.tsx'
 
 /**
@@ -147,7 +147,9 @@ function Row({ row: { departure, line, position, section, headsign, firstStop, n
       </p>
       {tracked && (
         <p className="text-right text-[15px] leading-none font-semibold text-ink-3 tabular-nums">
-          {copy.stop.stopsAway(stopsAway(line, position, departure.fix.place))}
+          {isAtStop(line, position, departure.fix.place)
+            ? copy.stop.now
+            : copy.stop.stopsAway(stopsAway(line, position, departure.fix.place))}
         </p>
       )}
       {departure.state === 'ghostBus' && (
@@ -160,7 +162,10 @@ function Row({ row: { departure, line, position, section, headsign, firstStop, n
       )}
       <p className="col-span-full text-[12.5px] text-ink-2 tabular-nums">
         {tracked
-          ? copy.stop.departed(said(departure.startedAt))
+          ? copy.tracked.departed(
+              said(departure.startedAt),
+              minutesLate(DateTime.fromISO(departure.time), DateTime.fromISO(departure.startedAt)),
+            )
           : notDeparted
             ? copy.stop.departs(firstStop, said(departure.time))
             : copy.stop.noSignal(said(departure.time))}

@@ -31,6 +31,12 @@ export interface FinishedLine {
 }
 
 /**
+ * A vehicle is at a stop from this far before it along its line's path to this far after, in metres: where a
+ * stop passage has the stop reached and departed.
+ */
+const around = 40
+
+/**
  * A line's stop passages a rider can board. A trip's end is none, so a line's first stop has only its
  * departures.
  */
@@ -51,8 +57,8 @@ export function stopRows(stop: string, { stops, lines }: RouteData, live: LiveRe
     const noEstimates = live.lines[line.id]?.noEstimates === true
     return boardable(line).flatMap(({ stop: passed, place, section, headsign }, position) => {
       if (passed !== stop) return []
-      // A tracked bus has a row only at a stop passage still ahead of it.
-      if (departure.state === 'tracked' && place <= departure.fix.place) return []
+      // A tracked bus has a row at a stop passage until it has departed that stop. Its start departed the first.
+      if (departure.state === 'tracked' && (position === 0 || departure.fix.place > place + around)) return []
       const heading = headsign === undefined ? undefined : stops[headsign].name
       return [{ departure, line, position, section: line.sections[section], headsign: heading, firstStop, noEstimates }]
     })
@@ -60,9 +66,16 @@ export function stopRows(stop: string, { stops, lines }: RouteData, live: LiveRe
 }
 
 /**
+ * Whether a vehicle is at the stop of a stop passage it hasn't departed. `position` is the stop passage's, in
+ * the line's stop order, and `place` is where the vehicle is along the line's path.
+ */
+export function isAtStop(line: RouteLine, position: number, place: number): boolean {
+  return place >= line.stops[position].place - around
+}
+
+/**
  * How many stops away a vehicle is from a stop passage ahead of it: the stop passages it has still to reach,
- * up to that one and with it. `position` is the stop passage's, in the line's stop order, and `place` is where
- * the vehicle is along the line's path.
+ * up to that one and with it. `position` and `place` are as `isAtStop` takes them.
  */
 export function stopsAway(line: RouteLine, position: number, place: number): number {
   return line.stops.slice(0, position + 1).filter((stop) => stop.place > place).length
