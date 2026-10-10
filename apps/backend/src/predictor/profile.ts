@@ -2,7 +2,7 @@ import type { DateTime } from 'luxon'
 import { daysBefore } from '../data/load.ts'
 import type { Departure, Line, ServiceDay, ServiceTime } from '../data/load.ts'
 import { around } from '../trips/passages.ts'
-import { percentile } from './percentile.ts'
+import { percentile, percentileOfSorted } from './percentile.ts'
 
 /** A past tracked trip, as the predictor learns from it. */
 export interface PastTrip {
@@ -44,6 +44,15 @@ export interface Pair {
   median: number
 }
 
+/**
+ * How far past trips' times are spread around their median, in seconds: from their 10th percentile up to it,
+ * and from it up to their 90th. A range is built from the two.
+ */
+export interface Spread {
+  low: number
+  high: number
+}
+
 /** A profile learns from the trips of the service days up to this many days before its departure's. */
 const lastDays = 182
 
@@ -81,16 +90,22 @@ export class Profile {
   private readonly marks: TimedMark[]
   /** Where each stop's two marks are in that order, by the stop's position. */
   private readonly markOf: MarksOfStops
+  /** The trips' times at each mark, in seconds after their departure times and in the trips' order. */
+  private readonly times: Float64Array[]
+  /** The mark each stop's time is taken at, by the stop's position: where it is reached, and the first departed. */
+  private readonly stopMarks: number[]
   /** The median time to each stop of the line's stop order, in seconds after the departure time. */
   private readonly toStops: number[]
+  /** The spreads counted from a mark, by where the mark is in the marks' order: each worked out when asked for. */
+  private readonly spreadsFromMarks = new Map<number, (Spread | undefined)[]>()
 
-  private constructor(trips: PastTrip[], marks: TimedMark[], markOf: MarksOfStops) {
+  private constructor(trips: PastTrip[], marks: TimedMark[], markOf: MarksOfStops, times: Float64Array[]) {
     this.trips = trips
     this.marks = marks
     this.markOf = markOf
-    this.toStops = markOf.reached.map(
-      (reached, position) => marks[position === 0 ? markOf.departed[0] : reached].after,
-    )
+    this.times = times
+    this.stopMarks = markOf.reached.map((reached, position) => (position === 0 ? markOf.departed[0] : reached))
+    this.toStops = this.stopMarks.map((mark) => marks[mark].after)
   }
 
   /** The profile of these past trips on a line. None when they have no time at a stop the line has. */
@@ -104,17 +119,20 @@ export class Profile {
       .sort((a, b) => a.s - b.s)
     const markOf: MarksOfStops = { reached: line.places.map(() => -1), departed: line.places.map(() => -1) }
     marks.forEach((mark, i) => (markOf[mark.gives][mark.position] = i))
-    // The trips' times at each mark. A passage at a position the line doesn't have gives none.
-    const times: number[][] = marks.map(() => [])
-    for (const trip of trips) {
+    // The trips' times at each mark, not a number where a trip has none. A passage at a position the line
+    // doesn't have gives none.
+    const times = marks.map(() => new Float64Array(trips.length).fill(NaN))
+    trips.forEach((trip, i) => {
       for (const { position, reached, departed } of trip.passages) {
-        if (reached !== undefined) times[markOf.reached[position]]?.push(reached)
-        if (departed !== undefined) times[markOf.departed[position]]?.push(departed)
+        const [reachedAt, departedAt] = [times[markOf.reached[position]], times[markOf.departed[position]]]
+        if (reached !== undefined && reachedAt) reachedAt[i] = reached
+        if (departed !== undefined && departedAt) departedAt[i] = departed
       }
-    }
-    const timed = marks.flatMap((mark, i): TimedMark[] =>
-      times[i].length > 0 ? [{ ...mark, after: percentile(times[i], 0.5) }] : [],
-    )
+    })
+    const timed = marks.flatMap((mark, i): TimedMark[] => {
+      const known = times[i].filter((time) => !Number.isNaN(time))
+      return known.length > 0 ? [{ ...mark, after: percentile(known, 0.5) }] : []
+    })
     if (timed.length === 0) return undefined
     // A mark no trip has a time at is read between the ones around it, and none is before the one before it:
     // two marks' medians can be of different trips.
@@ -123,7 +141,7 @@ export class Profile {
       latest = Math.max(latest, readAlong(timed, mark.s))
       return { ...mark, after: latest }
     })
-    return new Profile(trips, filled, markOf)
+    return new Profile(trips, filled, markOf, times)
   }
 
   /**
@@ -136,10 +154,54 @@ export class Profile {
 
   /**
    * When a departure no vehicle has started is likely at each stop of its line's stop order: its departure
-   * time and the median time to the stop.
+   * time and the median time to the stop. A departure that is not departed or due is given these alone, with
+   * no range.
    */
   estimates(departure: DateTime): DateTime[] {
     return this.toStops.map((after) => departure.plus(Math.round(after * 1000)))
+  }
+
+  /**
+   * How far the past trips' times to each stop of the line's stop order are spread, counted from their
+   * departure times, as a ghost bus's range reads them. None at a stop no past trip has a time at.
+   */
+  spreads(): (Spread | undefined)[] {
+    return this.stopMarks.map((mark) => spreadOf(this.times[mark].filter((time) => !Number.isNaN(time))))
+  }
+
+  /**
+   * The same counted from the latest stop passage a tracked trip is known to have made, as its range reads
+   * them: how far the past trips' times from there to each stop are spread, read trip by trip. `passages` are
+   * the trip's, and a time of theirs is known when it is up to `after`, in seconds after the departure time. A
+   * trip with none known is counted from where its line's first stop is departed.
+   *
+   * None at a stop that isn't ahead of there, and none where no past trip has both times.
+   */
+  spreadsFrom(passages: PastPassage[], after: number): (Spread | undefined)[] {
+    let latest = this.stopMarks[0]
+    for (const { position, reached, departed } of passages) {
+      const [reachedMark, departedMark] = [this.markOf.reached[position], this.markOf.departed[position]]
+      if (reached !== undefined && reached <= after && reachedMark > latest) latest = reachedMark
+      if (departed !== undefined && departed <= after && departedMark > latest) latest = departedMark
+    }
+    let spreads = this.spreadsFromMarks.get(latest)
+    if (!spreads) {
+      const from = this.times[latest]
+      const took = new Float64Array(this.trips.length)
+      spreads = this.stopMarks.map((mark) => {
+        if (mark <= latest) return undefined
+        const to = this.times[mark]
+        let trips = 0
+        for (let i = 0; i < to.length; i++) {
+          // Not a number for a trip that lacks either time.
+          const time = to[i] - from[i]
+          if (!Number.isNaN(time)) took[trips++] = time
+        }
+        return spreadOf(took.subarray(0, trips))
+      })
+      this.spreadsFromMarks.set(latest, spreads)
+    }
+    return spreads
   }
 
   /**
@@ -179,6 +241,14 @@ export class Profile {
   at(s: number): number {
     return readAlong(this.marks, s)
   }
+}
+
+/** How far some times are spread around their median. None of no times. `times` is put in its order. */
+function spreadOf(times: Float64Array): Spread | undefined {
+  if (times.length === 0) return undefined
+  times.sort()
+  const [p10, p50, p90] = [0.1, 0.5, 0.9].map((share) => percentileOfSorted(times, share))
+  return { low: p50 - p10, high: p90 - p50 }
 }
 
 /**

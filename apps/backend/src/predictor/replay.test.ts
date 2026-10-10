@@ -4,6 +4,7 @@ import { DateTime } from 'luxon'
 import { afterAll, beforeAll, beforeEach, expect, onTestFinished, test } from 'vitest'
 import { loadData } from '../data/load.ts'
 import { nightlyRun } from '../nightly-run/nightly-run.ts'
+import { rangeOf } from './range.ts'
 import { replayText } from './report.ts'
 
 // The files as committed.
@@ -275,6 +276,137 @@ test('and it is drawn towards the vehicle’s pace on the line over the 7 servic
   expect(ofBrown(replay).trackedP90.beyond).toBeCloseTo(0, 10)
 })
 
+/** The 11 service days from Monday 2025-03-03 on, out of semester and over a year before the summer of 2026. */
+const longBefore = Array.from({ length: 11 }, (_, i) => `2025-03-${String(3 + i).padStart(2, '0')}`)
+
+/**
+ * A line's 18:20 on each of those days, which are all the past trips a departure of the summer of 2026 has
+ * within 30 min of 18:20. Eleven, so the p10, p50 and p90 of their times are the 2nd, the 6th and the 10th in
+ * their order: they reach the line's second stop 3, 5 and 8 min after the departure time, and its third 11, 15
+ * and 21 min after it.
+ */
+async function longBeforeTrips(line: string) {
+  const toSecondStop = [5, 2, 4, 9, 3, 5, 4, 8, 5, 6, 4]
+  const toThirdStop = [15, 9, 13, 23, 11, 15, 13, 21, 15, 17, 13]
+  for (const [i, day] of longBefore.entries()) {
+    await tracked(day, line, '18:20', [0, toSecondStop[i]!, toThirdStop[i]!])
+  }
+}
+
+/** The HH:MM this many minutes after 17:50. */
+const after1750 = (minutes: number) => DateTime.fromISO('17:50').plus({ minutes }).toFormat('HH:mm')
+
+/** The factors the results table holds for a line in or out of semester. */
+async function storedFactors(line: string, inSemester: boolean) {
+  const [row] = await db.sql`select * from replay_results where line = ${line} and in_semester = ${inSemester}`
+  const factors = (bus: string, horizon: string) => ({
+    low: row![`${bus}_f_low_${horizon}`],
+    high: row![`${bus}_f_high_${horizon}`],
+  })
+  return {
+    ghost: { upTo10Min: factors('ghost', 'up_to_10_min'), beyond: factors('ghost', 'beyond') },
+    tracked: { upTo10Min: factors('tracked', 'up_to_10_min'), beyond: factors('tracked', 'beyond') },
+  }
+}
+
+test('the replay fits the factors of a ghost bus’s range so that each end misses one arrival in ten, apart for stops up to 10 min into the trip and beyond', async () => {
+  await longBeforeTrips('brown')
+  // Eleven trips of one summer day, each estimated from those: the second stop 5 min after the departure time,
+  // with a low side 2 min wide and a high side 3 min wide, and the third 15 min after it, with 4 and 6 min.
+  const toSecondStop = [1, 2, 3, 4, 5, 5, 5, 6.5, 8, 8.6, 11]
+  const toThirdStop = [3, 7, 11, 13, 15, 15, 15, 16.5, 18, 21, 24]
+  for (const i of toSecondStop.keys()) {
+    await tracked('2026-07-21', 'brown', after1750(6 * i), [0, toSecondStop[i]!, toThirdStop[i]!])
+  }
+
+  const { replay } = await runAt('2026-08-03 06:05:00')
+
+  // At the second stop four came early, by 2, 1.5, 1 and 0.5 low sides, and four late, by 0.5, 1, 1.2 and 2
+  // high sides. The 10th of the eleven in their order is 1.5 and 1.2, which leaves one beyond each end.
+  // At the third stop it is 3, 2, 1 and 0.5 low sides, and 0.25, 0.5, 1 and 1.5 high sides.
+  const fitted = { upTo10Min: { low: 1.5, high: 1.2 }, beyond: { low: 2, high: 1 } }
+  expect(replay.all.ranges.ghost.upTo10Min.factors).toEqual(fitted.upTo10Min)
+  expect(replay.all.ranges.ghost.beyond.factors).toEqual(fitted.beyond)
+  expect((await storedFactors('brown', false)).ghost).toEqual(fitted)
+})
+
+test('it fits a tracked bus’s factors on its estimates from each fix: the range’s sides are stretched by the pace, and the horizon is counted from the fix', async () => {
+  // From the second stop to the third those eleven took 8, 10 and 13 min: a low side 2 min wide, and a high
+  // side 3 min wide.
+  await longBeforeTrips('brown')
+  // Eleven trips of one summer day, each by another vehicle, with a fix where it reaches the second stop, 2 min
+  // after its departure time. That is over a stretch of 5 min, so its pace is (2 + 10) / (5 + 10), and the third
+  // stop is estimated 0.8 × 10 min ahead: 10 min after the departure time, with sides of 1.6 and 2.4 min.
+  const toThirdStop = [6.8, 7.6, 8.4, 9.2, 10, 10, 10, 10.6, 11.2, 11.8, 13.6]
+  for (const [i, minutes] of toThirdStop.entries()) {
+    await tracked('2026-07-21', 'brown', after1750(6 * i), [0, 2, minutes], {
+      plate: `06 BK ${1001 + i}`,
+      fixes: [[2, reachedAlong(1)]],
+    })
+  }
+
+  const { replay } = await runAt('2026-08-03 06:05:00')
+
+  // Four came early, by 2, 1.5, 1 and 0.5 low sides, and four late, by 0.25, 0.5, 0.75 and 1.5 high sides.
+  const { ghost, tracked: asTracked } = replay.all.ranges
+  expect(asTracked.upTo10Min).toMatchObject({ factors: { low: 1.5, high: 0.75 }, estimates: 11, inside: 9 })
+  // The range those factors build around the estimate, as it is at the fix, takes in all but the first and the
+  // last of the eleven: it runs from 7.6 to 11.8 min after the departure time.
+  const range = rangeOf({
+    estimate: 10 * 60,
+    spread: { low: 2 * 60, high: 3 * 60 },
+    factors: asTracked.upTo10Min.factors,
+    pace: 0.8,
+    now: 2 * 60,
+  })
+  expect(range.from / 60).toBeCloseTo(7.6, 10)
+  expect(range.to / 60).toBeCloseTo(11.8, 10)
+  // The profile puts the third stop 15 min into the trip, which is beyond 10 min for a ghost bus. For a tracked
+  // bus it is 8 min ahead of the fix.
+  expect(ghost.beyond.estimates).toBe(11)
+  // No tracked bus's estimate is beyond 10 min, and with no arrivals both factors are 1.
+  expect(asTracked.beyond).toMatchObject({ factors: { low: 1, high: 1 }, estimates: 0 })
+  expect((await storedFactors('brown', false)).tracked).toEqual({
+    upTo10Min: { low: 1.5, high: 0.75 },
+    beyond: { low: 1, high: 1 },
+  })
+})
+
+test('a line and semester status with under 30 trips in a horizon gets the pooled factors, fitted on every line and status as one', async () => {
+  await longBeforeTrips('brown')
+  await longBeforeTrips('purple')
+  // One summer day, every trip 2 min after the one before. Each is estimated at its second stop 5 min after its
+  // departure time, with a low side 2 min wide and a high side 3 min wide.
+  const summerTrips = async (line: string, toSecondStop: number[]) => {
+    for (const [i, minutes] of toSecondStop.entries()) {
+      await tracked('2026-07-21', line, after1750(2 * i), [0, minutes])
+    }
+  }
+  const onTime = (trips: number) => Array.from({ length: trips }, () => 5)
+  // Kahverengi has 30: four came early by 2 low sides, and four late by 1 high side.
+  await summerTrips('brown', [1, 1, 1, 1, 8, 8, 8, 8, ...onTime(22)])
+  // Mor has 29: four came late by 2 high sides.
+  await summerTrips('purple', [11, 11, 11, 11, ...onTime(25)])
+
+  const { replay } = await runAt('2026-08-03 06:05:00')
+
+  // Of the 59 as one, 4 came before their estimates and 8 after: the one in ten that is left out reaches the
+  // four at 1 high side, and none of the early ones.
+  const pooled = { low: 0, high: 1 }
+  // An arrival is counted inside by the factors its line and status gets.
+  expect(replay.all.ranges.ghost.upTo10Min).toMatchObject({ factors: pooled, estimates: 59, inside: 55 })
+  const found = (id: string, inSemester: boolean) =>
+    replay.results.find((result) => result.line === id && result.inSemester === inSemester)!.ranges.ghost.upTo10Min
+  // Kahverengi's own leave out none of its four at 2 low sides or its four at 1 high side.
+  expect(found('brown', false)).toEqual({ factors: { low: 2, high: 1 }, pooled: false, estimates: 30, inside: 30 })
+  // Mor's own high factor would be 2.
+  expect(found('purple', false)).toEqual({ factors: pooled, pooled: true, estimates: 29, inside: 25 })
+  expect(found('blue', true)).toEqual({ factors: pooled, pooled: true, estimates: 0, inside: 0 })
+  expect((await storedFactors('brown', false)).ghost.upTo10Min).toEqual({ low: 2, high: 1 })
+  expect((await storedFactors('purple', false)).ghost.upTo10Min).toEqual(pooled)
+  expect((await storedFactors('blue', true)).ghost.upTo10Min).toEqual(pooled)
+})
+
 /** The service days from `first` on, this many. */
 const daysFrom = (first: string, count: number) =>
   Array.from({ length: count }, (_, i) => DateTime.fromISO(first).plus({ days: i }).toISODate()!)
@@ -337,11 +469,14 @@ test('the results are written with everything else a run writes: a run that cras
   expect(await results()).toMatchObject({ 'brown in semester': [2, false] })
 })
 
-test('the replay’s report is each line in semester and out of it: its scored trips, their arrival error as ghost buses and as tracked buses, and whether its estimates show', async () => {
+test('the replay’s report is each line in semester and out of it: its scored trips, their arrival error as ghost buses and as tracked buses, and whether its estimates show, then the factors of their ranges and the share of arrivals inside', async () => {
+  // Each of Kahverengi's 30 scored trips reaches its three stops when the trips before it did, up to 10 min
+  // into the trip: every arrival is inside a range that is 0 wide, and its own factors are 0.
   for (const day of daysFrom('2026-02-16', 31)) await tracked(day, 'brown', '18:20', [1, 4, 7, 10])
   await tracked('2026-07-21', 'yellow-red', '09:00', [1, 4, 7, 10, 12])
   // From the fix it departs at, 1 min after its departure time, its stops are estimated 3, 6, 9 and 11 min
-  // ahead, each 2 min early.
+  // ahead, each 2 min early. The one trip before it makes every range 0 wide, so no arrival is inside, and no
+  // high factor would take one in: a factor that nothing is fitted on is 1.
   await tracked('2026-07-22', 'yellow-red', '09:00', [1, 6, 9, 12, 14], { fixes: [[1, 40]] })
 
   const { replay } = await runAt('2026-08-03 06:05:00')
@@ -362,6 +497,21 @@ test('the replay’s report is each line in semester and out of it: its scored t
     "Gri Ring Akşam     in semester                 0                                                                don't show",
     "Gri Ring Akşam     out of semester             0                                                                don't show",
     'all                                           31        0.00 min                     2.00 min         2.00 min',
+    'The ranges of those estimates, by their factors, f_low / f_high, and the share of arrivals inside the range:',
+    '                                    ghost bus, up to 10 min  inside  ghost bus, beyond   inside  tracked, up to 10 min ahead  inside  tracked, beyond     inside',
+    'Sarı-Kırmızı Ring  in semester      0.00 / 0.00 pooled               0.00 / 1.00 pooled          0.00 / 1.00 pooled                   0.00 / 1.00 pooled',
+    'Sarı-Kırmızı Ring  out of semester  0.00 / 0.00 pooled         0.0%  0.00 / 1.00 pooled    0.0%  0.00 / 1.00 pooled             0.0%  0.00 / 1.00 pooled    0.0%',
+    'Kahverengi Ring    in semester      0.00 / 0.00              100.0%  0.00 / 1.00 pooled          0.00 / 1.00 pooled                   0.00 / 1.00 pooled',
+    'Kahverengi Ring    out of semester  0.00 / 0.00 pooled               0.00 / 1.00 pooled          0.00 / 1.00 pooled                   0.00 / 1.00 pooled',
+    'Lacivert Ring      in semester      0.00 / 0.00 pooled               0.00 / 1.00 pooled          0.00 / 1.00 pooled                   0.00 / 1.00 pooled',
+    'Lacivert Ring      out of semester  0.00 / 0.00 pooled               0.00 / 1.00 pooled          0.00 / 1.00 pooled                   0.00 / 1.00 pooled',
+    'Mor Ring           in semester      0.00 / 0.00 pooled               0.00 / 1.00 pooled          0.00 / 1.00 pooled                   0.00 / 1.00 pooled',
+    'Mor Ring           out of semester  0.00 / 0.00 pooled               0.00 / 1.00 pooled          0.00 / 1.00 pooled                   0.00 / 1.00 pooled',
+    'Gri Ring Sabah     in semester      0.00 / 0.00 pooled               0.00 / 1.00 pooled          0.00 / 1.00 pooled                   0.00 / 1.00 pooled',
+    'Gri Ring Sabah     out of semester  0.00 / 0.00 pooled               0.00 / 1.00 pooled          0.00 / 1.00 pooled                   0.00 / 1.00 pooled',
+    'Gri Ring Akşam     in semester      0.00 / 0.00 pooled               0.00 / 1.00 pooled          0.00 / 1.00 pooled                   0.00 / 1.00 pooled',
+    'Gri Ring Akşam     out of semester  0.00 / 0.00 pooled               0.00 / 1.00 pooled          0.00 / 1.00 pooled                   0.00 / 1.00 pooled',
+    'all                                 0.00 / 0.00               96.8%  0.00 / 1.00           0.0%  0.00 / 1.00                    0.0%  0.00 / 1.00           0.0%',
     expect.stringMatching(/^The replay took \d+ s\.$/),
   ])
 })

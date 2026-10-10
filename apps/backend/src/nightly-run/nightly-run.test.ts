@@ -506,14 +506,19 @@ test('pnpm nightly-run with two days derives every day from the first to the las
     'Gri Ring Akşam              5        0        0     0          5      0',
     'all                       192        0        0     0        192      0',
   ])
-  // The replay's report: a first line, a heading, each of the six lines in semester and out of it, and all.
-  expect(printed).toHaveLength(9 + 15 + 3)
+  // The replay's report, as two tables: each a first line, a heading, each of the six lines in semester and out
+  // of it, and all.
+  expect(printed).toHaveLength(9 + 15 + 15 + 3)
   expect(printed[9]).toMatch(
     /^The replay of \d{4}-\d\d-\d\d\.\.\d{4}-\d\d-\d\d, each tracked trip as a ghost bus and as a tracked bus, /,
   )
   expect(printed[11]).toBe(
     "Sarı-Kırmızı Ring  in semester                 0                                                                don't show",
   )
+  // No trip was scored, so the factors have nothing to be fitted on and no arrival is inside a range or outside it.
+  expect(printed[24]).toMatch(/^The ranges of those estimates, by their factors, f_low \/ f_high, /)
+  expect(printed[26]).toMatch(/^Sarı-Kırmızı Ring  in semester( +1\.00 \/ 1\.00 pooled){4} *$/)
+  expect(printed[38]).toMatch(/^all( +1\.00 \/ 1\.00){4} *$/)
   expect(printed.slice(-3)).toEqual([
     expect.stringMatching(/^The replay took \d+ s\.$/),
     expect.stringMatching(/^The run took \d+ s\.$/),
