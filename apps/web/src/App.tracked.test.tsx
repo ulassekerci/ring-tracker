@@ -302,25 +302,23 @@ test('a start in a later minute than its departure time reads how many minutes l
 const routeLines = () =>
   within(screen.getByTestId('map'))
     .queryAllByTestId('source')
-    .flatMap((source) => {
-      const { features } = JSON.parse(source.dataset.holds!) as {
-        features: { properties: { color: string }; geometry: { coordinates: Position[] } }[]
+    .map((source) => {
+      const { properties, geometry } = JSON.parse(source.dataset.holds!) as {
+        properties: { color: string }
+        geometry: { coordinates: Position[] }
       }
-      return features.map(({ properties, geometry }) => ({ color: properties.color, path: geometry.coordinates }))
+      return { color: properties.color, path: geometry.coordinates }
     })
 
-test("while a tracked bus's sheet is open the map draws what is left of its route, from the bus to the end of the line, and it draws no route line otherwise", async () => {
+test("while a tracked bus's sheet is open the map draws what is left of the section it is on, from the bus to the section's end, and it draws no route line otherwise", async () => {
   live = { ...tracking(250), vehicles: [{ plate: '06 BK 1001' }, vehicle('06 GE 5351')] }
   await page()
   expect(routeLines()).toEqual([])
 
   await openVehicle('Sarı Ring 06 BK 1001')
-  expect(routeLines()).toEqual([
-    { color: '#FFFF57', path: [near(north(250)), near(north(1000))] },
-    { color: '#FF0000', path: [near(north(1000)), near(north(0))] },
-  ])
+  // Kırmızı Ring, which the vehicle drives next, isn't drawn.
+  expect(routeLines()).toEqual([{ color: '#FFFF57', path: [near(north(250)), near(north(1000))] }])
 
-  // On Kırmızı Ring, all of Sarı Ring is behind the vehicle.
   live = { ...tracking(1300), vehicles: live.vehicles }
   await nextAnswer()
   expect(routeLines()).toEqual([{ color: '#FF0000', path: [near(north(700)), near(north(0))] }])

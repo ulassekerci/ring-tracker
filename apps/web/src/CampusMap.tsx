@@ -28,7 +28,7 @@ const rounded = { 'line-cap': 'round', 'line-join': 'round' } as const
  * The map, filling what it is given, with a dot for each stop there is and a pin for each vehicle. `selected`
  * is the stop whose dot stands out, and `onStop` is told the stop whose dot is tapped. `selectedVehicle` is the
  * plate of the vehicle whose pin has a ring, and `onVehicle` is told the plate of the vehicle whose pin is
- * tapped. Of a tracked bus that is selected, the map draws what is left of its route. Pins are grey while
+ * tapped. Of a tracked bus that is selected, the map draws what is left of its section. Pins are grey while
  * `stale`.
  */
 export function CampusMap({
@@ -51,8 +51,8 @@ export function CampusMap({
   const followed = vehicles.find(({ plate }) => plate === selectedVehicle)
   const [line, place] = followed?.kind === 'tracked' ? [followed.line, followed.departure.fix.place] : []
   /**
-   * What is left of the selected vehicle's route, in its sections' colours: the only route line the map draws.
-   * It is drawn again only when the vehicle's place along its line changes.
+   * What is left of the section the selected vehicle is on, in the section's colour: the only route line the
+   * map draws. It is drawn again only when the vehicle's place along its line changes.
    */
   const route = useMemo(() => (line && place !== undefined ? routeLeft(line, place) : undefined), [line, place])
 

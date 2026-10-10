@@ -46,7 +46,7 @@ The page:
 - [x] At a first stop, a departure's row drops at its start and comes back if the start is taken back.
 - [x] A row's status icon matches the pin.
 - [x] The pin opens the vehicle sheet: section swatch, section name and status icon, then "Tracked · departed 16:40", then Departure, Plate, Bus and Doors.
-- [x] While the sheet is open, the pin has a ring and the map draws what is left of that bus's route, from the bus to the end of the line. No other route line is drawn.
+- [x] While the sheet is open, the pin has a ring and the map draws what is left of the section that bus is on, from the bus to the section's end. No other route line is drawn.
 - [x] Tests on made-up records cover a start, each way it is taken back, and a second vehicle starting the departure afterwards.
 - [x] Checked in a phone-sized browser window by feeding a recorded day through a local logger's tables.
 
@@ -85,7 +85,13 @@ Built on 2026-10-10:
   - **A row reads "now" while its vehicle is at the stop**, from 40 m before it along the path to 40 m after, and drops beyond that: where a stop passage has the stop reached and departed. The user asked for it here, ahead of 58: a bus at the stop is when a rider most needs its row.
   - The page reads it from `fix.place`. At a line's first stop a departure's row still drops at its start.
   - With estimates, "now" in place of the minutes stays 58's.
-- **The route line** is a GeoJSON source of the map with two line layers: a dark edge, then the sections' colours. It stays in colour while the pins are grey.
+- **The route line** is a GeoJSON source of the map with two line layers: a dark edge, then the section's colour. It stays in colour while the pins are grey.
+  - **Only the section the vehicle is on is drawn**, from the vehicle to the section's end, which the user asked for. So a vehicle on Sarı Ring has no red line until it is on Kırmızı Ring. The criterion above and the spec said "to the end of the line" before, and were changed.
+  - It is the section the pin's colour is from. In a section's last metre there is no line.
+  - Two ways of drawing all that is left of the line were built first, and the user liked neither. Sarı Ring and Kırmızı Ring share 1.4 km of road, both driving it north, and 140 m more near the line's end, driven opposite ways.
+  - With the earlier section over the later one, that road was yellow alone.
+  - With the line split down its length, half its width in each colour, the two ends of that road didn't look right. The yellow had to cross the red at one end. And at about 6.6 m to the pixel the line is about 27 m of ground wide, where the turns at the junctions have radii of 7 to 14 m.
+  - **A waiting bus's line and a ghost bus's follow the same rule now**, in the spec and in 56 and 59: the whole of the departure's first section, and what is left of the section the pin is on. The user said it of the section a bus is on, not of a waiting bus. The user should know this one.
 - **`Swatch`** is the section's square, taken out of the stop sheet for the vehicle sheet to use.
 - **Every recorded day through the live rules**: 328 days, 2025-09-29 to 2026-10-09, on the imported record. No day differs from what the derivation gives. 7 starts stand live that the derivation declines: never confirmed, never taken back.
   - **This was run before the take-back went to the backend's clock**, and wasn't run again. Each read's time in it was its last successful poll's, so it says nothing of a clock that is ahead of the rows.
@@ -98,7 +104,7 @@ Built on 2026-10-10:
   - A backend started mid-trip showed the trips that were on.
   - The 16:20 started at 16:21:02 and the 16:40 at 16:44:53. The 16:40 was on the page with the next answer, within 3 s, and A2 Metro's row for it dropped then.
   - The 16:00 arrived at 16:42:50: its pin and rows went, and its vehicle was an unmatched vehicle until it started the 16:40.
-  - Pins were yellow on Sarı Ring and red on Kırmızı Ring, each with its notch. The open sheet's route line ran yellow, then red, from the pin to the line's end.
+  - Pins were yellow on Sarı Ring and red on Kırmızı Ring, each with its notch. The open sheet's route line ran yellow, then red, from the pin to the line's end, as it was drawn then.
   - **No start was taken back in that window**, so the page wasn't seen taking one back. That is in the tests.
 - **"now" and "4 min late" were looked at apart**, 375 × 812, with a made-up live response on the real route data: Teknokent's sheet read "now" over "departed 20:45, 4 min late" for a vehicle 10 m past the stop, and "3 stops away" over "departed 20:49" for the one behind it. The first one's sheet read "Tracked · departed 20:46, 4 min late", a minute on.
   - With the brackets, the same way: Doğu Yurtlar's Kırmızı row read "departed 21:08 (4 min late) as Sarı Ring" on one line, Rektörlük's Sarı row "departed 21:08 (4 min late)", and the sheet "Tracked · departed 21:08 (4 min late)".

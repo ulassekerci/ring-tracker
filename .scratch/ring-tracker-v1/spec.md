@@ -519,7 +519,7 @@ Words, not percentiles, in every row: "usually", "most likely", "probably betwee
 
 ### The vehicle sheet
 
-Opened by a pin. The pin gets a ring, and the map draws what is left of that bus's route, from the bus to the end of the line. A waiting bus gets the whole line.
+Opened by a pin. The pin gets a ring, and the map draws what is left of the section that bus is on, from the bus to the section's end, in the section's colour. The sections after it aren't drawn: a bus on Sarı Ring has a yellow line to where Kırmızı Ring begins, and a red one once it is on Kırmızı Ring. A waiting bus gets the whole of its departure's first section.
 
 - **Title**: section swatch, section name, status icon. Under it a line of status: "Tracked · departed 16:40", and after a late start "Tracked · departed 20:32 (2 min late)".
 - **Tracked or waiting**: Departure, Plate, Bus (make and model), Doors. A waiting bus adds Listed at.

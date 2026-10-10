@@ -56,7 +56,7 @@ The page:
 - [ ] A due row reads "due 20:30" and "Bus is waiting at A1 Kapısı, due to depart now."
 - [ ] A waiting or due row describes the first expected vehicle the response names.
 - [ ] A late start reads "departed 20:32 (2 min late)".
-- [ ] A waiting bus's sheet reads Departure, Plate, Bus, Doors and Listed at, and the map draws the whole line. A due bus's status reads "Not departed · due 20:30, departs now · waiting at A1 Kapısı".
+- [ ] A waiting bus's sheet reads Departure, Plate, Bus, Doors and Listed at, and the map draws the whole of its departure's first section. A due bus's status reads "Not departed · due 20:30, departs now · waiting at A1 Kapısı".
 - [ ] An unmatched vehicle that lost a departure, while that departure's window is open, reads "No arrival estimate. It was due to drive the 20:30 Mor Ring and hasn't departed." Its status reads "Listed, waiting at A1 Kapısı" within 150 m of that departure's first stop, and "Listed" anywhere else.
 - [ ] With [57](57-estimates-for-departures-that-havent-started.md) built: a waiting row leads with minutes to the stop, and a due row with minutes as if the bus departed now.
 - [ ] Tests on made-up records cover each assignment rule, each way of losing a departure, the three ways a ghost bus begins, and a restart in each state.
@@ -67,3 +67,4 @@ The page:
 Note for the builder, from building 55 on 2026-10-10:
 
 - **"departed 20:32 (2 min late)" is on the page already**, in a tracked row and in the vehicle sheet's status. The user asked for it with 55, and for the brackets. It is `copy.tracked.start` and `formatStart` in `apps/web/src/time.ts`: the minutes between the start and the departure time as the page reads the two. So that criterion is to check here, with an assigned bus that starts late, not to build.
+- **A route line is one section's**, since 55: what is left of the section a tracked bus is on, as `routeLeft` in `apps/web/src/path.ts` gives it. The user asked for that of a tracked bus. So a waiting bus's line was changed here and in the spec from "the whole line" to the whole of its departure's first section, which the user hasn't said: ask before building it.

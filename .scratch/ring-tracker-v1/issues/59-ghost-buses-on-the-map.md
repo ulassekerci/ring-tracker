@@ -35,7 +35,7 @@ The page:
 - [ ] A range more than 6 min wide, by the numbers the rider sees, gets a "!" next to it.
 - [ ] The pin opens the ghost sheet: Departure, Probably between, and Confidence as "p10–p90 ±1.4 min". No plate.
 - [ ] Confidence is half the time between the two ends of the range at the next stop, as the response holds them. The next stop is the first stop a rider can board whose likely time hasn't passed, or the last such stop once none is left. It gets a "!" when that stop's row has one.
-- [ ] While the sheet is open, the map draws what is left of the route, from the pin to the end of the line.
+- [ ] While the sheet is open, the map draws what is left of the section the pin is on, from the pin to the section's end.
 - [ ] On a line whose estimates don't show, a ghost bus has no pin, and its row reads "running · position unknown" at every stop until the ghost bus is finished.
 - [ ] Rows use words, not percentiles: "most likely", "probably between", "no signal". No trip counts. The one percentile on the page is the Confidence.
 - [ ] Tests cover "Probably between" at the start, in the middle and at the end of a trip, the Confidence's next stop, and the moment a ghost bus is finished.

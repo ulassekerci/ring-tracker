@@ -32,11 +32,8 @@ export interface PathPoint {
   section: RouteSection
 }
 
-/** What is left of a line's path from a place on it: each section's part in turn, with the section's colour. */
-export interface RouteLeft {
-  type: 'FeatureCollection'
-  features: (Path & { properties: { color: string } })[]
-}
+/** What is left of a section's path from a place on it, as the line the map draws, with the section's colour. */
+export type RouteLeft = Path & { properties: { color: string } }
 
 const metres = { units: 'meters' } as const
 
@@ -65,13 +62,18 @@ function stretchesOf(line: RouteLine): Stretch[] {
   return stretches
 }
 
+/** The stretch a place along a line's path is on. A place past the path's end is on the last one. */
+function stretchAt(line: RouteLine, place: number): Stretch | undefined {
+  const stretches = stretchesOf(line)
+  return stretches.find(({ end }) => place < end) ?? stretches[stretches.length - 1]
+}
+
 /**
  * Where a place along a line's path is on the map. `place` is in metres from the path's start, as a stop's
  * is. A line with no path has no point to give.
  */
 export function pointAt(line: RouteLine, place: number): PathPoint | undefined {
-  const stretches = stretchesOf(line)
-  const on = stretches.find(({ end }) => place < end) ?? stretches[stretches.length - 1]
+  const on = stretchAt(line, place)
   if (!on) return undefined
   const reach = on.end - on.start
   const at = Math.min(Math.max(place - on.start, 0), reach)
@@ -86,23 +88,17 @@ export function pointAt(line: RouteLine, place: number): PathPoint | undefined {
 }
 
 /**
- * What is left of a line's path from `place` to its end. `place` is in metres from the path's start, as a
- * stop's is.
+ * What is left of the section `place` is on, from `place` to the section's end: none in its last metre. The
+ * sections after it aren't drawn. `place` is in metres from the line's path's start, as a stop's is.
  */
-export function routeLeft(line: RouteLine, place: number): RouteLeft {
+export function routeLeft(line: RouteLine, place: number): RouteLeft | undefined {
+  const on = stretchAt(line, place)
+  if (!on || on.end <= place + 1) return undefined
+  // To the section's end, wherever turf's sum of its pieces puts that.
+  const { coordinates } = lineSliceAlong(on.path, Math.max(place - on.start, 0), Infinity, metres).geometry
   return {
-    type: 'FeatureCollection',
-    features: stretchesOf(line)
-      // A section's last metre is no line to draw.
-      .filter(({ end }) => end > place + 1)
-      .map(({ section, path, start }) => {
-        // To a section's end, wherever turf's sum of its pieces puts that.
-        const { coordinates } = lineSliceAlong(path, Math.max(place - start, 0), Infinity, metres).geometry
-        return {
-          type: 'Feature',
-          properties: { color: section.color },
-          geometry: { type: 'LineString', coordinates: coordinates as Position[] },
-        }
-      }),
+    type: 'Feature',
+    properties: { color: on.section.color },
+    geometry: { type: 'LineString', coordinates: coordinates as Position[] },
   }
 }
