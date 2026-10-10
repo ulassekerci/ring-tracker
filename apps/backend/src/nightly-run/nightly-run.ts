@@ -5,6 +5,8 @@ import type { Data } from '../data/load.ts'
 import { deriveServiceDay } from '../derivation/derive.ts'
 import { newReport } from '../derivation/report.ts'
 import type { DerivationReport } from '../derivation/report.ts'
+import { replay } from '../predictor/replay.ts'
+import type { ReplayReport } from '../predictor/report.ts'
 import { readNowChannel } from '../record/record.ts'
 import { fingerprintOf } from './fingerprint.ts'
 
@@ -21,10 +23,16 @@ export interface NightlyRunOptions {
   now?: () => DateTime
 }
 
+/** What a nightly run did: its derivation, then its replay. */
+export interface NightlyRunReport {
+  derivation: DerivationReport
+  replay: ReplayReport
+}
+
 /**
- * The nightly run: derives service days from the record, and writes their trips and stop passages, their
- * fingerprints and a row saying when the run finished, all in one transaction. It then sends a Postgres
- * notification. It reads the record and never writes to it.
+ * The nightly run: derives service days from the record, then replays the last 365 days, and writes the days'
+ * trips and stop passages, their fingerprints, the replay's results and a row saying when the run finished,
+ * all in one transaction. It then sends a Postgres notification. It reads the record and never writes to it.
  *
  * It derives the service day that just ended, and every past one that was never derived or whose fingerprint
  * no longer matches the files. By hand it derives the days it is given, which must have ended: a day's record
@@ -35,26 +43,27 @@ export async function nightlyRun({
   databaseUrl,
   days,
   now = () => DateTime.now(),
-}: NightlyRunOptions): Promise<DerivationReport> {
+}: NightlyRunOptions): Promise<NightlyRunReport> {
   const today = serviceDayOf(now())
   const byHand = days && daysByHand(days, today)
   const sql = postgres(databaseUrl, { max: 1, onnotice: () => {} })
   try {
     // One snapshot of the record, so a listing and the observation written with it are read together.
     return await sql.begin('isolation level repeatable read', async (tx) => {
-      const report = newReport(data.lines)
+      const derivation = newReport(data.lines)
       for (const day of byHand ?? (await daysToDerive(tx, data, dayBefore(today)))) {
         const serviceDay = data.serviceDay(day)
-        await deriveServiceDay(tx, data, serviceDay, report)
+        await deriveServiceDay(tx, data, serviceDay, derivation)
         const derivedWith = { service_day: day, fingerprint: fingerprintOf(serviceDay) }
         await tx`
           insert into service_day_fingerprints ${tx(derivedWith)}
           on conflict (service_day) do update set fingerprint = excluded.fingerprint`
       }
+      const replayed = await replay(tx, data, today)
       await tx`insert into nightly_runs ${tx({ finished_at: now().toJSDate() })}`
       // Postgres sends it when the transaction commits, so a backend that reads on it finds the run's rows.
       await tx`select pg_notify(${readNowChannel}, '')`
-      return report
+      return { derivation, replay: replayed }
     })
   } finally {
     await sql.end()

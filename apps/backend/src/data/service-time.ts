@@ -90,7 +90,12 @@ export function dayAfter(day: string): string {
 
 /** The service day before `day`. */
 export function dayBefore(day: string): string {
-  return serviceDayOf(startOf(day).minus({ days: 1 }))
+  return daysBefore(day, 1)
+}
+
+/** The service day `days` days before `day`. */
+export function daysBefore(day: string, days: number): string {
+  return serviceDayOf(startOf(day).minus({ days }))
 }
 
 /** Whether a text names a service day: a real date, written YYYY-MM-DD. */

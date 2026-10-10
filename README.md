@@ -41,7 +41,7 @@ Then set `DATABASE_URL` in `.env` to your Postgres. Every command below reads `.
 | `pnpm db:setup` | applies the SQL files the database doesn't have yet |
 | `pnpm check-data` | loads `data/` the way the backend does, and says what is wrong with a file it can't load |
 | `pnpm legacy-import` | brings the legacy logs into the record, and prints what it read and wrote |
-| `pnpm nightly-run [<first service day> [<last service day>]]` | the nightly run: derives service days' trips and their stop passages from the record, and prints how each line's departures came out |
+| `pnpm nightly-run [<first service day> [<last service day>]]` | the nightly run: derives service days' trips and their stop passages from the record, replays the last 365 days, and prints how each line's departures came out and what the replay found |
 
 The logger and the backend run as TypeScript with `node file.ts`, with no build step. So a relative import carries its extension (`./apply.ts`), and a type is imported with `import type`.
 
@@ -71,13 +71,13 @@ The logger and the backend run as TypeScript with `node file.ts`, with no build 
 
 ## The nightly run
 
-The nightly run derives service days' trips from the record: one row per departure, saying whether a vehicle drove it. The backend starts it at 06:05 each day, and `pnpm nightly-run` runs it by hand.
+The nightly run derives service days' trips from the record: one row per departure, saying whether a vehicle drove it. Then it replays the last 365 days, which decides which lines show estimates. The backend starts it at 06:05 each day, and `pnpm nightly-run` runs it by hand.
 
 - **It derives the service day that just ended, and every past one that was never derived or whose timetable has changed since.** The past ones go back to the day of the record's first row. A day from before it that was derived by hand counts too, and the days between the two don't.
 - **Each day it derives keeps a fingerprint**, which is what the day was derived with: `holiday`, `unknown`, `no departures`, or the day's departure list, such as `blue 18:00 18:30; yellow-red 09:00`. A past day whose fingerprint no longer matches `data/` is derived again. So a late edit to a temporary schedule, a holiday or the semester dates is picked up by the next run, for the days it changes only.
 - **A changed path, stop, polygon or rule changes no fingerprint**, so past days stay as they were derived. After such a change, run it by hand over all history.
 - **By hand for a range**, `pnpm nightly-run 2025-09-25 2026-09-13` derives every day from the first to the last, whatever its fingerprint, and no other day. With one day it derives that day. With no day it is the run the backend starts.
-- **One transaction holds everything a run writes**: the trips and stop passages of the days it derived, replacing what was there, each day's fingerprint, and a row saying when the run finished. A run that crashes or is cut off writes nothing, and the next run makes up its days. A day with no timetable gets no trips.
+- **One transaction holds everything a run writes**: the trips and stop passages of the days it derived, replacing what was there, each day's fingerprint, the replay's results, and a row saying when the run finished. A run that crashes or is cut off writes nothing, and the next run makes up its days. A day with no timetable gets no trips.
 - **It sends a Postgres notification when it finishes**, on the channel the logger notifies on.
 - **The backend's timer fires at 06:05 on campus, and then only.** A backend that starts after 06:05 starts no run that day, and the next night's run makes the day up. The run is its own process: the backend keeps answering while it runs, and a run that crashes doesn't take the backend down. What the run prints goes where the backend's own output goes.
 - **A tracked trip gets its stop passages**: one row per stop in its line's order, with its position there, counted from 0, the stop's id, when its vehicle reached it, 40 m before it along the path, and when it departed, 40 m after. Each time is taken between the two fixes around it, and isn't given when they are over 60 s apart. The first stop has only a departed time and the last only a reached one, the trip's arrival. A trip lost to the garage keeps none from after the first fix of its vehicle's stay there. They are replaced with their trips.
@@ -86,7 +86,11 @@ The nightly run derives service days' trips from the record: one row per departu
 - **A blind spot that is still open counts**, from the last successful poll, though it has no row yet.
 - **It derives each day on its own**, from 06:00 with nothing carried over but the listings open then. The rules are in `apps/backend/src/trips`, and take the record one row at a time, with no lookahead.
 - **It declines a start that never confirmed**: one whose vehicle was never seen past its line's 3rd stop, and that nothing took back. That start is no trip, and its departure is stored as one no vehicle started.
-- **It prints the days it derived, and a line for each line**: its departures, how many are tracked, and of those how many arrived and how many were lost, then the ghost buses and the blind ones. Under them come the leave-events the start rule refused because the windows of two lines held them, and how long the run took.
+- **It prints the days it derived, and a line for each line**: its departures, how many are tracked, and of those how many arrived and how many were lost, then the ghost buses and the blind ones. Under them come the leave-events the start rule refused because the windows of two lines held them.
+- **Then it replays the last 365 service days**, up to the one that just ended, from scratch. Each tracked trip in them is scored as a ghost bus: its arrival at each stop it reached is estimated from the tracked trips of earlier days only, as if its tracker had died at departure. A run by hand replays too.
+- **An estimate comes from a profile**: how long after the departure time past trips got to each stop, with the median as the estimate. The trips that count are the tracked trips of the same line and semester status from the 182 days before, or all of that status when those are fewer than 8. Of them, the ones that departed within 30 min of the departure's service time count, or the 8 nearest when those are fewer than 8. With no past trip in its semester status a trip has no profile, and isn't scored. The rules are in `apps/backend/src/predictor`.
+- **The replay's results are the table `replay_results`**: one row per line and semester status, with how many trips it scored and whether the line's estimates show there. A line starts showing estimates at 30 scored trips, and stops only under 20. Each run replaces every row.
+- **It prints the replay's days, and a line for each line in semester and out of it**: its scored trips, the 90th percentile of their arrival errors, and whether its estimates show. Then how long the replay and the whole run took.
 
 ## Tests
 

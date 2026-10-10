@@ -7,7 +7,7 @@ import type { Fix } from '../projection/projection.ts'
  * A stop is reached this far before it along its line's path, and departed this far after, in metres. A
  * first stop is departed this far from its point, straight-line.
  */
-const around = 40
+export const around = 40
 
 /** A time is taken between two fixes at most this far apart, in seconds. */
 const fixesWithin = 60

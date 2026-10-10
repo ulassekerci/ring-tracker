@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon'
 import { serviceDayOf } from '../data/load.ts'
+import { figure, tableLines } from '../printed-table.ts'
 
 /** The zone a time is printed in, so that it reads as a clock on campus does. */
 const zone = 'Europe/Istanbul'
@@ -65,11 +66,8 @@ export function reportText(report: LegacyImportReport): string {
     ...sources.map((source) => cells(source, report.sources[source])),
     cells('all', all),
   ]
-  const widths = table[0]!.map((_, column) => Math.max(...table.map((line) => line[column]!.length)))
   // The counts are set to the right, the names and days to the left.
-  const aligned = (cell: string, column: number) =>
-    column >= 1 && column <= 4 ? cell.padStart(widths[column]!) : cell.padEnd(widths[column]!)
-  const lines = table.map((line) => line.map(aligned).join('  ').trimEnd())
+  const lines = tableLines(table, (column) => column >= 1 && column <= 4)
   lines.push('A row that two sources hold is taken from the one listed first.')
 
   if (report.after > 0) lines.push(`Read on from legacy id ${report.after}, the last an earlier run wrote.`)
@@ -112,9 +110,6 @@ function cells(name: string, counts: SourceCounts): string[] {
 function day(time: Date | undefined): string {
   return time ? serviceDayOf(DateTime.fromJSDate(time)) : '-'
 }
-
-/** A count as it is printed: 903,221. */
-const figure = (count: number) => count.toLocaleString('en-US')
 
 /** A count with what it counts: 1 row, 214 rows. */
 const counted = (count: number, noun: string) => `${figure(count)} ${noun}${count === 1 ? '' : 's'}`

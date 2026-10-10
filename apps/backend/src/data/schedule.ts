@@ -28,6 +28,8 @@ export interface ServiceDay {
   /** The date the service day starts on, as YYYY-MM-DD. */
   date: string
   dayType: 'weekday' | 'weekend'
+  /** Whether a semester of `semesters.json` covers it, whichever timetable it has. */
+  inSemester: boolean
   /** Why the day has no timetable, or null on a day that has one. */
   noTimetable: NoTimetable | null
   /** In the order they depart. Empty on a day with no timetable. */
@@ -138,6 +140,7 @@ export function readSchedule(schedule: Value, semesters: Value, lines: Line[]): 
     .get('dates')
     .list()
     .map((entry) => readRange(entry, 'semester', 'start_date', 'end_date'))
+  const inSemester = (date: string) => semesterDates.some((semester) => covers(semester, date))
 
   /**
    * The day's timetable: its holiday first, then a temporary schedule, then the default schedule, which out
@@ -153,17 +156,17 @@ export function readSchedule(schedule: Value, semesters: Value, lines: Line[]): 
       return entry.runs === 'default' ? defaultSchedule : entry.runs
     }
 
-    const inSemester = semesterDates.some((semester) => covers(semester, date))
-    return inSemester ? defaultSchedule : { kind: 'unavailable' }
+    return inSemester(date) ? defaultSchedule : { kind: 'unavailable' }
   }
 
   return (date) => {
     const dayType = isWeekend(date) ? 'weekend' : 'weekday'
+    const day = { date, dayType, inSemester: inSemester(date) } as const
     const timetable = timetableOf(date)
-    if ('kind' in timetable) return { date, dayType, noTimetable: timetable, departures: [] }
+    if ('kind' in timetable) return { ...day, noTimetable: timetable, departures: [] }
 
     const departures = dayType === 'weekend' ? timetable.weekends : timetable.weekdays
-    return { date, dayType, noTimetable: null, departures: [...departures] }
+    return { ...day, noTimetable: null, departures: [...departures] }
   }
 }
 

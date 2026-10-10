@@ -1,0 +1,274 @@
+import { createTestDatabase } from '@ring/db/testing'
+import type { TestDatabase } from '@ring/db/testing'
+import { DateTime } from 'luxon'
+import { afterAll, beforeAll, beforeEach, expect, onTestFinished, test } from 'vitest'
+import { loadData } from '../data/load.ts'
+import { nightlyRun } from '../nightly-run/nightly-run.ts'
+import { replayText } from './report.ts'
+
+// The files as committed.
+const data = loadData()
+
+let db: TestDatabase
+
+beforeAll(async () => {
+  db = await createTestDatabase()
+})
+
+afterAll(async () => {
+  await db.drop()
+})
+
+beforeEach(async () => {
+  await db.sql`
+    truncate observations, listings, blind_spots, last_successful_poll, trips, stop_passages,
+      service_day_fingerprints, nightly_runs, replay_results restart identity`
+})
+
+/** A time on campus, from its `YYYY-MM-DD HH:MM:SS`. */
+const at = (clock: string) => new Date(`${clock.replace(' ', 'T')}+03:00`)
+
+/** A nightly run as the timer starts it, at this time on campus, with the files as committed. */
+const runAt = (clock: string) =>
+  nightlyRun({ data, databaseUrl: db.url, now: () => DateTime.fromJSDate(at(clock)) })
+
+/**
+ * A tracked trip as the derivation leaves it: of the line with this id, on this service day, departing at this
+ * HH:MM. `minutes` is how long after its departure time it departed its line's first stop and reached each of
+ * the stops after it, as far as they are given. A null is a stop it has no time at.
+ */
+async function tracked(day: string, line: string, clock: string, minutes: (number | null)[]) {
+  const departure = at(`${day} ${clock}:00`)
+  const after = (minutes: number) => new Date(departure.getTime() + minutes * 60_000)
+  const trip = { service_day: day, line, departure, status: 'tracked', plate: '06 BK 1001' }
+  const [{ id }] = await db.sql`
+    insert into trips ${db.sql({ ...trip, started_at: departure, finished_at: null, ended: 'lost' })}
+    returning id`
+  const { stops } = data.lines.find(({ id }) => id === line)!
+  const passages = minutes.flatMap((time, position) => {
+    if (time === null) return []
+    const times = position === 0 ? { departed_at: after(time) } : { reached_at: after(time) }
+    return [{ trip_id: id, position, stop: stops[position], reached_at: null, departed_at: null, ...times }]
+  })
+  if (passages.length > 0) await db.sql`insert into stop_passages ${db.sql(passages)}`
+}
+
+/**
+ * What the results table holds: by a line's id and `in semester` or `out of semester`, how many trips the
+ * replay scored and whether estimates show.
+ */
+const results = async () =>
+  Object.fromEntries(
+    (await db.sql`select line, in_semester, scored_trips, estimates_show from replay_results`).map((row) => [
+      `${row.line} ${row.in_semester ? 'in' : 'out of'} semester`,
+      [row.scored_trips, row.estimates_show],
+    ]),
+  )
+
+test('the replay comes after the derivation: it scores a trip the same run derived', async () => {
+  // Monday's 09:00 of Sarı-Kırmızı, as an earlier run left it.
+  await tracked('2026-03-09', 'yellow-red', '09:00', [null, 1, 2])
+  // Tuesday's is still in the record alone: a vehicle departs `a2Metro` and drives past the line's 3rd stop.
+  const { path, places } = data.lines.find(({ id }) => id === 'yellow-red')!
+  const [kolej, boteOutbound] = [places[1]!, places[2]!]
+  const fixes: [clock: string, metres: number][] = [
+    ['08:58:40', 100],
+    ['08:59:00', kolej - 120],
+    ['08:59:20', kolej - 20],
+    ['08:59:40', kolej + 60],
+    ['09:00:20', boteOutbound - 100],
+    ['09:00:40', boteOutbound + 100],
+  ]
+  const plate = '06 BK 1001'
+  await db.sql`insert into listings (plate, listed_at) values (${plate}, ${at('2026-03-10 08:52:00')})`
+  const rows = fixes.map(([clock, metres]) => {
+    const [lng, lat] = path.pointAt(metres)
+    return { timestamp: at(`2026-03-10 ${clock}`), plate, lat, lng }
+  })
+  await db.sql`insert into observations ${db.sql(rows)}`
+
+  await runAt('2026-03-11 06:05:00')
+
+  expect((await results())['yellow-red in semester']).toEqual([1, false])
+})
+
+test('the replay scores each tracked trip as a ghost bus, on its arrival error at each stop, from the trips of earlier days only', async () => {
+  // Kahverengi's 18:20 on three weekdays in semester.
+  await tracked('2026-03-03', 'brown', '18:20', [1, 4, 7, 10])
+  await tracked('2026-03-04', 'brown', '18:20', [1, 6, 9, 12])
+  await tracked('2026-03-05', 'brown', '18:20', [1, 5, 8, 11])
+
+  const { replay } = await runAt('2026-03-10 06:05:00')
+
+  // The first has no trip before it, so no profile, and isn't scored. The second is estimated from the first
+  // alone, 2 min early at each of its three stops, and the third from the median of both, on time at each.
+  const brown = replay.results.find(({ line, inSemester }) => line === 'brown' && inSemester)
+  expect(brown).toMatchObject({ scoredTrips: 2, p90: 2 })
+  expect(replay.all).toEqual({ scoredTrips: 2, p90: 2 })
+  expect(await results()).toMatchObject({ 'brown in semester': [2, false] })
+})
+
+test('it scores the tracked trips of the last 365 days, and learns from the ones before them too', async () => {
+  // The morning of 2026-03-10: the day that just ended is 2026-03-09, and 365 days end with it from 2025-03-10.
+  await tracked('2025-03-08', 'brown', '18:20', [1, 4, 7, 10])
+  await tracked('2025-03-09', 'brown', '18:20', [1, 4, 7, 10])
+  await tracked('2025-03-10', 'brown', '18:20', [1, 5, 8, 11])
+
+  const { replay } = await runAt('2026-03-10 06:05:00')
+
+  expect(replay.days).toEqual({ first: '2025-03-10', last: '2026-03-09' })
+  // No semester of semesters.json covers March 2025.
+  const brown = replay.results.find(({ line, inSemester }) => line === 'brown' && !inSemester)
+  expect(brown).toMatchObject({ scoredTrips: 1, p90: 1 })
+})
+
+test('a line is scored in semester and out of semester apart, and every line has a result in both', async () => {
+  // Two trips in Spring 2026 and two in Summer School 2026.
+  await tracked('2026-03-03', 'brown', '18:20', [1, 4, 7, 10])
+  await tracked('2026-03-04', 'brown', '18:20', [1, 4, 7, 10])
+  await tracked('2026-07-21', 'brown', '18:20', [1, 3, 5, 7])
+  await tracked('2026-07-22', 'brown', '18:20', [1, 3, 5, 7])
+
+  const { replay } = await runAt('2026-08-03 06:05:00')
+
+  // The first trip out of semester has none before it in that status, so it isn't scored.
+  expect(
+    replay.results.map(({ line, inSemester, scoredTrips, p90 }) => [line, inSemester, scoredTrips, p90]),
+  ).toEqual([
+    ['yellow-red', true, 0, null],
+    ['yellow-red', false, 0, null],
+    ['brown', true, 1, 0],
+    ['brown', false, 1, 0],
+    ['blue', true, 0, null],
+    ['blue', false, 0, null],
+    ['purple', true, 0, null],
+    ['purple', false, 0, null],
+    ['gray-day', true, 0, null],
+    ['gray-day', false, 0, null],
+    ['gray-night', true, 0, null],
+    ['gray-night', false, 0, null],
+  ])
+  expect(await results()).toEqual({
+    'yellow-red in semester': [0, false],
+    'yellow-red out of semester': [0, false],
+    'brown in semester': [1, false],
+    'brown out of semester': [1, false],
+    'blue in semester': [0, false],
+    'blue out of semester': [0, false],
+    'purple in semester': [0, false],
+    'purple out of semester': [0, false],
+    'gray-day in semester': [0, false],
+    'gray-day out of semester': [0, false],
+    'gray-night in semester': [0, false],
+    'gray-night out of semester': [0, false],
+  })
+})
+
+test('a ghost bus teaches the replay nothing and isn’t scored, and neither is a tracked trip that reached no stop', async () => {
+  await tracked('2026-03-03', 'brown', '18:20', [1, 4, 7, 10])
+  const ghostBus = {
+    service_day: '2026-03-04',
+    line: 'brown',
+    departure: at('2026-03-04 18:20:00'),
+    status: 'ghost_bus',
+  }
+  await db.sql`insert into trips ${db.sql(ghostBus)}`
+  // It was lost before its second stop.
+  await tracked('2026-03-05', 'brown', '18:20', [3])
+  await tracked('2026-03-06', 'brown', '18:20', [1, 5, 8, 11])
+
+  const { replay } = await runAt('2026-03-10 06:05:00')
+
+  // The last trip alone is scored, 1 min early at each stop by the first trip, the only one that reached them.
+  expect(replay.all).toEqual({ scoredTrips: 1, p90: 1 })
+  expect(await results()).toMatchObject({ 'brown in semester': [1, false] })
+})
+
+/** The service days from `first` on, this many. */
+const daysFrom = (first: string, count: number) =>
+  Array.from({ length: count }, (_, i) => DateTime.fromISO(first).plus({ days: i }).toISODate()!)
+
+test('a line and semester status starts showing estimates at 30 scored trips, and stops only under 20', async () => {
+  // Kahverengi's 18:20 on 31 days of Spring 2026, the first of which has no trip before it to be scored by.
+  const days = daysFrom('2026-02-16', 31)
+  const track = async (some: string[]) => {
+    for (const day of some) await tracked(day, 'brown', '18:20', [1, 4, 7, 10])
+  }
+  const untrack = (some: string[]) => db.sql`delete from trips where service_day in ${db.sql(some)}`
+  /** What a run on the morning of 2026-03-20 leaves of Kahverengi in semester. */
+  const afterARun = async () => {
+    await runAt('2026-03-20 06:05:00')
+    return (await results())['brown in semester']
+  }
+
+  await track(days.slice(0, 30))
+  expect(await afterARun()).toEqual([29, false])
+  await track(days.slice(30))
+  expect(await afterARun()).toEqual([30, true])
+
+  await untrack(days.slice(30))
+  expect(await afterARun()).toEqual([29, true])
+  await untrack(days.slice(21))
+  expect(await afterARun()).toEqual([20, true])
+  await untrack(days.slice(20))
+  expect(await afterARun()).toEqual([19, false])
+
+  await track(days.slice(20, 21))
+  expect(await afterARun()).toEqual([20, false])
+  await track(days.slice(21, 30))
+  expect(await afterARun()).toEqual([29, false])
+  await track(days.slice(30))
+  expect(await afterARun()).toEqual([30, true])
+})
+
+test('the results are written with everything else a run writes: a run that crashes leaves them as they were', async () => {
+  await tracked('2026-03-03', 'brown', '18:20', [1, 4, 7, 10])
+  await tracked('2026-03-04', 'brown', '18:20', [1, 4, 7, 10])
+  await runAt('2026-03-10 06:05:00')
+  expect(await results()).toMatchObject({ 'brown in semester': [1, false] })
+
+  // The next run has one more trip to score, and Postgres refuses the row that says it finished.
+  await tracked('2026-03-05', 'brown', '18:20', [1, 4, 7, 10])
+  await db.sql`
+    create function refuse() returns trigger language plpgsql as $$
+    begin raise exception 'the disk is full'; end $$`
+  await db.sql`create trigger refuse before insert on nightly_runs for each row execute function refuse()`
+  const mend = () => db.sql`drop function if exists refuse cascade`
+  onTestFinished(async () => {
+    await mend()
+  })
+  await expect(runAt('2026-03-11 06:05:00')).rejects.toThrow('the disk is full')
+
+  expect(await results()).toMatchObject({ 'brown in semester': [1, false] })
+
+  await mend()
+  await runAt('2026-03-12 06:05:00')
+  expect(await results()).toMatchObject({ 'brown in semester': [2, false] })
+})
+
+test('the replay’s report is each line in semester and out of it: its scored trips, their arrival error and whether its estimates show', async () => {
+  for (const day of daysFrom('2026-02-16', 31)) await tracked(day, 'brown', '18:20', [1, 4, 7, 10])
+  await tracked('2026-07-21', 'yellow-red', '09:00', [1, 4, 7, 10])
+  await tracked('2026-07-22', 'yellow-red', '09:00', [1, 6, 9, 12])
+
+  const { replay } = await runAt('2026-08-03 06:05:00')
+
+  expect(replayText(replay).split('\n')).toEqual([
+    'The replay of 2025-08-03..2026-08-02, each tracked trip as a ghost bus:',
+    '                                    scored trips  arrival error p90  estimates',
+    "Sarı-Kırmızı Ring  in semester                 0                     don't show",
+    "Sarı-Kırmızı Ring  out of semester             1            2.0 min  don't show",
+    'Kahverengi Ring    in semester                30            0.0 min  show',
+    "Kahverengi Ring    out of semester             0                     don't show",
+    "Lacivert Ring      in semester                 0                     don't show",
+    "Lacivert Ring      out of semester             0                     don't show",
+    "Mor Ring           in semester                 0                     don't show",
+    "Mor Ring           out of semester             0                     don't show",
+    "Gri Ring Sabah     in semester                 0                     don't show",
+    "Gri Ring Sabah     out of semester             0                     don't show",
+    "Gri Ring Akşam     in semester                 0                     don't show",
+    "Gri Ring Akşam     out of semester             0                     don't show",
+    'all                                           31            0.0 min',
+    expect.stringMatching(/^The replay took \d+ s\.$/),
+  ])
+})

@@ -22,7 +22,7 @@ afterAll(async () => {
 beforeEach(async () => {
   await db.sql`
     truncate observations, listings, blind_spots, last_successful_poll, trips, stop_passages,
-      service_day_fingerprints, nightly_runs restart identity`
+      service_day_fingerprints, nightly_runs, replay_results restart identity`
 })
 
 /**

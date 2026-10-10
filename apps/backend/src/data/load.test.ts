@@ -147,6 +147,17 @@ test('2026-06-25, out of semester under the default: true entry, runs the defaul
   expect(saturday.departures).toHaveLength(16)
 })
 
+test('a service day is in semester or out of it by semesters.json, whichever timetable it has', () => {
+  const inSemester = (date: string) => data.serviceDay(date).inSemester
+
+  // Spring 2025-2026 runs from 2026-02-16 to 2026-06-19, and both of those days count.
+  expect(['2026-02-15', '2026-02-16', '2026-06-19', '2026-06-20'].map(inSemester)).toEqual([false, true, true, false])
+  // A holiday is in semester where it falls in one: Cumhuriyet Bayramı does, and the one in Summer School 2026 doesn't.
+  expect(['2026-10-28', '2026-07-15'].map(inSemester)).toEqual([true, false])
+  // Out of semester with a temporary schedule, with an unknown one, and with no entry.
+  expect(['2026-01-24', '2026-07-05', '2026-01-18'].map(inSemester)).toEqual([false, false, false])
+})
+
 test('both the start and the end of a semester and of an entry count', () => {
   const departures = (date: string) => data.serviceDay(date).departures.length
 

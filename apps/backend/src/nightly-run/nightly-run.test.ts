@@ -28,7 +28,7 @@ afterAll(async () => {
 beforeEach(async () => {
   await db.sql`
     truncate observations, listings, blind_spots, last_successful_poll, trips, stop_passages,
-      service_day_fingerprints, nightly_runs restart identity`
+      service_day_fingerprints, nightly_runs, replay_results restart identity`
 })
 
 /** A time on campus, from its `YYYY-MM-DD HH:MM:SS`. */
@@ -97,7 +97,8 @@ const timetable = (...departures: [line: string, time: string][]): MadeUpDay => 
 /** The files as committed, with these service days made up, by their dates. */
 const withDays = (days: Record<string, MadeUpDay>): Data => ({
   ...data,
-  serviceDay: (date) => (days[date] ? { date, dayType: 'weekday', ...days[date] } : data.serviceDay(date)),
+  serviceDay: (date) =>
+    days[date] ? { ...data.serviceDay(date), dayType: 'weekday', ...days[date] } : data.serviceDay(date),
 })
 
 /** Each fingerprinted service day's fingerprint, by its date. */
@@ -299,8 +300,8 @@ test('the report names the days a run derived, those that follow each other as o
   const files = withDays(Object.fromEntries(midtermWeek.map((day) => [day, midtermDay])))
   const report = await runAt('2026-10-13 06:05:00', { files })
 
-  expect(report.days).toEqual([...midtermWeek, '2026-10-12'])
-  expect(reportText(report).split('\n')[0]).toBe(
+  expect(report.derivation.days).toEqual([...midtermWeek, '2026-10-12'])
+  expect(reportText(report.derivation).split('\n')[0]).toBe(
     '2026-10-05..2026-10-09, 2026-10-12: 6 service days with a timetable, 0 with none.',
   )
 })
@@ -488,13 +489,13 @@ test('pnpm nightly-run with no day is the run the timer starts: it derives the s
   expect(code).toBe(0)
 }, commandTimeout)
 
-test('pnpm nightly-run with two days derives every day from the first to the last, and prints how each line’s departures came out and how long the run took', async () => {
+test('pnpm nightly-run with two days derives every day from the first to the last, and prints how each line’s departures came out, the replay’s report and how long the run took', async () => {
   const { code, stdout, stderr } = await runCommand(['2026-03-10', '2026-03-14'])
 
   expect(stderr).toBe('')
   const printed = stdout.split('\n')
   // Nothing is in the record, so no vehicle drove a departure.
-  expect(printed.slice(0, -2)).toEqual([
+  expect(printed.slice(0, 9)).toEqual([
     '2026-03-10..2026-03-14: 5 service days with a timetable, 0 with none.',
     '                   departures  tracked  arrived  lost  ghost bus  blind',
     'Sarı-Kırmızı Ring         104        0        0     0        104      0',
@@ -505,7 +506,15 @@ test('pnpm nightly-run with two days derives every day from the first to the las
     'Gri Ring Akşam              5        0        0     0          5      0',
     'all                       192        0        0     0        192      0',
   ])
-  expect(printed.slice(-2)).toEqual([expect.stringMatching(/^The run took \d+ s\.$/), ''])
+  // The replay's report: a first line, a heading, each of the six lines in semester and out of it, and all.
+  expect(printed).toHaveLength(9 + 15 + 3)
+  expect(printed[9]).toMatch(/^The replay of \d{4}-\d\d-\d\d\.\.\d{4}-\d\d-\d\d, each tracked trip as a ghost bus:$/)
+  expect(printed[11]).toBe("Sarı-Kırmızı Ring  in semester                 0                     don't show")
+  expect(printed.slice(-3)).toEqual([
+    expect.stringMatching(/^The replay took \d+ s\.$/),
+    expect.stringMatching(/^The run took \d+ s\.$/),
+    '',
+  ])
   expect(code).toBe(0)
   expect(await fingerprinted()).toEqual(['2026-03-10', '2026-03-11', '2026-03-12', '2026-03-13', '2026-03-14'])
 }, commandTimeout)

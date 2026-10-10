@@ -1,5 +1,6 @@
 import { dayAfter } from '../data/load.ts'
 import type { Line, ServiceDay } from '../data/load.ts'
+import { figure, tableLines } from '../printed-table.ts'
 import type { RefusedLeaveEvent } from '../trips/trips.ts'
 
 /** The zone a time is printed in, so that it reads as a clock on campus does. */
@@ -67,11 +68,8 @@ export function reportText(report: DerivationReport): string {
       ...withDepartures.map((counts) => cells(counts.name, counts)),
       cells('all', total(withDepartures)),
     ]
-    const widths = table[0]!.map((_, column) => Math.max(...table.map((line) => line[column]!.length)))
     // The counts are set to the right, the names to the left.
-    const aligned = (cell: string, column: number) =>
-      column >= 1 ? cell.padStart(widths[column]!) : cell.padEnd(widths[column]!)
-    lines.push(...table.map((line) => line.map(aligned).join('  ').trimEnd()))
+    lines.push(...tableLines(table, (column) => column >= 1))
   }
 
   if (report.refused.length > 0) {
@@ -120,9 +118,6 @@ function cells(name: string, counts: LineCounts): string[] {
     typeof cell === 'number' ? figure(cell) : cell,
   )
 }
-
-/** A count as it is printed: 10,061. */
-const figure = (count: number) => count.toLocaleString('en-US')
 
 /** A count with what it counts: 1 service day, 354 service days. */
 const counted = (count: number, noun: string) => `${figure(count)} ${noun}${count === 1 ? '' : 's'}`

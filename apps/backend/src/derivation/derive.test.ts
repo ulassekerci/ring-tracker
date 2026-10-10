@@ -23,7 +23,7 @@ afterAll(async () => {
 beforeEach(async () => {
   await db.sql`
     truncate observations, listings, blind_spots, last_successful_poll, trips, stop_passages,
-      service_day_fingerprints, nightly_runs restart identity`
+      service_day_fingerprints, nightly_runs, replay_results restart identity`
 })
 
 /**
@@ -88,6 +88,7 @@ const withTimetable = (departures: [line: string, time: string][], late = 10): D
   serviceDay: (date) => ({
     date,
     dayType: 'weekday',
+    inSemester: true,
     noTimetable: null,
     departures: departures.map(([id, clock]) => {
       const time = ServiceTime.fromFormat(clock, 'HH:mm')!
@@ -284,7 +285,7 @@ test('a leave-event that two lines’ windows hold is refused and flagged', asyn
 
   expect(await trip('brown', '18:20')).toEqual([ghostBus])
   expect(await trip('purple', '18:25')).toEqual([ghostBus])
-  expect(reportText(report).split('\n').slice(-2)).toEqual([
+  expect(reportText(report.derivation).split('\n').slice(-2)).toEqual([
     '1 leave-event refused, in the windows of more than one line:',
     '  2026-03-10 18:23:00  06 BK 1001 at a1Kapisi: Kahverengi Ring, Mor Ring',
   ])
@@ -1625,6 +1626,7 @@ const noTimetable: Data = {
   serviceDay: (date) => ({
     date,
     dayType: 'weekday',
+    inSemester: true,
     noTimetable: { kind: 'holiday', name: 'Bayram' },
     departures: [],
   }),
@@ -1715,7 +1717,7 @@ test('the report says, for each line, how its departures came out', async () => 
 
   const report = await derive({ from: '2026-03-10', to: '2026-03-14' })
 
-  expect(reportText(report).split('\n')).toEqual([
+  expect(reportText(report.derivation).split('\n')).toEqual([
     '2026-03-10..2026-03-14: 5 service days with a timetable, 0 with none.',
     '                   departures  tracked  arrived  lost  ghost bus  blind',
     'Sarı-Kırmızı Ring         104        2        1     1        102      0',
@@ -1733,5 +1735,5 @@ test('the report of a day with no timetable says so, and names a day by itself b
   // In Ramazan Bayramı.
   const report = await derive({ from: '2026-03-19' })
 
-  expect(reportText(report)).toBe('2026-03-19: 0 service days with a timetable, 1 with none.\nNo departures.')
+  expect(reportText(report.derivation)).toBe('2026-03-19: 0 service days with a timetable, 1 with none.\nNo departures.')
 })
