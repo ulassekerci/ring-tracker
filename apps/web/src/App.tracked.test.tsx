@@ -284,12 +284,12 @@ test('a start in a later minute than its departure time reads how many minutes l
 
   await openStop('Makine Mühendisliği')
   expect(said()).toEqual([
-    ['Sarı Ring', '2 stops away', 'departed 16:44, 4 min late', noEstimates],
-    ['Kırmızı Ring', '4 stops away', 'departed 16:44 as Sarı Ring, 4 min late', noEstimates],
+    ['Sarı Ring', '2 stops away', 'departed 16:44 (4 min late)', noEstimates],
+    ['Kırmızı Ring', '4 stops away', 'departed 16:44 (4 min late) as Sarı Ring', noEstimates],
   ])
 
   await openVehicle('Sarı Ring 06 BK 1001')
-  expect(screen.getByText('Tracked · departed 16:44, 4 min late')).toBeDefined()
+  expect(screen.getByText('Tracked · departed 16:44 (4 min late)')).toBeDefined()
   expect(rows()).toContainEqual(['Departure', '16:40'])
 
   // In its departure time's own minute.

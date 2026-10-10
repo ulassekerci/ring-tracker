@@ -1122,7 +1122,7 @@ async function startsThe0900(plate: string) {
 const the0900 = (backend: ReturnType<typeof backendByHand>, clock: string) =>
   departureAt(backend, clock, 'yellow-red', '09:00')
 
-test("a start is taken back when its vehicle is in the garage before it confirms, which is known 2 min after it goes in: its departure is unstarted again, and the vehicle isn't shown", async () => {
+test("a start is taken back when its vehicle is in the garage before it confirms, which is known 2 min after it goes in by the backend's clock: its departure is unstarted again, and the vehicle isn't shown", async () => {
   await startsThe0900('06 BK 1001')
   await record.fix('06 BK 1001', '09:00:00', inGarage)
   const backend = backendByHand()
@@ -1130,10 +1130,11 @@ test("a start is taken back when its vehicle is in the garage before it confirms
   expect((await backend.live('09:01:59')).vehicles).toEqual([{ plate: '06 BK 1001' }])
   expect(await the0900(backend, '09:01:59')).toMatchObject({ state: 'tracked', vehicle: '06 BK 1001' })
 
-  const live = await backend.live('09:02:00')
+  // No poll has been successful since, and the record hasn't been read.
+  const served = await backend.served('09:02:00')
 
-  expect(live.vehicles).toEqual([])
-  expect(live.departures[0]).toEqual({ line: 'yellow-red', time: written('09:00:00'), state: 'ghostBus' })
+  expect(served.vehicles).toEqual([])
+  expect(served.departures[0]).toEqual({ line: 'yellow-red', time: written('09:00:00'), state: 'ghostBus' })
 })
 
 test('a start is taken back when its vehicle comes back by the first stop before it confirms: its departure is unstarted again and the vehicle is an unmatched vehicle, which can start it again', async () => {

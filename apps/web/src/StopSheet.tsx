@@ -7,7 +7,7 @@ import { SheetFrame } from './SheetFrame.tsx'
 import { Swatch } from './Swatch.tsx'
 import { finishedLines, firstDeparturesAt, isAtStop, stopRows, stopsAway } from './stop-rows.ts'
 import type { StopRow } from './stop-rows.ts'
-import { dayAfter, formatDay, formatTime, minutesLate, serviceDayOf } from './time.ts'
+import { dayAfter, formatDay, formatStart, formatTime, serviceDayOf } from './time.ts'
 import { TrackedMark } from './TrackedMark.tsx'
 
 /**
@@ -125,8 +125,8 @@ function TimetableBack({
 function Row({ row: { departure, line, position, section, headsign, firstStop, noEstimates } }: { row: StopRow }) {
   const [first] = line.sections
   /** A time as the row says it: one of a section that isn't the line's first names the departure by the first. */
-  const said = (time: string) =>
-    copy.stop.departureTime(formatTime(DateTime.fromISO(time)), section === first ? undefined : first.name)
+  const said = (time: string) => copy.stop.departureTime(time, section === first ? undefined : first.name)
+  const due = DateTime.fromISO(departure.time)
   const notDeparted = departure.state === 'notDeparted'
   const tracked = departure.state === 'tracked'
 
@@ -162,13 +162,10 @@ function Row({ row: { departure, line, position, section, headsign, firstStop, n
       )}
       <p className="col-span-full text-[12.5px] text-ink-2 tabular-nums">
         {tracked
-          ? copy.tracked.departed(
-              said(departure.startedAt),
-              minutesLate(DateTime.fromISO(departure.time), DateTime.fromISO(departure.startedAt)),
-            )
+          ? copy.tracked.departed(said(formatStart(due, DateTime.fromISO(departure.startedAt))))
           : notDeparted
-            ? copy.stop.departs(firstStop, said(departure.time))
-            : copy.stop.noSignal(said(departure.time))}
+            ? copy.stop.departs(firstStop, said(formatTime(due)))
+            : copy.stop.noSignal(said(formatTime(due)))}
       </p>
       {noEstimates && <p className="col-span-full text-xs text-ink-3">{copy.stop.noEstimates(line.name)}</p>}
     </li>

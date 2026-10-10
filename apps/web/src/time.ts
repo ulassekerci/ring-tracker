@@ -1,4 +1,5 @@
 import { DateTime } from 'luxon'
+import { copy } from './copy.ts'
 
 /** Turkey's zone, which every time and day on the page is read in. */
 const zone = 'Europe/Istanbul'
@@ -18,9 +19,17 @@ export function formatTime(time: DateTime, { seconds = false } = {}) {
  * How many minutes late a time is for when it was due, as the page reads the two: the minutes between what
  * they read, to the minute. None when it reads no later.
  */
-export function minutesLate(due: DateTime, time: DateTime): number | undefined {
+function minutesLate(due: DateTime, time: DateTime): number | undefined {
   const late = Math.round(time.startOf('minute').diff(due.startOf('minute')).as('minutes'))
   return late > 0 ? late : undefined
+}
+
+/**
+ * How a tracked bus's start reads on the page: its time, and how late that is for `due`, the time its
+ * departure was due.
+ */
+export function formatStart(due: DateTime, started: DateTime): string {
+  return copy.tracked.start(formatTime(started), minutesLate(due, started))
 }
 
 /**

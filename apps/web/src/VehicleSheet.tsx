@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { copy } from './copy.ts'
 import { SheetFrame } from './SheetFrame.tsx'
 import { Swatch } from './Swatch.tsx'
-import { formatTime, minutesLate } from './time.ts'
+import { formatStart, formatTime } from './time.ts'
 import { TrackedMark } from './TrackedMark.tsx'
 import { UnmatchedMark } from './UnmatchedMark.tsx'
 import type { ShownVehicle, TrackedVehicle, UnmatchedVehicle } from './vehicles.ts'
@@ -55,7 +55,7 @@ function TrackedSheet({
           <TrackedMark color={section.color} className="size-[22px] border-2" />
         </>
       }
-      status={copy.tracked.status(copy.tracked.departed(formatTime(started), minutesLate(due, started)))}
+      status={copy.tracked.status(copy.tracked.departed(formatStart(due, started)))}
       onClose={onClose}
     >
       <Rows>

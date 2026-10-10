@@ -14,7 +14,7 @@ Before a departure, the map shows the bus that is going to drive it, and says wh
 
 Example: a bus is listed at 20:22 at the garage. It is expected for the 20:30 Mor Ring, and the rows read "Bus is at the garage, departs A1 Kapısı at 20:30."
 
-- **It pulls away from A1 Kapısı at 20:32.** The 20:30 is tracked and reads "departed 20:32, 2 min late".
+- **It pulls away from A1 Kapısı at 20:32.** The 20:30 is tracked and reads "departed 20:32 (2 min late)".
 - **It is still at the garage at 20:33.** It has lost the 20:30, which becomes a ghost bus. The bus shows as a dark "?" once it is outside the garage.
 
 Continuing buses come with [60](60-continuing-buses.md). The minutes on waiting and due rows come from [57](57-estimates-for-departures-that-havent-started.md): whichever of the two tickets is built second checks them together.
@@ -55,7 +55,7 @@ The page:
   - "Bus is on its way to A1 Kapısı, departs at 18:20.", anywhere else.
 - [ ] A due row reads "due 20:30" and "Bus is waiting at A1 Kapısı, due to depart now."
 - [ ] A waiting or due row describes the first expected vehicle the response names.
-- [ ] A late start reads "departed 20:32, 2 min late".
+- [ ] A late start reads "departed 20:32 (2 min late)".
 - [ ] A waiting bus's sheet reads Departure, Plate, Bus, Doors and Listed at, and the map draws the whole line. A due bus's status reads "Not departed · due 20:30, departs now · waiting at A1 Kapısı".
 - [ ] An unmatched vehicle that lost a departure, while that departure's window is open, reads "No arrival estimate. It was due to drive the 20:30 Mor Ring and hasn't departed." Its status reads "Listed, waiting at A1 Kapısı" within 150 m of that departure's first stop, and "Listed" anywhere else.
 - [ ] With [57](57-estimates-for-departures-that-havent-started.md) built: a waiting row leads with minutes to the stop, and a due row with minutes as if the bus departed now.
@@ -66,4 +66,4 @@ The page:
 
 Note for the builder, from building 55 on 2026-10-10:
 
-- **"departed 20:32, 2 min late" is on the page already**, in a tracked row and in the vehicle sheet's status. The user asked for it with 55. It is `copy.tracked.departed` and `minutesLate` in `apps/web/src/time.ts`: the minutes between the start and the departure time as the page reads the two. So that criterion is to check here, with an assigned bus that starts late, not to build.
+- **"departed 20:32 (2 min late)" is on the page already**, in a tracked row and in the vehicle sheet's status. The user asked for it with 55, and for the brackets. It is `copy.tracked.start` and `formatStart` in `apps/web/src/time.ts`: the minutes between the start and the departure time as the page reads the two. So that criterion is to check here, with an assigned bus that starts late, not to build.

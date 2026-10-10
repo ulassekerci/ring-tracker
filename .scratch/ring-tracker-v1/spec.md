@@ -361,7 +361,7 @@ A vehicle is expected for at most one departure at a time. A departure can have 
 
 - **Live shows a start at its leave-event**, once steps 1–3 of the start rule name a departure (part 4). The departure is tracked from then and reads "departed". Live opens the vehicle's trip there too, so a later leave-event is that trip passing through.
 - **Live takes the start back** only on one of these:
-  - before it confirms, the vehicle is in the garage, which is known 2 min after it goes in;
+  - before it confirms, the vehicle is in the garage, which is known 2 min after it goes in, by the backend's clock;
   - before it confirms, the vehicle comes back within 200 m of the first stop;
   - step 4 rejects it, whenever that comes. It answers about 9 min after the leave-event, long after the start has confirmed.
 - **Then** the vehicle's trip is closed, its tracked pin goes, and the departure is unstarted again: due while a vehicle is still expected and it isn't +3 yet, a ghost bus placed as if on time otherwise.
@@ -494,7 +494,7 @@ Opened by a stop dot or the stop finder. One row per arrival, in time order. A r
 
 How each row reads:
 
-- **Tracked**: one number, "2 min", with "usually 2–3 min" under it, and "2 stops away · departed 16:40". A late start reads "departed 20:32, 2 min late", and on a Kırmızı row "departed 20:32 as Sarı Ring, 2 min late": a start that reads a later minute than its departure time, by the minutes between the two. The row reads "now" while the bus is at the stop and drops at its departed stop passage.
+- **Tracked**: one number, "2 min", with "usually 2–3 min" under it, and "2 stops away · departed 16:40". A late start reads "departed 20:32 (2 min late)", and on a Kırmızı row "departed 20:32 (2 min late) as Sarı Ring": a start that reads a later minute than its departure time, by the minutes between the two. The brackets follow the time, so that they read as how late the start was and not as how late the bus is now. The row reads "now" while the bus is at the stop and drops at its departed stop passage.
 - **Ghost bus**: the range leads, "10–13 min", with "most likely 12 min" under it, and "Departure 17:05, no signal. Probably between BÖTE Karşısı and ODTÜKENT Spor Salonu." The row drops once the late end of its range has passed.
   - "Probably between X and Y" is read from the ghost bus's stop ranges: X is the last stop along the route whose range has ended, and Y is the first whose range hasn't begun.
   - Until a range has ended, X is the line's first stop. With none still to begin, Y is the line's last stop.
@@ -521,7 +521,7 @@ Words, not percentiles, in every row: "usually", "most likely", "probably betwee
 
 Opened by a pin. The pin gets a ring, and the map draws what is left of that bus's route, from the bus to the end of the line. A waiting bus gets the whole line.
 
-- **Title**: section swatch, section name, status icon. Under it a line of status: "Tracked · departed 16:40", and after a late start "Tracked · departed 20:32, 2 min late".
+- **Title**: section swatch, section name, status icon. Under it a line of status: "Tracked · departed 16:40", and after a late start "Tracked · departed 20:32 (2 min late)".
 - **Tracked or waiting**: Departure, Plate, Bus (make and model), Doors. A waiting bus adds Listed at.
   - A due bus's status reads "Not departed · due 20:30, departs now · waiting at A1 Kapısı".
 - **Ghost bus**: Departure, Probably between, and Confidence as "p10–p90 ±1.4 min". A bus that lost its tracking reads the same: no plate and no "last seen".

@@ -58,7 +58,10 @@ Built on 2026-10-10:
   - `take(row)` moved into the class, and the order of a day's rows is `inTimeOrder` in `record/service-day.ts`, which both use.
   - A listing's close is the one row a later read brings from before rows the backend already took: the logger writes it a few polls after the time it gives it. The rules read it for its vehicle alone, so they make the same of it.
   - At 06:00 the backend starts the new day's rules with the listings that are open, as the derivation starts a day.
-- **A start is taken back as of the record's last successful poll, not the clock.** A vehicle is in the garage once a poll was successful 2 min into its stay. So a backend that ran all day, one started mid-day and the derivation take the same start back before the same row. The user should know this one.
+- **A start is taken back by the backend's clock**: 2 min into its vehicle's stay in the garage, at the next refresh, as an unmatched vehicle stops being shown. The user chose this over the time of the record's last successful poll, which it was built with first.
+  - The clock is ahead of the rows the backend has read, by the time a poll takes to reach it: about 3 s. So the backend can take a start back before it reads a row polled short of the 2 min. The derivation, and a backend started later, read that row first.
+  - Two rows can then be read differently: the vehicle's own next fix outside the garage, which the others keep its trip for, and another vehicle's leave-event in that departure's window, which the others don't start the departure with. Either takes a stay that ends, or a leave-event that comes, in those few seconds.
+  - While upstream can't be reached the clock goes on, so a start is taken back 2 min into the stay with no newer fix.
 - **A trip that ends leaves the response at once**, with its departure: on arrival, when its vehicle starts another trip, or when its listing closes. The user should know this one.
   - A trip that resumes is back as tracked, with its departure.
   - So a line reads "finished" as soon as its last trip of the day is lost, and unfinished again if that trip resumes. 61 gives a lost trip its ghost bus.
@@ -74,9 +77,10 @@ Built on 2026-10-10:
   - **A tracked bus has no pin until the route data has arrived**, as its place means nothing without the path.
   - The bus in the pin is dark on a light section, as Sarı Ring is, and white on the others. The notch has a dark edge, which the prototype's doesn't, so that it shows on the map's light ground.
 - **A row's status icon is in the row's section's colour**, as in the prototype. So at a stop on Kırmızı Ring the icon is red while the pin is still yellow on Sarı Ring. The user should know this one.
-- **"departed 16:40" is when the trip started**, its leave-event, as part 7's "departed 20:32, 2 min late" has it. The vehicle sheet's Departure row is the timetable's time.
-  - **", 4 min late" follows it** when the start reads a later minute than the departure time: the minutes between the two as the page reads them. A start at 16:44:53 for the 16:40 reads "departed 16:44, 4 min late". One in 16:40's own minute, or before it, has none. The user asked for it here, ahead of 56.
-  - It is in the rows and in the vehicle sheet's status: "Tracked · departed 16:44, 4 min late". On a Kırmızı row it comes last: "departed 16:44 as Sarı Ring, 4 min late".
+- **"departed 16:40" is when the trip started**, its leave-event, as part 7's "departed 20:32 (2 min late)" has it. The vehicle sheet's Departure row is the timetable's time.
+  - **"(4 min late)" follows the time** when the start reads a later minute than the departure time: the minutes between the two as the page reads them. A start at 16:44:53 for the 16:40 reads "departed 16:44 (4 min late)". One in 16:40's own minute, or before it, has none. The user asked for it here, ahead of 56.
+  - It is in the rows and in the vehicle sheet's status: "Tracked · departed 16:44 (4 min late)". On a Kırmızı row it comes before the section: "departed 16:44 (4 min late) as Sarı Ring".
+  - **In brackets, right after the time**, which the user asked for: "departed 16:44 as Sarı Ring, 4 min late" read as if the bus were 4 min late now. Part 7 had a comma, and has the brackets now.
 - **"N stops away" counts the stop passages from the vehicle to the row's**, with the row's.
   - **A row reads "now" while its vehicle is at the stop**, from 40 m before it along the path to 40 m after, and drops beyond that: where a stop passage has the stop reached and departed. The user asked for it here, ahead of 58: a bus at the stop is when a rider most needs its row.
   - The page reads it from `fix.place`. At a line's first stop a departure's row still drops at its start.
@@ -84,6 +88,7 @@ Built on 2026-10-10:
 - **The route line** is a GeoJSON source of the map with two line layers: a dark edge, then the sections' colours. It stays in colour while the pins are grey.
 - **`Swatch`** is the section's square, taken out of the stop sheet for the vehicle sheet to use.
 - **Every recorded day through the live rules**: 328 days, 2025-09-29 to 2026-10-09, on the imported record. No day differs from what the derivation gives. 7 starts stand live that the derivation declines: never confirmed, never taken back.
+  - **This was run before the take-back went to the backend's clock**, and wasn't run again. Each read's time in it was its last successful poll's, so it says nothing of a clock that is ahead of the rows.
   - Run by a script that isn't kept. Each day went through the rules two ways, and both were compared with the derivation: its trips, their starts, ends and how they ended, and how many fixes and stop passages each kept. The derivation's were compared with the stored `trips` too.
   - **As a backend that ran all 328 days**: one `Today`, given a read every 3 s, with each listing's close 30 s after its time, through every 06:00.
   - **As a backend started at the day's end**: the day as one read. A day is 2,131 rows on average and took 78 ms, 393 ms at most.
@@ -96,3 +101,4 @@ Built on 2026-10-10:
   - Pins were yellow on Sarı Ring and red on Kırmızı Ring, each with its notch. The open sheet's route line ran yellow, then red, from the pin to the line's end.
   - **No start was taken back in that window**, so the page wasn't seen taking one back. That is in the tests.
 - **"now" and "4 min late" were looked at apart**, 375 × 812, with a made-up live response on the real route data: Teknokent's sheet read "now" over "departed 20:45, 4 min late" for a vehicle 10 m past the stop, and "3 stops away" over "departed 20:49" for the one behind it. The first one's sheet read "Tracked · departed 20:46, 4 min late", a minute on.
+  - With the brackets, the same way: Doğu Yurtlar's Kırmızı row read "departed 21:08 (4 min late) as Sarı Ring" on one line, Rektörlük's Sarı row "departed 21:08 (4 min late)", and the sheet "Tracked · departed 21:08 (4 min late)".
