@@ -97,7 +97,7 @@ Only what a pin, a row or a sheet shows. Anything that is the same on an ordinar
   - that an unchanged answer comes back through Cloudflare with no body;
   - whether Free honours a cache time of a few seconds set by the server's own headers. Cloudflare's docs give Free a 2-hour minimum for the [cache-time setting](https://developers.cloudflare.com/cache/how-to/edge-browser-cache-ttl/) and don't say what happens with [origin headers](https://developers.cloudflare.com/cache/concepts/cache-control/).
 - **With its cache on, Cloudflare answers phones' ETags itself.** On a cache miss it doesn't pass the phone's ETag to the server, because it needs the full body to fill its cache. The server then sends one full body per cache time to each Cloudflare location.
-- **Campus riders don't share addresses.** METU owns 144.122.0.0/16 and gives every device its own IPv4, so a per-address limit wouldn't lump them together.
+- **Campus riders probably don't share one address.** METU owns 144.122.0.0/16, and the devices checked on campus Wi-Fi each had their own public IPv4. That doesn't rule out a shared pool. No per-address limit is set, so nothing depends on it.
 - **The firewall and TLS**: `api.ringnerede.com` is a proxied record to the server, with a Let's Encrypt certificate on Traefik and Cloudflare on Full (strict). Ports 80 and 443 stay open; the server's address isn't published ([How is v1 split into processes and packages, and deployed on Dokploy?](33-processes-and-packages.md)).
 
 ### Not a public API
