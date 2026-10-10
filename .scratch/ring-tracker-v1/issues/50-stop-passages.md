@@ -126,3 +126,13 @@ Built on 2026-10-10:
   - Left as they are:
     - "Wait" for a vehicle's fixes by a first stop isn't in the glossary. The glossary's expected vehicle "waits" at its first stop, and "stay" is the garage's word.
     - The derivation matches a trip's id back by its line and departure time, since nothing promises the rows come back in the order they went in.
+
+Changed on 2026-10-10, on the user's decision:
+
+- **`stop_passages` has a `stop` column**, next to `position`: the id of the stop at that position in the line's stop order, as `data/` had it when the row was derived. It is `text not null`.
+  - `position` is still the key. A stop's id can't be: every line ends at the stop it starts from, and Sarı-Kırmızı passes `makine`, `endustri`, `yuva` and `mimarlik` twice.
+  - The column is a label. Nothing reads it yet, and nothing checks it against the files. A row whose `stop` isn't the stop at its `position` in today's files was derived with another stop order. Whether the backend should look for that when it loads history is 31's to decide.
+  - A renamed stop id leaves the old id in the rows until their days are derived again, as a renamed line id does in `trips`.
+- **`501_stop_passages.sql` was edited in place.** It had been applied to throwaway databases only, and isn't pushed.
+- **Storage**, measured on 179,571 made-up rows of the same shape, the count the imported range gives: 13 MB a year without the column and 15 MB with it, the primary key's index included.
+- **Tests**: the suite still has 466. The stop-passage tests now read each row's `stop` from the table, where they looked it up in `data/` before.

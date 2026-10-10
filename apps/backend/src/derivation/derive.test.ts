@@ -1092,17 +1092,16 @@ const secondOf = (time: Date | null) => time && clockOf(new Date(Math.round(time
 
 /**
  * The stop passages the table holds of a departure of the Tuesday, of the line with this id, at this HH:MM,
- * in its line's stop order: each with its position there, counted from 0, and the stop at it.
+ * in its line's stop order: each with its position there, counted from 0, and the stop its row names.
  */
 async function passages(line: string, departure: string) {
-  const { stops } = data.lines.find(({ id }) => id === line)!
   const rows = await db.sql`
-    select position, reached_at, departed_at from stop_passages join trips on trips.id = trip_id
+    select position, stop, reached_at, departed_at from stop_passages join trips on trips.id = trip_id
     where service_day = ${tuesday} and line = ${line} and departure = ${at(`${departure}:00`)}
     order by position`
   return rows.map((row) => ({
     position: row.position,
-    stop: stops[row.position],
+    stop: row.stop,
     reached: secondOf(row.reached_at),
     departed: secondOf(row.departed_at),
   }))
@@ -1588,7 +1587,8 @@ async function storedWithPassage(day: string, line: string, departure: string) {
   const [{ id }] = await db.sql`
     insert into trips (service_day, line, departure, status, plate, started_at, ended)
     values (${day}, ${line}, ${time}, 'tracked', '06 BK 1009', ${time}, 'lost') returning id`
-  await db.sql`insert into stop_passages (trip_id, position, reached_at) values (${id}, 1, ${time})`
+  await db.sql`
+    insert into stop_passages (trip_id, position, stop, reached_at) values (${id}, 1, 'kolej', ${time})`
 }
 
 /** How many stop passages each service day's trips have, in the order of the days. */

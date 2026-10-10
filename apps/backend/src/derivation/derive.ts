@@ -40,6 +40,7 @@ type StoredTrip = Pick<TripRow, 'line' | 'departure'> & { id: number }
 interface StopPassageRow {
   trip_id: number
   position: number
+  stop: string
   reached_at: Date | null
   departed_at: Date | null
 }
@@ -129,11 +130,12 @@ function idOf(stored: StoredTrip[], row: TripRow): number {
   return stored.find(({ line, departure }) => line === row.line && departure.getTime() === time)!.id
 }
 
-/** A trip's stop passages as their rows. */
-function stopPassageRows(tripId: number, { passages }: TrackedTrip): StopPassageRow[] {
+/** A trip's stop passages as their rows, each with the stop at its position in its line's stop order. */
+function stopPassageRows(tripId: number, { departure, passages }: TrackedTrip): StopPassageRow[] {
   return passages.map(({ position, reachedAt, departedAt }) => ({
     trip_id: tripId,
     position,
+    stop: departure.line.stops[position],
     reached_at: reachedAt?.toJSDate() ?? null,
     departed_at: departedAt?.toJSDate() ?? null,
   }))
