@@ -1,12 +1,10 @@
-import { execFile } from 'node:child_process'
-import { join } from 'node:path'
 import { createTestDatabase } from '@ring/db/testing'
 import type { TestDatabase } from '@ring/db/testing'
 import { DateTime } from 'luxon'
 import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest'
 import { loadData, ServiceTime } from '../data/load.ts'
 import type { Data } from '../data/load.ts'
-import { deriveTrips } from './derive.ts'
+import { nightlyRun } from '../nightly-run/nightly-run.ts'
 import { reportText } from './report.ts'
 
 // The files as committed.
@@ -24,7 +22,8 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await db.sql`
-    truncate observations, listings, blind_spots, last_successful_poll, trips, stop_passages restart identity`
+    truncate observations, listings, blind_spots, last_successful_poll, trips, stop_passages,
+      service_day_fingerprints, nightly_runs restart identity`
 })
 
 /**
@@ -140,9 +139,12 @@ const record = {
   },
 }
 
-/** Derives the Tuesday, or the service days from `from` to `to`, with the files as committed or with `files`. */
+/**
+ * Derives the Tuesday, or the service days from `from` to `to`, with the files as committed or with `files`:
+ * a nightly run by hand for those days.
+ */
 const derive = ({ from = tuesday, to, files = data }: { from?: string; to?: string; files?: Data } = {}) =>
-  deriveTrips({ data: files, databaseUrl: db.url, from, to: to ?? from })
+  nightlyRun({ data: files, databaseUrl: db.url, days: { first: from, last: to ?? from } })
 
 /** The clock a time of the trips table shows on campus. */
 const clockOf = (time: Date | null) =>
@@ -1672,7 +1674,12 @@ test('it writes nothing to the record', async () => {
 
 test('it won’t derive a service day that hasn’t ended', async () => {
   const run = (now: string) =>
-    deriveTrips({ data, databaseUrl: db.url, from: '2026-03-09', to: tuesday, now: DateTime.fromJSDate(at(now)) })
+    nightlyRun({
+      data,
+      databaseUrl: db.url,
+      days: { first: '2026-03-09', last: tuesday },
+      now: () => DateTime.fromJSDate(at(now)),
+    })
 
   await expect(run('+1 05:59:59')).rejects.toThrow("2026-03-10 hasn't ended")
   expect(await tripsByDay()).toEqual([])
@@ -1693,24 +1700,7 @@ test('it names a day that isn’t a service day, and a range that ends before it
   )
 })
 
-/** How long a test that runs the command may take, in ms: a start takes over a second while every test runs. */
-const commandTimeout = 30_000
-
-/** Runs `pnpm derive` at the repo root, as the user does, with the test database in the environment. */
-function runCommand(
-  days: string[],
-  changes: NodeJS.ProcessEnv = {},
-): Promise<{ code: number; stdout: string; stderr: string }> {
-  const env = { ...process.env, DATABASE_URL: db.url, ...changes }
-  return new Promise((resolve) => {
-    const cwd = join(import.meta.dirname, '../../../..')
-    execFile('pnpm', ['--silent', 'derive', ...days], { cwd, env }, (error, stdout, stderr) => {
-      resolve({ code: error ? Number(error.code) : 0, stdout, stderr })
-    })
-  })
-}
-
-test('pnpm derive prints, for each line, how its departures came out', async () => {
+test('the report says, for each line, how its departures came out', async () => {
   await record.listed('06 BK 1001', '08:52:00')
   await record.fixes('06 BK 1001', [
     ['08:58:40', sariKirmizi(0)],
@@ -1723,51 +1713,25 @@ test('pnpm derive prints, for each line, how its departures came out', async () 
   await record.unlisted('06 BK 1001', '09:25:00')
   await record.blindSpot('17:50:00', '18:22:00')
 
-  const { code, stdout, stderr } = await runCommand(['2026-03-10', '2026-03-14'])
+  const report = await derive({ from: '2026-03-10', to: '2026-03-14' })
 
-  expect(stderr).toBe('')
-  expect(stdout).toBe(
-    [
-      '2026-03-10..2026-03-14: 5 service days with a timetable, 0 with none.',
-      '                   departures  tracked  arrived  lost  ghost bus  blind',
-      'Sarı-Kırmızı Ring         104        2        1     1        102      0',
-      'Kahverengi Ring            24        0        0     0         23      1',
-      'Lacivert Ring              20        0        0     0         19      1',
-      'Mor Ring                   28        0        0     0         28      0',
-      'Gri Ring Sabah             11        0        0     0         11      0',
-      'Gri Ring Akşam              5        0        0     0          5      0',
-      'all                       192        2        1     1        188      2',
-      '',
-    ].join('\n'),
-  )
-  expect(code).toBe(0)
+  expect(reportText(report).split('\n')).toEqual([
+    '2026-03-10..2026-03-14: 5 service days with a timetable, 0 with none.',
+    '                   departures  tracked  arrived  lost  ghost bus  blind',
+    'Sarı-Kırmızı Ring         104        2        1     1        102      0',
+    'Kahverengi Ring            24        0        0     0         23      1',
+    'Lacivert Ring              20        0        0     0         19      1',
+    'Mor Ring                   28        0        0     0         28      0',
+    'Gri Ring Sabah             11        0        0     0         11      0',
+    'Gri Ring Akşam              5        0        0     0          5      0',
+    'all                       192        2        1     1        188      2',
+  ])
   expect(await tripsByDay()).toHaveLength(5)
-}, commandTimeout)
+})
 
-test('pnpm derive with one day derives that day, and says how many days have no timetable', async () => {
-  const { stdout } = await runCommand(['2026-03-19'])
+test('the report of a day with no timetable says so, and names a day by itself by its date', async () => {
+  // In Ramazan Bayramı.
+  const report = await derive({ from: '2026-03-19' })
 
-  expect(stdout).toBe('2026-03-19..2026-03-19: 0 service days with a timetable, 1 with none.\nNo departures.\n')
-}, commandTimeout)
-
-test('pnpm derive with no day, or with something that isn’t one, says how it is run and exits with 1', async () => {
-  const none = await runCommand([])
-
-  expect(none.stdout).toBe('')
-  expect(none.stderr).toContain('Error: run it as: pnpm derive <first service day> [<last service day>]')
-  expect(none.code).toBe(1)
-
-  const wrong = await runCommand(['yesterday'])
-
-  expect(wrong.stderr).toContain('Error: "yesterday" is not a service day: expected a date as YYYY-MM-DD')
-  expect(wrong.code).toBe(1)
-}, commandTimeout)
-
-test('with the database’s address not set, the command says so and exits with 1', async () => {
-  // Set to nothing, so that `.env` doesn't give it.
-  const { code, stdout, stderr } = await runCommand(['2026-03-10'], { DATABASE_URL: '' })
-
-  expect(stdout).toBe('')
-  expect(stderr).toContain('Error: DATABASE_URL is not set')
-  expect(code).toBe(1)
-}, commandTimeout)
+  expect(reportText(report)).toBe('2026-03-19: 0 service days with a timetable, 1 with none.\nNo departures.')
+})

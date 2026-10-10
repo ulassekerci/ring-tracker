@@ -9,7 +9,7 @@
     "db:setup": "node --env-file-if-exists=.env packages/db/src/setup.ts",
     "check-data": "node apps/backend/src/data/check-data.ts",
     "legacy-import": "node --env-file-if-exists=.env apps/backend/src/legacy-import/main.ts",
-    "derive": "node --env-file-if-exists=.env apps/backend/src/derivation/main.ts"
+    "nightly-run": "node --env-file-if-exists=.env apps/backend/src/nightly-run/main.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.1",

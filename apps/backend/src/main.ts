@@ -1,8 +1,13 @@
 // The backend: loads `data/`, rebuilds today from the record in the Postgres `DATABASE_URL` names, then keeps
 // reading the record and answers the page. It refuses to start on a `data/` file it can't load.
+//
+// At 06:05 it starts the nightly run, as its own process.
+import { join } from 'node:path'
 import { serve } from '@hono/node-server'
 import { createBackend } from './backend.ts'
+import { everyDayAt } from './daily-timer.ts'
 import { DataError, loadData } from './data/load.ts'
+import { inOwnProcess } from './own-process.ts'
 
 /** How often the record is read when no notification asks for it, in ms. */
 const readEvery = 3_000
@@ -73,6 +78,15 @@ setInterval(() => backend.refresh(), refreshEvery)
 // A notification sent while this connection is down is lost, and the next read by the clock has its row.
 backend.listen(() => void read()).catch((error) => {
   console.error(`backend: not listening for the logger's notifications yet: ${reason(error)}`)
+})
+
+// The run is its own process, so the backend keeps answering meanwhile and a crash in it stays there. A
+// backend that starts after 06:05 starts none: the next night's run makes the day up.
+everyDayAt({ hour: 6, minute: 5 }, async () => {
+  console.log('backend: starting the nightly run')
+  const failure = await inOwnProcess(process.execPath, [join(import.meta.dirname, 'nightly-run/main.ts')])
+  if (failure) console.error(`backend: the nightly run failed: ${failure}`)
+  else console.log('backend: the nightly run finished')
 })
 
 /** What an error says, with what caused it. */

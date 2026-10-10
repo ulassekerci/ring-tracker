@@ -1,10 +1,11 @@
+import { dayAfter } from '../data/load.ts'
 import type { Line, ServiceDay } from '../data/load.ts'
 import type { RefusedLeaveEvent } from '../trips/trips.ts'
 
 /** The zone a time is printed in, so that it reads as a clock on campus does. */
 const zone = 'Europe/Istanbul'
 
-/** What a run of the derivation made of one line's departures. */
+/** What the derivation made of one line's departures, in the service days of one nightly run. */
 export interface LineCounts {
   /** The line's id. */
   id: string
@@ -17,11 +18,10 @@ export interface LineCounts {
   blind: number
 }
 
-/** What a run of the derivation did. */
+/** What the derivation did in one nightly run. */
 export interface DerivationReport {
-  /** The first service day it derived, and the last. */
-  from: string
-  to: string
+  /** The service days it derived, in the order it did. */
+  days: string[]
   /** How many of those days have a timetable. */
   withTimetable: number
   /** How many have none, and so no trips. */
@@ -33,10 +33,9 @@ export interface DerivationReport {
 }
 
 /** The report of a run that hasn't derived a day yet. */
-export function newReport(from: string, to: string, lines: Line[]): DerivationReport {
+export function newReport(lines: Line[]): DerivationReport {
   return {
-    from,
-    to,
+    days: [],
     withTimetable: 0,
     noTimetable: 0,
     lines: lines.map(({ id, name }) => ({ id, name, arrived: 0, lost: 0, ghostBus: 0, blind: 0 })),
@@ -46,18 +45,19 @@ export function newReport(from: string, to: string, lines: Line[]): DerivationRe
 
 /** Notes a service day of the run. */
 export function noteDay(report: DerivationReport, day: ServiceDay): void {
+  report.days.push(day.date)
   if (day.noTimetable) report.noTimetable++
   else report.withTimetable++
 }
 
 /**
- * A report as the command prints it: the days it derived, a line for each line that has a departure in them
+ * A report as `pnpm nightly-run` prints it: the days it derived, a line for each line that has a departure in them
  * and one for all of them, then the leave-events the start rule refused.
  */
 export function reportText(report: DerivationReport): string {
-  const { from, to, withTimetable, noTimetable } = report
+  const { withTimetable, noTimetable } = report
   const days = `${counted(withTimetable, 'service day')} with a timetable, ${figure(noTimetable)} with none`
-  const lines = [`${from}..${to}: ${days}.`]
+  const lines = [`${stretches(report.days).join(', ')}: ${days}.`]
 
   const withDepartures = report.lines.filter((counts) => departures(counts) > 0)
   if (withDepartures.length === 0) lines.push('No departures.')
@@ -82,6 +82,20 @@ export function reportText(report: DerivationReport): string {
     }
   }
   return lines.join('\n')
+}
+
+/**
+ * Service days as the stretches they make, in their order: a day by itself as its date, and days that follow
+ * each other as the first and the last, `2026-10-05..2026-10-09`.
+ */
+function stretches(days: string[]): string[] {
+  const made: { first: string; last: string }[] = []
+  for (const day of days.toSorted()) {
+    const latest = made.at(-1)
+    if (latest && dayAfter(latest.last) === day) latest.last = day
+    else made.push({ first: day, last: day })
+  }
+  return made.map(({ first, last }) => (first === last ? first : `${first}..${last}`))
 }
 
 /** How many departures a line's counts are of. */

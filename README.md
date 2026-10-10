@@ -41,7 +41,7 @@ Then set `DATABASE_URL` in `.env` to your Postgres. Every command below reads `.
 | `pnpm db:setup` | applies the SQL files the database doesn't have yet |
 | `pnpm check-data` | loads `data/` the way the backend does, and says what is wrong with a file it can't load |
 | `pnpm legacy-import` | brings the legacy logs into the record, and prints what it read and wrote |
-| `pnpm derive <first service day> [<last service day>]` | derives those days' trips and their stop passages from the record, and prints how each line's departures came out |
+| `pnpm nightly-run [<first service day> [<last service day>]]` | the nightly run: derives service days' trips and their stop passages from the record, and prints how each line's departures came out |
 
 The logger and the backend run as TypeScript with `node file.ts`, with no build step. So a relative import carries its extension (`./apply.ts`), and a type is imported with `import type`.
 
@@ -50,6 +50,7 @@ The logger and the backend run as TypeScript with `node file.ts`, with no build 
 - **The page asks the backend at `http://localhost:3000` when started with `dev`**, and at `https://api.ringnerede.com` when built. `VITE_BACKEND_URL`, set in the shell, names another one for either.
 - **The backend lets one origin read its answers**, `https://ringnerede.com`. For a page on your own machine, set `PAGE_ORIGIN=http://localhost:5173` in `.env`.
 - **The backend reads the record from the Postgres `DATABASE_URL` names, and never writes to it.** Until it has rebuilt today from the record, every answer is "not ready", with status 503.
+- **At 06:05 the backend starts the nightly run**, as its own process. See The nightly run.
 - **The map's tiles, fonts and icons come from OpenFreeMap's public servers**, as `apps/web/src/basemap-style.json` names them.
 
 ## Tables
@@ -68,18 +69,24 @@ The logger and the backend run as TypeScript with `node file.ts`, with no build 
 - **It can be run again.** It reads on from the last legacy row it wrote an observation for, and writes what one run over all the rows would have written. With no new legacy rows it writes nothing.
 - **It stops where the logger's record begins**: at the logger's first observation, the start of its first blind spot or its last successful poll, whichever is first. No legacy row from then on is read.
 
-## The derivation
+## The nightly run
 
-`pnpm derive 2025-09-25 2026-09-13` is run by hand. It derives the trips of every service day in the range from the record: one row per departure, saying whether a vehicle drove it. With one day it derives that day.
+The nightly run derives service days' trips from the record: one row per departure, saying whether a vehicle drove it. The backend starts it at 06:05 each day, and `pnpm nightly-run` runs it by hand.
 
-- **It replaces those days' trips**, in one transaction, so it can be run again. A day with no timetable gets none.
+- **It derives the service day that just ended, and every past one that was never derived or whose timetable has changed since.** The past ones go back to the day of the record's first row. A day from before it that was derived by hand counts too, and the days between the two don't.
+- **Each day it derives keeps a fingerprint**, which is what the day was derived with: `holiday`, `unknown`, `no departures`, or the day's departure list, such as `blue 18:00 18:30; yellow-red 09:00`. A past day whose fingerprint no longer matches `data/` is derived again. So a late edit to a temporary schedule, a holiday or the semester dates is picked up by the next run, for the days it changes only.
+- **A changed path, stop, polygon or rule changes no fingerprint**, so past days stay as they were derived. After such a change, run it by hand over all history.
+- **By hand for a range**, `pnpm nightly-run 2025-09-25 2026-09-13` derives every day from the first to the last, whatever its fingerprint, and no other day. With one day it derives that day. With no day it is the run the backend starts.
+- **One transaction holds everything a run writes**: the trips and stop passages of the days it derived, replacing what was there, each day's fingerprint, and a row saying when the run finished. A run that crashes or is cut off writes nothing, and the next run makes up its days. A day with no timetable gets no trips.
+- **It sends a Postgres notification when it finishes**, on the channel the logger notifies on.
+- **The backend's timer fires at 06:05 on campus, and then only.** A backend that starts after 06:05 starts no run that day, and the next night's run makes the day up. The run is its own process: the backend keeps answering while it runs, and a run that crashes doesn't take the backend down. What the run prints goes where the backend's own output goes.
 - **A tracked trip gets its stop passages**: one row per stop in its line's order, with its position there, counted from 0, the stop's id, when its vehicle reached it, 40 m before it along the path, and when it departed, 40 m after. Each time is taken between the two fixes around it, and isn't given when they are over 60 s apart. The first stop has only a departed time and the last only a reached one, the trip's arrival. A trip lost to the garage keeps none from after the first fix of its vehicle's stay there. They are replaced with their trips.
 - **It reads the record and never writes to it.**
 - **It refuses a service day that hasn't ended**, whose record isn't whole yet.
 - **A blind spot that is still open counts**, from the last successful poll, though it has no row yet.
 - **It derives each day on its own**, from 06:00 with nothing carried over but the listings open then. The rules are in `apps/backend/src/trips`, and take the record one row at a time, with no lookahead.
 - **It declines a start that never confirmed**: one whose vehicle was never seen past its line's 3rd stop, and that nothing took back. That start is no trip, and its departure is stored as one no vehicle started.
-- **It prints a line for each line**: its departures, how many are tracked, and of those how many arrived and how many were lost, then the ghost buses and the blind ones. Under them come the leave-events the start rule refused because the windows of two lines held them.
+- **It prints the days it derived, and a line for each line**: its departures, how many are tracked, and of those how many arrived and how many were lost, then the ghost buses and the blind ones. Under them come the leave-events the start rule refused because the windows of two lines held them, and how long the run took.
 
 ## Tests
 

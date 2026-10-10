@@ -88,6 +88,11 @@ export function dayAfter(day: string): string {
   return serviceDayOf(startOf(day).plus({ days: 1 }))
 }
 
+/** The service day before `day`. */
+export function dayBefore(day: string): string {
+  return serviceDayOf(startOf(day).minus({ days: 1 }))
+}
+
 /** Whether a text names a service day: a real date, written YYYY-MM-DD. */
 export function isServiceDay(text: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(text) && DateTime.fromISO(text, { zone }).isValid

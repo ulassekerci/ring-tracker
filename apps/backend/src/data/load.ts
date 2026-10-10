@@ -13,7 +13,7 @@ export type { Path, Polygon, Position } from './geojson.ts'
 export type { LinePath, Pass } from './line-path.ts'
 export type { Line, Section } from './lines.ts'
 export type { Departure, NoTimetable, ServiceDay } from './schedule.ts'
-export { dayAfter, serviceDayOf, ServiceTime } from './service-time.ts'
+export { dayAfter, dayBefore, serviceDayOf, ServiceTime } from './service-time.ts'
 
 /** `data/` at the repo root. */
 const dataDir = join(import.meta.dirname, '../../../../data')

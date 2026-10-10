@@ -1,6 +1,9 @@
 import { spawn } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
+import { pathToFileURL } from 'node:url'
 import { createTestDatabase } from '@ring/db/testing'
 import type { TestDatabase } from '@ring/db/testing'
 import type { LiveResponse } from '@ring/types'
@@ -17,23 +20,33 @@ afterAll(async () => {
 })
 
 beforeEach(async () => {
-  await db.sql`truncate observations, listings, blind_spots, last_successful_poll restart identity`
+  await db.sql`
+    truncate observations, listings, blind_spots, last_successful_poll, trips, stop_passages,
+      service_day_fingerprints, nightly_runs restart identity`
 })
 
-/** Starts the backend as a process reading the test database, and gives where it answers. */
-async function startBackend(): Promise<string> {
+/**
+ * Starts the backend as a process reading the test database, and gives where it answers. `printed` takes
+ * every line it prints from then on, and every line of a process it starts.
+ */
+async function startBackend(changes: NodeJS.ProcessEnv = {}, printed: string[] = []): Promise<string> {
   const backend = spawn(process.execPath, ['src/main.ts'], {
     cwd: join(import.meta.dirname, '..'),
     // Any free port.
-    env: { ...process.env, DATABASE_URL: db.url, PORT: '0' },
-    stdio: ['ignore', 'pipe', 'inherit'],
+    env: { ...process.env, DATABASE_URL: db.url, PORT: '0', ...changes },
+    stdio: ['ignore', 'pipe', 'pipe'],
   })
   onTestFinished(() => void backend.kill('SIGKILL'))
-  for await (const line of createInterface(backend.stdout)) {
-    const port = /listening on port (\d+)/.exec(line)?.[1]
-    if (port) return `http://127.0.0.1:${port}`
-  }
-  throw new Error('the backend stopped before it listened')
+  createInterface(backend.stderr).on('line', (line) => printed.push(line))
+  const lines = createInterface(backend.stdout)
+  return new Promise((resolve, reject) => {
+    lines.on('line', (line) => {
+      const port = /listening on port (\d+)/.exec(line)?.[1]
+      if (port) resolve(`http://127.0.0.1:${port}`)
+      else printed.push(line)
+    })
+    lines.on('close', () => reject(new Error('the backend stopped before it listened')))
+  })
 }
 
 /** A successful poll now, as the logger notes one each second. */
@@ -107,4 +120,82 @@ test('started as a process, it sends an unchanged answer with no body and with i
     expect(Math.abs(Date.parse(answer.headers.get('Date')!) - Date.now())).toBeLessThan(2000)
     expect(answer.headers.get('Access-Control-Expose-Headers')).toBe('Date')
   }
+}, 15_000)
+
+/**
+ * Starts the backend as a process whose clock shows this time on campus when it starts, as does the clock of
+ * a process it starts.
+ */
+function startBackendAt(clock: string, printed: string[]): Promise<string> {
+  const dir = mkdtempSync(join(tmpdir(), 'ring-clock-'))
+  onTestFinished(() => rmSync(dir, { recursive: true }))
+  const setsTheClock = join(dir, 'clock.mjs')
+  writeFileSync(
+    setsTheClock,
+    `const Real = Date
+     const ahead = Real.parse(process.env.RING_TEST_CLOCK) - Real.now()
+     globalThis.Date = class extends Real {
+       constructor(...given) {
+         if (given.length === 0) super(Real.now() + ahead)
+         else super(...given)
+       }
+       static now() {
+         return Real.now() + ahead
+       }
+     }`,
+  )
+  const env = {
+    NODE_OPTIONS: `--import=${pathToFileURL(setsTheClock)}`,
+    RING_TEST_CLOCK: `${clock.replace(' ', 'T')}+03:00`,
+  }
+  return startBackend(env, printed)
+}
+
+test('at 06:05 it starts the nightly run as its own process, and keeps answering', async () => {
+  const printed: string[] = []
+  const backend = await startBackendAt('2026-03-11 06:04:56', printed)
+
+  await vi.waitFor(
+    async () => {
+      expect((await fetch(`${backend}/health`)).status).toBe(200)
+      expect(printed).toContain('backend: the nightly run finished')
+    },
+    { timeout: 25_000, interval: 100 },
+  )
+
+  expect(printed).toContain('2026-03-10: 1 service day with a timetable, 0 with none.')
+  expect(await db.sql`select service_day::text as day from service_day_fingerprints`).toEqual([
+    { day: '2026-03-10' },
+  ])
+  expect(await db.sql`select from nightly_runs`).toHaveLength(1)
+}, 30_000)
+
+test('a nightly run that crashes doesn’t take the backend down', async () => {
+  await db.sql`
+    create function refuse() returns trigger language plpgsql as $$
+    begin raise exception 'the disk is full'; end $$`
+  await db.sql`create trigger refuse before insert on nightly_runs for each row execute function refuse()`
+  onTestFinished(async () => void (await db.sql`drop function refuse cascade`))
+  const printed: string[] = []
+  const backend = await startBackendAt('2026-03-11 06:04:56', printed)
+
+  await vi.waitFor(
+    () => expect(printed).toContain('backend: the nightly run failed: it exited with code 1'),
+    { timeout: 25_000, interval: 100 },
+  )
+
+  expect(printed.join('\n')).toContain('the disk is full')
+  expect((await fetch(`${backend}/health`)).status).toBe(200)
+  expect(await db.sql`select from nightly_runs`).toHaveLength(0)
+}, 30_000)
+
+test('a backend that starts after 06:05 starts no nightly run', async () => {
+  const printed: string[] = []
+  const backend = await startBackendAt('2026-03-11 06:05:01', printed)
+
+  // It says so when it starts one, which it would have by the time today is rebuilt.
+  await vi.waitFor(async () => expect((await fetch(`${backend}/health`)).status).toBe(200), { timeout: 8000 })
+
+  expect(printed.filter((line) => line.includes('nightly run'))).toEqual([])
+  expect(await db.sql`select from nightly_runs`).toHaveLength(0)
 }, 15_000)

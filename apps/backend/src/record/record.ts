@@ -1,8 +1,11 @@
 import { DateTime } from 'luxon'
 import postgres from 'postgres'
 
-/** The channel the logger notifies on, after each write the map can show. */
-const channel = 'read_now'
+/**
+ * The channel the logger notifies on, after each write the map can show, and the nightly run when it finishes.
+ * A notification carries nothing: it means "read now".
+ */
+export const readNowChannel = 'read_now'
 
 /** One observation: a vehicle's new fix, as a poll showed it first. */
 export interface Observation {
@@ -151,7 +154,7 @@ export function openRecord(databaseUrl: string, { readWithin = 3_000 }: RecordOp
   return {
     read,
     async listen(readNow) {
-      await sql.listen(channel, readNow)
+      await sql.listen(readNowChannel, readNow)
     },
     close: () => sql.end({ timeout: 5 }),
   }
