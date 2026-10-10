@@ -363,6 +363,28 @@ test("a line whose path doesn't end at its last stop fails, naming the line and 
   )
 })
 
+/** Draws devrimKavsak, which only Kahverengi Ring passes, on its path this far after rektorluk before it. */
+function drawAfterRektorluk(metres: number) {
+  const brown = loadData(dir).lines.find((line) => line.id === 'brown')!
+  const [lng, lat] = brown.path.pointAt(brown.places[brown.stops.indexOf('rektorluk')] + metres)
+  edit('stops.json', (json) => {
+    Object.assign(json.devrimKavsak, { lat, lng })
+  })
+}
+
+test("two stops in a row under 80 m apart along their line's path fail, naming the line and the two", () => {
+  drawAfterRektorluk(79.5)
+  expect(failure()).toBe(
+    `lines.json: line "brown": its stops "rektorluk" and "devrimKavsak" are 79 m apart along its path, and need at least 80 m`,
+  )
+})
+
+test('80 m apart they pass', () => {
+  drawAfterRektorluk(80.5)
+  const brown = loadData(dir).lines.find((line) => line.id === 'brown')!
+  expect(Math.floor(brown.places[3] - brown.places[2])).toBe(80)
+})
+
 test('a field of the wrong kind is named by where it sits', () => {
   edit('lines.json', (json) => {
     line(json, 'purple').sections[0].color = 9600

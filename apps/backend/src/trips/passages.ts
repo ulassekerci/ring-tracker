@@ -5,7 +5,8 @@ import type { Fix } from '../projection/projection.ts'
 
 /**
  * A stop is reached this far before it along its line's path, and departed this far after, in metres. A
- * first stop is departed this far from its point, straight-line.
+ * first stop is departed this far from its point, straight-line. The files keep two stops in a row twice
+ * this apart: `apartAtLeast` in `data/lines.ts`.
  */
 export const around = 40
 

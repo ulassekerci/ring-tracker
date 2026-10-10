@@ -34,6 +34,13 @@ export interface Line {
 }
 
 /**
+ * Two stops in a row on a line are at least this far apart along its path, in metres. A trip has reached a
+ * stop 40 m before it and departed it 40 m after, so nearer than this it would reach the next stop before it
+ * departed the one before.
+ */
+const apartAtLeast = 80
+
+/**
  * Reads `lines.json`. `stops` is what `stops.json` holds, and `readPath` loads a section's path from the name
  * of its file in `geojson/`.
  */
@@ -76,6 +83,13 @@ export function readLines(
         if (i === 0) missed = `start at "${stop}"`
         if (i === lineStops.length - 1) missed = `end at "${stop}"`
         return fail(`its stops can't be placed in order along its path, which doesn't ${missed}`)
+      })
+      places.slice(1).forEach((place, i) => {
+        const apart = place - places[i]
+        if (apart >= apartAtLeast) return
+        const two = `"${lineStops[i]}" and "${lineStops[i + 1]}"`
+        const metres = Math.floor(apart)
+        fail(`its stops ${two} are ${metres} m apart along its path, and need at least ${apartAtLeast} m`)
       })
 
       return {
