@@ -1,6 +1,6 @@
-// `pnpm derive <first service day> [<last service day>]`: derives those days' trips from the record in the
-// Postgres `DATABASE_URL` names, replaces those days' trips with them, and prints how each line's departures
-// came out. With one day it derives that day.
+// `pnpm derive <first service day> [<last service day>]`: derives those days' trips and their stop passages
+// from the record in the Postgres `DATABASE_URL` names, replaces those days' trips and stop passages with
+// them, and prints how each line's departures came out. With one day it derives that day.
 import { loadData } from '../data/load.ts'
 import { deriveTrips } from './derive.ts'
 import { reportText } from './report.ts'

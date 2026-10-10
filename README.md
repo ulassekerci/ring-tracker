@@ -41,7 +41,7 @@ Then set `DATABASE_URL` in `.env` to your Postgres. Every command below reads `.
 | `pnpm db:setup` | applies the SQL files the database doesn't have yet |
 | `pnpm check-data` | loads `data/` the way the backend does, and says what is wrong with a file it can't load |
 | `pnpm legacy-import` | brings the legacy logs into the record, and prints what it read and wrote |
-| `pnpm derive <first service day> [<last service day>]` | derives those days' trips from the record, and prints how each line's departures came out |
+| `pnpm derive <first service day> [<last service day>]` | derives those days' trips and their stop passages from the record, and prints how each line's departures came out |
 
 The logger and the backend run as TypeScript with `node file.ts`, with no build step. So a relative import carries its extension (`./apply.ts`), and a type is imported with `import type`.
 
@@ -73,6 +73,7 @@ The logger and the backend run as TypeScript with `node file.ts`, with no build 
 `pnpm derive 2025-09-25 2026-09-13` is run by hand. It derives the trips of every service day in the range from the record: one row per departure, saying whether a vehicle drove it. With one day it derives that day.
 
 - **It replaces those days' trips**, in one transaction, so it can be run again. A day with no timetable gets none.
+- **A tracked trip gets its stop passages**: one row per stop in its line's order, with when its vehicle reached it, 40 m before it along the path, and when it departed, 40 m after. Each time is taken between the two fixes around it, and isn't given when they are over 60 s apart. The first stop has only a departed time and the last only a reached one, the trip's arrival. A trip lost to the garage keeps none from after the first fix of its vehicle's stay there. They are replaced with their trips.
 - **It reads the record and never writes to it.**
 - **It refuses a service day that hasn't ended**, whose record isn't whole yet.
 - **A blind spot that is still open counts**, from the last successful poll, though it has no row yet.

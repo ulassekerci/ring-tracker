@@ -2,9 +2,11 @@ import { distance } from '@turf/distance'
 import type { DateTime } from 'luxon'
 import type { Data, Departure, Line, ServiceDay, Stop } from '../data/load.ts'
 import { Projection } from '../projection/projection.ts'
-import type { Fix } from '../projection/projection.ts'
+import type { Fix, Projected } from '../projection/projection.ts'
 import type { BlindSpot, Listing, Observation } from '../record/record.ts'
 import { Garage } from './garage.ts'
+import { FirstStopWait, StopPassages } from './passages.ts'
+import type { StopPassage } from './passages.ts'
 import { roadsFrom, roadTaken } from './roads.ts'
 import type { Road } from './roads.ts'
 
@@ -48,6 +50,8 @@ export interface TrackedTrip {
   ended?: 'arrived' | 'lost'
   /** Its arrival. A lost trip has none. */
   finishedAt?: DateTime
+  /** Its stop passages so far, in its line's stop order. */
+  passages: StopPassage[]
 }
 
 /** A departure no vehicle started: a ghost bus, or blind where the record can't speak for it. */
@@ -80,6 +84,8 @@ interface Underway {
   trip: TrackedTrip
   /** The vehicle's progress along the line's path. */
   projection: Projection
+  /** The trip's stop passages, as the fixes the projection kept time them. */
+  passages: StopPassages
   /** Whether the vehicle has been further from the first stop than a trip arrives within. */
   beenAway: boolean
   /**
@@ -108,6 +114,8 @@ interface Vehicle {
    * before: then it is the last fix of that one.
    */
   previous?: Fix
+  /** Its wait by a first stop, while that fix is by one. */
+  wait?: FirstStopWait
   /** Its trip that hasn't ended. */
   underway?: Underway
   /** Its trip that may resume. */
@@ -166,7 +174,7 @@ export class Trips {
     this.advance(listedAt)
     const vehicle = this.vehicle(plate)
     const across = this.blindSpots.some(({ startedAt }) => vehicle.unlistedAt?.equals(startedAt))
-    if (!across) vehicle.previous = undefined
+    if (!across) vehicle.previous = vehicle.wait = undefined
     vehicle.listedAt = listedAt
     vehicle.unlistedAt = undefined
   }
@@ -193,10 +201,14 @@ export class Trips {
       this.resume(vehicle, vehicle.lost, fix)
       vehicle.lost = undefined
     } else if (vehicle.underway) this.follow(vehicle, vehicle.underway, fix)
-    const { previous } = vehicle
-    const firstStop = previous && this.firstStopLeft(previous, fix)
-    if (previous && firstStop) this.start(vehicle, firstStop, previous, fix)
+    const { previous, wait } = vehicle
+    if (previous && wait) {
+      // A wait takes the fix that ends it too: that one is a leave-event.
+      wait.add(fix)
+      if (this.metresFrom(wait.stop, fix) > atFirstStop) this.start(vehicle, wait, previous, fix)
+    }
     vehicle.previous = fix
+    vehicle.wait = this.waitFrom(wait, fix)
     this.garage.add(plate, fix)
   }
 
@@ -229,7 +241,8 @@ export class Trips {
   /**
    * Moves the day on to `time`. A vehicle whose stay in the garage has lasted long enough by then is in the
    * garage, and has been from the stay's first fix: a trip it was on is lost, and one it had lost can't
-   * resume. A start that hadn't confirmed before that fix is taken back.
+   * resume. Either keeps no stop-passage time from after that fix. A start that hadn't confirmed before it is
+   * taken back.
    */
   private advance(time: DateTime): void {
     for (const vehicle of this.vehicles.values()) {
@@ -238,7 +251,10 @@ export class Trips {
       if (!underway || !since) continue
       const { confirmedAt } = underway.trip
       if (!confirmedAt || confirmedAt >= since) this.takeBack(vehicle, underway)
-      else if (vehicle.underway) underway.trip.ended = 'lost'
+      else {
+        underway.trip.ended = 'lost'
+        underway.passages.lostAt(since)
+      }
       vehicle.underway = vehicle.lost = undefined
     }
   }
@@ -258,19 +274,26 @@ export class Trips {
     return vehicle
   }
 
-  /** The first stop a leave-event is at: the one `previous` was by and `fix` has left. None when it is none. */
-  private firstStopLeft(previous: Fix, fix: Fix): string | undefined {
-    return this.firstStops.find(
-      (stop) => this.metresFrom(stop, previous) <= atFirstStop && this.metresFrom(stop, fix) > atFirstStop,
-    )
+  /**
+   * A vehicle's wait by a first stop from a fix on, when `wait` was its wait before: that one while the fix is
+   * by its stop, a new one from the fix when it is by another, and none when it is by no first stop.
+   */
+  private waitFrom(wait: FirstStopWait | undefined, fix: Fix): FirstStopWait | undefined {
+    const stop = this.firstStops.find((stop) => this.metresFrom(stop, fix) <= atFirstStop)
+    if (stop === undefined) return undefined
+    if (stop === wait?.stop) return wait
+    const opened = new FirstStopWait(stop, this.stops[stop]!)
+    opened.add(fix)
+    return opened
   }
 
   /**
    * The start rule at a leave-event: its first three steps, in order. The first one that rules a start out
    * ends it. The last two read the fixes that follow, from the leave-event's own on.
    */
-  private start(vehicle: Vehicle, firstStop: string, previous: Fix, fix: Fix): void {
+  private start(vehicle: Vehicle, wait: FirstStopWait, previous: Fix, fix: Fix): void {
     const { plate } = vehicle
+    const firstStop = wait.stop
     const time = fix.time.toMillis()
     // 1. The candidates: the departures from this first stop that have no start.
     const candidates = this.departures.filter(
@@ -294,14 +317,32 @@ export class Trips {
 
     // A vehicle drives one trip at a time. The one it was on never arrived.
     if (vehicle.underway) vehicle.underway.trip.ended = 'lost'
-    const trip: TrackedTrip = { status: 'tracked', departure: nearest.departure, plate, startedAt: fix.time }
-    this.started.set(nearest.departure, trip)
-    // The projection starts at the vehicle's last fix by the first stop.
-    const projection = new Projection(nearest.departure.line, this.stops)
-    projection.add(previous)
-    const underway = { trip, projection, beenAway: false, roads: this.roads.get(firstStop) }
+    const { departure } = nearest
+    const passages = new StopPassages(departure.line, wait.departedAt)
+    const trip: TrackedTrip = {
+      status: 'tracked',
+      departure,
+      plate,
+      startedAt: fix.time,
+      passages: passages.timed,
+    }
+    this.started.set(departure, trip)
+    const projection = new Projection(departure.line, this.stops)
+    const underway = { trip, projection, passages, beenAway: false, roads: this.roads.get(firstStop) }
     vehicle.underway = underway
-    this.drive(vehicle, underway, fix, projection.add(fix).s)
+    // The projection starts at the vehicle's last fix by the first stop.
+    this.project(underway, previous)
+    this.drive(vehicle, underway, fix, this.project(underway, fix).s)
+  }
+
+  /**
+   * A trip's progress along its line's path at its vehicle's next fix. A fix the projection kept times the
+   * stops the trip has passed since the kept fix before.
+   */
+  private project({ projection, passages }: Underway, fix: Fix): Projected {
+    const projected = projection.add(fix)
+    if (projected.kept) passages.add(fix.time, projected.s)
+    return projected
   }
 
   /**
@@ -310,12 +351,13 @@ export class Trips {
    */
   private follow(vehicle: Vehicle, underway: Underway, fix: Fix): void {
     const { trip } = underway
-    const { s } = underway.projection.add(fix)
+    const { s } = this.project(underway, fix)
     if (!this.isBack(underway, fix)) this.drive(vehicle, underway, fix, s)
     else if (!trip.confirmedAt) this.takeBack(vehicle, underway)
     else {
       trip.ended = 'arrived'
       trip.finishedAt = fix.time
+      underway.passages.arrive(fix.time)
       vehicle.underway = undefined
     }
   }
@@ -362,7 +404,7 @@ export class Trips {
       if (!underway.trip.confirmedAt) this.takeBack(vehicle, underway)
       return
     }
-    const { s, kept } = underway.projection.add(fix)
+    const { s, kept } = this.project(underway, fix)
     if (kept) {
       underway.trip.ended = undefined
       vehicle.underway = underway

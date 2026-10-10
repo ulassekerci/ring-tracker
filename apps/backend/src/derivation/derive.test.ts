@@ -23,7 +23,8 @@ afterAll(async () => {
 })
 
 beforeEach(async () => {
-  await db.sql`truncate observations, listings, blind_spots, last_successful_poll, trips restart identity`
+  await db.sql`
+    truncate observations, listings, blind_spots, last_successful_poll, trips, stop_passages restart identity`
 })
 
 /**
@@ -73,6 +74,11 @@ const griSabah = along('gray-day')
 const yard: LatLng[] = [[39.90525, 32.7707], [39.9052, 32.7706]] // prettier-ignore
 /** Two more by its edge, within 25 m of Sarı-Kırmızı's path on its way back, 12.1 km along. */
 const yardEdge: LatLng[] = [[39.904, 32.7701], [39.9041, 32.7702]] // prettier-ignore
+/**
+ * Three more inside it, each within 10 m of Sarı-Kırmızı's path by `garajlar`: 48 m before the stop along the
+ * path, 9 m before it and 77 m after it.
+ */
+const byGarajlar: LatLng[] = [[39.904, 32.77005], [39.9043, 32.7698], [39.90495, 32.76925]] // prettier-ignore
 
 /**
  * The files as committed, with a timetable made up for every day: these departures, each a line's id and an
@@ -1078,6 +1084,432 @@ test('the first fix on one line’s road alone decides: a later one on another l
   expect(await trip('brown', '18:20')).toEqual([{ ...lost, plate: '06 BK 1001', startedAt: '18:21:00' }])
 })
 
+/** How far along its line's path a stop is, in metres: the line by its id, the stop by its position. */
+const placeOf = (line: string, position: number) => data.lines.find(({ id }) => id === line)!.places[position]
+
+/** The clock a time of the stop-passages table shows on campus, to the nearest second. */
+const secondOf = (time: Date | null) => time && clockOf(new Date(Math.round(time.getTime() / 1000) * 1000))
+
+/**
+ * The stop passages the table holds of a departure of the Tuesday, of the line with this id, at this HH:MM,
+ * in its line's stop order: each with its position there, counted from 0, and the stop at it.
+ */
+async function passages(line: string, departure: string) {
+  const { stops } = data.lines.find(({ id }) => id === line)!
+  const rows = await db.sql`
+    select position, reached_at, departed_at from stop_passages join trips on trips.id = trip_id
+    where service_day = ${tuesday} and line = ${line} and departure = ${at(`${departure}:00`)}
+    order by position`
+  return rows.map((row) => ({
+    position: row.position,
+    stop: stops[row.position],
+    reached: secondOf(row.reached_at),
+    departed: secondOf(row.departed_at),
+  }))
+}
+
+test('a trip has a stop passage for each stop it passes: reached 40 m before the stop along its line’s path and departed 40 m after, each timed between the two fixes around it', async () => {
+  const [kolej, boteOutbound] = [placeOf('yellow-red', 1), placeOf('yellow-red', 2)]
+  await record.listed('06 BK 1001', '08:52:00')
+  await record.fixes('06 BK 1001', [
+    // 79 m from `a2Metro`.
+    ['08:58:40', sariKirmizi(100)],
+    ['08:59:00', sariKirmizi(kolej - 120)],
+    // 80 of those 100 m come before the place 40 m before `kolej`, and 60 of the next 80 m before the one after.
+    ['08:59:20', sariKirmizi(kolej - 20)],
+    ['08:59:40', sariKirmizi(kolej + 60)],
+    // The vehicle doesn't stop at `boteOutbound`: both its times fall between the same two fixes.
+    ['09:00:20', sariKirmizi(boteOutbound - 100)],
+    ['09:00:40', sariKirmizi(boteOutbound + 100)],
+  ])
+
+  await derive()
+
+  expect(await passages('yellow-red', '09:00')).toEqual([
+    { position: 1, stop: 'kolej', reached: '08:59:16', departed: '08:59:35' },
+    { position: 2, stop: 'boteOutbound', reached: '09:00:26', departed: '09:00:34' },
+  ])
+})
+
+test('a time whose two fixes are over 60 s apart is dropped: its passage keeps the other time, a passage with neither isn’t there, and the trip’s other passages stay', async () => {
+  const place = (position: number) => placeOf('yellow-red', position)
+  const [kolej, boteOutbound, egitimOutbound, teknokent] = [place(1), place(2), place(3), place(4)]
+  await record.listed('06 BK 1001', '08:52:00')
+  await record.fixes('06 BK 1001', [
+    ['08:58:40', sariKirmizi(100)],
+    ['08:59:00', sariKirmizi(kolej - 120)],
+    ['08:59:20', sariKirmizi(kolej - 20)],
+    // 61 s after the fix before.
+    ['09:00:21', sariKirmizi(kolej + 60)],
+    ['09:00:40', sariKirmizi(boteOutbound - 100)],
+    // 60 s after.
+    ['09:01:40', sariKirmizi(boteOutbound + 100)],
+    ['09:02:00', sariKirmizi(egitimOutbound - 100)],
+    // 61 s after.
+    ['09:03:01', sariKirmizi(egitimOutbound + 100)],
+    ['09:03:20', sariKirmizi(teknokent - 100)],
+    ['09:03:40', sariKirmizi(teknokent + 100)],
+  ])
+
+  await derive()
+
+  expect(await passages('yellow-red', '09:00')).toEqual([
+    { position: 1, stop: 'kolej', reached: '08:59:16', departed: null },
+    { position: 2, stop: 'boteOutbound', reached: '09:00:58', departed: '09:01:22' },
+    { position: 4, stop: 'teknokent', reached: '09:03:26', departed: '09:03:34' },
+  ])
+})
+
+/** The place `metres` north of a stop's point, straight-line. */
+const north = (stop: string, metres: number): LatLng => {
+  const { lat, lng } = data.stops[stop]
+  // A degree of latitude is 111,195 m.
+  return [lat + metres / 111_195, lng]
+}
+
+test('the first stop has only a departed time: when the vehicle gets 40 m from the stop’s point, between its last fix within 40 m and the fix after it', async () => {
+  await record.listed('06 BK 1001', '08:52:00')
+  await record.fixes('06 BK 1001', [
+    ['08:57:00', north('a2Metro', 10)],
+    ['08:58:00', north('a2Metro', 20)],
+    // 20 of the 80 m between the two come before 40 m.
+    ['08:58:20', north('a2Metro', 100)],
+    ['08:58:40', sariKirmizi(400)],
+    // Past `boteOutbound`, 61 s after: no other stop is timed.
+    ['08:59:41', sariKirmizi(1200)],
+  ])
+
+  await derive()
+
+  expect(await passages('yellow-red', '09:00')).toEqual([
+    { position: 0, stop: 'a2Metro', reached: null, departed: '08:58:05' },
+  ])
+})
+
+/** A vehicle that has left `a2Metro` by 08:58:40, and is timed at `kolej` alone. */
+const pastKolej = (): [clock: string, place: LatLng][] => {
+  const kolej = placeOf('yellow-red', 1)
+  return [
+    ['08:58:40', sariKirmizi(kolej - 120)],
+    ['08:59:00', sariKirmizi(kolej - 20)],
+    // Past `boteOutbound`, 61 s after.
+    ['09:00:01', sariKirmizi(1200)],
+  ]
+}
+const atKolej = { position: 1, stop: 'kolej', reached: '08:58:56', departed: null }
+
+test('the first stop’s time is dropped when its two fixes are over 60 s apart, and the trip’s other passages stay', async () => {
+  await record.listed('06 BK 1001', '08:52:00')
+  await record.fixes('06 BK 1001', [
+    ['08:57:00', north('a2Metro', 20)],
+    // 61 s after.
+    ['08:58:01', north('a2Metro', 100)],
+    ...pastKolej(),
+  ])
+
+  await derive()
+
+  expect(await passages('yellow-red', '09:00')).toEqual([atKolej])
+})
+
+test('with no fix within 40 m of its first stop’s point, a trip has no first-stop passage', async () => {
+  await record.listed('06 BK 1001', '08:52:00')
+  await record.fixes('06 BK 1001', [
+    ['08:58:00', north('a2Metro', 41)],
+    ['08:58:20', north('a2Metro', 100)],
+    ...pastKolej(),
+  ])
+
+  await derive()
+
+  expect(await passages('yellow-red', '09:00')).toEqual([atKolej])
+})
+
+test('the fix after the last one within 40 m may be the leave-event’s own', async () => {
+  await record.listed('06 BK 1001', '08:52:00')
+  await record.fixes('06 BK 1001', [
+    ['08:58:00', north('a2Metro', 20)],
+    // 20 of the 400 m between the two come before 40 m.
+    ['08:58:20', north('a2Metro', 420)],
+    ...pastKolej(),
+  ])
+
+  await derive()
+
+  expect(await trip('yellow-red', '09:00')).toMatchObject([{ startedAt: '08:58:20' }])
+  expect(await passages('yellow-red', '09:00')).toEqual([
+    { position: 0, stop: 'a2Metro', reached: null, departed: '08:58:01' },
+    atKolej,
+  ])
+})
+
+test('only the fixes by the first stop right before the leave-event time it: one from before the vehicle was last away doesn’t', async () => {
+  await record.listed('06 BK 1001', '08:40:00')
+  await record.fixes('06 BK 1001', [
+    ['08:50:00', north('a2Metro', 20)],
+    // Away, before any window opens.
+    ['08:50:20', north('a2Metro', 300)],
+    ['08:58:20', north('a2Metro', 100)],
+    ...pastKolej(),
+  ])
+
+  await derive()
+
+  expect(await passages('yellow-red', '09:00')).toEqual([atKolej])
+})
+
+test('a fix within 40 m in the listing before doesn’t time the first stop', async () => {
+  await record.listed('06 BK 1001', '08:40:00')
+  await record.fixes('06 BK 1001', [['08:58:00', north('a2Metro', 20)]])
+  await record.unlisted('06 BK 1001', '08:58:05')
+  await record.listed('06 BK 1001', '08:58:20')
+  await record.fixes('06 BK 1001', [['08:58:20', north('a2Metro', 100)], ...pastKolej()])
+
+  await derive()
+
+  expect(await passages('yellow-red', '09:00')).toEqual([atKolej])
+})
+
+test('the last stop has only a reached time: the trip’s arrival', async () => {
+  const garajlar = placeOf('yellow-red', 31)
+  await record.listed('06 BK 1001', '08:52:00')
+  await record.fixes('06 BK 1001', [
+    ['08:58:40', sariKirmizi(100)],
+    ['08:59:00', sariKirmizi(400)],
+    ['09:14:00', sariKirmizi(7900)],
+    ['09:24:20', sariKirmizi(garajlar - 120)],
+    ['09:24:40', sariKirmizi(garajlar - 20)],
+    // The fix that arrives, 127 m before the path's end: 60 of its 400 m come before the place 40 m after
+    // `garajlar`.
+    ['09:25:20', sariKirmizi(garajlar + 380)],
+    ['09:25:40', sariKirmizi(-20)],
+  ])
+
+  await derive()
+
+  expect(await trip('yellow-red', '09:00')).toMatchObject([{ finishedAt: '09:25:20', ended: 'arrived' }])
+  expect(await passages('yellow-red', '09:00')).toEqual([
+    { position: 31, stop: 'garajlar', reached: '09:24:36', departed: '09:24:46' },
+    { position: 32, stop: 'a2Metro', reached: '09:25:20', departed: null },
+  ])
+})
+
+test('a stop the line visits twice gets two passages, and the stop two sections share gets one', async () => {
+  // Sarı-Kırmızı visits `makine` on its way out and on its way back, and its two sections meet at `doguYurtlar`.
+  const place = (position: number) => placeOf('yellow-red', position)
+  const [makine, doguYurtlar, makineAgain] = [place(12), place(20), place(25)]
+  await record.listed('06 BK 1001', '08:52:00')
+  await record.fixes('06 BK 1001', [
+    ['08:58:40', sariKirmizi(100)],
+    ['08:59:00', sariKirmizi(400)],
+    ['09:05:00', sariKirmizi(makine - 100)],
+    ['09:05:20', sariKirmizi(makine + 100)],
+    ['09:12:00', sariKirmizi(doguYurtlar - 100)],
+    ['09:12:20', sariKirmizi(doguYurtlar + 100)],
+    ['09:18:00', sariKirmizi(makineAgain - 100)],
+    ['09:18:20', sariKirmizi(makineAgain + 100)],
+  ])
+
+  await derive()
+
+  expect(await passages('yellow-red', '09:00')).toEqual([
+    { position: 12, stop: 'makine', reached: '09:05:06', departed: '09:05:14' },
+    { position: 20, stop: 'doguYurtlar', reached: '09:12:06', departed: '09:12:14' },
+    { position: 25, stop: 'makine', reached: '09:18:06', departed: '09:18:14' },
+  ])
+})
+
+test('a stop on the way back of an out-and-back is timed on the way back: `havacilik`, which the vehicle passes on its way out too', async () => {
+  // Sarı-Kırmızı drives out past `havacilik`, turns 150 m on, and stops at it on its way back.
+  const havacilik = placeOf('yellow-red', 8)
+  await record.listed('06 BK 1001', '08:52:00')
+  await record.fixes('06 BK 1001', [
+    ['08:58:40', sariKirmizi(100)],
+    ['08:59:00', sariKirmizi(400)],
+    ['09:03:00', sariKirmizi(havacilik - 500)],
+    ['09:03:20', sariKirmizi(havacilik - 400)],
+    // By the stop on its way out, 6 m from it.
+    ['09:03:40', sariKirmizi(havacilik - 300)],
+    // Where it turns.
+    ['09:04:00', sariKirmizi(havacilik - 150)],
+    ['09:04:20', sariKirmizi(havacilik - 100)],
+    ['09:04:40', sariKirmizi(havacilik + 100)],
+  ])
+
+  await derive()
+
+  expect(await passages('yellow-red', '09:00')).toEqual([
+    { position: 8, stop: 'havacilik', reached: '09:04:26', departed: '09:04:34' },
+  ])
+})
+
+/** A vehicle on the 09:00 Sarı-Kırmızı that is timed at `kolej`, and whose listing closes at 09:00:50, 1,200 m along. */
+async function lostPastKolej(plate: string) {
+  const kolej = placeOf('yellow-red', 1)
+  await record.listed(plate, '08:52:00')
+  await record.fixes(plate, [
+    ['08:58:40', sariKirmizi(100)],
+    ['08:59:00', sariKirmizi(kolej - 120)],
+    ['08:59:20', sariKirmizi(kolej - 20)],
+    ['08:59:40', sariKirmizi(kolej + 60)],
+    // Past `boteOutbound`, 61 s after.
+    ['09:00:41', sariKirmizi(1200)],
+  ])
+  await record.unlisted(plate, '09:00:50')
+}
+const timedAtKolej = { position: 1, stop: 'kolej', reached: '08:59:16', departed: '08:59:35' }
+
+test('a lost trip keeps its stop passages up to where it was lost', async () => {
+  const makine = placeOf('yellow-red', 12)
+  await lostPastKolej('06 BK 1001')
+  // Over 15 min later.
+  await record.listed('06 BK 1001', '09:17:00')
+  await record.fixes('06 BK 1001', [
+    ['09:17:00', sariKirmizi(makine - 100)],
+    ['09:17:20', sariKirmizi(makine + 100)],
+  ])
+
+  await derive()
+
+  expect(await trip('yellow-red', '09:00')).toMatchObject([{ ended: 'lost' }])
+  expect(await passages('yellow-red', '09:00')).toEqual([timedAtKolej])
+})
+
+test('a trip lost to the garage keeps its stop passages up to the first fix of its vehicle’s stay there', async () => {
+  const place = (position: number) => placeOf('yellow-red', position)
+  const [doguYurtlar, garajlar] = [place(20), place(31)]
+  await record.listed('06 BK 1001', '08:52:00')
+  await record.fixes('06 BK 1001', [
+    ['08:58:40', sariKirmizi(100)],
+    ['08:59:00', sariKirmizi(400)],
+    ['09:12:00', sariKirmizi(doguYurtlar - 100)],
+    ['09:12:20', sariKirmizi(doguYurtlar + 100)],
+    ['09:24:20', sariKirmizi(garajlar - 120)],
+    // The first fix of the stay: 80 of the 111 m since the fix before come before the place 40 m before
+    // `garajlar`.
+    ['09:24:40', byGarajlar[1]],
+    // Past the place 40 m after it, inside the garage.
+    ['09:25:00', byGarajlar[2]],
+    ['09:27:00', byGarajlar[2]],
+  ])
+
+  await derive()
+
+  expect(await trip('yellow-red', '09:00')).toMatchObject([{ ended: 'lost' }])
+  expect(await passages('yellow-red', '09:00')).toEqual([
+    { position: 20, stop: 'doguYurtlar', reached: '09:12:06', departed: '09:12:14' },
+    { position: 31, stop: 'garajlar', reached: '09:24:34', departed: null },
+  ])
+})
+
+test('a stop the vehicle passed after that fix has no passage', async () => {
+  const place = (position: number) => placeOf('yellow-red', position)
+  const [doguYurtlar, garajlar] = [place(20), place(31)]
+  await record.listed('06 BK 1001', '08:52:00')
+  await record.fixes('06 BK 1001', [
+    ['08:58:40', sariKirmizi(100)],
+    ['08:59:00', sariKirmizi(400)],
+    ['09:12:00', sariKirmizi(doguYurtlar - 100)],
+    ['09:12:20', sariKirmizi(doguYurtlar + 100)],
+    ['09:24:20', sariKirmizi(garajlar - 120)],
+    // The first fix of the stay, 8 m before the place 40 m before `garajlar`.
+    ['09:24:40', byGarajlar[0]],
+    ['09:25:00', byGarajlar[2]],
+    ['09:27:00', byGarajlar[2]],
+  ])
+
+  await derive()
+
+  expect(await trip('yellow-red', '09:00')).toMatchObject([{ ended: 'lost' }])
+  expect(await passages('yellow-red', '09:00')).toEqual([
+    { position: 20, stop: 'doguYurtlar', reached: '09:12:06', departed: '09:12:14' },
+  ])
+})
+
+test('a trip that resumes goes on with its stop passages, without the stops it passed unseen', async () => {
+  const makine = placeOf('yellow-red', 12)
+  await lostPastKolej('06 BK 1001')
+  await record.listed('06 BK 1001', '09:06:00')
+  await record.fixes('06 BK 1001', [
+    ['09:06:00', sariKirmizi(makine - 100)],
+    ['09:06:20', sariKirmizi(makine + 100)],
+  ])
+
+  await derive()
+
+  expect(await passages('yellow-red', '09:00')).toEqual([
+    timedAtKolej,
+    { position: 12, stop: 'makine', reached: '09:06:06', departed: '09:06:14' },
+  ])
+})
+
+test('a stop passage is timed by its fixes’ times: a poll’s time less the fix’s `ago`, and the poll’s time where it has none', async () => {
+  const kolej = placeOf('yellow-red', 1)
+  await record.listed('06 BK 1001', '08:52:00')
+  await record.fixes('06 BK 1001', [
+    ['08:58:40', sariKirmizi(100)],
+    ['08:59:00', sariKirmizi(kolej - 120)],
+  ])
+  // Each a minute old when its poll shows it.
+  await record.fixes(
+    '06 BK 1001',
+    [
+      ['09:00:20', sariKirmizi(kolej - 20)],
+      ['09:00:40', sariKirmizi(kolej + 60)],
+      ['09:01:41', sariKirmizi(1200)],
+    ],
+    { ago: 1 },
+  )
+
+  await derive()
+
+  expect(await passages('yellow-red', '09:00')).toEqual([timedAtKolej])
+})
+
+test('fed one fix at a time, the rule gives the stop passages it gives over the whole trip: after each fix, the ones the trip has by then', async () => {
+  const place = (position: number) => placeOf('yellow-red', position)
+  const [kolej, boteOutbound, garajlar] = [place(1), place(2), place(31)]
+  const fixes: [clock: string, place: LatLng][] = [
+    ['08:58:00', north('a2Metro', 20)],
+    ['08:58:20', north('a2Metro', 100)],
+    ['08:58:40', sariKirmizi(kolej - 120)],
+    ['08:59:00', sariKirmizi(kolej - 20)],
+    ['08:59:20', sariKirmizi(kolej + 60)],
+    ['08:59:40', sariKirmizi(boteOutbound - 100)],
+    // The start confirms here, past its line's 3rd stop: the record up to a fix before this one has no trip.
+    ['09:00:00', sariKirmizi(boteOutbound + 100)],
+    ['09:14:00', sariKirmizi(7900)],
+    ['09:24:20', sariKirmizi(garajlar - 120)],
+    ['09:24:40', sariKirmizi(garajlar - 20)],
+    ['09:25:20', sariKirmizi(garajlar + 380)],
+  ]
+  const whole = [
+    { position: 0, stop: 'a2Metro', reached: null, departed: '08:58:05' },
+    { position: 1, stop: 'kolej', reached: '08:58:56', departed: '08:59:15' },
+    { position: 2, stop: 'boteOutbound', reached: '08:59:46', departed: '08:59:54' },
+    { position: 31, stop: 'garajlar', reached: '09:24:36', departed: '09:24:46' },
+    { position: 32, stop: 'a2Metro', reached: '09:25:20', departed: null },
+  ]
+  /** The whole trip's passages, with the times up to `clock` alone. */
+  const upTo = (clock: string) => {
+    const by = (time: string | null) => (time !== null && time <= clock ? time : null)
+    return whole
+      .map((passage) => ({ ...passage, reached: by(passage.reached), departed: by(passage.departed) }))
+      .filter(({ reached, departed }) => reached || departed)
+  }
+  await record.listed('06 BK 1001', '08:52:00')
+
+  const given = []
+  for (const fix of fixes) {
+    await record.fixes('06 BK 1001', [fix])
+    await derive()
+    given.push(await passages('yellow-red', '09:00'))
+  }
+
+  expect(given).toEqual(fixes.map(([clock], i) => (i < 6 ? [] : upTo(clock))))
+  expect(given.at(-1)).toEqual(whole)
+})
+
 /** How many trips each service day has, in the order of the days. */
 const tripsByDay = async () =>
   (await db.sql`select service_day::text as day, count(*)::int as trips from trips group by 1 order by 1`).map(
@@ -1150,6 +1582,41 @@ test('it replaces the trips of the days it derives, and leaves every other day�
   ])
 })
 
+/** A trip the table holds from a run before, with a stop passage. */
+async function storedWithPassage(day: string, line: string, departure: string) {
+  const time = at(`${day} ${departure}`)
+  const [{ id }] = await db.sql`
+    insert into trips (service_day, line, departure, status, plate, started_at, ended)
+    values (${day}, ${line}, ${time}, 'tracked', '06 BK 1009', ${time}, 'lost') returning id`
+  await db.sql`insert into stop_passages (trip_id, position, reached_at) values (${id}, 1, ${time})`
+}
+
+/** How many stop passages each service day's trips have, in the order of the days. */
+const passagesByDay = async () =>
+  (
+    await db.sql`
+      select service_day::text as day, count(*)::int as passages from stop_passages
+      join trips on trips.id = trip_id group by 1 order by 1`
+  ).map(({ day, passages }) => [day, passages])
+
+test('it replaces the stop passages of the days it derives, with their trips, and leaves every other day’s', async () => {
+  await storedWithPassage('2026-03-09', 'yellow-red', '03:33:00')
+  await storedWithPassage(tuesday, 'yellow-red', '03:33:00')
+  await storedWithPassage(tuesday, 'yellow-red', '09:00:00')
+  await storedWithPassage('2026-03-11', 'yellow-red', '03:33:00')
+  await lostPastKolej('06 BK 1001')
+
+  await derive()
+  await derive()
+
+  expect(await passagesByDay()).toEqual([
+    ['2026-03-09', 1],
+    [tuesday, 1],
+    ['2026-03-11', 1],
+  ])
+  expect(await passages('yellow-red', '09:00')).toEqual([timedAtKolej])
+})
+
 /** The files as committed, with no timetable on any day. */
 const noTimetable: Data = {
   ...data,
@@ -1170,7 +1637,9 @@ test('a day that has lost its timetable since loses its trips', async () => {
 })
 
 test('a run that fails writes nothing', async () => {
-  await stored(tuesday, 'yellow-red', '03:33:00')
+  await storedWithPassage(tuesday, 'yellow-red', '03:33:00')
+  // The record gives the Tuesday a trip with a stop passage.
+  await lostPastKolej('06 BK 1001')
   const files: Data = {
     ...data,
     serviceDay(date) {
@@ -1182,6 +1651,8 @@ test('a run that fails writes nothing', async () => {
   await expect(derive({ to: '2026-03-11', files })).rejects.toThrow('no timetable can be read')
 
   expect(await tripsByDay()).toEqual([[tuesday, 1]])
+  expect(await passagesByDay()).toEqual([[tuesday, 1]])
+  expect(await passages('yellow-red', '09:00')).toEqual([])
 })
 
 test('it writes nothing to the record', async () => {
