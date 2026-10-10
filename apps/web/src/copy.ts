@@ -1,4 +1,4 @@
-import type { LiveNoTimetable } from '@ring/types'
+import type { LiveNoTimetable, LiveVehicleAt } from '@ring/types'
 
 /** Every word the page shows a rider or reads out to one. */
 export const copy = {
@@ -56,12 +56,46 @@ export const copy = {
     /** Under a vehicle sheet's title. `departed` is the line above. */
     status: (departed: string) => `Tracked · ${departed}`,
   },
+  waiting: {
+    /** What a pin is read out as: the first section of its vehicle's departure, the plate, and that it waits. */
+    pin: (section: string, plate: string) => `${section} ${plate}, waiting`,
+    /**
+     * Where a waiting bus is, by its departure. `at` is as the live response says it, and `firstStop` the name
+     * of that departure's line's first stop.
+     */
+    where: (at: LiveVehicleAt, firstStop: string) =>
+      at === 'garage' ? 'at the garage' : at === 'firstStop' ? `waiting at ${firstStop}` : `on its way to ${firstStop}`,
+    /**
+     * When a waiting bus departs, as said after where it is. The first stop is named once: here when the bus
+     * is at the garage, and otherwise by where the bus is.
+     */
+    departs: (at: LiveVehicleAt, firstStop: string, time: string) =>
+      at === 'garage' ? `departs ${firstStop} at ${time}` : `departs at ${time}`,
+    /** Under a waiting bus's sheet title, before its departure time: where it is, and when it departs. */
+    status: (at: LiveVehicleAt, firstStop: string, time: string) =>
+      `${capitalised(copy.waiting.where(at, firstStop))} · ${copy.waiting.departs(at, firstStop, time)}`,
+    /** In that place once its departure is due. */
+    dueStatus: (at: LiveVehicleAt, firstStop: string, time: string) =>
+      `Not departed · ${copy.stop.due(time)}, departs now · ${copy.waiting.where(at, firstStop)}`,
+  },
   unmatched: {
     title: 'Unknown Ring',
     /** What a pin is read out as: pins carry no labels on the map. */
     pin: (plate: string) => `Unknown Ring ${plate}`,
     departure: 'Unknown',
     note: 'No arrival estimate.',
+    /**
+     * Under the sheet's title of one that lost a departure: that upstream lists it, and where it is while it
+     * waits at that departure's first stop. `at` and `firstStop` are as `waiting.where` takes them.
+     */
+    lostStatus: (at: LiveVehicleAt, firstStop: string) =>
+      at === 'firstStop' ? `Listed, ${copy.waiting.where(at, firstStop)}` : 'Listed',
+    /**
+     * The note of one that lost a departure. `time` is that departure's time, and `section` the name of its
+     * line's first section.
+     */
+    lostNote: (time: string, section: string) =>
+      `${copy.unmatched.note} It was due to drive the ${time} ${section} and hasn't departed.`,
   },
   /** A stop sheet. */
   stop: {
@@ -77,6 +111,19 @@ export const copy = {
     departureTime: (time: string, as?: string) => (as === undefined ? time : `${time} as ${as}`),
     /** What a departure that hasn't departed reads. `firstStop` is its line's first stop. */
     departs: (firstStop: string, time: string) => `departs ${firstStop} at ${time}`,
+    /** What a departure with a waiting bus reads before its departure time, over where that bus is. */
+    departsAt: (time: string) => `departs ${time}`,
+    /**
+     * Where a departure's waiting bus is, and when it departs. `at` and `firstStop` are as `waiting.where`
+     * takes them.
+     */
+    waitingBus: (at: LiveVehicleAt, firstStop: string, time: string) =>
+      `Bus is ${copy.waiting.where(at, firstStop)}, ${copy.waiting.departs(at, firstStop, time)}.`,
+    /** What a due departure reads, over where its waiting bus is when it has one. */
+    due: (time: string) => `due ${time}`,
+    /** Where a due departure's waiting bus is. */
+    dueBus: (at: LiveVehicleAt, firstStop: string) =>
+      `Bus is ${copy.waiting.where(at, firstStop)}, due to depart now.`,
     /** What a tracked bus reads on a line whose estimates don't show: how many stops away it is. */
     stopsAway: (stops: number) => (stops === 1 ? '1 stop away' : `${stops} stops away`),
     /** What it reads in that place while it is at the stop. */
@@ -105,3 +152,5 @@ export const copy = {
     listedAt: 'Listed at',
   },
 }
+
+const capitalised = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)

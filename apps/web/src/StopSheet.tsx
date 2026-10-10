@@ -5,10 +5,11 @@ import { copy } from './copy.ts'
 import type { Live } from './live.ts'
 import { SheetFrame } from './SheetFrame.tsx'
 import { Swatch } from './Swatch.tsx'
-import { finishedLines, firstDeparturesAt, isAtStop, stopRows, stopsAway } from './stop-rows.ts'
+import { finishedLines, firstDeparturesAt, isAtStop, isNotDepartedYet, stopRows, stopsAway } from './stop-rows.ts'
 import type { StopRow } from './stop-rows.ts'
 import { dayAfter, formatDay, formatStart, formatTime, serviceDayOf } from './time.ts'
 import { TrackedMark } from './TrackedMark.tsx'
+import { WaitingMark } from './WaitingMark.tsx'
 
 /**
  * A stop's sheet, under the map: the departures of the service day that serve the stop, and the lines that
@@ -28,9 +29,9 @@ export function StopSheet({
   onClose: () => void
 }) {
   const rows = response ? stopRows(stop, data, response) : []
-  const notDeparted = rows.filter((row) => row.departure.state === 'notDeparted')
-  /** The rows above the heading: those of every other state. */
-  const others = rows.filter((row) => row.departure.state !== 'notDeparted')
+  const notDeparted = rows.filter(isNotDepartedYet)
+  /** The rows above the heading: every other. */
+  const others = rows.filter((row) => !isNotDepartedYet(row))
   // "Today" and "tomorrow" are service days, by the backend's time.
   const today = updated && serviceDayOf(updated)
   const finished =
@@ -120,15 +121,32 @@ function TimetableBack({
 }
 
 /**
- * One row: a departure that hasn't departed, a ghost bus, or a tracked bus. None has an estimate to show.
+ * One row: a departure that hasn't departed, one whose bus is waiting, a due one, a ghost bus, or a tracked
+ * bus. None has an estimate to show.
  */
-function Row({ row: { departure, line, position, section, headsign, firstStop, noEstimates } }: { row: StopRow }) {
+function Row({ row }: { row: StopRow }) {
+  const { departure, line, position, section, headsign, firstStop, noEstimates, waitingAt } = row
   const [first] = line.sections
   /** A time as the row says it: one of a section that isn't the line's first names the departure by the first. */
   const said = (time: string) => copy.stop.departureTime(time, section === first ? undefined : first.name)
-  const due = DateTime.fromISO(departure.time)
-  const notDeparted = departure.state === 'notDeparted'
+  const departs = DateTime.fromISO(departure.time)
+  /** The departure time, as the row says it. */
+  const time = said(formatTime(departs))
+  const notDeparted = isNotDepartedYet(row)
   const tracked = departure.state === 'tracked'
+  const due = departure.state === 'due'
+  /** Whether the row is of a departure that hasn't departed and whose bus is waiting. */
+  const waiting = departure.state === 'notDeparted' && waitingAt !== undefined
+  /** What the row says under its name. A due departure with no waiting bus to describe has nothing there. */
+  const sentence = tracked
+    ? copy.tracked.departed(said(formatStart(departs, DateTime.fromISO(departure.startedAt))))
+    : departure.state === 'ghostBus'
+      ? copy.stop.noSignal(time)
+      : due
+        ? waitingAt && copy.stop.dueBus(waitingAt, firstStop)
+        : waitingAt
+          ? copy.stop.waitingBus(waitingAt, firstStop, time)
+          : copy.stop.departs(firstStop, time)
 
   return (
     <li
@@ -144,12 +162,17 @@ function Row({ row: { departure, line, position, section, headsign, firstStop, n
           {headsign !== undefined && <span className="font-normal text-ink-2"> {copy.stop.to(headsign)}</span>}
         </span>
         {tracked && <TrackedMark color={section.color} className="size-[22px] border-2" />}
+        {(waiting || due) && <WaitingMark due={due} className="size-[22px] border-2" />}
       </p>
-      {tracked && (
+      {(tracked || waiting || due) && (
         <p className="text-right text-[15px] leading-none font-semibold text-ink-3 tabular-nums">
-          {isAtStop(line, position, departure.fix.place)
-            ? copy.stop.now
-            : copy.stop.stopsAway(stopsAway(line, position, departure.fix.place))}
+          {tracked
+            ? isAtStop(line, position, departure.fix.place)
+              ? copy.stop.now
+              : copy.stop.stopsAway(stopsAway(line, position, departure.fix.place))
+            : due
+              ? copy.stop.due(time)
+              : copy.stop.departsAt(time)}
         </p>
       )}
       {departure.state === 'ghostBus' && (
@@ -160,13 +183,7 @@ function Row({ row: { departure, line, position, section, headsign, firstStop, n
           <small className="mt-[3px] block text-[11px] font-medium">{copy.stop.positionUnknown}</small>
         </p>
       )}
-      <p className="col-span-full text-[12.5px] text-ink-2 tabular-nums">
-        {tracked
-          ? copy.tracked.departed(said(formatStart(due, DateTime.fromISO(departure.startedAt))))
-          : notDeparted
-            ? copy.stop.departs(firstStop, said(formatTime(due)))
-            : copy.stop.noSignal(said(formatTime(due)))}
-      </p>
+      {sentence !== undefined && <p className="col-span-full text-[12.5px] text-ink-2 tabular-nums">{sentence}</p>}
       {noEstimates && <p className="col-span-full text-xs text-ink-3">{copy.stop.noEstimates(line.name)}</p>}
     </li>
   )

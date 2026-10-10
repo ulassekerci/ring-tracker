@@ -25,16 +25,28 @@ export function liveResponse(today: Today, time: DateTime): LiveResponse {
   }
 }
 
-/** What the response says of a vehicle shown. A tracked departure's vehicle is where its departure says. */
-function liveVehicle({ plate, fix, listedAt, tracked }: ShownVehicle): LiveVehicle {
-  if (tracked) return { plate }
-  return { plate, lat: fix.lat, lng: fix.lng, listedAt: liveTime(listedAt) }
+/**
+ * What the response says of a vehicle shown. A tracked departure's vehicle is where its departure says. A
+ * waiting bus says where its latest fix is by the departure it is expected for, and an unmatched vehicle that
+ * lost a departure names it and says the same by that one.
+ */
+function liveVehicle(vehicle: ShownVehicle): LiveVehicle {
+  const { plate, fix, listedAt } = vehicle
+  if (vehicle.kind === 'tracked') return { plate }
+  const said = { plate, lat: fix.lat, lng: fix.lng, listedAt: liveTime(listedAt) }
+  if (vehicle.kind === 'waiting') return { ...said, at: vehicle.at }
+  const { lost } = vehicle
+  if (!lost) return said
+  return { ...said, lost: { line: lost.line.id, time: liveTime(lost.time) }, at: lost.at }
 }
 
 /** What the response says of a departure that hasn't finished. */
 function liveDeparture(departure: UnfinishedDeparture): LiveDeparture {
   const said = { line: departure.line.id, time: liveTime(departure.time) }
-  if (departure.state !== 'tracked') return { ...said, state: departure.state }
+  if (departure.state !== 'tracked') {
+    const { state, expected } = departure
+    return { ...said, state, ...(expected.length > 0 && { expected }) }
+  }
   const { trip } = departure
   // A trip has no fix yet when its projection didn't keep the one that left the first stop.
   const fix = trip.fixes.at(-1) ?? { time: trip.startedAt, s: 0 }

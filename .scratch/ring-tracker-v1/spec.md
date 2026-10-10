@@ -339,7 +339,7 @@ The 3 min is one fixed number for every line. Only the user changes it, after me
 A vehicle is expected for at most one departure at a time. A departure can have several expected vehicles.
 
 - **Assigned bus**: a listing makes its vehicle expected for the departure due 0 to 9 min after the listing opened.
-  - With two departures in that stretch, it gets the one due closest to 8 min after the listing opened. At the same time, the one whose first stop is nearest the vehicle.
+  - With two departures in that stretch, it gets the one due closest to 8 min after the listing opened. Of two as close, the earlier. At the same time, the one whose first stop is nearest the vehicle, by its first fix after the listing opened.
   - A listing that assigns nothing makes its vehicle expected for nothing until the vehicle finishes a trip.
   - **A new listing decides afresh**, also for a vehicle that was expected for a departure or had lost one. From then the vehicle is expected for the departure the new listing assigns, or for nothing. That can be a departure it lost. Being replaced this way is not a loss. One exception: the listing that opens after a blind spot assigns nothing by itself (below).
 - **Continuing bus**, in two phases:
@@ -523,13 +523,14 @@ Opened by a pin. The pin gets a ring, and the map draws what is left of the sect
 
 - **Title**: section swatch, section name, status icon. Under it a line of status: "Tracked · departed 16:40", and after a late start "Tracked · departed 20:32 (2 min late)".
 - **Tracked or waiting**: Departure, Plate, Bus (make and model), Doors. A waiting bus adds Listed at.
+  - A waiting bus's status reads where it is and when it departs, naming the first stop once: "At the garage · departs A1 Kapısı at 20:30", "Waiting at A1 Kapısı · departs at 20:30" or "On its way to A1 Kapısı · departs at 20:30".
   - A due bus's status reads "Not departed · due 20:30, departs now · waiting at A1 Kapısı".
 - **Ghost bus**: Departure, Probably between, and Confidence as "p10–p90 ±1.4 min". A bus that lost its tracking reads the same: no plate and no "last seen".
   - **Probably between** reads as in the stop sheet.
   - **Confidence** is half the time between the two ends of the range at the next stop, as the response holds them. The next stop is the first stop a rider can board whose likely time hasn't passed, or the last such stop once none is left.
   - It gets a "!" when that stop's row has one.
 - **Unmatched vehicle**: titled "Unknown Ring" with the "?" icon. Departure "Unknown", Plate, Bus, Doors, Listed at, then "No arrival estimate."
-  - One that lost a departure, while that departure's window is open: "No arrival estimate. It was due to drive the 20:30 Mor Ring and hasn't departed." Its status reads "Listed, waiting at A1 Kapısı" within 150 m of that departure's first stop, and "Listed" anywhere else.
+  - One that lost a departure, while that departure's window is open: "No arrival estimate. It was due to drive the 20:30 Mor Ring and hasn't departed." The departure is named by its first section, as a Kırmızı row names it. Its status reads "Listed, waiting at A1 Kapısı" within 150 m of that departure's first stop, and "Listed" anywhere else.
 - **×** returns to the stop sheet the pin was tapped from, or to the bare map.
 
 ### A day with no timetable

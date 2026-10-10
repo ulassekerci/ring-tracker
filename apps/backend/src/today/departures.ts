@@ -11,8 +11,13 @@ export interface UnstartedDeparture {
   line: Line
   /** Its departure time. */
   time: DateTime
-  /** Not departed until its departure time, and a ghost bus from then. */
-  state: 'notDeparted' | 'ghostBus'
+  /**
+   * Not departed until its departure time. From then it is due while a vehicle is expected for it, and a
+   * ghost bus otherwise.
+   */
+  state: 'notDeparted' | 'due' | 'ghostBus'
+  /** The plates of the listed vehicles expected for it, the one nearest its first stop first. */
+  expected: string[]
 }
 
 /** A departure a vehicle started, while that vehicle's trip is on the map. */
@@ -29,6 +34,12 @@ export interface TrackedDeparture {
  * trip has gone from the map has none.
  */
 export type Starts = ReadonlyMap<Departure, TrackedTrip | undefined>
+
+/**
+ * The plates of the listed vehicles expected for each departure that has an expected vehicle, in the order
+ * they are named. A departure whose expected vehicles upstream doesn't list has none to name.
+ */
+export type ExpectedVehicles = ReadonlyMap<Departure, string[]>
 
 /** A line that had a departure on the service day and has none left. */
 export interface FinishedLine {
@@ -60,10 +71,10 @@ export interface NoTimetableDays {
 }
 
 /**
- * One service day's departures, and what the starts that stand and the clock make of them. A departure a
- * vehicle started is tracked until its trip ends, and finished from then. One no vehicle started is as the
- * clock has it: with no profile, a ghost bus is finished when its window closes. A day with no timetable has
- * none.
+ * One service day's departures, and what the starts that stand, the expected vehicles and the clock make of
+ * them. A departure a vehicle started is tracked until its trip ends, and finished from then. One no vehicle
+ * started is as the clock and its expected vehicles have it: with no profile, a ghost bus is finished when its
+ * window closes. A day with no timetable has none.
  */
 export class Departures {
   /** What the day says of having no timetable: of itself, and of the day after it. */
@@ -91,14 +102,19 @@ export class Departures {
     })
   }
 
-  /** The departures that haven't finished at `time`, in the order they depart. */
-  unfinished(time: DateTime, starts: Starts): UnfinishedDeparture[] {
+  /**
+   * The departures that haven't finished at `time`, in the order they depart. `expected` is as the clock has
+   * left it at `time`: a vehicle that hasn't started its departure 3 min after the departure time is no
+   * longer expected for it, so a departure is due for that long at most.
+   */
+  unfinished(time: DateTime, starts: Starts, expected: ExpectedVehicles = new Map()): UnfinishedDeparture[] {
     return this.departures.flatMap(({ departure, time: departs, finishedAt }): UnfinishedDeparture[] => {
       const { line } = departure
       const trip = starts.get(departure)
       if (trip) return [{ line, time: departs, state: 'tracked', trip }]
       if (starts.has(departure) || time >= finishedAt) return []
-      return [{ line, time: departs, state: time < departs ? 'notDeparted' : 'ghostBus' }]
+      const state = time < departs ? 'notDeparted' : expected.has(departure) ? 'due' : 'ghostBus'
+      return [{ line, time: departs, state, expected: expected.get(departure) ?? [] }]
     })
   }
 

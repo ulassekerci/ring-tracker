@@ -3,6 +3,7 @@ import type {
   LiveLine,
   LiveResponse,
   LiveTime,
+  LiveVehicleAt,
   RouteData,
   RouteLine,
   RouteSection,
@@ -22,7 +23,19 @@ export interface StopRow {
   firstStop: string
   /** Whether the line's estimates don't show. */
   noEstimates: boolean
+  /**
+   * Where the waiting bus the row describes is, by the departure: that of the first expected vehicle the
+   * response names. None when it names none, or when that vehicle is on a trip.
+   */
+  waitingAt?: LiveVehicleAt
 }
+
+/**
+ * Whether a row goes under the sheet's "Not departed yet" heading: its departure hasn't departed, and it has
+ * no waiting bus to describe.
+ */
+export const isNotDepartedYet = ({ departure, waitingAt }: StopRow) =>
+  departure.state === 'notDeparted' && waitingAt === undefined
 
 /** A line finished for today, with its next first departure when the response gives one. */
 export interface FinishedLine {
@@ -55,12 +68,26 @@ export function stopRows(stop: string, { stops, lines }: RouteData, live: LiveRe
     if (!line) return []
     const firstStop = stops[line.stops[0].stop].name
     const noEstimates = live.lines[line.id]?.noEstimates === true
+    const [expected] = (departure.state !== 'tracked' && departure.expected) || []
+    const vehicle = live.vehicles.find(({ plate }) => plate === expected)
+    const waitingAt = vehicle && 'lat' in vehicle ? vehicle.at : undefined
     return boardable(line).flatMap(({ stop: passed, place, section, headsign }, position) => {
       if (passed !== stop) return []
       // A tracked bus has a row at a stop passage until it has departed that stop. Its start departed the first.
       if (departure.state === 'tracked' && (position === 0 || departure.fix.place > place + around)) return []
       const heading = headsign === undefined ? undefined : stops[headsign].name
-      return [{ departure, line, position, section: line.sections[section], headsign: heading, firstStop, noEstimates }]
+      return [
+        {
+          departure,
+          line,
+          position,
+          section: line.sections[section],
+          headsign: heading,
+          firstStop,
+          noEstimates,
+          waitingAt,
+        },
+      ]
     })
   })
 }

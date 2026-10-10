@@ -12,7 +12,7 @@ import { roadsFrom, roadTaken } from './roads.ts'
 import type { Road } from './roads.ts'
 
 /** A vehicle within this of a first stop hasn't left it, in metres. */
-const atFirstStop = 150
+export const atFirstStop = 150
 
 /** A trip arrives at the first fix back within this of its line's first stop, in metres. */
 const arrivedWithin = 200
@@ -79,6 +79,20 @@ export interface RefusedLeaveEvent {
   firstStop: string
   /** The lines whose windows held it. */
   lines: Line[]
+}
+
+/**
+ * Why a start was taken back: its vehicle was in the garage before it confirmed, it came back by the first
+ * stop before it confirmed, or step 4 had it on another line's road.
+ */
+export type TakenBack = 'garage' | 'firstStop' | 'anotherRoad'
+
+/** Who is told what becomes of the day's starts, as the rows make and unmake them. */
+export interface TripsFollower {
+  /** A vehicle started a departure. */
+  started(trip: TrackedTrip): void
+  /** A start was taken back. */
+  takenBack(trip: TrackedTrip, why: TakenBack): void
 }
 
 /** A departure, with its times as numbers. */
@@ -151,9 +165,11 @@ export class Trips {
   private readonly blindSpots: BlindSpot[] = []
   /** The trip of each departure a vehicle started. */
   private readonly started = new Map<Departure, TrackedTrip>()
+  private readonly follower?: TripsFollower
 
-  /** `day` is a service day with a timetable. */
-  constructor(data: Pick<Data, 'garage' | 'stops'>, day: ServiceDay) {
+  /** `day` is a service day with a timetable. `follower` is told of the starts as the rows are taken. */
+  constructor(data: Pick<Data, 'garage' | 'stops'>, day: ServiceDay, follower?: TripsFollower) {
+    this.follower = follower
     const millis = (time: Departure['time']) => time.toLuxon(day.date).toMillis()
     this.departures = day.departures.map((departure) => ({
       departure,
@@ -277,7 +293,7 @@ export class Trips {
       const since = underway && this.garage.since(vehicle.plate, time)
       if (!underway || !since) continue
       const { confirmedAt } = underway.trip
-      if (!confirmedAt || confirmedAt >= since) this.takeBack(vehicle, underway)
+      if (!confirmedAt || confirmedAt >= since) this.takeBack(vehicle, underway, 'garage')
       else {
         underway.trip.ended = 'lost'
         underway.passages.lostAt(since)
@@ -291,9 +307,10 @@ export class Trips {
    * Takes a start back: it was no trip, and its departure can be started again, by any vehicle. Its vehicle
    * is no longer on it.
    */
-  private takeBack(vehicle: Vehicle, { trip }: Underway): void {
+  private takeBack(vehicle: Vehicle, { trip }: Underway, why: TakenBack): void {
     this.started.delete(trip.departure)
     vehicle.underway = undefined
+    this.follower?.takenBack(trip, why)
   }
 
   private vehicle(plate: string): Vehicle {
@@ -356,6 +373,7 @@ export class Trips {
       fixes: [],
     }
     this.started.set(departure, trip)
+    this.follower?.started(trip)
     const projection = new Projection(departure.line, this.stops)
     const underway = { trip, projection, passages, beenAway: false, roads: this.roads.get(firstStop) }
     vehicle.underway = underway
@@ -385,7 +403,7 @@ export class Trips {
     const { trip } = underway
     const { s } = this.project(underway, fix)
     if (!this.isBack(underway, fix)) this.drive(vehicle, underway, fix, s)
-    else if (!trip.confirmedAt) this.takeBack(vehicle, underway)
+    else if (!trip.confirmedAt) this.takeBack(vehicle, underway, 'firstStop')
     else {
       trip.ended = 'arrived'
       trip.finishedAt = fix.time
@@ -405,7 +423,7 @@ export class Trips {
     // 4. The road the vehicle takes may reject the start. That comes whenever it comes, long after the start
     // has confirmed.
     if (this.onAnotherRoad(underway, fix)) {
-      this.takeBack(vehicle, underway)
+      this.takeBack(vehicle, underway, 'anotherRoad')
       return
     }
     // 5. The start confirms at a fix that has the vehicle past its line's 3rd stop. None is needed at the stop.
@@ -433,7 +451,7 @@ export class Trips {
     if (vehicle.listedAt!.diff(at).as('minutes') > resumeWithin) return
     if (this.isBack(underway, fix)) {
       // A vehicle back by the first stop has arrived, unseen. One whose start hadn't confirmed never drove it.
-      if (!underway.trip.confirmedAt) this.takeBack(vehicle, underway)
+      if (!underway.trip.confirmedAt) this.takeBack(vehicle, underway, 'firstStop')
       return
     }
     const { s, kept } = this.project(underway, fix)
@@ -441,7 +459,7 @@ export class Trips {
       underway.trip.ended = undefined
       vehicle.underway = underway
       this.drive(vehicle, underway, fix, s)
-    } else if (this.onAnotherRoad(underway, fix)) this.takeBack(vehicle, underway)
+    } else if (this.onAnotherRoad(underway, fix)) this.takeBack(vehicle, underway, 'anotherRoad')
   }
 
   /**

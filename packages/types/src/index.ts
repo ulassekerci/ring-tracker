@@ -89,14 +89,33 @@ export interface LiveResponse {
 export type LiveTime = string
 
 /**
- * A vehicle shown. What it is isn't sent: a tracked departure's vehicle is tracked, and a vehicle no departure
- * names is an unmatched vehicle.
+ * A vehicle shown. What it is isn't sent: a tracked departure's vehicle is tracked, a vehicle on no trip that
+ * a departure names as expected is waiting, and a vehicle no departure names is an unmatched vehicle.
  */
-export type LiveVehicle = LiveTrackedVehicle | LiveUnmatchedVehicle
+export type LiveVehicle = LiveTrackedVehicle | LiveWaitingVehicle | LiveUnmatchedVehicle
 
 /** A tracked departure's vehicle. Its departure says where it is. */
 export interface LiveTrackedVehicle {
   plate: string
+}
+
+/**
+ * Where a vehicle's latest fix is, by the departure it is expected for or lost: inside the garage polygon,
+ * within 150 m of that departure's first stop, or anywhere else. One fix inside the polygon is enough, with
+ * no stay of 2 min.
+ */
+export type LiveVehicleAt = 'garage' | 'firstStop' | 'elsewhere'
+
+/** A waiting bus: a vehicle on no trip that a departure names as expected for it. */
+export interface LiveWaitingVehicle {
+  plate: string
+  /** Where its latest fix is. */
+  lat: number
+  lng: number
+  /** When its listing opened. */
+  listedAt: LiveTime
+  /** Where that fix is, by the departure it is expected for. */
+  at: LiveVehicleAt
 }
 
 /** A vehicle no departure names. */
@@ -107,6 +126,15 @@ export interface LiveUnmatchedVehicle {
   lng: number
   /** When its listing opened. */
   listedAt: LiveTime
+  /** The departure it lost. Sent only while that departure's window is open. */
+  lost?: {
+    /** Its line's id. */
+    line: string
+    /** Its departure time. */
+    time: LiveTime
+  }
+  /** Where its latest fix is, by the departure it lost. Sent only with that departure. */
+  at?: LiveVehicleAt
 }
 
 /** A departure of the service day that hasn't finished. */
@@ -118,8 +146,16 @@ export interface LiveUnstartedDeparture {
   line: string
   /** Its departure time. */
   time: LiveTime
-  /** Not departed until its departure time, and a ghost bus from then. */
-  state: 'notDeparted' | 'ghostBus'
+  /**
+   * Not departed until its departure time. From then it is due while a vehicle is expected for it, for 3 min
+   * at most, and a ghost bus otherwise.
+   */
+  state: 'notDeparted' | 'due' | 'ghostBus'
+  /**
+   * The plates of the listed vehicles expected for it, the one whose latest fix is nearest its first stop
+   * first. Sent only while there is one.
+   */
+  expected?: string[]
 }
 
 /** A departure a vehicle started, while that vehicle's trip is on the map. */

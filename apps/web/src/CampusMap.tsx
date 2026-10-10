@@ -11,6 +11,7 @@ import { routeLeft } from './path.ts'
 import { TrackedMark } from './TrackedMark.tsx'
 import { UnmatchedMark } from './UnmatchedMark.tsx'
 import type { ShownVehicle } from './vehicles.ts'
+import { WaitingMark } from './WaitingMark.tsx'
 
 /** The campus, corner to corner: what the map shows when it opens, before it knows of any stop. */
 const campus: LngLatBoundsLike = [
@@ -28,8 +29,8 @@ const rounded = { 'line-cap': 'round', 'line-join': 'round' } as const
  * The map, filling what it is given, with a dot for each stop there is and a pin for each vehicle. `selected`
  * is the stop whose dot stands out, and `onStop` is told the stop whose dot is tapped. `selectedVehicle` is the
  * plate of the vehicle whose pin has a ring, and `onVehicle` is told the plate of the vehicle whose pin is
- * tapped. Of a tracked bus that is selected, the map draws what is left of its section. Pins are grey while
- * `stale`.
+ * tapped. Of a tracked bus that is selected, the map draws what is left of its section, and of a waiting bus
+ * the first section of its departure. Pins are grey while `stale`.
  */
 export function CampusMap({
   stops = {},
@@ -49,10 +50,17 @@ export function CampusMap({
   stale?: boolean
 }) {
   const followed = vehicles.find(({ plate }) => plate === selectedVehicle)
-  const [line, place] = followed?.kind === 'tracked' ? [followed.line, followed.departure.fix.place] : []
+  // A waiting bus is at the start of its departure's line, wherever it is on the map.
+  const [line, place] =
+    followed?.kind === 'tracked'
+      ? [followed.line, followed.departure.fix.place]
+      : followed?.kind === 'waiting'
+        ? [followed.line, 0]
+        : []
   /**
    * What is left of the section the selected vehicle is on, in the section's colour: the only route line the
-   * map draws. It is drawn again only when the vehicle's place along its line changes.
+   * map draws. A waiting bus has the whole of its departure's first section left. It is drawn again only when
+   * the vehicle's place along its line changes.
    */
   const route = useMemo(() => (line && place !== undefined ? routeLeft(line, place) : undefined), [line, place])
 
@@ -101,13 +109,25 @@ export function CampusMap({
         const { plate, lat, lng } = vehicle
         const isSelected = plate === selectedVehicle
         const tracked = vehicle.kind === 'tracked'
+        const waiting = vehicle.kind === 'waiting'
         const ring = isSelected && 'shadow-[0_0_0_3px_var(--color-accent),0_2px_6px_rgb(0_0_0/0.35)]'
         return (
-          // A tracked vehicle's pin is over an unmatched one's.
-          <Marker key={plate} longitude={lng} latitude={lat} style={{ zIndex: isSelected ? 4 : tracked ? 3 : 2 }}>
+          // A tracked vehicle's pin is over a waiting bus's, and that over an unmatched vehicle's.
+          <Marker
+            key={plate}
+            longitude={lng}
+            latitude={lat}
+            style={{ zIndex: isSelected ? 5 : tracked ? 4 : waiting ? 3 : 2 }}
+          >
             <button
               type="button"
-              aria-label={tracked ? copy.tracked.pin(vehicle.section.name, plate) : copy.unmatched.pin(plate)}
+              aria-label={
+                tracked
+                  ? copy.tracked.pin(vehicle.section.name, plate)
+                  : waiting
+                    ? copy.waiting.pin(vehicle.section.name, plate)
+                    : copy.unmatched.pin(plate)
+              }
               aria-current={isSelected || undefined}
               data-stale={stale}
               onClick={() => onVehicle(plate)}
@@ -126,6 +146,8 @@ export function CampusMap({
                     className={cn('absolute inset-0 border-[3px] shadow-[0_2px_6px_rgb(0_0_0/0.35)]', ring)}
                   />
                 </span>
+              ) : waiting ? (
+                <WaitingMark className={cn('size-[30px] border-[3px] shadow-[0_2px_6px_rgb(0_0_0/0.35)]', ring)} />
               ) : (
                 <UnmatchedMark className={cn('size-[30px] border-[3px] text-sm', ring)} />
               )}

@@ -7,11 +7,12 @@ import { Swatch } from './Swatch.tsx'
 import { formatStart, formatTime } from './time.ts'
 import { TrackedMark } from './TrackedMark.tsx'
 import { UnmatchedMark } from './UnmatchedMark.tsx'
-import type { ShownVehicle, TrackedVehicle, UnmatchedVehicle } from './vehicles.ts'
+import type { ShownVehicle, TrackedVehicle, UnmatchedVehicle, WaitingVehicle } from './vehicles.ts'
+import { WaitingMark } from './WaitingMark.tsx'
 
 /**
- * A vehicle's sheet, under the map: a tracked bus's, or an unmatched vehicle's. `known` is what the route data
- * has of the vehicle: nothing, for one `vehicles.json` doesn't have. `noTimetable` is why today has no
+ * A vehicle's sheet, under the map: a tracked bus's, a waiting bus's, or an unmatched vehicle's. `known` is what
+ * the route data has of the vehicle: nothing, for one `vehicles.json` doesn't have. `noTimetable` is why today has no
  * timetable, on a day that has none: an unmatched vehicle's sheet then says that in the place of a departure,
  * as the day has none to be unknown.
  */
@@ -28,6 +29,8 @@ export function VehicleSheet({
 }) {
   return vehicle.kind === 'tracked' ? (
     <TrackedSheet vehicle={vehicle} known={known} onClose={onClose} />
+  ) : vehicle.kind === 'waiting' ? (
+    <WaitingSheet vehicle={vehicle} known={known} onClose={onClose} />
   ) : (
     <UnmatchedSheet vehicle={vehicle} known={known} noTimetable={noTimetable} onClose={onClose} />
   )
@@ -68,8 +71,56 @@ function TrackedSheet({
   )
 }
 
+/**
+ * A waiting bus's sheet: the first section of the departure it is expected for, where the bus is and when it
+ * departs, and what is known of it.
+ */
+function WaitingSheet({
+  vehicle: { plate, section, departure, at, firstStop, listedAt },
+  known,
+  onClose,
+}: {
+  vehicle: WaitingVehicle
+  known?: RouteVehicle
+  onClose: () => void
+}) {
+  const time = formatTime(DateTime.fromISO(departure.time))
+
+  return (
+    <SheetFrame
+      title={
+        <>
+          <Swatch color={section.color} />
+          {section.name}
+          <WaitingMark className="size-[22px] border-2" />
+        </>
+      }
+      status={
+        departure.state === 'due'
+          ? copy.waiting.dueStatus(at, firstStop, time)
+          : copy.waiting.status(at, firstStop, time)
+      }
+      onClose={onClose}
+    >
+      <Rows>
+        <Row term={copy.vehicle.departure}>
+          <span className="tabular-nums">{time}</span>
+        </Row>
+        <Known plate={plate} known={known} />
+        <Row term={copy.vehicle.listedAt}>
+          <span className="tabular-nums">{formatTime(DateTime.fromISO(listedAt))}</span>
+        </Row>
+      </Rows>
+    </SheetFrame>
+  )
+}
+
+/**
+ * An unmatched vehicle's sheet: what is known of it, and that it has no arrival estimate. One that lost a
+ * departure says which it was due to drive.
+ */
 function UnmatchedSheet({
-  vehicle,
+  vehicle: { plate, listedAt, lost },
   known,
   noTimetable,
   onClose,
@@ -87,17 +138,27 @@ function UnmatchedSheet({
           {copy.unmatched.title}
         </>
       }
-      status={noTimetable && copy.noTimetable.vehicle(noTimetable)}
+      status={
+        noTimetable
+          ? copy.noTimetable.vehicle(noTimetable)
+          : lost && copy.unmatched.lostStatus(lost.at, lost.firstStop)
+      }
       onClose={onClose}
     >
       <Rows>
         {!noTimetable && <Row term={copy.vehicle.departure}>{copy.unmatched.departure}</Row>}
-        <Known plate={vehicle.plate} known={known} />
+        <Known plate={plate} known={known} />
         <Row term={copy.vehicle.listedAt}>
-          <span className="tabular-nums">{formatTime(DateTime.fromISO(vehicle.listedAt))}</span>
+          <span className="tabular-nums">{formatTime(DateTime.fromISO(listedAt))}</span>
         </Row>
       </Rows>
-      <p className="mt-3 text-xs text-ink-3">{noTimetable ? copy.noTimetable.vehicleNote : copy.unmatched.note}</p>
+      <p className="mt-3 text-xs text-ink-3 tabular-nums">
+        {noTimetable
+          ? copy.noTimetable.vehicleNote
+          : lost
+            ? copy.unmatched.lostNote(formatTime(DateTime.fromISO(lost.time)), lost.section)
+            : copy.unmatched.note}
+      </p>
     </SheetFrame>
   )
 }
