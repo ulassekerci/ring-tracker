@@ -2,19 +2,21 @@ import type { LiveNoTimetable, RouteVehicle } from '@ring/types'
 import { DateTime } from 'luxon'
 import type { ReactNode } from 'react'
 import { copy } from './copy.ts'
+import { GhostMark } from './GhostMark.tsx'
 import { SheetFrame } from './SheetFrame.tsx'
 import { Swatch } from './Swatch.tsx'
 import { formatStart, formatTime } from './time.ts'
 import { TrackedMark } from './TrackedMark.tsx'
 import { UnmatchedMark } from './UnmatchedMark.tsx'
-import type { ShownVehicle, TrackedVehicle, UnmatchedVehicle, WaitingVehicle } from './vehicles.ts'
+import type { GhostVehicle, ShownVehicle, TrackedVehicle, UnmatchedVehicle, WaitingVehicle } from './vehicles.ts'
 import { WaitingMark } from './WaitingMark.tsx'
+import { Wide } from './Wide.tsx'
 
 /**
- * A vehicle's sheet, under the map: a tracked bus's, a waiting bus's, or an unmatched vehicle's. `known` is what
- * the route data has of the vehicle: nothing, for one `vehicles.json` doesn't have. `noTimetable` is why today has no
- * timetable, on a day that has none: an unmatched vehicle's sheet then says that in the place of a departure,
- * as the day has none to be unknown.
+ * A vehicle's sheet, under the map: a tracked bus's, a ghost bus's, a waiting bus's, or an unmatched vehicle's.
+ * `known` is what the route data has of the vehicle: nothing, for one `vehicles.json` doesn't have, and for a
+ * ghost bus. `noTimetable` is why today has no timetable, on a day that has none: an unmatched vehicle's sheet
+ * then says that in the place of a departure, as the day has none to be unknown.
  */
 export function VehicleSheet({
   vehicle,
@@ -29,6 +31,8 @@ export function VehicleSheet({
 }) {
   return vehicle.kind === 'tracked' ? (
     <TrackedSheet vehicle={vehicle} known={known} onClose={onClose} />
+  ) : vehicle.kind === 'ghost' ? (
+    <GhostSheet vehicle={vehicle} onClose={onClose} />
   ) : vehicle.kind === 'waiting' ? (
     <WaitingSheet vehicle={vehicle} known={known} onClose={onClose} />
   ) : (
@@ -66,6 +70,47 @@ function TrackedSheet({
           <span className="tabular-nums">{formatTime(due)}</span>
         </Row>
         <Known plate={plate} known={known} />
+      </Rows>
+    </SheetFrame>
+  )
+}
+
+/**
+ * A ghost bus's sheet: the section it is on, its departure, the stops it is probably between, and its
+ * Confidence when it has a range at its next stop. Which vehicle it is isn't known, so it has no plate.
+ */
+function GhostSheet({
+  vehicle: { section, departure, between, confidence },
+  onClose,
+}: {
+  vehicle: GhostVehicle
+  onClose: () => void
+}) {
+  const where = copy.ghost.where(between)
+
+  return (
+    <SheetFrame
+      title={
+        <>
+          <Swatch color={section.color} />
+          {section.name}
+          <GhostMark color={section.color} className="size-[22px] border-2" />
+        </>
+      }
+      status={copy.ghost.status}
+      onClose={onClose}
+    >
+      <Rows>
+        <Row term={copy.vehicle.departure}>
+          <span className="tabular-nums">{formatTime(DateTime.fromISO(departure.time))}</span>
+        </Row>
+        <Row term={where.term}>{where.stops}</Row>
+        {confidence && (
+          <Row term={copy.vehicle.confidence}>
+            <span className="tabular-nums">{copy.ghost.confidence((confidence.seconds / 60).toFixed(1))}</span>
+            {confidence.wide && <Wide />}
+          </Row>
+        )}
       </Rows>
     </SheetFrame>
   )

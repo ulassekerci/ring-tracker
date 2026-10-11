@@ -9,6 +9,7 @@ import type {
   RouteSection,
 } from '@ring/types'
 import { DateTime } from 'luxon'
+import { isPlacedGhost, probablyBetween } from './ghost.ts'
 import { around, placeAt } from './place.ts'
 
 /** A row of a stop sheet: one stop passage a rider can board, of one departure. */
@@ -30,13 +31,12 @@ export interface StopRow {
    * response names. None when it names none, or when that vehicle is on a trip.
    */
   waitingAt?: LiveVehicleAt
-  /**
-   * The likely time of the stop passage, of a departure that hasn't departed, is due or is tracked. None when
-   * the response gives the departure no stop times.
-   */
+  /** The likely time of the stop passage. None when the response gives the departure no stop times. */
   likelyTime?: DateTime
-  /** The range of the stop passage, of a tracked departure whose response gives it one there. */
+  /** The range of the stop passage, of a tracked departure or a ghost bus whose response gives it one there. */
   range?: { from: DateTime; to: DateTime }
+  /** The names of the two stops a ghost bus that has its stop times is probably between. */
+  between?: { from: string; to: string }
   /**
    * Where a tracked departure's bus is along the line's path, as a stop's place is: where its estimates put
    * it at the time the rows are of, and on its latest fix when it has none.
@@ -66,13 +66,21 @@ const boardable = (line: RouteLine) => line.stops.slice(0, -1)
 /** Whether a rider can board the line at a stop. */
 const boards = (line: RouteLine, stop: string) => boardable(line).some((passed) => passed.stop === stop)
 
+/** The range a departure's response gives it at a stop of its line's stop order, as its two ends' times. */
+export function rangeAt(departure: LiveDeparture, position: number): { from: DateTime; to: DateTime } | undefined {
+  const range = departure.ranges?.[position]
+  if (!range) return undefined
+  const departs = DateTime.fromISO(departure.time)
+  return { from: departs.plus({ seconds: range[0] }), to: departs.plus({ seconds: range[1] }) }
+}
+
 /**
- * The likely time at each stop of its line's stop order, of a departure that hasn't departed, is due or is
- * tracked, and has its stop times. A due departure is counted as if the bus departed at `now`: its stop times
- * are moved so that the first stop's is now.
+ * The likely time at each stop of its line's stop order, of a departure that has its stop times. A due
+ * departure is counted as if the bus departed at `now`: its stop times are moved so that the first stop's is
+ * now.
  */
 function likelyTimes(departure: LiveDeparture, now: DateTime): DateTime[] | undefined {
-  if (departure.state === 'ghostBus' || !departure.stopTimes) return undefined
+  if (!departure.stopTimes) return undefined
   const { state, time, stopTimes } = departure
   const from = state === 'due' ? now.minus({ seconds: stopTimes[0] }) : DateTime.fromISO(time)
   return stopTimes.map((seconds) => from.plus({ seconds }))
@@ -94,14 +102,19 @@ export function stopRows(stop: string, { stops, lines }: RouteData, live: LiveRe
     const waitingAt = vehicle && 'lat' in vehicle ? vehicle.at : undefined
     const likely = likelyTimes(departure, now)
     const trackedAt = departure.state === 'tracked' ? placeAt(line, departure, now.toMillis()) : undefined
+    const nameOf = (position: number) => stops[line.stops[position].stop].name
+    const between = isPlacedGhost(departure) ? probablyBetween(line, departure, now.toMillis()) : undefined
     return boardable(line).flatMap(({ stop: passed, place, section, headsign }, position) => {
       if (passed !== stop) return []
       // A tracked bus has a row at a stop passage until it has departed that stop, by its latest fix: where its
       // estimates put it doesn't drop a row, which the next fix could bring back. Its start departed the first.
       if (departure.state === 'tracked' && (position === 0 || departure.fix.place > place + around)) return []
       const heading = headsign === undefined ? undefined : stops[headsign].name
-      const range = (departure.state === 'tracked' && departure.ranges?.[position]) || undefined
-      const departs = DateTime.fromISO(departure.time)
+      const range = rangeAt(departure, position)
+      // A ghost bus has a row at a stop passage until the late end of its range there has passed. With no
+      // range there, its row drops by its likely time. One with no stop times has neither to drop a row by.
+      const ends = range?.to ?? likely?.[position]
+      if (departure.state === 'ghostBus' && ends && ends <= now) return []
       return [
         {
           departure,
@@ -113,7 +126,8 @@ export function stopRows(stop: string, { stops, lines }: RouteData, live: LiveRe
           noEstimates,
           waitingAt,
           likelyTime: likely?.[position],
-          ...(range && { range: { from: departs.plus({ seconds: range[0] }), to: departs.plus({ seconds: range[1] }) } }),
+          ...(range && { range }),
+          ...(between && { between: { from: nameOf(between[0]), to: nameOf(between[1]) } }),
           place: trackedAt,
         },
       ]

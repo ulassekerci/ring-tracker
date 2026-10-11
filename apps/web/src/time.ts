@@ -34,12 +34,12 @@ export function formatLikelyTime(now: DateTime, time: DateTime): string {
 const wideOver = 6
 
 /**
- * How a range reads on the page at `now`: the minutes to its two ends, to the nearest minute, and whether it
- * is wide by those numbers. An end that has passed reads 0.
+ * A range as the page reads it at `now`: the minutes to its two ends, to the nearest minute, and whether it is
+ * wide by those numbers. An end that has passed reads 0.
  */
-export function formatRange(now: DateTime, { from, to }: { from: DateTime; to: DateTime }) {
+export function minutesTo(now: DateTime, { from, to }: { from: DateTime; to: DateTime }) {
   const [first, last] = [from, to].map((end) => Math.max(0, Math.round(end.diff(now).as('minutes'))))
-  return { reads: copy.stop.usually(first, last), wide: last - first > wideOver }
+  return { from: first, to: last, wide: last - first > wideOver }
 }
 
 /**

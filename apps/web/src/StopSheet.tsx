@@ -8,8 +8,10 @@ import { SheetFrame } from './SheetFrame.tsx'
 import { Swatch } from './Swatch.tsx'
 import { finishedLines, firstDeparturesAt, isAtStop, isNotDepartedYet, stopRows, stopsAway } from './stop-rows.ts'
 import type { StopRow } from './stop-rows.ts'
-import { dayAfter, formatDay, formatLikelyTime, formatRange, formatStart, formatTime, serviceDayOf } from './time.ts'
+import { dayAfter, formatDay, formatLikelyTime, formatStart, formatTime, minutesTo, serviceDayOf } from './time.ts'
+import { GhostMark } from './GhostMark.tsx'
 import { TrackedMark } from './TrackedMark.tsx'
+import { Wide } from './Wide.tsx'
 import { WaitingMark } from './WaitingMark.tsx'
 
 /**
@@ -129,6 +131,7 @@ function TimetableBack({
 function Row({ row, now }: { row: StopRow; now?: DateTime }) {
   const { departure, line, position, section, headsign, firstStop, noEstimates, waitingAt, likelyTime, range, place } =
     row
+  const { between } = row
   const [first] = line.sections
   /** A time as the row says it: one of a section that isn't the line's first names the departure by the first. */
   const said = (time: string) => copy.stop.departureTime(time, section === first ? undefined : first.name)
@@ -137,6 +140,7 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
   const time = said(formatTime(departs))
   const notDeparted = isNotDepartedYet(row)
   const tracked = departure.state === 'tracked'
+  const ghost = departure.state === 'ghostBus'
   const due = departure.state === 'due'
   /** Whether the row is of a departure that hasn't departed and whose bus is waiting. */
   const waiting = departure.state === 'notDeparted' && waitingAt !== undefined
@@ -149,8 +153,21 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
    * "now" whatever that time is.
    */
   const lead = atStop ? copy.stop.now : likelyTime && now && formatLikelyTime(now, likelyTime)
+  /** The row's range, as the minutes to its two ends. */
+  const minutes = range && now && minutesTo(now, range)
   /** A tracked row's range, as it reads under minutes: "now" has none under it. */
-  const usually = range && now && lead !== undefined && lead !== copy.stop.now ? formatRange(now, range) : undefined
+  const usually =
+    tracked && minutes && lead !== undefined && lead !== copy.stop.now
+      ? { reads: copy.stop.usually(minutes.from, minutes.to), wide: minutes.wide }
+      : undefined
+  /**
+   * What a ghost bus's row leads with: its range, and its likely time at a stop passage it has no range at.
+   * None on a line whose estimates don't show.
+   */
+  const ghostLead = ghost ? (minutes ? copy.stop.range(minutes.from, minutes.to) : lead) : undefined
+  /** Under a ghost bus's range: "now" has nothing under it, and neither has a likely time that leads. */
+  const mostLikely =
+    minutes && lead !== undefined && ghostLead !== copy.stop.now ? copy.stop.mostLikely(lead) : undefined
   /** How many stops away a tracked bus is, until it is at the stop. */
   const away = place === undefined || atStop ? undefined : copy.stop.stopsAway(stopsAway(line, position, place))
   /**
@@ -163,8 +180,8 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
         // A row with no time to lead with leads with how many stops away the bus is.
         lead === undefined ? undefined : away,
       )
-    : departure.state === 'ghostBus'
-      ? copy.stop.noSignal(time)
+    : ghost
+      ? copy.stop.noSignal(time, between && copy.ghost.where(between))
       : due
         ? waitingAt && copy.stop.dueBus(waitingAt, firstStop)
         : waitingAt
@@ -187,6 +204,7 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
           {headsign !== undefined && <span className="font-normal text-ink-2"> {copy.stop.to(headsign)}</span>}
         </span>
         {tracked && <TrackedMark color={section.color} className="size-[22px] border-2" />}
+        {ghost && ghostLead !== undefined && <GhostMark color={section.color} className="size-[22px] border-2" />}
         {(waiting || due) && <WaitingMark due={due} className="size-[22px] border-2" />}
       </p>
       {tracked && (
@@ -199,7 +217,15 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
           {lead ?? when}
         </Aside>
       )}
-      {departure.state === 'ghostBus' && <Aside under={copy.stop.positionUnknown}>{copy.stop.running}</Aside>}
+      {ghost &&
+        (ghostLead === undefined ? (
+          <Aside under={copy.stop.positionUnknown}>{copy.stop.running}</Aside>
+        ) : (
+          <Aside under={mostLikely}>
+            {ghostLead}
+            {minutes?.wide && <Wide />}
+          </Aside>
+        ))}
       {sentence !== undefined && <p className="col-span-full text-[12.5px] text-ink-2 tabular-nums">{sentence}</p>}
       {noEstimates && <p className="col-span-full text-xs text-ink-3">{copy.stop.noEstimates(line.name)}</p>}
     </li>
@@ -229,7 +255,7 @@ function Aside({
           <span className="sr-only"> · </span>
           <small className="mt-[3px] block text-[11px] font-medium">
             {under}
-            {wide && <strong className="font-bold text-warn"> {copy.stop.wide}</strong>}
+            {wide && <Wide />}
           </small>
         </>
       )}

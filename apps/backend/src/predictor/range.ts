@@ -1,4 +1,4 @@
-import type { Spread } from './profile.ts'
+import type { Profile, Spread } from './profile.ts'
 
 /** How far each side of a range is scaled: the one before its estimate, and the one after it. */
 export interface Factors {
@@ -68,4 +68,17 @@ export function rangeOf({
     from: Math.max(now, estimate - pace * factors.low * spread.low),
     to: Math.max(estimate, estimate + pace * factors.high * spread.high),
   }
+}
+
+/**
+ * A ghost bus's range at each stop of its line's stop order, in seconds after its departure time, as it is at
+ * that time: each built around the profile's median time to the stop, with the factors of the horizon that
+ * time is in. None at a stop too few past trips have a time at.
+ */
+export function ghostRanges(profile: Profile, factors: ByHorizon<Factors>): (Range | undefined)[] {
+  return profile.spreads().map((spread, position) => {
+    if (!spread) return undefined
+    const estimate = profile.toStop(position)
+    return rangeOf({ estimate, spread, factors: factors[horizonOf(estimate)], now: 0 })
+  })
 }

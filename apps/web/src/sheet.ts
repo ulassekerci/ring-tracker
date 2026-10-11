@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 /**
- * What is open over or under the map: the stop finder's search, a stop's sheet, or a vehicle's. `from` is the
- * stop whose sheet a vehicle's pin was tapped from. That sheet is under the vehicle's, in the entry before it.
+ * What is open over or under the map: the stop finder's search, a stop's sheet, or a vehicle's. `id` is what
+ * the page knows the vehicle by, and `from` is the stop whose sheet its pin was tapped from. That sheet is under
+ * the vehicle's, in the entry before it.
  */
 export type Sheet =
   | { kind: 'finder' }
   | { kind: 'stop'; stop: string }
-  | { kind: 'vehicle'; plate: string; from?: string }
+  | { kind: 'vehicle'; id: string; from?: string }
 
 /** The stop whose sheet is open, or is under the vehicle sheet that is open. */
 export function stopOf(sheet: Sheet | null) {

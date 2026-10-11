@@ -2,6 +2,9 @@ import type { DateTime } from 'luxon'
 import { dayAfter, serviceDayOf } from '../data/load.ts'
 import type { Data, Departure, Line, NoTimetable, ServiceDay } from '../data/load.ts'
 import type { Predictor } from '../predictor/predictor.ts'
+import type { Profile } from '../predictor/profile.ts'
+import { ghostRanges } from '../predictor/range.ts'
+import type { Range } from '../predictor/range.ts'
 import type { KeptFix, TrackedTrip } from '../trips/trips.ts'
 import { Estimates, latestFix } from './estimates.ts'
 import type { LatestEstimates } from './estimates.ts'
@@ -26,6 +29,11 @@ export interface UnstartedDeparture {
    * time. None on a line whose estimates don't show, and none when it has no profile.
    */
   stopTimes?: DateTime[]
+  /**
+   * A ghost bus's range at each of those stops, in seconds after its departure time, as it is at that time. None
+   * at a stop too few past trips have a time at. A ghost bus with stop times has them.
+   */
+  ranges?: (Range | undefined)[]
 }
 
 /** A departure a vehicle started, while that vehicle's trip is on the map. */
@@ -88,11 +96,15 @@ export interface NoTimetableDays {
 /**
  * One service day's departures, and what the starts that stand, the expected vehicles and the clock make of
  * them. A departure a vehicle started is tracked until its trip ends, and finished from then. One no vehicle
- * started is as the clock and its expected vehicles have it: with no profile, a ghost bus is finished when its
- * window closes. A day with no timetable has none.
+ * started is as the clock and its expected vehicles have it. A day with no timetable has none.
  *
  * The predictor says which lines show estimates on the day, and gives a departure of such a line its stop times:
- * one no vehicle started has them counted from its departure time, and a tracked one from its latest fix.
+ * one no vehicle started has them counted from its departure time, and a tracked one from its latest fix. A
+ * ghost bus has its range at each stop with them.
+ *
+ * A ghost bus is finished once even the late end of its range has it at its last stop, on a line whose
+ * estimates don't show too, and never while a range at another stop is still open. With no profile it is
+ * finished when its window closes.
  */
 export class Departures {
   /** What the day says of having no timetable: of itself, and of the day after it. */
@@ -105,6 +117,7 @@ export class Departures {
     time: DateTime
     finishedAt: DateTime
     stopTimes?: DateTime[]
+    ghostRanges?: (Range | undefined)[]
   }[]
   /** The lines that have a departure on the day. */
   private readonly lines: FinishedLine[]
@@ -122,12 +135,16 @@ export class Departures {
     this.estimates = new Estimates(predictor, serviceDay)
     this.departures = departures.map((departure) => {
       const time = departure.time.toLuxon(day)
-      const profile = this.noEstimates.has(departure.line) ? undefined : predictor.profileOf(serviceDay, departure)
+      // The profile isn't held: what is read from it is.
+      const profile = predictor.profileOf(serviceDay, departure)
+      const factors = predictor.ghostFactors(departure.line, serviceDay)
+      const ranges = profile && factors && ghostRanges(profile, factors)
+      const shows = !this.noEstimates.has(departure.line)
       return {
         departure,
         time,
-        finishedAt: departure.window.to.toLuxon(day),
-        ...(profile && { stopTimes: profile.estimates(time) }),
+        finishedAt: ranges ? time.plus({ seconds: lastStopBy(profile!, ranges) }) : departure.window.to.toLuxon(day),
+        ...(profile && shows && { stopTimes: profile.estimates(time), ghostRanges: ranges }),
       }
     })
     this.lines = data.lines.flatMap((line) => {
@@ -145,7 +162,7 @@ export class Departures {
   unfinished(time: DateTime, starts: Starts, expected: ExpectedVehicles = new Map()): UnfinishedDeparture[] {
     const estimates = this.estimates.of(starts)
     return this.departures.flatMap((known): UnfinishedDeparture[] => {
-      const { departure, time: departs, finishedAt, stopTimes } = known
+      const { departure, time: departs, finishedAt, stopTimes, ghostRanges: ranges } = known
       const { line } = departure
       const start = starts.get(departure)
       if (start?.onTheMap) {
@@ -155,7 +172,10 @@ export class Departures {
       }
       if (start || time >= finishedAt) return []
       const state = time < departs ? 'notDeparted' : expected.has(departure) ? 'due' : 'ghostBus'
-      return [{ line, time: departs, state, expected: expected.get(departure) ?? [], ...(stopTimes && { stopTimes }) }]
+      const unstarted: UnstartedDeparture = { line, time: departs, state, expected: expected.get(departure) ?? [] }
+      if (stopTimes) unstarted.stopTimes = stopTimes
+      if (state === 'ghostBus' && ranges) unstarted.ranges = ranges
+      return [unstarted]
     })
   }
 
@@ -164,6 +184,16 @@ export class Departures {
     const unfinished = new Set(this.unfinished(time, starts).map(({ line }) => line))
     return this.lines.filter(({ line }) => !unfinished.has(line))
   }
+}
+
+/**
+ * By when a ghost bus is at its line's last stop, in whole seconds after its departure time: the late end of
+ * its range there. With no range there, it is the profile's median time to the stop. It is never before the
+ * late end of a range at a stop before it, so that no stop's range is cut short.
+ */
+function lastStopBy(profile: Profile, ranges: (Range | undefined)[]): number {
+  const last = ranges.length - 1
+  return Math.round(Math.max(profile.toStop(last), ...ranges.map((range) => range?.to ?? 0)))
 }
 
 /**

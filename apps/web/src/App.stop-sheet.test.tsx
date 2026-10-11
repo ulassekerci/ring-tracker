@@ -295,19 +295,6 @@ test('under "Not departed yet", a row leads with the minutes to the stop while t
   ])
 })
 
-test('a ghost bus\'s row leads with no time though its departure has stop times: it reads "running · position unknown"', async () => {
-  backendTime = new Date('2026-10-08T18:22:00+03:00')
-  live = liveWith({ departures: [brown('18:20', 'ghostBus'), brown('18:40')] })
-
-  await openSheet('İİBF')
-
-  await says([
-    ['Kahverengi Ring', 'running · position unknown', 'Departure 18:20, no signal.'],
-    'Not departed yet',
-    ['Kahverengi Ring', '21 min · departs 18:40'],
-  ])
-})
-
 test("the minutes count down from the backend's time in each answer, not from the phone's clock, and stand still while no answer comes", async () => {
   // The phone's clock is 7 min fast.
   vi.useFakeTimers({ now: Date.parse('2026-10-08T18:07:00+03:00') })

@@ -27,7 +27,7 @@ export function App() {
     [live.response, updated, data],
   )
   // A vehicle sheet is of a vehicle the page shows.
-  const vehicle = sheet?.kind === 'vehicle' ? vehicles?.find(({ plate }) => plate === sheet.plate) : undefined
+  const vehicle = sheet?.kind === 'vehicle' ? vehicles?.find(({ id }) => id === sheet.id) : undefined
   // A vehicle sheet closes when its vehicle isn't shown any more. One that isn't shown only because the page
   // was hidden for long stays: the answer the page asks for as it comes back has the vehicle again. Until
   // then nothing shows in the sheet's place.
@@ -55,8 +55,8 @@ export function App() {
           selected={selected}
           onStop={openStop}
           vehicles={vehicles}
-          selectedVehicle={vehicle?.plate}
-          onVehicle={(plate) => open({ kind: 'vehicle', plate })}
+          selectedVehicle={vehicle?.id}
+          onVehicle={(id) => open({ kind: 'vehicle', id })}
           stale={live.stale}
           ahead={live.ahead}
         />
@@ -86,7 +86,7 @@ export function App() {
       {vehicle && (
         <VehicleSheet
           vehicle={vehicle}
-          known={data?.vehicles[vehicle.plate]}
+          known={vehicle.kind === 'ghost' ? undefined : data?.vehicles[vehicle.plate]}
           noTimetable={noTimetable}
           onClose={close}
         />

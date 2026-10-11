@@ -330,6 +330,10 @@ The backend holds today in memory and decides every state the map shows. It save
   It is placed as if it departed on time.
 
   It is finished once even the late end of its range has the bus at its last stop. The backend works that range out on every line with a profile. On a line whose estimates don't show, it is used for this only. With no profile, the ghost bus is finished when its window closes.
+  - Where the last stop has no range, for too few past trips (part 5), the profile's median time there stands in for the late end.
+  - It is never finished while the range at a stop before the last is still open: the latest late end of all counts. So no row is cut short.
+  - A line the replay has no result for has no factors, so its ghost buses are finished when their windows close.
+  - The window's close plays no part: the late end is usually long after it. Where it comes before it, the ghost bus is finished then all the same.
 - **Tracked**: a vehicle started it. A start always wins: it turns a not-departed, due or ghost-bus departure into a tracked one, whichever vehicle it is.
 
 The 3 min is one fixed number for every line. Only the user changes it, after measuring by hand the delay within which 19 in 20 tracked trips started.
@@ -448,6 +452,7 @@ What it holds:
   - A departure that hasn't started gives its stop times as whole seconds after its departure time, one for each stop of its line's stop order.
   - A tracked departure gives its stop times the same way, counted from its latest fix. A stop the trip is past has the fix's time.
   - A range is its two ends, on the same clock, as it is at the fix. A stop has none when it isn't ahead of the trip's latest known stop passage, and when too few past trips have its times (part 5).
+  - A ghost bus that never started gives its ranges as they are at its departure time, so they are the same in every response. The page takes a range as ended once its late end has passed, and reads an early end that has passed as now.
   - A due departure keeps its stop times as counted from its departure time. The page moves them so that the first stop's is now (part 5).
   - A tracked departure adds the point its estimates count from, a place along the path and a time: its latest fix. The place is in whole metres from the path's start, as a stop's is in the route data. The time is to the nearest second, as a stop time is. A ghost bus that lost its tracking keeps its last fix there and names no vehicle. A ghost bus that never started counts from its departure time.
   - A tracked departure adds when it started.
@@ -479,6 +484,7 @@ A full-screen map that stays quiet until touched: stop dots and vehicle pins, no
   - **Unmatched vehicle**: a dark fill, a dotted ring and a pale "?", never Gri Ring's grey.
 - **Pins glide, tracked and ghost alike.** A pin sits where its estimate puts the bus now, along the path, all the way to the trip's last stop. A new fix that corrects a pin moves it there in about a second, backwards included, so the pin always agrees with the rows.
   - A tracked pin drives at a steady speed from its latest fix to where each stop ahead is reached, 40 m before the stop along the path, at that stop's time. It stays where the last stop is reached.
+  - A ghost pin drives the same way from its line's first stop at its departure time. The first stop's time is when it is departed (part 5), so the pin is 40 m past that stop then.
 - **On a line whose estimates don't show**, a tracked pin sits on its latest fix and a ghost bus has no pin.
 - **Two pins for one bus stay**: a ghost bus and the "?" of the vehicle that lost its departure, with no rule to hide either.
 - **The stop finder**: a pill at the bottom of the map while no sheet is open. Typed search, Turkish-insensitive.
@@ -508,6 +514,9 @@ How each row reads:
 - **Ghost bus**: the range leads, "10–13 min", with "most likely 12 min" under it, and "Departure 17:05, no signal. Probably between BÖTE Karşısı and ODTÜKENT Spor Salonu." The row drops once the late end of its range has passed.
   - "Probably between X and Y" is read from the ghost bus's stop ranges: X is the last stop along the route whose range has ended, and Y is the first whose range hasn't begun.
   - Until a range has ended, X is the line's first stop. With none still to begin, Y is the line's last stop.
+  - Where X and Y are one stop, on a line that passes it twice, it reads "Probably near Makine Mühendisliği."
+  - Once the late end is under half a minute away the row reads "now", with nothing under it. An early end that has passed reads 0: "0–1 min".
+  - At a stop with no range the likely time leads alone, "12 min", and the row drops once it has passed.
 - **Waiting**: minutes to the stop with "departs 20:30", and where the bus is:
   - "Bus is at the garage, departs A1 Kapısı at 20:30.", only while its latest fix is inside the garage;
   - "Bus is waiting at A2 Metro Çıkışı, departs at 15:30.", within 150 m of the first stop;
@@ -537,7 +546,8 @@ Opened by a pin. The pin gets a ring, and the map draws what is left of the sect
   - A waiting bus's status reads where it is and when it departs, naming the first stop once: "At the garage · departs A1 Kapısı at 20:30", "Waiting at A1 Kapısı · departs at 20:30" or "On its way to A1 Kapısı · departs at 20:30".
   - A due bus's status reads "Not departed · due 20:30, departs now · waiting at A1 Kapısı".
 - **Ghost bus**: Departure, Probably between, and Confidence as "p10–p90 ±1.4 min". A bus that lost its tracking reads the same: no plate and no "last seen".
-  - **Probably between** reads as in the stop sheet.
+  - **Probably between** reads as in the stop sheet, and "Probably near" where the stop sheet does.
+  - The sheet is named by the section the pin is on, with the ghost icon, and its status reads "Ghost bus · no signal".
   - **Confidence** is half the time between the two ends of the range at the next stop, as the response holds them. The next stop is the first stop a rider can board whose likely time hasn't passed, or the last such stop once none is left.
   - It gets a "!" when that stop's row has one.
 - **Unmatched vehicle**: titled "Unknown Ring" with the "?" icon. Departure "Unknown", Plate, Bus, Doors, Listed at, then "No arrival estimate."

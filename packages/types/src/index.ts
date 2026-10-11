@@ -158,10 +158,17 @@ export interface LiveUnstartedDeparture {
   expected?: string[]
   /**
    * The likely time at each stop of its line's stop order, the last one too, in whole seconds after its
-   * departure time: the profile's median time to the stop. It has no range. Sent only on a line whose
-   * estimates show, and only when the departure has a profile.
+   * departure time: the profile's median time to the stop. Sent only on a line whose estimates show, and only
+   * when the departure has a profile.
    */
   stopTimes?: number[]
+  /**
+   * A ghost bus's range at each of those stops, on the same clock: the stretch of time it will most likely
+   * reach the stop in, as it is at its departure time. It doesn't change while the ghost bus runs: one whose
+   * end has passed has ended, and one that starts before now starts now. None where too few past trips have a
+   * time. Sent only for a ghost bus that has `stopTimes`.
+   */
+  ranges?: ([from: number, to: number] | null)[]
 }
 
 /** A departure a vehicle started, while that vehicle's trip is on the map. */

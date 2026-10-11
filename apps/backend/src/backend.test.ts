@@ -2160,12 +2160,116 @@ test('a departure keeps its stop times as counted from its departure time once t
     expected: ['06 BK 1001'],
     stopTimes: brownStopTimes,
   })
+  // Every past trip took the same time to each stop, so a ghost bus's range at each is no time wide.
   expect(await the1820('18:23:00')).toEqual({
     line: 'brown',
     time: written('18:20:00'),
     state: 'ghostBus',
     stopTimes: brownStopTimes,
+    ranges: brownStopTimes.map((time) => [time, time]),
   })
+})
+
+/** Sets the factors of a ghost bus's range on Kahverengi in semester: a run fits them on its scored trips. */
+async function ghostFactorsOfBrown() {
+  const factors = {
+    ghost_f_low_up_to_10_min: 0.5,
+    ghost_f_high_up_to_10_min: 2,
+    ghost_f_low_beyond: 1.5,
+    ghost_f_high_beyond: 3,
+  }
+  await db.sql`update replay_results set ${db.sql(factors)} where line = 'brown' and in_semester`
+}
+
+/**
+ * The ranges those factors give a ghost bus of the 18:20 from the spread trips, in seconds after 18:20. Every
+ * trip departed `a1Kapisi` a minute after its time, so its range is no time wide.
+ */
+const ghostRanges = [
+  [60, 60],
+  // Up to 10 min after the departure time: half the low side, and twice the high one.
+  [168, 228],
+  [276, 396],
+  [384, 564],
+  [492, 732],
+  // Beyond: 1.5 times the low side, and 3 times the high one.
+  [480, 1020],
+  [564, 1212],
+  [648, 1404],
+  [732, 1596],
+  [816, 1788],
+  [900, 1980],
+  [984, 2172],
+]
+
+test("a ghost bus gives the range at each stop of its line's stop order, the last one too, counted from its departure time: the spread of the past trips' times to the stop, scaled by the factors the last finished run left for a ghost bus on the line, by the horizon the stop's time is in after the departure time, whatever the time is now", async () => {
+  await spreadBrownTrips()
+  await nightlyRunAt('06:05:00')
+  await ghostFactorsOfBrown()
+  const backend = backendByHand()
+  const the1820 = async (clock: string) => ofBrown(await backend.live(clock))[0]
+
+  // A departure that hasn't departed has no range.
+  expect(await the1820('18:19:59')).toEqual({
+    line: 'brown',
+    time: written('18:20:00'),
+    state: 'notDeparted',
+    stopTimes: brownStopTimes,
+  })
+  const ghostBus = { line: 'brown', time: written('18:20:00'), state: 'ghostBus', stopTimes: brownStopTimes }
+  expect(await the1820('18:20:00')).toEqual({ ...ghostBus, ranges: ghostRanges })
+  // 18:32: the stop its profile puts 11 min into the trip is 1 min from now, and still beyond the 10 min.
+  expect(await the1820('18:32:00')).toEqual({ ...ghostBus, ranges: ghostRanges })
+})
+
+test('a ghost bus is finished once even the late end of its range has it at its last stop, long after its window has closed, and leaves the response then', async () => {
+  await spreadBrownTrips()
+  await nightlyRunAt('06:05:00')
+  await ghostFactorsOfBrown()
+  const backend = backendByHand()
+  const the1820s = async (clock: string) =>
+    ofBrown(await backend.live(clock)).filter(({ time }) => time === written('18:20:00'))
+
+  // Its window closed at 18:30. The late end of its range at `a1Kapisi2`, its last stop, is 2172 s after 18:20.
+  expect(await the1820s('18:56:11')).toMatchObject([{ state: 'ghostBus' }])
+  expect(await the1820s('18:56:12')).toEqual([])
+})
+
+test('a ghost bus with no range at its last stop is finished once the latest late end of its other ranges has passed', async () => {
+  await spreadBrownTrips()
+  // Only the 4 trips of 18:00 to 18:03 reached `a1Kapisi2`, the last stop: under the 5 a range takes.
+  await db.sql`
+    delete from stop_passages where position = 11 and trip_id in (
+      select id from trips
+      where line = 'brown' and departure not between ${at('2026-10-06 18:00:00')} and ${at('2026-10-06 18:03:00')}
+    )`
+  await nightlyRunAt('06:05:00')
+  await ghostFactorsOfBrown()
+  const backend = backendByHand()
+  const the1820s = async (clock: string) =>
+    ofBrown(await backend.live(clock)).filter(({ time }) => time === written('18:20:00'))
+
+  // The 4 trips' median puts the bus at its last stop long before 18:53:00, where the range of the stop before
+  // it ends: a row there would be cut short by it.
+  const ranges = [...ghostRanges.slice(0, 11), null]
+  expect(await the1820s('18:52:59')).toMatchObject([{ state: 'ghostBus', ranges }])
+  expect(await the1820s('18:53:00')).toEqual([])
+})
+
+test("on a line whose estimates don't show, a ghost bus has no stop times and no ranges, and is finished at the late end of the range its profile gives it at its last stop all the same", async () => {
+  await spreadBrownTrips()
+  await nightlyRunAt('06:05:00')
+  await ghostFactorsOfBrown()
+  await db.sql`update replay_results set estimates_show = false where line = 'brown' and in_semester`
+  const backend = backendByHand()
+  const asked = async (clock: string) => {
+    const live = await backend.live(clock)
+    return { line: live.lines.brown, the1820s: ofBrown(live).filter(({ time }) => time === written('18:20:00')) }
+  }
+
+  const ghostBus = { line: 'brown', time: written('18:20:00'), state: 'ghostBus' }
+  expect(await asked('18:56:11')).toEqual({ line: { noEstimates: true }, the1820s: [ghostBus] })
+  expect((await asked('18:56:12')).the1820s).toEqual([])
 })
 
 test("at 06:00 the new service day's departures get their stop times from the history the backend holds", async () => {
@@ -2305,9 +2409,13 @@ test("the pace is drawn towards its prior, the vehicle's pace on the line over t
   expect(paceOf(the1820)).toBeCloseTo(1.423, 2)
 })
 
-test("a tracked departure gives the range at each stop ahead: the spread of the past trips' times from its latest known stop passage, scaled by the factors the last finished run left for the line, its semester status and the estimate's horizon", async () => {
-  // Monday's trip takes the usual 2 min from stop to stop. Tuesday's 30, within half an hour of the 18:20,
-  // take 0.8, 0.9, 1, 1.1 and 1.2 times that, 6 trips each.
+/**
+ * Kahverengi's past trips with their times spread: Monday's takes the usual 2 min from stop to stop, and
+ * Tuesday's 30, within half an hour of the 18:20, take 0.8, 0.9, 1, 1.1 and 1.2 times that, 6 trips each. So
+ * to the stop 2k min on by the median, the trips' 10th percentile is 24k s under the median and their 90th
+ * 24k s over it.
+ */
+async function spreadBrownTrips() {
   await db.sql`delete from trips where line = 'brown'`
   await pastTrip('2026-10-05', 'brown', '18:30', brownMinutes)
   for (let minute = 0; minute < 30; minute++) {
@@ -2319,6 +2427,10 @@ test("a tracked departure gives the range at each stop ahead: the spread of the 
       brownMinutes.map((_, position) => 1 + 2 * position * times),
     )
   }
+}
+
+test("a tracked departure gives the range at each stop ahead: the spread of the past trips' times from its latest known stop passage, scaled by the factors the last finished run left for the line, its semester status and the estimate's horizon", async () => {
+  await spreadBrownTrips()
   await nightlyRunAt('06:05:00')
   // A run fits these on the arrivals of tracked trips with fixes, which this history has none of.
   const factors = {
@@ -2335,8 +2447,7 @@ test("a tracked departure gives the range at each stop ahead: the spread of the 
   ])
   const backend = backendByHand()
 
-  // Its latest known stop passage is `a1Kapisi`, departed. From there to the stop 2k min on by the median, the
-  // trips' 10th percentile is 24k s under the median and their 90th 24k s over it.
+  // Its latest known stop passage is `a1Kapisi`, departed, which the spreads to the stops ahead are counted from.
   expect(await departureAt(backend, '18:20:31', 'brown', '18:20')).toEqual({
     line: 'brown',
     time: written('18:20:00'),

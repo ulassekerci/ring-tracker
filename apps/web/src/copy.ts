@@ -78,6 +78,26 @@ export const copy = {
     dueStatus: (at: LiveVehicleAt, firstStop: string, time: string) =>
       `Not departed · ${copy.stop.due(time)}, departs now · ${copy.waiting.where(at, firstStop)}`,
   },
+  ghost: {
+    /**
+     * What a pin is read out as: the section its ghost bus is on, its departure time, and that it has no
+     * signal. A ghost bus has no plate to tell two of a section apart by.
+     */
+    pin: (section: string, time: string) => `${section} ${time}, no signal`,
+    /** Under a ghost bus's sheet title. */
+    status: 'Ghost bus · no signal',
+    /**
+     * A ghost bus's Confidence: half the time between its range's two ends, which the replay fits to the 10th
+     * and 90th percentiles of arrivals. `minutes` is that half, to a tenth of a minute.
+     */
+    confidence: (minutes: string) => `p10–p90 ±${minutes} min`,
+    /**
+     * Where a ghost bus probably is: between two stops, by their names. On a line that passes a stop twice the
+     * two can be the same stop, and the bus is then near it.
+     */
+    where: ({ from, to }: { from: string; to: string }) =>
+      from === to ? { term: 'Probably near', stops: from } : { term: 'Probably between', stops: `${from} and ${to}` },
+  },
   unmatched: {
     title: 'Unknown Ring',
     /** What a pin is read out as: pins carry no labels on the map. */
@@ -148,10 +168,25 @@ export const copy = {
       stopsAway === undefined ? departed : `${stopsAway} · ${departed}`,
     /** What it leads with when the bus is more than an hour from the stop: the likely time. */
     about: (time: string) => `~${time}`,
+    /**
+     * What a ghost bus's row leads with: its range, as the minutes to its two ends. Two ends that read the same
+     * minute are said once, and a range whose late end is under half a minute away reads "now".
+     */
+    range: (from: number, to: number) =>
+      to === 0 ? copy.stop.now : from === to ? copy.stop.minutes(to) : `${from}–${to} min`,
+    /** Under a ghost bus's range. `likely` is its likely time, as a row leads with one. */
+    mostLikely: (likely: string) => `most likely ${likely}`,
     /** What a ghost bus reads on a line whose estimates don't show: the first over the second. */
     running: 'running',
     positionUnknown: 'position unknown',
-    noSignal: (time: string) => `Departure ${time}, no signal.`,
+    /**
+     * What a ghost bus's row says under its name. `where` is where it probably is, as `ghost.where` says it: a
+     * ghost bus on a line whose estimates don't show has none.
+     */
+    noSignal: (time: string, where?: { term: string; stops: string }) =>
+      where === undefined
+        ? `Departure ${time}, no signal.`
+        : `Departure ${time}, no signal. ${where.term} ${where.stops}.`,
     noEstimates: (line: string) => `Estimates for ${line} aren't reliable enough to show.`,
     /**
      * A line with no departure left today. `next` is its next first departure: its time, and the service day
@@ -166,6 +201,7 @@ export const copy = {
   /** The rows of a vehicle sheet. */
   vehicle: {
     departure: 'Departure',
+    confidence: 'Confidence',
     plate: 'Plate',
     makeAndModel: 'Bus',
     doors: 'Doors',

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { gzipSync } from 'node:zlib'
 import type { LiveDay, LiveDeparture, LiveLine, LiveResponse, LiveTime, LiveVehicle } from '@ring/types'
 import type { DateTime } from 'luxon'
+import type { Range } from '../predictor/range.ts'
 import type { NoTimetableDays, UnfinishedDeparture } from '../today/departures.ts'
 import type { ShownVehicle, Today } from '../today/today.ts'
 
@@ -44,12 +45,13 @@ function liveVehicle(vehicle: ShownVehicle): LiveVehicle {
 function liveDeparture(departure: UnfinishedDeparture): LiveDeparture {
   const said = { line: departure.line.id, time: liveTime(departure.time) }
   if (departure.state !== 'tracked') {
-    const { state, expected, stopTimes } = departure
+    const { state, expected, stopTimes, ranges } = departure
     return {
       ...said,
       state,
       ...(expected.length > 0 && { expected }),
       ...(stopTimes && { stopTimes: stopTimes.map((time) => secondsAfter(departure.time, time)) }),
+      ...(ranges && { ranges: ranges.map(liveRange) }),
     }
   }
   const { trip, fix, estimates } = departure
@@ -59,12 +61,13 @@ function liveDeparture(departure: UnfinishedDeparture): LiveDeparture {
     vehicle: trip.plate,
     startedAt: liveTime(trip.startedAt),
     fix: { place: Math.round(fix.s), time: nearestSecond(fix.time) },
-    ...(estimates && {
-      stopTimes: estimates.stopTimes.map(Math.round),
-      ranges: estimates.ranges.map((range) => (range ? [Math.round(range.from), Math.round(range.to)] : null)),
-    }),
+    ...(estimates && { stopTimes: estimates.stopTimes.map(Math.round), ranges: estimates.ranges.map(liveRange) }),
   }
 }
+
+/** A range as the response writes it: its two ends in whole seconds, and null where a stop has none. */
+const liveRange = (range: Range | undefined): [from: number, to: number] | null =>
+  range ? [Math.round(range.from), Math.round(range.to)] : null
 
 /** What the response says of the day: nothing, unless today or tomorrow has no timetable. */
 function liveDay({ day, nextDay }: NoTimetableDays): LiveDay | undefined {

@@ -27,14 +27,14 @@ const rounded = { 'line-cap': 'round', 'line-join': 'round' } as const
  * next trip gets a new one, which glides from nowhere.
  */
 const pinOf = (vehicle: ShownVehicle) =>
-  vehicle.kind === 'tracked' ? `${vehicle.plate} ${vehicle.line.id} ${vehicle.departure.time}` : vehicle.plate
+  vehicle.kind === 'tracked' ? `${vehicle.plate} ${vehicle.line.id} ${vehicle.departure.time}` : vehicle.id
 
 /**
  * The map, filling what it is given, with a dot for each stop there is and a pin for each vehicle. `selected`
  * is the stop whose dot stands out, and `onStop` is told the stop whose dot is tapped. `selectedVehicle` is the
- * plate of the vehicle whose pin has a ring, and `onVehicle` is told the plate of the vehicle whose pin is
- * tapped. Of a tracked bus that is selected, the map draws what is left of its section, and of a waiting bus
- * the first section of its departure. Pins are grey while `stale`, and stay where they are. `ahead` is how far
+ * id of the vehicle whose pin has a ring, and `onVehicle` is told the id of the vehicle whose pin is tapped. Of
+ * a tracked or ghost bus that is selected, the map draws what is left of its section, and of a waiting bus the
+ * first section of its departure. Pins are grey while `stale`, and stay where they are. `ahead` is how far
  * the backend's clock is ahead of the phone's, in ms: a pin that moves between answers reads the time from it.
  */
 export function CampusMap({
@@ -52,14 +52,14 @@ export function CampusMap({
   onStop: (stop: string) => void
   vehicles?: ShownVehicle[]
   selectedVehicle?: string
-  onVehicle: (plate: string) => void
+  onVehicle: (id: string) => void
   stale?: boolean
   ahead?: number
 }) {
-  const followed = vehicles.find(({ plate }) => plate === selectedVehicle)
+  const followed = vehicles.find(({ id }) => id === selectedVehicle)
   // A waiting bus is at the start of its departure's line, wherever it is on the map.
   const [line, place] =
-    followed?.kind === 'tracked'
+    followed?.kind === 'tracked' || followed?.kind === 'ghost'
       ? [followed.line, followed.place]
       : followed?.kind === 'waiting'
         ? [followed.line, 0]
@@ -116,7 +116,7 @@ export function CampusMap({
         <VehicleMarker
           key={pinOf(vehicle)}
           vehicle={vehicle}
-          selected={vehicle.plate === selectedVehicle}
+          selected={vehicle.id === selectedVehicle}
           stale={stale}
           ahead={ahead}
           onVehicle={onVehicle}
