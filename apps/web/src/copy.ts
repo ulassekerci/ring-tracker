@@ -144,7 +144,7 @@ export const copy = {
     /** Where a due departure's waiting bus is. */
     dueBus: (at: LiveVehicleAt, firstStop: string) =>
       `Bus is ${copy.waiting.where(at, firstStop)}, due to depart now.`,
-    /** What a tracked bus reads on a line whose estimates don't show: how many stops away it is. */
+    /** What a tracked bus's row leads with on a line whose estimates don't show: how many stops away it is. */
     stopsAway: (stops: number) => (stops === 1 ? '1 stop away' : `${stops} stops away`),
     /**
      * What it reads in that place while it is at the stop, and what a row leads with when its bus is likely at
@@ -154,39 +154,24 @@ export const copy = {
     /** What a row leads with: the minutes to the stop. */
     minutes: (minutes: number) => `${minutes} min`,
     /**
-     * Under what a tracked row leads with: its range, as the minutes to its two ends. Two ends that read the
-     * same minute are said once.
+     * Under what a tracked or ghost row leads with: its range, as the minutes to its two ends. Two ends that read
+     * the same minute are said once.
      */
     usually: (from: number, to: number) => (from === to ? `usually ${to} min` : `usually ${from}–${to} min`),
     /** Next to a range that is wide. */
     wide: '!',
-    /**
-     * What a tracked row says under its name: when its bus departed, as `tracked.departed` says it, after how
-     * many stops away the bus is, as `stopsAway` says it, when the row doesn't lead with that.
-     */
-    trackedBus: (departed: string, stopsAway?: string) =>
-      stopsAway === undefined ? departed : `${stopsAway} · ${departed}`,
     /** What it leads with when the bus is more than an hour from the stop: the likely time. */
     about: (time: string) => `~${time}`,
-    /**
-     * What a ghost bus's row leads with: its range, as the minutes to its two ends. Two ends that read the same
-     * minute are said once, and a range whose late end is under half a minute away reads "now".
-     */
-    range: (from: number, to: number) =>
-      to === 0 ? copy.stop.now : from === to ? copy.stop.minutes(to) : `${from}–${to} min`,
-    /** Under a ghost bus's range. `likely` is its likely time, as a row leads with one. */
-    mostLikely: (likely: string) => `most likely ${likely}`,
     /** What a ghost bus reads on a line whose estimates don't show: the first over the second. */
     running: 'running',
     positionUnknown: 'position unknown',
+    /** What a ghost bus's row says under its name. */
+    noSignal: (time: string) => `Departure ${time}, no signal.`,
     /**
-     * What a ghost bus's row says under its name. `where` is where it probably is, as `ghost.where` says it: a
-     * ghost bus on a line whose estimates don't show has none.
+     * Under that, on a line of its own: where the ghost bus probably is, as `ghost.where` says it. A ghost bus
+     * on a line whose estimates don't show has none.
      */
-    noSignal: (time: string, where?: { term: string; stops: string }) =>
-      where === undefined
-        ? `Departure ${time}, no signal.`
-        : `Departure ${time}, no signal. ${where.term} ${where.stops}.`,
+    probably: (where: { term: string; stops: string }) => `${where.term} ${where.stops}.`,
     noEstimates: (line: string) => `Estimates for ${line} aren't reliable enough to show.`,
     /**
      * A line with no departure left today. `next` is its next first departure: its time, and the service day

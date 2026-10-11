@@ -505,17 +505,19 @@ Opened by a stop dot or the stop finder. One row per arrival, in time order. A r
 
 How each row reads:
 
-- **Tracked**: one number, "2 min", with "usually 2–3 min" under it, and "2 stops away · departed 16:40". A late start reads "departed 20:32 (2 min late)", and on a Kırmızı row "departed 20:32 (2 min late) as Sarı Ring": a start that reads a later minute than its departure time, by the minutes between the two. The brackets follow the time, so that they read as how late the start was and not as how late the bus is now. The row reads "now" while the bus is at the stop and drops at its departed stop passage.
+- **Tracked**: one number, "2 min", with "usually 2–3 min" under it, and "departed 16:40" under its name. The row doesn't say how many stops away the bus is: the minutes say it better. A late start reads "departed 20:32 (2 min late)", and on a Kırmızı row "departed 20:32 (2 min late) as Sarı Ring": a start that reads a later minute than its departure time, by the minutes between the two. The brackets follow the time, so that they read as how late the start was and not as how late the bus is now. The row reads "now" while the bus is at the stop and drops at its departed stop passage.
   - "now" starts where the bus's estimate puts it 40 m before the stop along the path: where the pin is. On a line whose estimates don't show, where its latest fix is.
   - The row drops once a fix has the bus more than 40 m past the stop along the path. Where the estimate puts the bus never drops a row, so the pin can be past the stop while the row still reads "now".
     - The estimate has the bus drive at a steady speed, so it puts a bus that stands at the stop past it too early, and the next fix would bring the row back. Dropped by the estimate, 55% of the record's rows came back ([58](issues/58-estimates-for-tracked-buses.md)).
-  - "now" has no range under it. At the stop the row no longer says how many stops away the bus is: it reads "now" and "departed 16:40".
+  - "now" has no range under it: the row reads "now" and "departed 16:40".
   - A range whose two ends read the same minute reads "usually 2 min". An end that has passed reads 0.
-- **Ghost bus**: the range leads, "10–13 min", with "most likely 12 min" under it, and "Departure 17:05, no signal. Probably between BÖTE Karşısı and ODTÜKENT Spor Salonu." The row drops once the late end of its range has passed.
+- **Ghost bus**: on its right it reads as a tracked row does: one number from its likely time, "12 min", with its range under it, "usually 10–13 min". Under its name it reads "Departure 17:05, no signal.", and on a line of its own "Probably between BÖTE Karşısı and ODTÜKENT Spor Salonu." The row drops once the late end of its range has passed.
   - "Probably between X and Y" is read from the ghost bus's stop ranges: X is the last stop along the route whose range has ended, and Y is the first whose range hasn't begun.
   - Until a range has ended, X is the line's first stop. With none still to begin, Y is the line's last stop.
   - Where X and Y are one stop, on a line that passes it twice, it reads "Probably near Makine Mühendisliği."
-  - Once the late end is under half a minute away the row reads "now", with nothing under it. An early end that has passed reads 0: "0–1 min".
+  - The row reads "now" once its likely time is under half a minute away, and after it has passed. Its range stays under it, "usually 0–1 min": an end that has passed reads 0.
+    - A tracked row's "now" has no range under it. A ghost bus's range stands as it was at its departure time, so its likely time can pass minutes before the range ends.
+  - Once the late end is under half a minute away, "now" has nothing under it.
   - At a stop with no range the likely time leads alone, "12 min", and the row drops once it has passed.
 - **Waiting**: minutes to the stop with "departs 20:30", and where the bus is:
   - "Bus is at the garage, departs A1 Kapısı at 20:30.", only while its latest fix is inside the garage;
@@ -535,7 +537,7 @@ How each row reads:
 - **At a first stop**, a departure's row drops at its start and comes back if the start is taken back.
 - **Unmatched vehicles** appear in no stop sheet.
 
-Words, not percentiles, in every row: "usually", "most likely", "probably between", "no signal". No trip counts. The one percentile on the page is the Confidence in a ghost bus's vehicle sheet. "Departed" and "departs" everywhere.
+Words, not percentiles, in every row: "usually", "probably between", "no signal". No trip counts. The one percentile on the page is the Confidence in a ghost bus's vehicle sheet. "Departed" and "departs" everywhere.
 
 ### The vehicle sheet
 

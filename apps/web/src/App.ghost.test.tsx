@@ -90,7 +90,7 @@ function said() {
     )
 }
 
-test('a ghost bus\'s row leads with its range, as the minutes to its two ends, with "most likely 1 min" under it from its stop time, and reads "Departure 16:40, no signal." and the two stops the bus is probably between: a Kırmızı row names the departure by Sarı Ring', async () => {
+test('a ghost bus\'s row leads with the minutes to its stop time, with "usually 1–3 min" under it from its range, and reads "Departure 16:40, no signal." over the two stops the bus is probably between: a Kırmızı row names the departure by Sarı Ring', async () => {
   live = ghost()
   await page()
 
@@ -98,16 +98,17 @@ test('a ghost bus\'s row leads with its range, as the minutes to its two ends, w
 
   // Kolej's range has ended, and Makine Mühendisliği's is the first that hasn't begun.
   expect(said()).toEqual([
-    ['Sarı Ring', '1–3 min · most likely 1 min', 'Departure 16:40, no signal. Probably between Kolej and Makine Mühendisliği.'],
+    ['Sarı Ring', '1 min · usually 1–3 min', 'Departure 16:40, no signal.', 'Probably between Kolej and Makine Mühendisliği.'],
     [
       'Kırmızı Ring',
-      '5–10 min · most likely 6 min',
-      'Departure 16:40 as Sarı Ring, no signal. Probably between Kolej and Makine Mühendisliği.',
+      '6 min · usually 5–10 min',
+      'Departure 16:40 as Sarı Ring, no signal.',
+      'Probably between Kolej and Makine Mühendisliği.',
     ],
   ])
 })
 
-test("a ghost bus's row counts down with no new answer's help, an end of its range that has passed reads 0, it reads \"now\" with nothing under it once the late end is under half a minute away, and it drops once that end has passed: between a stop and the same stop again the bus is near it", async () => {
+test("a ghost bus's row counts down with no new answer's help, it reads \"now\" once its stop time is under half a minute away with its range still under it, an end of the range that has passed reads 0, \"now\" has nothing under it once the late end is under half a minute away, and the row drops once that end has passed: between a stop and the same stop again the bus is near it", async () => {
   live = ghost()
   await page()
   await openStop('Makine Mühendisliği')
@@ -118,8 +119,9 @@ test("a ghost bus's row counts down with no new answer's help, an end of its ran
   await seconds(120)
   expect(sariRow()).toEqual([
     'Sarı Ring',
-    '0–1 min · most likely now',
-    'Departure 16:40, no signal. Probably between Kolej and Doğu Yurtlar.',
+    'now · usually 0–1 min',
+    'Departure 16:40, no signal.',
+    'Probably between Kolej and Doğu Yurtlar.',
   ])
 
   // 16:48:27, a second before its late end. Doğu Yurtlar's range has begun too.
@@ -127,7 +129,8 @@ test("a ghost bus's row counts down with no new answer's help, an end of its ran
   expect(sariRow()).toEqual([
     'Sarı Ring',
     'now',
-    'Departure 16:40, no signal. Probably between Kolej and Makine Mühendisliği.',
+    'Departure 16:40, no signal.',
+    'Probably between Kolej and Makine Mühendisliği.',
   ])
 
   // The next answer is of 16:48:30. The last range that has ended is Makine Mühendisliği's on Sarı Ring, and
@@ -136,8 +139,9 @@ test("a ghost bus's row counts down with no new answer's help, an end of its ran
   expect(said()).toEqual([
     [
       'Kırmızı Ring',
-      '1–6 min · most likely 3 min',
-      'Departure 16:40 as Sarı Ring, no signal. Probably near Makine Mühendisliği.',
+      '3 min · usually 1–6 min',
+      'Departure 16:40 as Sarı Ring, no signal.',
+      'Probably near Makine Mühendisliği.',
     ],
   ])
 })
@@ -150,7 +154,7 @@ test('a ghost bus\'s range more than 6 min wide, by the minutes its row reads, g
 
   await openStop('Makine Mühendisliği')
 
-  expect(said().map(([, leads]) => leads)).toEqual(['1–3 min · most likely 1 min', '4–12 min ! · most likely 6 min'])
+  expect(said().map(([, leads]) => leads)).toEqual(['1 min · usually 1–3 min', '6 min · usually 4–12 min !'])
 })
 
 test('a ghost bus\'s row at a stop passage it has no range at leads with its likely time alone, and drops once that has passed', async () => {
@@ -160,7 +164,8 @@ test('a ghost bus\'s row at a stop passage it has no range at leads with its lik
   expect(said()[0]).toEqual([
     'Sarı Ring',
     '1 min',
-    'Departure 16:40, no signal. Probably between Kolej and Doğu Yurtlar.',
+    'Departure 16:40, no signal.',
+    'Probably between Kolej and Doğu Yurtlar.',
   ])
 
   // 16:46:12: its stop time was 16:46:10.
@@ -314,7 +319,7 @@ test('the Confidence gets a "!" when its stop\'s row has one, and the sheet has 
   live = ghost(withRange(4, [560, 1000]))
   await page('16:49:00')
   await openStop('Makine Mühendisliği')
-  expect(said().map(([, leads]) => leads)).toEqual(['0–8 min ! · most likely 2 min'])
+  expect(said().map(([, leads]) => leads)).toEqual(['2 min · usually 0–8 min !'])
 
   await openGhost()
   expect(rows().at(-1)).toEqual(['Confidence', 'p10–p90 ±3.7 min !'])

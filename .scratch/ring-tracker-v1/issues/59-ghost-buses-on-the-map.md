@@ -78,3 +78,11 @@ Built on 2026-10-11:
 - **After the review**:
   - A ghost bus with no range at its last stop was finished at the median time there, which could be long before the range of the stop before it ended. With 4 past trips at Kahverengi's last stop, the 18:20 was gone 11 min before its row at the second-last stop was due to drop. It is finished at the latest late end now, and a test has it.
   - A range's two ends are made into times in one place, `rangeAt` in `apps/web/src/stop-rows.ts`, for a row and for the Confidence.
+
+Changed on 2026-10-11, after the user saw the rows and found them too dense:
+
+- **A ghost row reads as a tracked row on its right**: its likely time leads, "13 min", with its range under it, "usually 12–15 min". Before, the range led with "most likely 13 min" under it. The "!" of a wide range is next to the range, under the number.
+  - **The user should know**: a ghost row's "now" keeps its range under it, "usually 0–1 min", where a tracked row's "now" has none. A ghost bus's range never moves, so its likely time passes minutes before the range ends: the 17:05 Sarı-Kırmızı's Kırmızı row at Makine Mühendisliği would read a bare "now" for about 3 min. Once the late end is under half a minute away, "now" has nothing under it.
+- **"Probably between A2 Metro Çıkışı and Kolej." is on a line of its own**, under "Departure 17:05, no signal."
+- **A tracked row on a line whose estimates show no longer says how many stops away the bus is**: it reads "departed 16:44 (4 min late) as Sarı Ring". On a line whose estimates don't show, a tracked row still leads with "7 stops away".
+- **In the browser**, 375 × 812, on the same replay of 2026-10-08. At 17:06 the sheet of Makine Mühendisliği read "9 min", "usually 8–11 min" for the tracked Kırmızı, and "13 min", "usually 11–14 min" and "28 min", "usually 25–31 min" for the ghost bus's two rows. At 17:19 its Sarı row read "now", "usually 0–1 min".

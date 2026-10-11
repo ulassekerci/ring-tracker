@@ -98,17 +98,17 @@ function said() {
     )
 }
 
-test('on a line whose estimates show, a tracked row leads with the minutes to its stop time, with "usually 2–3 min" under it from its range, and reads how many stops away the bus is and when it departed', async () => {
+test('on a line whose estimates show, a tracked row leads with the minutes to its stop time, with "usually 2–3 min" under it from its range, and reads when it departed and not how many stops away the bus is', async () => {
   live = tracking(the1640)
   await page()
 
   // Its stop time is 16:46:40, and its range from 16:46:30 to 16:47:50.
   await openStop('Kolej')
-  expect(said()).toEqual([['Sarı Ring', '2 min · usually 2–3 min', '1 stop away · departed 16:39']])
+  expect(said()).toEqual([['Sarı Ring', '2 min · usually 2–3 min', 'departed 16:39']])
 
   // On Sarı Ring at 16:49:10, with a range from 16:48:20 to 16:50:40.
   await openStop('Makine Mühendisliği')
-  expect(said()[0]).toEqual(['Sarı Ring', '4 min · usually 3–6 min', '2 stops away · departed 16:39'])
+  expect(said()[0]).toEqual(['Sarı Ring', '4 min · usually 3–6 min', 'departed 16:39'])
 })
 
 test("a tracked row counts down from the backend's time with no new fix: a minute on it reads a minute less, to both ends of its range too", async () => {
@@ -119,7 +119,7 @@ test("a tracked row counts down from the backend's time with no new fix: a minut
   // 16:46:00: 40 s before its stop time, with its range from 30 s to 110 s on.
   await seconds(60)
 
-  expect(said()).toEqual([['Sarı Ring', '1 min · usually 1–2 min', '1 stop away · departed 16:39']])
+  expect(said()).toEqual([['Sarı Ring', '1 min · usually 1–2 min', 'departed 16:39']])
 })
 
 test('a tracked row reads "now" from where its estimates put the bus 40 m before the stop along the path, and stays while they put it more than 40 m past the stop: it drops once a fix has the bus there', async () => {
@@ -129,7 +129,7 @@ test('a tracked row reads "now" from where its estimates put the bus 40 m before
 
   // 16:46:39, a second before it is 40 m before Kolej: under half a minute away reads "now" too.
   await seconds(99)
-  expect(said()).toEqual([['Sarı Ring', 'now', '1 stop away · departed 16:39']])
+  expect(said()).toEqual([['Sarı Ring', 'now', 'departed 16:39']])
 
   // 16:46:42: 4 m past where the stop is reached.
   await seconds(3)
@@ -170,8 +170,8 @@ test('a range more than 6 min wide, by the minutes its row reads, gets a "!" nex
   await openStop('Makine Mühendisliği')
 
   expect(said()).toEqual([
-    ['Sarı Ring', '4 min · usually 3–9 min', '2 stops away · departed 16:39'],
-    ['Kırmızı Ring', '9 min · usually 7–14 min !', '4 stops away · departed 16:39 as Sarı Ring'],
+    ['Sarı Ring', '4 min · usually 3–9 min', 'departed 16:39'],
+    ['Kırmızı Ring', '9 min · usually 7–14 min !', 'departed 16:39 as Sarı Ring'],
   ])
 })
 
@@ -199,9 +199,9 @@ test('tracked rows are in the order of their stop times, not of their departure 
   await openStop('Makine Mühendisliği')
 
   expect(said()).toEqual([
-    ['Sarı Ring', '3 min', '2 stops away · departed 16:44'],
-    ['Kırmızı Ring', '4 min', '2 stops away · departed 16:39 as Sarı Ring'],
-    ['Kırmızı Ring', '8 min', '4 stops away · departed 16:44 as Sarı Ring'],
+    ['Sarı Ring', '3 min', 'departed 16:44'],
+    ['Kırmızı Ring', '4 min', 'departed 16:39 as Sarı Ring'],
+    ['Kırmızı Ring', '8 min', 'departed 16:44 as Sarı Ring'],
   ])
 })
 

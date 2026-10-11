@@ -155,19 +155,17 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
   const lead = atStop ? copy.stop.now : likelyTime && now && formatLikelyTime(now, likelyTime)
   /** The row's range, as the minutes to its two ends. */
   const minutes = range && now && minutesTo(now, range)
-  /** A tracked row's range, as it reads under minutes: "now" has none under it. */
+  /**
+   * Whether the row's range still reads under what it leads with. A tracked row's "now" has none under it. A
+   * ghost bus's has, until the late end is under half a minute away: its range stands as it was at its
+   * departure time, so its likely time can pass long before the range ends.
+   */
+  const open = ghost ? minutes !== undefined && minutes.to > 0 : lead !== copy.stop.now
+  /** A tracked or ghost row's range, as it reads under what the row leads with. */
   const usually =
-    tracked && minutes && lead !== undefined && lead !== copy.stop.now
+    (tracked || ghost) && minutes && lead !== undefined && open
       ? { reads: copy.stop.usually(minutes.from, minutes.to), wide: minutes.wide }
       : undefined
-  /**
-   * What a ghost bus's row leads with: its range, and its likely time at a stop passage it has no range at.
-   * None on a line whose estimates don't show.
-   */
-  const ghostLead = ghost ? (minutes ? copy.stop.range(minutes.from, minutes.to) : lead) : undefined
-  /** Under a ghost bus's range: "now" has nothing under it, and neither has a likely time that leads. */
-  const mostLikely =
-    minutes && lead !== undefined && ghostLead !== copy.stop.now ? copy.stop.mostLikely(lead) : undefined
   /** How many stops away a tracked bus is, until it is at the stop. */
   const away = place === undefined || atStop ? undefined : copy.stop.stopsAway(stopsAway(line, position, place))
   /**
@@ -175,13 +173,9 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
    * neither has a departure with no bus to describe whose row leads with a time.
    */
   const sentence = tracked
-    ? copy.stop.trackedBus(
-        copy.tracked.departed(said(formatStart(departs, DateTime.fromISO(departure.startedAt)))),
-        // A row with no time to lead with leads with how many stops away the bus is.
-        lead === undefined ? undefined : away,
-      )
+    ? copy.tracked.departed(said(formatStart(departs, DateTime.fromISO(departure.startedAt))))
     : ghost
-      ? copy.stop.noSignal(time, between && copy.ghost.where(between))
+      ? copy.stop.noSignal(time)
       : due
         ? waitingAt && copy.stop.dueBus(waitingAt, firstStop)
         : waitingAt
@@ -204,10 +198,11 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
           {headsign !== undefined && <span className="font-normal text-ink-2"> {copy.stop.to(headsign)}</span>}
         </span>
         {tracked && <TrackedMark color={section.color} className="size-[22px] border-2" />}
-        {ghost && ghostLead !== undefined && <GhostMark color={section.color} className="size-[22px] border-2" />}
+        {ghost && lead !== undefined && <GhostMark color={section.color} className="size-[22px] border-2" />}
         {(waiting || due) && <WaitingMark due={due} className="size-[22px] border-2" />}
       </p>
       {tracked && (
+        // A row with no time to lead with leads with how many stops away the bus is.
         <Aside under={usually?.reads} wide={usually?.wide}>
           {lead ?? away}
         </Aside>
@@ -218,15 +213,17 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
         </Aside>
       )}
       {ghost &&
-        (ghostLead === undefined ? (
+        (lead === undefined ? (
           <Aside under={copy.stop.positionUnknown}>{copy.stop.running}</Aside>
         ) : (
-          <Aside under={mostLikely}>
-            {ghostLead}
-            {minutes?.wide && <Wide />}
+          <Aside under={usually?.reads} wide={usually?.wide}>
+            {lead}
           </Aside>
         ))}
       {sentence !== undefined && <p className="col-span-full text-[12.5px] text-ink-2 tabular-nums">{sentence}</p>}
+      {between && (
+        <p className="col-span-full text-[12.5px] text-ink-2">{copy.stop.probably(copy.ghost.where(between))}</p>
+      )}
       {noEstimates && <p className="col-span-full text-xs text-ink-3">{copy.stop.noEstimates(line.name)}</p>}
     </li>
   )
