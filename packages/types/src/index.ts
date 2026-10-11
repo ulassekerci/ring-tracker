@@ -175,12 +175,24 @@ export interface LiveTrackedDeparture {
   vehicle: string
   /** When it started: its leave-event. */
   startedAt: LiveTime
-  /** Its vehicle's latest fix. */
+  /** Its vehicle's latest fix: the point its stop times count from. */
   fix: {
     /** Where the fix is along the line's path, in whole metres from its start, as a stop's `place` is. */
     place: number
     time: LiveTime
   }
+  /**
+   * The likely time at each stop of its line's stop order, the last one too, in whole seconds after its
+   * departure time, counted from the fix at its vehicle's pace. A stop the trip is past has the fix's time.
+   * Sent only on a line whose estimates show, and only when the departure has a profile.
+   */
+  stopTimes?: number[]
+  /**
+   * The range at each of those stops, on the same clock: the stretch of time the vehicle will most likely reach
+   * the stop in, as it is at the fix. None at a stop that isn't ahead of the trip's latest known stop passage,
+   * and none where too few past trips have a time. Sent with `stopTimes`.
+   */
+  ranges?: ([from: number, to: number] | null)[]
 }
 
 /** What there is to say of a line. */

@@ -1,50 +1,11 @@
-import type { LiveDeparture, LiveResponse, Position, RouteData } from '@ring/types'
+import type { LiveDeparture, LiveResponse, Position } from '@ring/types'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from './App.tsx'
 import { liveAnswer, liveWith, pathOf, vehicle } from './test/backend.ts'
+import { north, outAndBack } from './test/out-and-back.ts'
 
 vi.mock('react-map-gl/maplibre', () => import('./test/map-stand-in.tsx'))
-
-/** Metres to a degree of latitude, on the sphere a path is measured on. */
-const metresPerDegree = (6371008.8 * Math.PI) / 180
-
-/** The point `metres` north of the line's first stop. Its path runs up a meridian and back. */
-const north = (metres: number): Position => [32.78, 39.89 + metres / metresPerDegree]
-
-const stop = (name: string, metres: number) => ({ name, lng: north(metres)[0], lat: north(metres)[1] })
-
-/**
- * One line of two sections: Sarı Ring 1,000 m north from `a2Metro` to `doguYurtlar`, and Kırmızı Ring the
- * same way back.
- */
-const routeData: RouteData = {
-  stops: {
-    a2Metro: stop('A2 Metro Çıkışı', 0),
-    kolej: stop('Kolej', 400),
-    makine: stop('Makine Mühendisliği', 700),
-    doguYurtlar: stop('Doğu Yurtlar', 1000),
-  },
-  lines: [
-    {
-      id: 'yellow-red',
-      name: 'Sarı-Kırmızı Ring',
-      sections: [
-        { name: 'Sarı Ring', color: '#FFFF57', path: [north(0), north(1000)] },
-        { name: 'Kırmızı Ring', color: '#FF0000', path: [north(1000), north(0)] },
-      ],
-      stops: [
-        { stop: 'a2Metro', place: 0, section: 0 },
-        { stop: 'kolej', place: 400, section: 0 },
-        { stop: 'makine', place: 700, section: 0 },
-        { stop: 'doguYurtlar', place: 1000, section: 1 },
-        { stop: 'makine', place: 1300, section: 1 },
-        { stop: 'a2Metro', place: 2000, section: 1 },
-      ],
-    },
-  ],
-  vehicles: { '06 BK 1001': { brand: 'Otokar', model: 'Kent', doors: 3 } },
-}
 
 /** What the backend holds as the live response. */
 let live: LiveResponse
@@ -55,7 +16,7 @@ beforeEach(() => {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: unknown) =>
-      pathOf(url) === '/live' ? liveAnswer(live, new Date(Date.now())) : Response.json(routeData),
+      pathOf(url) === '/live' ? liveAnswer(live, new Date(Date.now())) : Response.json(outAndBack),
     ),
   )
 })

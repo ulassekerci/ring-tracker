@@ -221,7 +221,7 @@ export class Today {
   shown(time: DateTime): ShownVehicle[] {
     const shown: ShownVehicle[] = []
     const starts = this.starts(time)
-    const tracked = new Set([...starts.values()].flatMap((trip) => (trip ? [trip.plate] : [])))
+    const tracked = new Set([...starts.values()].flatMap(({ trip, onTheMap }) => (onTheMap ? [trip.plate] : [])))
     for (const vehicle of this.listedVehicles()) {
       const { plate, fix } = vehicle
       const waitingFor = this.expected.waitingFor(plate)
@@ -287,7 +287,7 @@ export class Today {
   }
 
   /**
-   * Today's starts that stand at `time`, each with its trip while that is on the map. A trip is on the map
+   * Today's starts that stand at `time`, each with its trip and whether that is on the map. A trip is on the map
    * until it ends: on arrival, when its listing closes, or when its vehicle starts another trip. While
    * upstream can't be reached every listing counts as closed, so no trip is on the map then.
    *
@@ -303,7 +303,7 @@ export class Today {
     const standing = this.trips.standing(time)
     this.expected.advance(time)
     const onTheMap = (trip: TrackedTrip) => !trip.ended && !this.upstreamUnreachable
-    return new Map([...standing].map(([departure, trip]) => [departure, onTheMap(trip) ? trip : undefined]))
+    return new Map([...standing].map(([departure, trip]) => [departure, { trip, onTheMap: onTheMap(trip) }]))
   }
 }
 

@@ -21,7 +21,11 @@ export function App() {
   const stop = sheet?.kind === 'stop' && data?.stops[sheet.stop] ? sheet.stop : undefined
   const finding = sheet?.kind === 'finder' && data !== undefined
   const openStop = (stop: string) => open({ kind: 'stop', stop })
-  const vehicles = useMemo(() => live.response && shownVehicles(live.response, data), [live.response, data])
+  const updated = live.updated?.toMillis()
+  const vehicles = useMemo(
+    () => (live.response && updated !== undefined ? shownVehicles(live.response, updated, data) : undefined),
+    [live.response, updated, data],
+  )
   // A vehicle sheet is of a vehicle the page shows.
   const vehicle = sheet?.kind === 'vehicle' ? vehicles?.find(({ plate }) => plate === sheet.plate) : undefined
   // A vehicle sheet closes when its vehicle isn't shown any more. One that isn't shown only because the page
@@ -54,6 +58,7 @@ export function App() {
           selectedVehicle={vehicle?.plate}
           onVehicle={(plate) => open({ kind: 'vehicle', plate })}
           stale={live.stale}
+          ahead={live.ahead}
         />
         {/* The banners stop short of the map's buttons, at the top right, and are over the pins. */}
         <div className="absolute top-2.5 left-2.5 z-10 flex max-w-[calc(100%-62px)] flex-col items-start gap-2">

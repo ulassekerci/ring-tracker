@@ -101,7 +101,7 @@ The nightly run derives service days' trips from the record: one row per departu
 
 Tests run on Vitest and sit next to the code as `*.test.ts`, or `*.test.tsx` in the page. `pnpm test apps/logger` runs one folder's.
 
-The page's tests render the whole page in jsdom, with `fetch` answering as the backend and a stand-in for the map library, which needs WebGL.
+The page's tests render the whole page in jsdom, with `fetch` answering as the backend and a stand-in for the map library, which needs WebGL. Animation frames run on `setTimeout` there (`apps/web/src/test/frames.ts`, a setup file), so a gliding pin moves by a test's fake timers.
 
 A test that needs Postgres gets a database of its own, with every numbered SQL file applied:
 

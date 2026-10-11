@@ -30,6 +30,18 @@ export function formatLikelyTime(now: DateTime, time: DateTime): string {
   return minutes > 0 ? copy.stop.minutes(minutes) : copy.stop.now
 }
 
+/** A range is wide when it is more than this many minutes wide, by the minutes it reads. */
+const wideOver = 6
+
+/**
+ * How a range reads on the page at `now`: the minutes to its two ends, to the nearest minute, and whether it
+ * is wide by those numbers. An end that has passed reads 0.
+ */
+export function formatRange(now: DateTime, { from, to }: { from: DateTime; to: DateTime }) {
+  const [first, last] = [from, to].map((end) => Math.max(0, Math.round(end.diff(now).as('minutes'))))
+  return { reads: copy.stop.usually(first, last), wide: last - first > wideOver }
+}
+
 /**
  * How many minutes late a time is for when it was due, as the page reads the two: the minutes between what
  * they read, to the minute. None when it reads no later.

@@ -52,15 +52,17 @@ function liveDeparture(departure: UnfinishedDeparture): LiveDeparture {
       ...(stopTimes && { stopTimes: stopTimes.map((time) => secondsAfter(departure.time, time)) }),
     }
   }
-  const { trip } = departure
-  // A trip has no fix yet when its projection didn't keep the one that left the first stop.
-  const fix = trip.fixes.at(-1) ?? { time: trip.startedAt, s: 0 }
+  const { trip, fix, estimates } = departure
   return {
     ...said,
     state: 'tracked',
     vehicle: trip.plate,
     startedAt: liveTime(trip.startedAt),
     fix: { place: Math.round(fix.s), time: liveTime(fix.time) },
+    ...(estimates && {
+      stopTimes: estimates.stopTimes.map(Math.round),
+      ranges: estimates.ranges.map((range) => (range ? [Math.round(range.from), Math.round(range.to)] : null)),
+    }),
   }
 }
 

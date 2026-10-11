@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { createTestDatabase } from '@ring/db/testing'
 import type { TestDatabase } from '@ring/db/testing'
-import type { LiveResponse, LiveUnstartedDeparture } from '@ring/types'
+import type { LiveResponse, LiveTrackedDeparture, LiveUnstartedDeparture } from '@ring/types'
 import { DateTime } from 'luxon'
 import postgres from 'postgres'
 import { afterAll, afterEach, beforeAll, beforeEach, expect, onTestFinished, test, vi } from 'vitest'
@@ -10,6 +12,9 @@ import type { Backend } from './backend.ts'
 import { loadData, ServiceTime } from './data/load.ts'
 import type { Data } from './data/load.ts'
 import { nightlyRun } from './nightly-run/nightly-run.ts'
+import { horizonOf, rangeOf } from './predictor/range.ts'
+import { replay } from './predictor/replay.ts'
+import type { Replayed } from './predictor/replay.ts'
 
 // The files as committed.
 const data = loadData()
@@ -1885,12 +1890,12 @@ test('a new listing that assigns the departure its own vehicle has started loses
 /**
  * A past tracked trip as the derivation leaves it: of the line with this id, on this service day, departing at
  * this HH:MM. `minutes` is how long after its departure time it departed its line's first stop and reached each
- * of the stops after it.
+ * of the stops after it. `plate` is the vehicle that drove it.
  */
-async function pastTrip(day: string, line: string, clock: string, minutes: number[]) {
+async function pastTrip(day: string, line: string, clock: string, minutes: number[], plate = '06 BK 1001') {
   const departure = at(`${day} ${clock}:00`)
   const after = (minutes: number) => new Date(departure.getTime() + minutes * 60_000)
-  const trip = { service_day: day, line, departure, status: 'tracked', plate: '06 BK 1001' }
+  const trip = { service_day: day, line, departure, status: 'tracked', plate }
   const [{ id }] = await db.sql`
     insert into trips ${db.sql({ ...trip, started_at: departure, finished_at: null, ended: 'lost' })}
     returning id`
@@ -2165,4 +2170,359 @@ test("at 06:00 the new service day's departures get their stop times from the hi
     stopTimes: brownStopTimes,
   })
   expect(live.lines.brown).toBeUndefined()
+})
+
+/** Kahverengi's path, from `a1Kapisi` round to it: 4.9 km, with its 2nd stop 943 m along. */
+const brown = along('brown')
+
+test("on a line whose estimates show, a tracked departure gives the likely time at each stop of its line's stop order, counted from its latest fix: the fix's time, and the profile's time from where the bus is to the stop", async () => {
+  await brownTrips(30)
+  await nightlyRunAt('06:05:00')
+  await record.listed('06 BK 1002', '18:12:00')
+  await fixes('06 BK 1002', [
+    ['18:20:00', brown(0)],
+    // A quarter of the way from where `a1Kapisi` is departed, 40 m along, to where the 2nd stop is reached, 903 m
+    // along: the profile has a trip there 90 s after its departure time, and this one is there after 30.
+    ['18:20:30', brown(255.75)],
+  ])
+  const backend = backendByHand()
+
+  expect(await departureAt(backend, '18:20:31', 'brown', '18:20')).toMatchObject({
+    state: 'tracked',
+    vehicle: '06 BK 1002',
+    fix: { place: 256, time: written('18:20:30') },
+    // A minute before the profile's time at every stop ahead, and the fix's time at the one it is past.
+    stopTimes: [30, 120, 240, 360, 480, 600, 720, 840, 960, 1080, 1200, 1320],
+  })
+})
+
+/** A tracked departure of a line, as the response at `clock` has it after a read of the record then. */
+const trackedAt = async (backend: ReturnType<typeof backendByHand>, clock: string, line: string, time: string) => {
+  const departure = await departureAt(backend, clock, line, time)
+  if (departure?.state !== 'tracked') throw new Error(`the ${time} isn't tracked at ${clock}`)
+  return departure
+}
+
+/**
+ * The pace a tracked departure's stop times are counted at, read off its 6th to 12th stops, which the profiles
+ * these tests make put 2 min apart each.
+ */
+const paceOf = ({ stopTimes }: { stopTimes?: number[] }) => (stopTimes![11] - stopTimes![5]) / (6 * 120)
+
+test("a tracked departure's stop times are counted at its vehicle's pace, which reads the trip's stop passages so far once they cover 5 min of the profile's time", async () => {
+  await brownTrips(30)
+  await nightlyRunAt('06:05:00')
+  // It is first seen 100 m along, so it has no time at `a1Kapisi`, and passes where the next 3 stops are reached,
+  // 903 m, 1235 m and 1505 m along, a minute apart: in half the profile's 2 min.
+  await record.listed('06 BK 1002', '18:12:00')
+  await fixes('06 BK 1002', [
+    ['18:19:20', brown(100)],
+    ['18:20:00', brown(904)],
+    ['18:21:00', brown(1236)],
+    ['18:22:00', brown(1506)],
+  ])
+  const backend = backendByHand()
+
+  // 4 min of the profile's time read: the pace is 1 until it is 5.
+  const before = await trackedAt(backend, '18:22:01', 'brown', '18:20')
+  expect(before.stopTimes!.slice(4)).toEqual([240, 360, 480, 600, 720, 840, 960, 1080])
+
+  // Where the 5th stop is reached, 1938 m along, in a minute again: 6 min read, driven in 3.
+  await record.fix('06 BK 1002', '18:23:00', brown(1939))
+
+  // Its pairs weigh 350.4 s of profile time, the older ones less, and took half of it. Drawn 10 min towards a
+  // prior of 1, that is (175.2 + 600) / (350.4 + 600).
+  const after = await trackedAt(backend, '18:23:01', 'brown', '18:20')
+  expect(paceOf(after)).toBeCloseTo(0.816, 2)
+  expect(after.stopTimes![5]).toBe(180 + 98)
+})
+
+/** How long a past trip of Mor took to each of the line's 25 stops, in minutes: as Kahverengi's, 2 min apart. */
+const morMinutes = Array.from({ length: 25 }, (_, position) => 1 + 2 * position)
+
+test("the pace reads the vehicle's earlier trips that service day too, on any line: a trip that has no stop passage yet is counted at the pace of the one before it", async () => {
+  // Mor shows estimates, and Kahverengi has a profile.
+  await pastTrip('2026-10-05', 'brown', '20:00', brownMinutes)
+  await pastTrip('2026-10-05', 'purple', '20:30', morMinutes)
+  for (let minute = 30; minute < 60; minute++) await pastTrip('2026-10-06', 'purple', `20:${minute}`, morMinutes)
+  await nightlyRunAt('06:05:00')
+  // The 20:00 Kahverengi, as in the test before: 6 min of its profile's time in 3, to where its 5th stop is
+  // reached. It arrives 7 min later, which its profile has at 14.
+  await record.listed('06 BK 1002', '19:52:00')
+  await fixes('06 BK 1002', [
+    ['19:59:20', brown(100)],
+    ['20:00:00', brown(904)],
+    ['20:01:00', brown(1236)],
+    ['20:02:00', brown(1506)],
+    ['20:03:00', brown(1939)],
+    ['20:10:00', brown(-100)],
+    // It leaves `a1Kapisi` again inside the 20:30 Mor's window.
+    ['20:27:30', mor(100)],
+    ['20:28:00', mor(904)],
+  ])
+  const backend = backendByHand()
+
+  const the2030 = await trackedAt(backend, '20:28:01', 'purple', '20:30')
+
+  // Those pairs ended 18 min to 28 min ago, and weigh 750.8 s of profile time for it: (375.4 + 600) / (750.8 + 600).
+  expect(the2030.stopTimes).toHaveLength(25)
+  expect(paceOf(the2030)).toBeCloseTo(0.722, 2)
+})
+
+test("the pace is drawn towards its prior, the vehicle's pace on the line over the 7 service days before, and a trip with no stop passage yet is counted at it", async () => {
+  await brownTrips(30)
+  // Twice the profile's time between every two stops: on Tuesday, and 8 days ago, which is not read. Each has
+  // a profile of the usual times.
+  const slow = brownMinutes.map((minutes) => 2 * minutes - 1)
+  await pastTrip('2026-10-06', 'brown', '18:20', slow, '06 BK 1002')
+  await pastTrip('2026-09-29', 'brown', '18:20', brownMinutes)
+  await pastTrip('2026-09-30', 'brown', '18:20', slow, '06 BK 1002')
+  await nightlyRunAt('06:05:00')
+  await record.listed('06 BK 1002', '18:12:00')
+  await fixes('06 BK 1002', [
+    ['18:19:20', brown(100)],
+    ['18:20:00', brown(904)],
+  ])
+  const backend = backendByHand()
+
+  const the1820 = await trackedAt(backend, '18:20:01', 'brown', '18:20')
+
+  // Tuesday's 11 pairs took 44 min of the profile's 22, and the prior is drawn 30 min towards 1:
+  // (44 + 30) / (22 + 30).
+  expect(paceOf(the1820)).toBeCloseTo(1.423, 2)
+})
+
+test("a tracked departure gives the range at each stop ahead: the spread of the past trips' times from its latest known stop passage, scaled by the factors the last finished run left for the line, its semester status and the estimate's horizon", async () => {
+  // Monday's trip takes the usual 2 min from stop to stop. Tuesday's 30, within half an hour of the 18:20,
+  // take 0.8, 0.9, 1, 1.1 and 1.2 times that, 6 trips each.
+  await db.sql`delete from trips where line = 'brown'`
+  await pastTrip('2026-10-05', 'brown', '18:30', brownMinutes)
+  for (let minute = 0; minute < 30; minute++) {
+    const times = 0.8 + 0.1 * (minute % 5)
+    await pastTrip(
+      '2026-10-06',
+      'brown',
+      `18:${String(minute).padStart(2, '0')}`,
+      brownMinutes.map((_, position) => 1 + 2 * position * times),
+    )
+  }
+  await nightlyRunAt('06:05:00')
+  // A run fits these on the arrivals of tracked trips with fixes, which this history has none of.
+  const factors = {
+    tracked_f_low_up_to_10_min: 0.5,
+    tracked_f_high_up_to_10_min: 2,
+    tracked_f_low_beyond: 1.5,
+    tracked_f_high_beyond: 3,
+  }
+  await db.sql`update replay_results set ${db.sql(factors)} where line = 'brown' and in_semester`
+  await record.listed('06 BK 1002', '18:12:00')
+  await fixes('06 BK 1002', [
+    ['18:20:00', brown(0)],
+    ['18:20:30', brown(255.75)],
+  ])
+  const backend = backendByHand()
+
+  // Its latest known stop passage is `a1Kapisi`, departed. From there to the stop 2k min on by the median, the
+  // trips' 10th percentile is 24k s under the median and their 90th 24k s over it.
+  expect(await departureAt(backend, '18:20:31', 'brown', '18:20')).toEqual({
+    line: 'brown',
+    time: written('18:20:00'),
+    state: 'tracked',
+    vehicle: '06 BK 1002',
+    startedAt: written('18:20:30'),
+    fix: { place: 256, time: written('18:20:30') },
+    stopTimes: [30, 120, 240, 360, 480, 600, 720, 840, 960, 1080, 1200, 1320],
+    ranges: [
+      // `a1Kapisi` isn't ahead.
+      null,
+      // Up to 10 min ahead of the fix: half the low side, and twice the high one.
+      [108, 168],
+      [216, 336],
+      [324, 504],
+      [432, 672],
+      [540, 840],
+      // Beyond: 1.5 times the low side, and 3 times the high one.
+      [504, 1152],
+      [588, 1344],
+      [672, 1536],
+      [756, 1728],
+      [840, 1920],
+      [924, 2112],
+    ],
+  })
+})
+
+/** A vehicle that starts the 18:20 Kahverengi and passes where its next 4 stops are reached, a minute apart. */
+async function drivesThe1820(plate: string) {
+  await record.listed(plate, '18:12:00')
+  await fixes(plate, [
+    ['18:19:20', brown(100)],
+    ['18:20:00', brown(904)],
+    ['18:21:00', brown(1236)],
+    ['18:22:00', brown(1506)],
+    ['18:23:00', brown(1939)],
+  ])
+}
+
+test("on a line whose estimates don't show, a tracked departure has no stop times and no ranges, though it has a profile", async () => {
+  // One scored trip short of what it takes to show.
+  await brownTrips(29)
+  await nightlyRunAt('06:05:00')
+  await drivesThe1820('06 BK 1002')
+  const backend = backendByHand()
+
+  const live = await backend.live('18:23:01')
+
+  expect(live.lines.brown).toEqual({ noEstimates: true })
+  expect(live.departures.find(({ state }) => state === 'tracked')).toEqual({
+    line: 'brown',
+    time: written('18:20:00'),
+    state: 'tracked',
+    vehicle: '06 BK 1002',
+    startedAt: written('18:20:00'),
+    fix: { place: 1939, time: written('18:23:00') },
+  })
+})
+
+test('a backend started mid-trip gives the same estimates as one that ran all day: the stop times and ranges of each fix, from the same pace', async () => {
+  await brownTrips(30)
+  await nightlyRunAt('06:05:00')
+  const allDay = backendByHand()
+  await allDay.live('18:00:00')
+  await drivesThe1820('06 BK 1002')
+  await allDay.live('18:22:30')
+
+  const midTrip = await sameFromARestart(allDay, '18:23:01')
+
+  const the1820 = midTrip.departures.find(({ state }) => state === 'tracked')!
+  expect(paceOf(the1820)).toBeCloseTo(0.816, 2)
+
+  await record.fix('06 BK 1002', '18:23:30', brown(2100))
+  const later = await sameFromARestart(allDay, '18:23:31')
+  expect(later.departures.find(({ state }) => state === 'tracked')).not.toEqual(the1820)
+})
+
+test("a tracked departure's estimates are made once per fix: the response is the same until the next one, as the clock moves on", async () => {
+  await brownTrips(30)
+  await nightlyRunAt('06:05:00')
+  await drivesThe1820('06 BK 1002')
+  const backend = backendByHand()
+  const atTheFix = await backend.live('18:23:01')
+  const { etag } = await backend.served('18:23:01')
+
+  // Polls go on, and bring no new fix.
+  const later = await backend.live('18:23:09')
+
+  expect(later).toEqual(atTheFix)
+  expect((await backend.ask('18:23:09')).headers.get('ETag')).toBe(etag)
+})
+
+test("a newer nightly run is taken mid-trip: a tracked departure's estimates are counted again from the history it left, with no new fix", async () => {
+  await brownTrips(30)
+  await nightlyRunAt('06:05:00')
+  await drivesThe1820('06 BK 1002')
+  const backend = backendByHand()
+  expect(paceOf(await trackedAt(backend, '18:23:01', 'brown', '18:20'))).toBeCloseTo(0.816, 2)
+
+  // Past days derived again have Kahverengi's trips 3 min from stop to stop.
+  await brownTrips(
+    30,
+    brownMinutes.map((minutes) => 1 + 1.5 * (minutes - 1)),
+  )
+  await nightlyRunAt('18:23:05')
+
+  // Its pairs weigh 1.5 times as much and took a third of it: (175.2 + 600) / (525.6 + 600), of 3 min a stop.
+  const recounted = await trackedAt(backend, '18:23:06', 'brown', '18:20')
+  expect(recounted.fix).toEqual({ place: 1939, time: written('18:23:00') })
+  expect(paceOf(recounted)).toBeCloseTo(0.689 * 1.5, 2)
+})
+
+/** A recorded trip of Mor: the 23:10 of Wednesday 5 November 2025, from 9 min before its vehicle left `a1Kapisi`. */
+const recorded = JSON.parse(
+  readFileSync(join(import.meta.dirname, 'projection', 'test-traces', 'loop-again.json'), 'utf8'),
+) as { fixes: { time: string; lat: number; lng: number }[] }
+
+test("a recorded trip fed through the backend one fix at a time gets, at each fix, the estimates the replay makes of the trip at that fix once the day is derived: the same stop times, and ranges of the same spreads and pace, and so does its vehicle's next trip that service day", async () => {
+  // Mor's history: 8 trips around the 23:10 on each of 5 service days in semester, which take 0.8 to 1.15
+  // times 2 min from stop to stop. The recorded vehicle drove every other one, so its pace has a prior.
+  for (const day of ['2025-10-27', '2025-10-28', '2025-10-30', '2025-10-31', '2025-11-03']) {
+    for (let trip = 0; trip < 8; trip++) {
+      const minutes = morMinutes.map((_, position) => 1 + 2 * position * (0.8 + 0.05 * trip))
+      await pastTrip(day, 'purple', `22:${40 + 2 * trip}`, minutes, trip % 2 ? '06 BK 1001' : '06 BK 1002')
+    }
+  }
+  await nightlyRunAt('2025-11-05 06:05:00')
+  const factors = { upTo10Min: { low: 0.5, high: 2 }, beyond: { low: 1.5, high: 3 } }
+  await db.sql`
+    update replay_results set ${db.sql({
+      tracked_f_low_up_to_10_min: factors.upTo10Min.low,
+      tracked_f_high_up_to_10_min: factors.upTo10Min.high,
+      tracked_f_low_beyond: factors.beyond.low,
+      tracked_f_high_beyond: factors.beyond.high,
+    })}
+    where line = 'purple' and in_semester`
+  const backend = backendByHand()
+
+  /**
+   * The vehicle drives the recorded fixes `earlier` min before they were, fed one at a time. Gives what the
+   * backend served of its trip at each: the fix it counts from, as seconds after the departure time, the stop
+   * times and the ranges.
+   */
+  const drives = async (earlier: number) => {
+    const clockOf = (time: string) =>
+      DateTime.fromISO(time, { setZone: true }).minus({ minutes: earlier }).toFormat('yyyy-MM-dd HH:mm:ss')
+    const served = new Map<number, Pick<LiveTrackedDeparture, 'stopTimes' | 'ranges'> & { fix: unknown }>()
+    await record.listed('06 BK 1002', clockOf(recorded.fixes[0].time))
+    for (const { time, lat, lng } of recorded.fixes) {
+      await record.fix('06 BK 1002', clockOf(time), [lat, lng])
+      const { departures } = await backend.live(clockOf(time))
+      const tracked = departures.find(
+        (departure): departure is LiveTrackedDeparture => departure.line === 'purple' && departure.state === 'tracked',
+      )
+      if (!tracked) continue
+      const { fix, stopTimes, ranges } = tracked
+      const after = (Date.parse(fix.time) - Date.parse(tracked.time)) / 1000
+      served.set(after, { fix: { place: fix.place, after }, stopTimes, ranges })
+    }
+    await record.unlisted('06 BK 1002', clockOf(recorded.fixes.at(-1)!.time))
+    return [...served.values()]
+  }
+  // The recorded trip is the 23:10. The vehicle drives the 21:50 the same way before it: its pace on the 23:10
+  // reads that trip too.
+  const servedOfThe2150 = await drives(80)
+  const servedOfThe2310 = await drives(0)
+
+  // The night after, the day is derived from the record and replayed.
+  await nightlyRunAt('2025-11-06 06:05:00')
+  const replayed: Replayed[] = []
+  await db.sql.begin((tx) =>
+    replay(tx, data, '2025-11-06', (made) => {
+      if (made.trip.serviceDay === '2025-11-05') replayed.push(made)
+    }),
+  )
+
+  const whole = ({ from, to }: { from: number; to: number }) => [Math.round(from), Math.round(to)]
+  /** The estimates the replay made of the day's trip of a departure time, at each of its fixes. */
+  const replayedOf = (time: string) => {
+    const { seconds } = ServiceTime.fromFormat(time, 'HH:mm')!
+    return replayed.filter(({ trip }) => trip.time.seconds === seconds)
+  }
+  for (const [time, served] of [['21:50', servedOfThe2150], ['23:10', servedOfThe2310]] as const) {
+    const asServed = replayedOf(time).map(({ fix, pace, stopTimes, spreads }) => ({
+      fix: { place: Math.round(fix.s), after: fix.after },
+      stopTimes: stopTimes.map(Math.round),
+      ranges: spreads.map((spread, position) => {
+        const estimate = stopTimes[position]
+        const scaled = factors[horizonOf(estimate - fix.after)]
+        return spread ? whole(rangeOf({ estimate, spread, factors: scaled, pace, now: fix.after })) : null
+      }),
+    }))
+    expect(asServed.length).toBeGreaterThan(80)
+    // The fix the trip ended on is the one the backend never served it from.
+    expect(asServed.slice(0, -1)).toEqual(served)
+    expect(asServed.some(({ ranges }) => ranges.filter(Boolean).length > 10)).toBe(true)
+  }
+  // The vehicle drives both faster than the history, and the estimates say so from the stop passages on.
+  expect(replayedOf('21:50').at(-2)!.pace).toBeLessThan(0.95)
+  expect(replayedOf('23:10').at(-2)!.pace).toBeLessThan(0.95)
 })

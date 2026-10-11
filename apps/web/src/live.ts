@@ -25,6 +25,11 @@ export interface Live {
   noConnection: boolean
   /** The backend's time in the newest answer, if there has been one. */
   updated?: DateTime
+  /**
+   * How far the backend's clock is ahead of the phone's, in ms, if there has been an answer. What moves between
+   * answers reads the backend's time as the phone's clock and this.
+   */
+  ahead?: number
 }
 
 /** The newest answer. */
@@ -34,6 +39,8 @@ interface Held {
   time: DateTime
   /** What the phone's clock read when it arrived. */
   arrivedAt: number
+  /** How far the backend's clock is ahead of the phone's, in ms. */
+  ahead: number
 }
 
 /**
@@ -66,7 +73,12 @@ export function useLive(): Live {
         const arrivedAt = Date.now()
         setHeld((held) => {
           const newest = response ?? held?.response
-          return newest && { response: newest, time, arrivedAt }
+          // `Date` is to the whole second, so an answer says how far ahead the backend's clock is to within
+          // one. What the page read before stays while this answer agrees with it: what moves by it would
+          // otherwise be thrown up to a second back or on at every answer.
+          const least = time.toMillis() - arrivedAt
+          const ahead = Math.min(Math.max(held?.ahead ?? least, least), least + 999)
+          return newest && { response: newest, time, arrivedAt, ahead }
         })
         setClock(arrivedAt)
       } catch {
@@ -123,5 +135,6 @@ export function useLive(): Live {
     stale: age >= staleAfter,
     noConnection: unansweredSince !== undefined && clock - unansweredSince >= staleAfter,
     updated: held?.time,
+    ahead: held?.ahead,
   }
 }

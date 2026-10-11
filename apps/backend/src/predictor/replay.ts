@@ -5,7 +5,7 @@ import { Arrivals } from './fit.ts'
 import { readFixes, readHistory } from './history.ts'
 import type { StoredTrip } from './history.ts'
 import { Numbers } from './numbers.ts'
-import { Pace, priorDays } from './pace.ts'
+import { drivenOf, Pace, priorDays } from './pace.ts'
 import type { Driven } from './pace.ts'
 import { percentileAcross } from './percentile.ts'
 import { profileOf } from './profile.ts'
@@ -13,6 +13,8 @@ import type { PastFix, Profile } from './profile.ts'
 import { horizonOf } from './range.ts'
 import type { ByBus, ByHorizon, Horizon } from './range.ts'
 import type { RangeFit, ReplayReport, ReplayResult } from './report.ts'
+import { trackedEstimates } from './tracked.ts'
+import type { TrackedEstimates } from './tracked.ts'
 
 /** The replay scores the tracked trips of this many service days, up to the one that just ended. */
 const lastDays = 365
@@ -41,6 +43,12 @@ interface Scores {
   arrivals: ByBus<ByHorizon<Arrivals>>
 }
 
+/** The estimates the replay made of one tracked trip from one of its fixes. */
+export interface Replayed extends TrackedEstimates {
+  trip: StoredTrip
+  fix: PastFix
+}
+
 /**
  * The replay: walks forward through the tracked trips of the last 365 service days before `today`, and scores
  * each as a ghost bus and as a tracked bus, estimated from the trips of earlier days only. As a tracked bus a
@@ -48,11 +56,15 @@ interface Scores {
  * fits the factors of the range. The replay replaces the results table with what it found, from scratch but for
  * one thing: a line and semester status that showed estimates keeps showing them with fewer scored trips than
  * it takes to start.
+ *
+ * `watch` is handed every estimate it makes of a tracked trip, as it makes them: the backend's own are checked
+ * against those.
  */
 export async function replay(
   tx: postgres.TransactionSql,
   data: Pick<Data, 'lines' | 'serviceDay'>,
   today: string,
+  watch?: (made: Replayed) => void,
 ): Promise<ReplayReport> {
   const startedAt = performance.now()
   const days = { first: daysBefore(today, lastDays), last: dayBefore(today) }
@@ -87,14 +99,14 @@ export async function replay(
       if (!kept) return []
       const { line, inSemester } = kept
       const profile = profileOf(kept.past, { date: day, inSemester }, { line, time: trip.time })
-      const driven: Driven = { trip, pairs: profile?.pairs(trip) ?? [] }
+      const driven = drivenOf(trip, profile)
       lately.push(driven)
       return profile ? [{ kept, trip, profile, driven }] : []
     })
     if (day < days.first) continue
     const fixes = await readFixes(tx, day)
     for (const { kept, trip, profile, driven } of replayed) {
-      score(kept, trip, profile, fixes.get(trip.id) ?? [], () => new Pace(driven, lately))
+      score(kept, trip, profile, fixes.get(trip.id) ?? [], () => new Pace(driven, lately), watch)
     }
   }
 
@@ -164,7 +176,14 @@ export async function replay(
  *
  * A trip that reached no stop isn't scored.
  */
-function score(kept: Scores, trip: StoredTrip, profile: Profile, fixes: PastFix[], paceOf: () => Pace) {
+function score(
+  kept: Scores,
+  trip: StoredTrip,
+  profile: Profile,
+  fixes: PastFix[],
+  paceOf: () => Pace,
+  watch?: (made: Replayed) => void,
+) {
   const reached = trip.passages.flatMap(({ position, reached }) =>
     reached === undefined || position >= kept.line.places.length ? [] : [{ position, at: reached }],
   )
@@ -180,16 +199,15 @@ function score(kept: Scores, trip: StoredTrip, profile: Profile, fixes: PastFix[
 
   const pace = paceOf()
   for (const fix of fixes) {
-    const paceThen = pace.at(fix.after)
-    const estimates = profile.estimatesFrom(fix, paceThen)
-    const spreadsThen = profile.spreadsFrom(trip.passages, fix.after)
+    const made = trackedEstimates(profile, pace, trip.passages, fix)
+    watch?.({ trip, fix, ...made })
     for (const { position, at } of reached) {
       if (at <= fix.after) continue
-      const estimate = estimates[position]
+      const estimate = made.stopTimes[position]
       const ahead = horizonOf(estimate - fix.after)
       kept.trackedErrors[ahead].push(Math.abs(estimate - at) / 60)
-      const spread = spreadsThen[position]
-      if (spread) kept.arrivals.tracked[ahead].add(trip, at - estimate, spread, paceThen)
+      const spread = made.spreads[position]
+      if (spread) kept.arrivals.tracked[ahead].add(trip, at - estimate, spread, made.pace)
     }
   }
 }

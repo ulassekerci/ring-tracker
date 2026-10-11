@@ -8,7 +8,7 @@ import { SheetFrame } from './SheetFrame.tsx'
 import { Swatch } from './Swatch.tsx'
 import { finishedLines, firstDeparturesAt, isAtStop, isNotDepartedYet, stopRows, stopsAway } from './stop-rows.ts'
 import type { StopRow } from './stop-rows.ts'
-import { dayAfter, formatDay, formatLikelyTime, formatStart, formatTime, serviceDayOf } from './time.ts'
+import { dayAfter, formatDay, formatLikelyTime, formatRange, formatStart, formatTime, serviceDayOf } from './time.ts'
 import { TrackedMark } from './TrackedMark.tsx'
 import { WaitingMark } from './WaitingMark.tsx'
 
@@ -127,7 +127,8 @@ function TimetableBack({
  * time in the newest answer, so it stands still while no answer comes.
  */
 function Row({ row, now }: { row: StopRow; now?: DateTime }) {
-  const { departure, line, position, section, headsign, firstStop, noEstimates, waitingAt, likelyTime } = row
+  const { departure, line, position, section, headsign, firstStop, noEstimates, waitingAt, likelyTime, range, place } =
+    row
   const [first] = line.sections
   /** A time as the row says it: one of a section that isn't the line's first names the departure by the first. */
   const said = (time: string) => copy.stop.departureTime(time, section === first ? undefined : first.name)
@@ -141,14 +142,27 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
   const waiting = departure.state === 'notDeparted' && waitingAt !== undefined
   /** When the departure departs, as its row says it next to its name or under what it leads with. */
   const when = due ? copy.stop.due(time) : copy.stop.departsAt(time)
-  /** What the row leads with, when it has the likely time of its stop passage. */
-  const lead = likelyTime && now && formatLikelyTime(now, likelyTime)
+  /** Whether the row is of a tracked bus that is at the stop. */
+  const atStop = place !== undefined && isAtStop(line, position, place)
+  /**
+   * What the row leads with, when it has the likely time of its stop passage. A tracked bus at the stop reads
+   * "now" whatever that time is.
+   */
+  const lead = atStop ? copy.stop.now : likelyTime && now && formatLikelyTime(now, likelyTime)
+  /** A tracked row's range, as it reads under minutes: "now" has none under it. */
+  const usually = range && now && lead !== undefined && lead !== copy.stop.now ? formatRange(now, range) : undefined
+  /** How many stops away a tracked bus is, until it is at the stop. */
+  const away = place === undefined || atStop ? undefined : copy.stop.stopsAway(stopsAway(line, position, place))
   /**
    * What the row says under its name. A due departure with no waiting bus to describe has nothing there, and
    * neither has a departure with no bus to describe whose row leads with a time.
    */
   const sentence = tracked
-    ? copy.tracked.departed(said(formatStart(departs, DateTime.fromISO(departure.startedAt))))
+    ? copy.stop.trackedBus(
+        copy.tracked.departed(said(formatStart(departs, DateTime.fromISO(departure.startedAt)))),
+        // A row with no time to lead with leads with how many stops away the bus is.
+        lead === undefined ? undefined : away,
+      )
     : departure.state === 'ghostBus'
       ? copy.stop.noSignal(time)
       : due
@@ -176,10 +190,8 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
         {(waiting || due) && <WaitingMark due={due} className="size-[22px] border-2" />}
       </p>
       {tracked && (
-        <Aside>
-          {isAtStop(line, position, departure.fix.place)
-            ? copy.stop.now
-            : copy.stop.stopsAway(stopsAway(line, position, departure.fix.place))}
+        <Aside under={usually?.reads} wide={usually?.wide}>
+          {lead ?? away}
         </Aside>
       )}
       {(departure.state === 'notDeparted' || due) && (lead !== undefined || !notDeparted) && (
@@ -194,15 +206,31 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
   )
 }
 
-/** What a row says on its right: one thing, or that over `under`, which a screen reader reads as one phrase. */
-function Aside({ children, under, className }: { children: ReactNode; under?: string; className?: string }) {
+/**
+ * What a row says on its right: one thing, or that over `under`, which a screen reader reads as one phrase.
+ * `wide` is whether `under` is a wide range, which gets its "!".
+ */
+function Aside({
+  children,
+  under,
+  wide = false,
+  className,
+}: {
+  children: ReactNode
+  under?: string
+  wide?: boolean
+  className?: string
+}) {
   return (
     <p className={cn('text-right text-[15px] leading-none font-semibold text-ink-3 tabular-nums', className)}>
       {children}
       {under !== undefined && (
         <>
           <span className="sr-only"> · </span>
-          <small className="mt-[3px] block text-[11px] font-medium">{under}</small>
+          <small className="mt-[3px] block text-[11px] font-medium">
+            {under}
+            {wide && <strong className="font-bold text-warn"> {copy.stop.wide}</strong>}
+          </small>
         </>
       )}
     </p>

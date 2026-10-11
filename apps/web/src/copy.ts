@@ -133,6 +133,19 @@ export const copy = {
     now: 'now',
     /** What a row leads with: the minutes to the stop. */
     minutes: (minutes: number) => `${minutes} min`,
+    /**
+     * Under what a tracked row leads with: its range, as the minutes to its two ends. Two ends that read the
+     * same minute are said once.
+     */
+    usually: (from: number, to: number) => (from === to ? `usually ${to} min` : `usually ${from}–${to} min`),
+    /** Next to a range that is wide. */
+    wide: '!',
+    /**
+     * What a tracked row says under its name: when its bus departed, as `tracked.departed` says it, after how
+     * many stops away the bus is, as `stopsAway` says it, when the row doesn't lead with that.
+     */
+    trackedBus: (departed: string, stopsAway?: string) =>
+      stopsAway === undefined ? departed : `${stopsAway} · ${departed}`,
     /** What it leads with when the bus is more than an hour from the stop: the likely time. */
     about: (time: string) => `~${time}`,
     /** What a ghost bus reads on a line whose estimates don't show: the first over the second. */

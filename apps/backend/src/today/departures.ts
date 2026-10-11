@@ -2,7 +2,9 @@ import type { DateTime } from 'luxon'
 import { dayAfter, serviceDayOf } from '../data/load.ts'
 import type { Data, Departure, Line, NoTimetable, ServiceDay } from '../data/load.ts'
 import type { Predictor } from '../predictor/predictor.ts'
-import type { TrackedTrip } from '../trips/trips.ts'
+import type { KeptFix, TrackedTrip } from '../trips/trips.ts'
+import { Estimates, latestFix } from './estimates.ts'
+import type { LatestEstimates } from './estimates.ts'
 
 /** A departure that hasn't finished. */
 export type UnfinishedDeparture = UnstartedDeparture | TrackedDeparture
@@ -33,13 +35,20 @@ export interface TrackedDeparture {
   time: DateTime
   state: 'tracked'
   trip: TrackedTrip
+  /** The trip's latest fix, which its estimates count from. */
+  fix: KeptFix
+  /** Its arrival estimates. None on a line whose estimates don't show, and none when it has no profile. */
+  estimates?: LatestEstimates
 }
 
-/**
- * The starts that stand, by their departures, each with its trip while that is on the map. A departure whose
- * trip has gone from the map has none.
- */
-export type Starts = ReadonlyMap<Departure, TrackedTrip | undefined>
+/** A start that stands: its trip, and whether that is on the map. */
+export interface Start {
+  trip: TrackedTrip
+  onTheMap: boolean
+}
+
+/** The starts that stand, by their departures. */
+export type Starts = ReadonlyMap<Departure, Start>
 
 /**
  * The plates of the listed vehicles expected for each departure that has an expected vehicle, in the order
@@ -82,7 +91,8 @@ export interface NoTimetableDays {
  * started is as the clock and its expected vehicles have it: with no profile, a ghost bus is finished when its
  * window closes. A day with no timetable has none.
  *
- * The predictor says which lines show estimates on the day, and gives a departure of such a line its stop times.
+ * The predictor says which lines show estimates on the day, and gives a departure of such a line its stop times:
+ * one no vehicle started has them counted from its departure time, and a tracked one from its latest fix.
  */
 export class Departures {
   /** What the day says of having no timetable: of itself, and of the day after it. */
@@ -98,6 +108,8 @@ export class Departures {
   }[]
   /** The lines that have a departure on the day. */
   private readonly lines: FinishedLine[]
+  /** The estimates of the day's tracked trips. */
+  private readonly estimates: Estimates
 
   constructor(data: Pick<Data, 'lines' | 'serviceDay'>, serviceDay: ServiceDay, predictor: Predictor) {
     const { date: day, noTimetable, departures } = serviceDay
@@ -107,6 +119,7 @@ export class Departures {
       ...(nextDay && { nextDay }),
     }
     this.noEstimates = new Set(data.lines.filter((line) => !predictor.showsEstimates(line, serviceDay)))
+    this.estimates = new Estimates(predictor, serviceDay)
     this.departures = departures.map((departure) => {
       const time = departure.time.toLuxon(day)
       const profile = this.noEstimates.has(departure.line) ? undefined : predictor.profileOf(serviceDay, departure)
@@ -130,12 +143,17 @@ export class Departures {
    * longer expected for it, so a departure is due for that long at most.
    */
   unfinished(time: DateTime, starts: Starts, expected: ExpectedVehicles = new Map()): UnfinishedDeparture[] {
+    const estimates = this.estimates.of(starts)
     return this.departures.flatMap((known): UnfinishedDeparture[] => {
       const { departure, time: departs, finishedAt, stopTimes } = known
       const { line } = departure
-      const trip = starts.get(departure)
-      if (trip) return [{ line, time: departs, state: 'tracked', trip }]
-      if (starts.has(departure) || time >= finishedAt) return []
+      const start = starts.get(departure)
+      if (start?.onTheMap) {
+        const { trip } = start
+        const made = estimates.get(trip)
+        return [{ line, time: departs, state: 'tracked', trip, fix: latestFix(trip), ...(made && { estimates: made }) }]
+      }
+      if (start || time >= finishedAt) return []
       const state = time < departs ? 'notDeparted' : expected.has(departure) ? 'due' : 'ghostBus'
       return [{ line, time: departs, state, expected: expected.get(departure) ?? [], ...(stopTimes && { stopTimes }) }]
     })

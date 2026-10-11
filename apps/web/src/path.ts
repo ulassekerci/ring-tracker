@@ -1,5 +1,4 @@
 import type { Position, RouteLine, RouteSection } from '@ring/types'
-import { along } from '@turf/along'
 import { bearing } from '@turf/bearing'
 import { length } from '@turf/length'
 import { lineSliceAlong } from '@turf/line-slice-along'
@@ -20,6 +19,8 @@ interface Stretch {
   path: Path
   start: number
   end: number
+  /** How far along the section each point of its path is, in metres. */
+  marks: number[]
 }
 
 /** A place along a line's path, on the map. */
@@ -40,6 +41,12 @@ const metres = { units: 'meters' } as const
 /** Each line's stretches, measured once: the route data is the same for as long as the page is open. */
 const measured = new WeakMap<RouteLine, Stretch[]>()
 
+const pathOf = (coordinates: Position[]): Path => ({
+  type: 'Feature',
+  properties: null,
+  geometry: { type: 'LineString', coordinates },
+})
+
 /** A line's sections that have a path, in the order they are driven. The line's path is theirs joined. */
 function stretchesOf(line: RouteLine): Stretch[] {
   let stretches = measured.get(line)
@@ -47,13 +54,13 @@ function stretchesOf(line: RouteLine): Stretch[] {
     let start = 0
     stretches = line.sections.flatMap((section) => {
       if (section.path.length < 2) return []
-      const path: Path = {
-        type: 'Feature',
-        properties: null,
-        geometry: { type: 'LineString', coordinates: section.path },
+      const path = pathOf(section.path)
+      const marks = [0]
+      for (let point = 1; point < section.path.length; point++) {
+        marks.push(marks[point - 1] + length(pathOf(section.path.slice(point - 1, point + 1)), metres))
       }
-      const end = start + length(path, metres)
-      const stretch = { section, path, start, end }
+      const end = start + marks[marks.length - 1]
+      const stretch = { section, path, start, end, marks }
       start = end
       return [stretch]
     })
@@ -69,6 +76,23 @@ function stretchAt(line: RouteLine, place: number): Stretch | undefined {
 }
 
 /**
+ * The point `at` metres along a stretch, on the straight line between the two points of its path around it.
+ * A gliding pin asks for one on every frame, so it is found from the stretch's marks and nothing is measured.
+ */
+function pointOn({ path, marks }: Stretch, at: number): Position {
+  let before = 0
+  let after = marks.length - 1
+  while (after - before > 1) {
+    const middle = (before + after) >> 1
+    if (marks[middle] <= at) before = middle
+    else after = middle
+  }
+  const [from, to] = [path.geometry.coordinates[before], path.geometry.coordinates[after]]
+  const share = (at - marks[before]) / (marks[after] - marks[before] || 1)
+  return [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share]
+}
+
+/**
  * Where a place along a line's path is on the map. `place` is in metres from the path's start, as a stop's
  * is. A line with no path has no point to give.
  */
@@ -77,7 +101,7 @@ export function pointAt(line: RouteLine, place: number): PathPoint | undefined {
   if (!on) return undefined
   const reach = on.end - on.start
   const at = Math.min(Math.max(place - on.start, 0), reach)
-  const point = (at: number) => along(on.path, Math.min(Math.max(at, 0), reach), metres).geometry.coordinates
+  const point = (at: number) => pointOn(on, Math.min(Math.max(at, 0), reach))
   const [lng, lat] = point(at)
   return {
     lng,

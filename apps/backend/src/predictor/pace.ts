@@ -1,5 +1,5 @@
 import { daysBefore } from '../data/load.ts'
-import type { Pair, PastTrip } from './profile.ts'
+import type { Pair, PastTrip, Profile } from './profile.ts'
 
 /** A pair took at most this many times its profile time, and at least one in this many of it. */
 const clip = 3
@@ -26,6 +26,26 @@ const appliesFrom = 5 * 60
 export interface Driven {
   trip: PastTrip
   pairs: Pair[]
+}
+
+/** A tracked trip as the pace reads it, from the trip's own profile. */
+export const drivenOf = (trip: PastTrip, profile: Profile | undefined): Driven => ({
+  trip,
+  pairs: profile?.pairs(trip) ?? [],
+})
+
+/**
+ * Which trips the prior of a trip's pace reads, of any: those of the trip's vehicle on its line, on the 7 service
+ * days before its own.
+ */
+export function priorReads({
+  plate,
+  line,
+  serviceDay,
+}: Pick<PastTrip, 'plate' | 'line' | 'serviceDay'>): (other: PastTrip) => boolean {
+  const since = daysBefore(serviceDay, priorDays)
+  return (other) =>
+    other.plate === plate && other.line === line && other.serviceDay >= since && other.serviceDay < serviceDay
 }
 
 /**
@@ -55,12 +75,11 @@ export class Pace {
     const thatDay = ofVehicle.filter((other) => other.trip.serviceDay === trip.serviceDay)
     this.pairs = [...pairs, ...thatDay.flatMap((other) => other.pairs)].sort((a, b) => a.endedAt - b.endedAt)
 
-    const since = daysBefore(trip.serviceDay, priorDays)
+    const readsBefore = priorReads(trip)
     let took = 0
     let median = 0
     for (const other of ofVehicle) {
-      const { line, serviceDay } = other.trip
-      if (line !== trip.line || serviceDay < since || serviceDay >= trip.serviceDay) continue
+      if (!readsBefore(other.trip)) continue
       for (const pair of other.pairs) {
         if (Math.abs(pair.endedAt - this.departure) > priorWithin) continue
         took += clipped(pair)
