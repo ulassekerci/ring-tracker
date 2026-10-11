@@ -84,7 +84,7 @@ test('a departure that has not departed sits under "Not departed yet": its row n
 
   await says([
     'Not departed yet',
-    ['Lacivert Ring', 'departs Doğu Yurtlar at 19:00', "Estimates for Lacivert Ring aren't reliable enough to show."],
+    ['Lacivert Ring', 'Departs Doğu Yurtlar at 19:00', "Estimates for Lacivert Ring aren't reliable enough to show."],
   ])
 })
 
@@ -105,7 +105,7 @@ test('a ghost bus\'s row reads "running · position unknown" above the heading, 
       "Estimates for Lacivert Ring aren't reliable enough to show.",
     ],
     'Not departed yet',
-    ['Lacivert Ring', 'departs Doğu Yurtlar at 18:30', "Estimates for Lacivert Ring aren't reliable enough to show."],
+    ['Lacivert Ring', 'Departs Doğu Yurtlar at 18:30', "Estimates for Lacivert Ring aren't reliable enough to show."],
   ])
   // The map has a dot for each of the 36 stops and nothing else.
   expect(within(screen.getByTestId('map')).getAllByRole('button')).toHaveLength(36)
@@ -210,8 +210,8 @@ test("a Kırmızı row names its departure by the line's first section, and a Sa
     ['Sarı Ring', 'running · position unknown', 'Departure 16:40, no signal.', sentence],
     ['Kırmızı Ring', 'running · position unknown', 'Departure 16:40 as Sarı Ring, no signal.', sentence],
     'Not departed yet',
-    ['Sarı Ring', 'departs A2 Metro Çıkışı at 17:05', sentence],
-    ['Kırmızı Ring', 'departs A2 Metro Çıkışı at 17:05 as Sarı Ring', sentence],
+    ['Sarı Ring', 'Departs A2 Metro Çıkışı at 17:05', sentence],
+    ['Kırmızı Ring', 'Departs A2 Metro Çıkışı at 17:05 as Sarı Ring', sentence],
   ])
 })
 
@@ -224,7 +224,7 @@ test('where its two sections meet, a Sarı-Kırmızı departure has one row, and
     'Not departed yet',
     [
       'Kırmızı Ring',
-      'departs A2 Metro Çıkışı at 18:05 as Sarı Ring',
+      'Departs A2 Metro Çıkışı at 18:05 as Sarı Ring',
       "Estimates for Sarı-Kırmızı Ring aren't reliable enough to show.",
     ],
   ])
@@ -240,8 +240,8 @@ test("only a row of a line whose estimates don't show says so", async () => {
 
   await says([
     'Not departed yet',
-    ['Kahverengi Ring', 'departs A1 Kapısı at 19:40', "Estimates for Kahverengi Ring aren't reliable enough to show."],
-    ['Mor Ring', 'departs A1 Kapısı at 20:30'],
+    ['Kahverengi Ring', 'Departs A1 Kapısı at 19:40', "Estimates for Kahverengi Ring aren't reliable enough to show."],
+    ['Mor Ring', 'Departs A1 Kapısı at 20:30'],
   ])
 })
 
@@ -264,10 +264,10 @@ test('the rows are every departure left today that serves the stop, in the order
   // Lacivert doesn't pass İİBF.
   await says([
     'Not departed yet',
-    ['Kahverengi Ring', 'departs A1 Kapısı at 19:40', "Estimates for Kahverengi Ring aren't reliable enough to show."],
-    ['Kahverengi Ring', 'departs A1 Kapısı at 20:00', "Estimates for Kahverengi Ring aren't reliable enough to show."],
-    ['Mor Ring', 'departs A1 Kapısı at 20:30', "Estimates for Mor Ring aren't reliable enough to show."],
-    ['Mor Ring', 'departs A1 Kapısı at 21:10', "Estimates for Mor Ring aren't reliable enough to show."],
+    ['Kahverengi Ring', 'Departs A1 Kapısı at 19:40', "Estimates for Kahverengi Ring aren't reliable enough to show."],
+    ['Kahverengi Ring', 'Departs A1 Kapısı at 20:00', "Estimates for Kahverengi Ring aren't reliable enough to show."],
+    ['Mor Ring', 'Departs A1 Kapısı at 20:30', "Estimates for Mor Ring aren't reliable enough to show."],
+    ['Mor Ring', 'Departs A1 Kapısı at 21:10', "Estimates for Mor Ring aren't reliable enough to show."],
   ])
 })
 
@@ -335,7 +335,7 @@ test('the rows are in the order their buses are likely at the stop, and a row wi
 
   await says([
     'Not departed yet',
-    ['Lacivert Ring', 'departs Doğu Yurtlar at 18:45'],
+    ['Lacivert Ring', 'Departs Doğu Yurtlar at 18:45'],
     ['Kahverengi Ring', '53 min · departs 18:40'],
     ['Lacivert Ring', '55 min · departs 18:30'],
   ])
@@ -368,7 +368,7 @@ test('a line finished for today says so under the rows, with its next first depa
   // Lacivert doesn't pass İİBF.
   await says([
     'Not departed yet',
-    ['Mor Ring', 'departs A1 Kapısı at 20:30', "Estimates for Mor Ring aren't reliable enough to show."],
+    ['Mor Ring', 'Departs A1 Kapısı at 20:30', "Estimates for Mor Ring aren't reliable enough to show."],
     'Sarı-Kırmızı Ring finished for today · first tomorrow 09:00',
     'Kahverengi Ring finished for today · first tomorrow 18:20',
   ])
@@ -413,7 +413,7 @@ test('once the newest answer is 10 s old the sheet turns grey, at 60 s its rows 
   })
   const shown = [
     'Not departed yet',
-    ['Mor Ring', 'departs A1 Kapısı at 20:30', "Estimates for Mor Ring aren't reliable enough to show."],
+    ['Mor Ring', 'Departs A1 Kapısı at 20:30', "Estimates for Mor Ring aren't reliable enough to show."],
     'Sarı-Kırmızı Ring finished for today · first tomorrow 09:00',
   ]
   render(<App />)

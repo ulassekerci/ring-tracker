@@ -500,20 +500,20 @@ Opened by a stop dot or the stop finder. One row per arrival, in time order. A r
   - An out-and-back adds no row: `havacilik`'s row is timed to its stop passage on the way back.
   - A bus's rows end with its trip. Its vehicle's next trip shows as that departure's rows.
 - **A row is named by the section the bus departs the stop on**: "Kırmızı Ring", not "Sarı-Kırmızı Ring", with a status icon that matches the pin. At `doguYurtlar` that is "Kırmızı Ring".
-- **Kırmızı rows name the departure by its first section**: "departs 17:05 as Sarı Ring", "departed 16:40 as Sarı Ring", "Departure 17:05 as Sarı Ring, no signal."
+- **Kırmızı rows name the departure by its first section**: "departs 17:05 as Sarı Ring", "Departed 16:40 as Sarı Ring", "Departure 17:05 as Sarı Ring, no signal."
 - **At a stop its section passes twice, a row says "to <headsign>"**: the first of the section's headsigns after that stop passage. "to Doğu Yurtlar", then "to A2 Metro Çıkışı". Rows at other stops carry no headsign.
 
 How each row reads:
 
-- **Tracked**: one number, "2 min", with "usually 2–3 min" under it, and "departed 16:40" under its name. The row doesn't say how many stops away the bus is: the minutes say it better. The row reads "now" while the bus is at the stop and drops at its departed stop passage.
-  - "departed 16:40" is the departure time, not the start's time. A start a few minutes after it is the usual one: half of the logged year's started 1.1 min or more after, and 1 in 20 2.5 min or more.
-    - "departed 16:43" with nothing next to it would pass for the departure time.
-  - A late start reads its own time and how late it was: "departed 20:35 (5 min late)", and on a Kırmızı row "departed 20:35 (5 min late) as Sarı Ring". A start is late when it reads a minute 5 or more after its departure time's, by the minutes between the two. 0.9% of the logged year's were.
+- **Tracked**: one number, "2 min", with "usually 2–3 min" under it, and "Departed 16:40" under its name. The row doesn't say how many stops away the bus is: the minutes say it better. The row reads "now" while the bus is at the stop and drops at its departed stop passage.
+  - "Departed 16:40" is the departure time, not the start's time. A start a few minutes after it is the usual one: half of the logged year's started 1.1 min or more after, and 1 in 20 2.5 min or more.
+    - "Departed 16:43" with nothing next to it would pass for the departure time.
+  - A late start reads its own time and how late it was: "Departed 20:35 (5 min late)", and on a Kırmızı row "Departed 20:35 (5 min late) as Sarı Ring". A start is late when it reads a minute 5 or more after its departure time's, by the minutes between the two. 0.9% of the logged year's were.
     - The brackets follow the time, so that they read as how late the start was and not as how late the bus is now.
   - "now" starts where the bus's estimate puts it 40 m before the stop along the path: where the pin is. On a line whose estimates don't show, where its latest fix is.
   - The row drops once a fix has the bus more than 40 m past the stop along the path. Where the estimate puts the bus never drops a row, so the pin can be past the stop while the row still reads "now".
     - The estimate has the bus drive at a steady speed, so it puts a bus that stands at the stop past it too early, and the next fix would bring the row back. Dropped by the estimate, 55% of the record's rows came back ([58](issues/58-estimates-for-tracked-buses.md)).
-  - "now" has no range under it: the row reads "now" and "departed 16:40".
+  - "now" has no range under it: the row reads "now" and "Departed 16:40".
   - A range whose two ends read the same minute reads "usually 2 min". An end that has passed reads 0.
 - **Ghost bus**: on its right it reads as a tracked row does: one number from its likely time, "12 min", with its range under it, "usually 10–13 min". Under its name it reads "Departure 17:05, no signal." The row drops once the late end of its range has passed.
   - The row doesn't say where the bus probably is, and neither does its vehicle sheet: its pin on the map shows that, more easily than two stop names do.
@@ -534,7 +534,7 @@ How each row reads:
 - **Which bus a waiting, due or not-departed row describes**: the first expected vehicle the response names, the one nearest the departure's first stop. Every expected vehicle that is waiting has its own ⏱ pin. When the response names none, because the only expected vehicle isn't listed, the row says nothing about a bus: a due row reads its minutes and "due 20:30".
 - **A range more than 6 min wide** gets a "!" next to it, on tracked and ghost rows.
 - **Minutes are to the nearest minute**, and a bus under half a minute from the stop reads "now". "~22:05" is to the nearest minute too.
-- **On a line whose estimates don't show**: a tracked row reads "N stops away", and "now" while the bus is at the stop, a ghost row "running · position unknown", both with "Estimates for Lacivert Ring aren't reliable enough to show." The ghost row stays at every stop until the ghost bus is finished (part 6), since the page holds no range to drop it by. A departure that is not departed or due has no stop times, so its row shows no minutes: "departs Doğu Yurtlar at 19:00", naming the line's first stop, with the same sentence.
+- **On a line whose estimates don't show**: a tracked row reads "N stops away", and "now" while the bus is at the stop, a ghost row "running · position unknown", both with "Estimates for Lacivert Ring aren't reliable enough to show." The ghost row stays at every stop until the ghost bus is finished (part 6), since the page holds no range to drop it by. A departure that is not departed or due has no stop times, so its row shows no minutes: "Departs Doğu Yurtlar at 19:00", naming the line's first stop, with the same sentence.
 - **A line finished for today**: "Mor Ring finished for today · first tomorrow 20:30", naming the service day its next first departure is on. Only a line that had a departure today reads this. A line that doesn't run today isn't mentioned in the sheet.
 - **At a first stop**, a departure's row drops at its start and comes back if the start is taken back.
 - **Unmatched vehicles** appear in no stop sheet.

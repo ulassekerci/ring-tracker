@@ -178,7 +178,7 @@ test("a departure's rows read when it departs and where its waiting bus is, over
   expect(said()).toEqual([
     ['Mor Ring', 'departs 20:30', 'Bus is at the garage, departs A1 Kapısı at 20:30.'],
     'Not departed yet',
-    ['Mor Ring', 'departs A1 Kapısı at 21:10'],
+    ['Mor Ring', 'Departs A1 Kapısı at 21:10'],
   ])
   expect(screen.getAllByRole('listitem').map((row) => waitingMarks(row).length)).toEqual([1, 0])
 })
@@ -239,7 +239,7 @@ test('a due departure\'s rows read "due" with its time and that its bus is due t
   // Mor Ring ends there, and Sarı-Kırmızı departs it on Kırmızı Ring.
   expect(said()).toEqual([
     'Not departed yet',
-    ['Kırmızı Ring', 'departs A2 Metro Çıkışı at 20:40 as Sarı Ring'],
+    ['Kırmızı Ring', 'Departs A2 Metro Çıkışı at 20:40 as Sarı Ring'],
   ])
 
   await openStop('Kolej')
@@ -327,7 +327,7 @@ test('a row describes the first expected vehicle the response names, and says no
 
   live = { ...driving, departures: [...driving.departures, { ...the2110, expected: ['06 BK 1001', '06 BK 1002'] }] }
   await nextAnswer()
-  expect(said()).toEqual(['Not departed yet', ['Mor Ring', 'departs A1 Kapısı at 21:10']])
+  expect(said()).toEqual(['Not departed yet', ['Mor Ring', 'Departs A1 Kapısı at 21:10']])
 })
 
 /** Opens a vehicle's sheet from its pin. */

@@ -122,19 +122,19 @@ test('a tracked bus has a row at each stop passage still ahead of it, which read
   await page()
 
   await openStop('Kolej')
-  expect(said()).toEqual([['Sarı Ring', '1 stop away', 'departed 16:40', noEstimates]])
+  expect(said()).toEqual([['Sarı Ring', '1 stop away', 'Departed 16:40', noEstimates]])
 
   // It passes Makine Mühendisliği on Sarı Ring, and again on Kırmızı Ring after Doğu Yurtlar.
   await openStop('Makine Mühendisliği')
   expect(said()).toEqual([
-    ['Sarı Ring', '2 stops away', 'departed 16:40', noEstimates],
-    ['Kırmızı Ring', '4 stops away', 'departed 16:40 as Sarı Ring', noEstimates],
+    ['Sarı Ring', '2 stops away', 'Departed 16:40', noEstimates],
+    ['Kırmızı Ring', '4 stops away', 'Departed 16:40 as Sarı Ring', noEstimates],
   ])
 
   // Past it on Sarı Ring.
   live = tracking(800)
   await nextAnswer()
-  expect(said()).toEqual([['Kırmızı Ring', '2 stops away', 'departed 16:40 as Sarı Ring', noEstimates]])
+  expect(said()).toEqual([['Kırmızı Ring', '2 stops away', 'Departed 16:40 as Sarı Ring', noEstimates]])
 
   await openStop('Kolej')
   expect(said()).toEqual(['No more buses here today.'])
@@ -144,16 +144,16 @@ test('a tracked row reads "now" while its vehicle is at the stop, from 40 m befo
   live = tracking(359)
   await page()
   await openStop('Kolej')
-  expect(said()).toEqual([['Sarı Ring', '1 stop away', 'departed 16:40', noEstimates]])
+  expect(said()).toEqual([['Sarı Ring', '1 stop away', 'Departed 16:40', noEstimates]])
 
   // Kolej is 400 m along the path.
   live = tracking(360)
   await nextAnswer()
-  expect(said()).toEqual([['Sarı Ring', 'now', 'departed 16:40', noEstimates]])
+  expect(said()).toEqual([['Sarı Ring', 'now', 'Departed 16:40', noEstimates]])
 
   live = tracking(440)
   await nextAnswer()
-  expect(said()).toEqual([['Sarı Ring', 'now', 'departed 16:40', noEstimates]])
+  expect(said()).toEqual([['Sarı Ring', 'now', 'Departed 16:40', noEstimates]])
 
   live = tracking(441)
   await nextAnswer()
@@ -246,15 +246,15 @@ test('a start reads as its departure time until it is in a minute 5 or more afte
 
   await openStop('Makine Mühendisliği')
   expect(said()).toEqual([
-    ['Sarı Ring', '2 stops away', 'departed 16:40', noEstimates],
-    ['Kırmızı Ring', '4 stops away', 'departed 16:40 as Sarı Ring', noEstimates],
+    ['Sarı Ring', '2 stops away', 'Departed 16:40', noEstimates],
+    ['Kırmızı Ring', '4 stops away', 'Departed 16:40 as Sarı Ring', noEstimates],
   ])
 
   live = tracking(250, '2026-10-08T16:45:00+03:00')
   await nextAnswer()
   expect(said()).toEqual([
-    ['Sarı Ring', '2 stops away', 'departed 16:45 (5 min late)', noEstimates],
-    ['Kırmızı Ring', '4 stops away', 'departed 16:45 (5 min late) as Sarı Ring', noEstimates],
+    ['Sarı Ring', '2 stops away', 'Departed 16:45 (5 min late)', noEstimates],
+    ['Kırmızı Ring', '4 stops away', 'Departed 16:45 (5 min late) as Sarı Ring', noEstimates],
   ])
 
   await openVehicle('Sarı Ring 06 BK 1001')

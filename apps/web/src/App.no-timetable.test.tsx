@@ -244,7 +244,7 @@ test('on the eve of a holiday a finished line reads only that, and one line unde
   await waitFor(() =>
     expect(said()).toEqual([
       'Mor Ring',
-      'departs A1 Kapısı at 20:30',
+      'Departs A1 Kapısı at 20:30',
       "Estimates for Mor Ring aren't reliable enough to show.",
       'Sarı-Kırmızı Ring finished for today',
       'Kahverengi Ring finished for today',
@@ -285,7 +285,7 @@ test('the line about tomorrow shows only under a finished line', async () => {
   await waitFor(() =>
     expect(said()).toEqual([
       'Sarı Ring',
-      'departs A2 Metro Çıkışı at 10:20',
+      'Departs A2 Metro Çıkışı at 10:20',
       "Estimates for Sarı-Kırmızı Ring aren't reliable enough to show.",
     ]),
   )

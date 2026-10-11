@@ -127,7 +127,7 @@ export const copy = {
      */
     departureTime: (time: string, as?: string) => (as === undefined ? time : `${time} as ${as}`),
     /** What a departure that hasn't departed reads. `firstStop` is its line's first stop. */
-    departs: (firstStop: string, time: string) => `departs ${firstStop} at ${time}`,
+    departs: (firstStop: string, time: string) => `Departs ${firstStop} at ${time}`,
     /** What a departure with a waiting bus reads before its departure time, over where that bus is. */
     departsAt: (time: string) => `departs ${time}`,
     /**
@@ -162,6 +162,8 @@ export const copy = {
     /** What a ghost bus reads on a line whose estimates don't show: the first over the second. */
     running: 'running',
     positionUnknown: 'position unknown',
+    /** What a tracked row says under its name: when its bus departed, as `tracked.departed` says it. */
+    departed: (start: string) => capitalised(copy.tracked.departed(start)),
     /** What a ghost bus's row says under its name. */
     noSignal: (time: string) => `Departure ${time}, no signal.`,
     noEstimates: (line: string) => `Estimates for ${line} aren't reliable enough to show.`,

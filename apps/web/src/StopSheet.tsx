@@ -172,7 +172,7 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
    * neither has a departure with no bus to describe whose row leads with a time.
    */
   const sentence = tracked
-    ? copy.tracked.departed(said(formatStart(departs, DateTime.fromISO(departure.startedAt))))
+    ? copy.stop.departed(said(formatStart(departs, DateTime.fromISO(departure.startedAt))))
     : ghost
       ? copy.stop.noSignal(time)
       : due
