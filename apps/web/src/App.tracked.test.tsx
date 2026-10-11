@@ -40,7 +40,7 @@ async function page() {
 const nextAnswer = () => after(3_000)
 
 /**
- * The 16:40 Sarı-Kırmızı as `06 BK 1001` drives it: started at 16:39, or at `startedAt`, with its latest fix
+ * The 16:40 Sarı-Kırmızı as `06 BK 1001` drives it: started at 16:39:20, or at `startedAt`, with its latest fix
  * `place` metres along the line's path. The line's estimates don't show.
  */
 const tracking = (place: number, startedAt = '2026-10-08T16:39:20+03:00'): LiveResponse => {
@@ -122,19 +122,19 @@ test('a tracked bus has a row at each stop passage still ahead of it, which read
   await page()
 
   await openStop('Kolej')
-  expect(said()).toEqual([['Sarı Ring', '1 stop away', 'departed 16:39', noEstimates]])
+  expect(said()).toEqual([['Sarı Ring', '1 stop away', 'departed 16:40', noEstimates]])
 
   // It passes Makine Mühendisliği on Sarı Ring, and again on Kırmızı Ring after Doğu Yurtlar.
   await openStop('Makine Mühendisliği')
   expect(said()).toEqual([
-    ['Sarı Ring', '2 stops away', 'departed 16:39', noEstimates],
-    ['Kırmızı Ring', '4 stops away', 'departed 16:39 as Sarı Ring', noEstimates],
+    ['Sarı Ring', '2 stops away', 'departed 16:40', noEstimates],
+    ['Kırmızı Ring', '4 stops away', 'departed 16:40 as Sarı Ring', noEstimates],
   ])
 
   // Past it on Sarı Ring.
   live = tracking(800)
   await nextAnswer()
-  expect(said()).toEqual([['Kırmızı Ring', '2 stops away', 'departed 16:39 as Sarı Ring', noEstimates]])
+  expect(said()).toEqual([['Kırmızı Ring', '2 stops away', 'departed 16:40 as Sarı Ring', noEstimates]])
 
   await openStop('Kolej')
   expect(said()).toEqual(['No more buses here today.'])
@@ -144,16 +144,16 @@ test('a tracked row reads "now" while its vehicle is at the stop, from 40 m befo
   live = tracking(359)
   await page()
   await openStop('Kolej')
-  expect(said()).toEqual([['Sarı Ring', '1 stop away', 'departed 16:39', noEstimates]])
+  expect(said()).toEqual([['Sarı Ring', '1 stop away', 'departed 16:40', noEstimates]])
 
   // Kolej is 400 m along the path.
   live = tracking(360)
   await nextAnswer()
-  expect(said()).toEqual([['Sarı Ring', 'now', 'departed 16:39', noEstimates]])
+  expect(said()).toEqual([['Sarı Ring', 'now', 'departed 16:40', noEstimates]])
 
   live = tracking(440)
   await nextAnswer()
-  expect(said()).toEqual([['Sarı Ring', 'now', 'departed 16:39', noEstimates]])
+  expect(said()).toEqual([['Sarı Ring', 'now', 'departed 16:40', noEstimates]])
 
   live = tracking(441)
   await nextAnswer()
@@ -222,7 +222,7 @@ test("a tracked bus's pin opens its vehicle sheet: its section with the status i
   // The section's swatch, and the status icon.
   expect(fillsOf(title)).toEqual(['rgb(255, 255, 87)', 'rgb(255, 255, 87)'])
   expect(trackedMarks(title)).toEqual(['rgb(255, 255, 87)'])
-  expect(screen.getByText('Tracked · departed 16:39')).toBeDefined()
+  expect(screen.getByText('Tracked · departed 16:40')).toBeDefined()
   expect(rows()).toEqual([
     ['Departure', '16:40'],
     ['Plate', '06 BK 1001'],
@@ -239,18 +239,26 @@ test("a tracked bus's pin opens its vehicle sheet: its section with the status i
   expect(pin('Kırmızı Ring 06 BK 1001').getAttribute('aria-current')).toBe('true')
 })
 
-test('a start in a later minute than its departure time reads how many minutes late it was, in its rows and on its sheet', async () => {
+test('a start reads as its departure time until it is in a minute 5 or more after that, and from there as its own time and how many minutes late it was, in its rows and on its sheet', async () => {
+  // 4 min late, by the minutes the two times read.
   live = tracking(250, '2026-10-08T16:44:53+03:00')
   await page()
 
   await openStop('Makine Mühendisliği')
   expect(said()).toEqual([
-    ['Sarı Ring', '2 stops away', 'departed 16:44 (4 min late)', noEstimates],
-    ['Kırmızı Ring', '4 stops away', 'departed 16:44 (4 min late) as Sarı Ring', noEstimates],
+    ['Sarı Ring', '2 stops away', 'departed 16:40', noEstimates],
+    ['Kırmızı Ring', '4 stops away', 'departed 16:40 as Sarı Ring', noEstimates],
+  ])
+
+  live = tracking(250, '2026-10-08T16:45:00+03:00')
+  await nextAnswer()
+  expect(said()).toEqual([
+    ['Sarı Ring', '2 stops away', 'departed 16:45 (5 min late)', noEstimates],
+    ['Kırmızı Ring', '4 stops away', 'departed 16:45 (5 min late) as Sarı Ring', noEstimates],
   ])
 
   await openVehicle('Sarı Ring 06 BK 1001')
-  expect(screen.getByText('Tracked · departed 16:44 (4 min late)')).toBeDefined()
+  expect(screen.getByText('Tracked · departed 16:45 (5 min late)')).toBeDefined()
   expect(rows()).toContainEqual(['Departure', '16:40'])
 
   // In its departure time's own minute.

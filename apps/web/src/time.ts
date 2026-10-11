@@ -42,21 +42,26 @@ export function minutesTo(now: DateTime, { from, to }: { from: DateTime; to: Dat
   return { from: first, to: last, wide: last - first > wideOver }
 }
 
+/** A start reads as late once it is this many minutes late. */
+const lateFrom = 5
+
 /**
- * How many minutes late a time is for when it was due, as the page reads the two: the minutes between what
- * they read, to the minute. None when it reads no later.
+ * How many minutes late a start is for when its departure was due, as the page reads the two: the minutes
+ * between what they read, to the minute. None when it is under `lateFrom`.
  */
-function minutesLate(due: DateTime, time: DateTime): number | undefined {
-  const late = Math.round(time.startOf('minute').diff(due.startOf('minute')).as('minutes'))
-  return late > 0 ? late : undefined
+function minutesLate(due: DateTime, started: DateTime): number | undefined {
+  const late = Math.round(started.startOf('minute').diff(due.startOf('minute')).as('minutes'))
+  return late >= lateFrom ? late : undefined
 }
 
 /**
- * How a tracked bus's start reads on the page: its time, and how late that is for `due`, the time its
- * departure was due.
+ * How a tracked bus's start reads on the page. A late one reads as its own time and how late that is for
+ * `due`, the time its departure was due. Any other reads as `due`: a start time a few minutes off it, with
+ * nothing to say so, would pass for the departure time.
  */
 export function formatStart(due: DateTime, started: DateTime): string {
-  return copy.tracked.start(formatTime(started), minutesLate(due, started))
+  const late = minutesLate(due, started)
+  return late === undefined ? formatTime(due) : copy.tracked.start(formatTime(started), late)
 }
 
 /**

@@ -505,7 +505,11 @@ Opened by a stop dot or the stop finder. One row per arrival, in time order. A r
 
 How each row reads:
 
-- **Tracked**: one number, "2 min", with "usually 2–3 min" under it, and "departed 16:40" under its name. The row doesn't say how many stops away the bus is: the minutes say it better. A late start reads "departed 20:32 (2 min late)", and on a Kırmızı row "departed 20:32 (2 min late) as Sarı Ring": a start that reads a later minute than its departure time, by the minutes between the two. The brackets follow the time, so that they read as how late the start was and not as how late the bus is now. The row reads "now" while the bus is at the stop and drops at its departed stop passage.
+- **Tracked**: one number, "2 min", with "usually 2–3 min" under it, and "departed 16:40" under its name. The row doesn't say how many stops away the bus is: the minutes say it better. The row reads "now" while the bus is at the stop and drops at its departed stop passage.
+  - "departed 16:40" is the departure time, not the start's time. A start a few minutes after it is the usual one: half of the logged year's started 1.1 min or more after, and 1 in 20 2.5 min or more.
+    - "departed 16:43" with nothing next to it would pass for the departure time.
+  - A late start reads its own time and how late it was: "departed 20:35 (5 min late)", and on a Kırmızı row "departed 20:35 (5 min late) as Sarı Ring". A start is late when it reads a minute 5 or more after its departure time's, by the minutes between the two. 0.9% of the logged year's were.
+    - The brackets follow the time, so that they read as how late the start was and not as how late the bus is now.
   - "now" starts where the bus's estimate puts it 40 m before the stop along the path: where the pin is. On a line whose estimates don't show, where its latest fix is.
   - The row drops once a fix has the bus more than 40 m past the stop along the path. Where the estimate puts the bus never drops a row, so the pin can be past the stop while the row still reads "now".
     - The estimate has the bus drive at a steady speed, so it puts a bus that stands at the stop past it too early, and the next fix would bring the row back. Dropped by the estimate, 55% of the record's rows came back ([58](issues/58-estimates-for-tracked-buses.md)).
@@ -541,7 +545,7 @@ Words, not percentiles, in every row: "usually", "no signal". No trip counts. Th
 
 Opened by a pin. The pin gets a ring, and the map draws what is left of the section that bus is on, from the bus to the section's end, in the section's colour. The sections after it aren't drawn: a bus on Sarı Ring has a yellow line to where Kırmızı Ring begins, and a red one once it is on Kırmızı Ring. A waiting bus gets the whole of its departure's first section.
 
-- **Title**: section swatch, section name, status icon. Under it a line of status: "Tracked · departed 16:40", and after a late start "Tracked · departed 20:32 (2 min late)".
+- **Title**: section swatch, section name, status icon. Under it a line of status: "Tracked · departed 16:40", and after a late start "Tracked · departed 20:35 (5 min late)", as a stop sheet's row reads the two.
 - **Tracked or waiting**: Departure, Plate, Bus (make and model), Doors. A waiting bus adds Listed at.
   - A waiting bus's status reads where it is and when it departs, naming the first stop once: "At the garage · departs A1 Kapısı at 20:30", "Waiting at A1 Kapısı · departs at 20:30" or "On its way to A1 Kapısı · departs at 20:30".
   - A due bus's status reads "Not departed · due 20:30, departs now · waiting at A1 Kapısı".

@@ -46,12 +46,15 @@ export const copy = {
     /** What a pin is read out as: the section its vehicle is on, and the vehicle's plate. */
     pin: (section: string, plate: string) => `${section} ${plate}`,
     /**
-     * A tracked bus's start as a row or a sheet says its time. `late` is how many minutes after its departure
-     * time it reads, when it reads later. It follows the time in brackets, so that it reads as how late the
-     * start was and not as how late the bus is now.
+     * A tracked bus's late start as a row or a sheet says its time. `late` is how many minutes after its
+     * departure time it reads. It follows the time in brackets, so that it reads as how late the start was and
+     * not as how late the bus is now.
      */
-    start: (time: string, late?: number) => (late === undefined ? time : `${time} (${late} min late)`),
-    /** When a tracked bus departed. `start` is the line above, and in a row as `stop.departureTime` says it. */
+    start: (time: string, late: number) => `${time} (${late} min late)`,
+    /**
+     * When a tracked bus departed. `start` is the line above, or its departure time when the start isn't late,
+     * and in a row as `stop.departureTime` says it.
+     */
     departed: (start: string) => `departed ${start}`,
     /** Under a vehicle sheet's title. `departed` is the line above. */
     status: (departed: string) => `Tracked · ${departed}`,

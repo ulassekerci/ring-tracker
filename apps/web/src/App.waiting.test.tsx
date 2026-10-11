@@ -485,7 +485,7 @@ test('the open sheet of a waiting bus follows its vehicle: a tracked bus\'s once
     ],
   })
   await nextAnswer()
-  expect(status()).toBe('Tracked · departed 20:32 (2 min late)')
+  expect(status()).toBe('Tracked · departed 20:30')
   expect(pin('Mor Ring 06 BK 1001').getAttribute('aria-current')).toBe('true')
 
   live = liveWith({
