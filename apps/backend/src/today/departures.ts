@@ -155,9 +155,9 @@ export class Departures {
   }
 
   /**
-   * The departures that haven't finished at `time`, in the order they depart. `expected` is as the clock has
-   * left it at `time`: a vehicle that hasn't started its departure 3 min after the departure time is no
-   * longer expected for it, so a departure is due for that long at most.
+   * The departures that haven't finished at `time`, in the order they depart. `expected` is as it is at
+   * `time`: a vehicle that hasn't started its departure 3 min after the departure time is no longer expected
+   * for it, so a departure is due for that long at most.
    */
   unfinished(time: DateTime, starts: Starts, expected: ExpectedVehicles = new Map()): UnfinishedDeparture[] {
     const estimates = this.estimates.of(starts)

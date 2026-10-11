@@ -51,3 +51,15 @@ Together with the earlier tickets:
 - [ ] A backend restarted during or after a blind spot shows what one that ran through it shows.
 - [ ] Tests on made-up records cover each way lost tracking ends, and each blind-spot rule.
 - [ ] Checked in a phone-sized browser window against a local backend: stopping the local logger mid-trip for 40 s turns tracked pins into ghost pins under the upstream banner, and starting it again brings them back.
+
+## Comments
+
+Note for the builder, from building [60](60-continuing-buses.md) on 2026-10-12:
+
+- **A continuing bus still on its trip is told from a waiting bus by its tracked trip.** `Today.shown` has a vehicle as tracked while its trip is on the map, and as waiting when it is expected for a departure otherwise. On the page, `continuingBus` in `apps/web/src/stop-rows.ts` looks for the tracked departure that names the plate.
+  - So once a trip with a fix over 60 s old is a ghost bus that names no vehicle, its vehicle would be a waiting bus mid-route while still listed: a ⏱ pin, and a row that reads "Bus is on its way to A2 Metro Çıkışı". This ticket has to say what that vehicle and its row are then.
+  - A trip lost in the garage while its vehicle is listed reads so today: the vehicle is on no trip, keeps its departure, and is a waiting bus in the garage as an assigned bus there is.
+- **`Expected.unlisted` runs for every listing that closes**, one that a blind spot closes too. "A listing that a blind spot closes isn't an unlisting" isn't built.
+  - A vehicle on a trip already keeps its departure through any unlisting, and the listing after it decides at its first fix: it assigns nothing if the trip is underway then, and decides afresh if not. `Vehicle.unlisted` and `Vehicle.toAssign` in `apps/backend/src/expected/expected.ts` hold that.
+  - A waiting vehicle, or one that is back, loses its departure at an unlisting.
+- **`Expected` takes a vehicle as on its trip until the trip arrives or `Trips` calls `lostInGarage`.** A trip that is over any other way, as "Listed anywhere else: the trip is over" has it, reaches `Expected` only at the next listing's first fix. Until then an unlisted vehicle keeps the departure it should have been back for, which names nobody.

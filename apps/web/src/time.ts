@@ -15,6 +15,9 @@ export function formatTime(time: DateTime, { seconds = false } = {}) {
     .toFormat(seconds ? 'HH:mm:ss' : 'HH:mm')
 }
 
+/** A time as `formatTime` reads it, to the nearest minute: that one drops the seconds, so half a minute is added. */
+export const formatNearestMinute = (time: DateTime) => formatTime(time.plus({ seconds: 30 }))
+
 /** A likely time reads as the minutes to it while it is at most this far off, in seconds. */
 const minutesWithin = 3600
 
@@ -24,8 +27,7 @@ const minutesWithin = 3600
  */
 export function formatLikelyTime(now: DateTime, time: DateTime): string {
   const seconds = time.diff(now).as('seconds')
-  // `formatTime` drops the seconds, so half a minute on reads to the nearest minute.
-  if (seconds > minutesWithin) return copy.stop.about(formatTime(time.plus({ seconds: 30 })))
+  if (seconds > minutesWithin) return copy.stop.about(formatNearestMinute(time))
   const minutes = Math.round(seconds / 60)
   return minutes > 0 ? copy.stop.minutes(minutes) : copy.stop.now
 }

@@ -153,7 +153,8 @@ export interface LiveUnstartedDeparture {
   state: 'notDeparted' | 'due' | 'ghostBus'
   /**
    * The plates of the listed vehicles expected for it, the one whose latest fix is nearest its first stop
-   * first. Sent only while there is one.
+   * first. One of them may be a tracked departure's vehicle: a continuing bus still on its trip, which is
+   * expected for the departure of its line it should be back for. Sent only while there is one.
    */
   expected?: string[]
   /**

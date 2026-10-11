@@ -79,7 +79,7 @@ export class Today {
   private departures!: Departures
   /** The service day's trips, as the rows taken so far make them. */
   private trips!: Trips
-  /** The service day's expected vehicles, as those rows and trips, and the clock, have them. */
+  /** The service day's expected vehicles, as those rows and trips have them. */
   private expected!: Expected
   /** The open listings, by the id of their rows. One that opened before today's 06:00 is held too. */
   private readonly open = new Map<number, Listing>()
@@ -114,7 +114,8 @@ export class Today {
   private startDay(): void {
     const day = this.data.serviceDay(this.day)
     this.departures = new Departures(this.data, day, this.predictor)
-    this.expected = new Expected(this.data, day)
+    // The predictor is read when a trip starts, so a newer nightly run's is the one asked from then on.
+    this.expected = new Expected(this.data, day, (departure) => this.predictor.tripDuration(day, departure))
     this.trips = new Trips(this.data, day, this.expected)
   }
 
@@ -224,7 +225,7 @@ export class Today {
     const tracked = new Set([...starts.values()].flatMap(({ trip, onTheMap }) => (onTheMap ? [trip.plate] : [])))
     for (const vehicle of this.listedVehicles()) {
       const { plate, fix } = vehicle
-      const waitingFor = this.expected.waitingFor(plate)
+      const waitingFor = this.expected.waitingFor(plate, time)
       if (tracked.has(plate)) shown.push({ ...vehicle, kind: 'tracked' })
       else if (waitingFor) shown.push({ ...vehicle, kind: 'waiting', at: this.whereBy(waitingFor, fix) })
       else if (!this.garage.holds(plate, time) && booleanPointInPolygon([fix.lng, fix.lat], this.campus)) {
@@ -238,7 +239,7 @@ export class Today {
   /** The departures of today that haven't finished at `time`, in the order they depart. */
   unfinished(time: DateTime): UnfinishedDeparture[] {
     const starts = this.starts(time)
-    return this.departures.unfinished(time, starts, this.expectedVehicles())
+    return this.departures.unfinished(time, starts, this.expectedVehicles(time))
   }
 
   /** The lines that have no departure left today at `time`, of those that had one. */
@@ -256,13 +257,14 @@ export class Today {
   }
 
   /**
-   * The plates of the listed vehicles expected for each departure that has an expected vehicle, the one whose
-   * latest fix is nearest the departure's first stop first. One upstream doesn't list isn't among them.
+   * The plates of the listed vehicles expected for each departure that has an expected vehicle at `time`, the
+   * one whose latest fix is nearest the departure's first stop first. One upstream doesn't list isn't among
+   * them.
    */
-  private expectedVehicles(): ExpectedVehicles {
+  private expectedVehicles(time: DateTime): ExpectedVehicles {
     const fixes = new Map(this.listedVehicles().map(({ plate, fix }) => [plate, fix]))
     return new Map(
-      [...this.expected.byDeparture()].map(([departure, plates]) => {
+      [...this.expected.byDeparture(time)].map(([departure, plates]) => {
         const listed = plates.flatMap((plate) => {
           const fix = fixes.get(plate)
           return fix ? [{ plate, metres: metresFromFirstStop(this.data.stops, departure, fix) }] : []
@@ -275,7 +277,7 @@ export class Today {
 
   /** The departure a vehicle lost, while that departure's window is open at `time`. */
   private lostBy(plate: string, time: DateTime): LostDeparture | undefined {
-    const lost = this.expected.lostBy(plate)
+    const lost = this.expected.lostBy(plate, time)
     if (!lost || time >= lost.window.to.toLuxon(this.day)) return undefined
     return { line: lost.line, time: lost.time.toLuxon(this.day), at: this.whereBy(lost, this.latest.get(plate)!) }
   }
@@ -295,13 +297,9 @@ export class Today {
    * not once a poll has been successful that long into it. The clock is ahead of the rows the backend has
    * read by the time a poll takes to reach it. So a start can be taken back here before a row from short of
    * the 2 min is read, which the derivation and a backend started later read first.
-   *
-   * The expected vehicles are moved on to `time` with them: one that hasn't started its departure 3 min after
-   * the departure time has lost it.
    */
   private starts(time: DateTime): Starts {
     const standing = this.trips.standing(time)
-    this.expected.advance(time)
     const onTheMap = (trip: TrackedTrip) => !trip.ended && !this.upstreamUnreachable
     return new Map([...standing].map(([departure, trip]) => [departure, { trip, onTheMap: onTheMap(trip) }]))
   }

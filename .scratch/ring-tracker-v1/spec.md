@@ -349,6 +349,9 @@ A vehicle is expected for at most one departure at a time. A departure can have 
 - **Continuing bus**, in two phases:
   - **On its trip**: expected for the first departure of the same line it can be back in time for. Its return is its start plus the line's median trip duration in that semester status, taken from departures within ±30 min. It is in time if that is before the departure's window closes.
     - Only this rule says what a vehicle on a trip is expected for. Starting a trip drops any other departure a listing assigned the vehicle, which is not a loss, and a listing that opens during the trip assigns nothing.
+    - The median is of the past trips the departure's profile is made of (part 5) that arrived. So with fewer than 8 within ±30 min, it is of the 8 nearest. With none that arrived, the vehicle is expected for nothing while on its trip.
+    - The departure is chosen once, at the start, however far ahead it is. A nightly run that finishes during the trip doesn't change it in a running backend. A backend that restarts after that run chooses anew for every start of the day, with the run's durations.
+    - A start that is taken back was no trip. The vehicle is expected for what it was before the start, unless another vehicle has started that since.
   - **Once back**, meaning its trip arrived and upstream still lists it: on each fix, expected for the first departure after its return from the first stop it is nearest to then, whatever the line. A trip that ended lost is not "back".
     - A departure whose time has passed is never chosen. With none to choose, the vehicle is expected for nothing.
     - The choice is fixed at the departure's time. One departure only: the vehicle starts it or loses it.
@@ -361,6 +364,9 @@ A vehicle is expected for at most one departure at a time. A departure can have 
   - its start being taken back because it went into the garage or step 4 rejected it.
 - **After a loss** the vehicle is expected for nothing until it next finishes a trip or a new listing assigns it a departure. That can be the departure it lost. Unless it is on a trip, it is an unmatched vehicle meanwhile, and it can still start the departure it lost.
 - **A continuing bus still on its trip that upstream unlists** keeps the departure it is expected for. Its trip follows the lost-tracking rules (below).
+  - The response names only listed vehicles, so it names this one again when the trip resumes.
+  - If the trip doesn't resume, the listing the vehicle comes back with decides afresh.
+  - A trip lost in the garage is over, and can't resume. Its vehicle is on no trip and isn't back. It keeps the departure while upstream lists it. Once it is both in the garage and unlisted it has lost the departure, whichever came first.
 
 ### A start, and a start taken back
 
