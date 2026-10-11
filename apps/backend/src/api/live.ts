@@ -58,7 +58,7 @@ function liveDeparture(departure: UnfinishedDeparture): LiveDeparture {
     state: 'tracked',
     vehicle: trip.plate,
     startedAt: liveTime(trip.startedAt),
-    fix: { place: Math.round(fix.s), time: liveTime(fix.time) },
+    fix: { place: Math.round(fix.s), time: nearestSecond(fix.time) },
     ...(estimates && {
       stopTimes: estimates.stopTimes.map(Math.round),
       ranges: estimates.ranges.map((range) => (range ? [Math.round(range.from), Math.round(range.to)] : null)),
@@ -88,6 +88,9 @@ const zone = 'Europe/Istanbul'
 /** A time as the response writes it. */
 const liveTime = (time: DateTime): LiveTime =>
   time.setZone(zone).startOf('second').toISO({ suppressMilliseconds: true })!
+
+/** A time as the response writes it where stop times count from it: to the nearest second, as they are. */
+const nearestSecond = (time: DateTime): LiveTime => liveTime(time.plus({ milliseconds: 500 }))
 
 /** How long after a departure time a time is, in whole seconds. */
 const secondsAfter = (departure: DateTime, time: DateTime) => Math.round(time.diff(departure).as('seconds'))

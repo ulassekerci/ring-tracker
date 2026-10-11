@@ -179,6 +179,7 @@ export interface LiveTrackedDeparture {
   fix: {
     /** Where the fix is along the line's path, in whole metres from its start, as a stop's `place` is. */
     place: number
+    /** When the fix is of, to the nearest second as the stop times are. */
     time: LiveTime
   }
   /**

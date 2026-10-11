@@ -449,7 +449,7 @@ What it holds:
   - A tracked departure gives its stop times the same way, counted from its latest fix. A stop the trip is past has the fix's time.
   - A range is its two ends, on the same clock, as it is at the fix. A stop has none when it isn't ahead of the trip's latest known stop passage, and when too few past trips have its times (part 5).
   - A due departure keeps its stop times as counted from its departure time. The page moves them so that the first stop's is now (part 5).
-  - A tracked departure adds the point its estimates count from, a place along the path and a time: its latest fix. The place is in whole metres from the path's start, as a stop's is in the route data. A ghost bus that lost its tracking keeps its last fix there and names no vehicle. A ghost bus that never started counts from its departure time.
+  - A tracked departure adds the point its estimates count from, a place along the path and a time: its latest fix. The place is in whole metres from the path's start, as a stop's is in the route data. The time is to the nearest second, as a stop time is. A ghost bus that lost its tracking keeps its last fix there and names no vehicle. A ghost bus that never started counts from its departure time.
   - A tracked departure adds when it started.
   - On a line whose estimates don't show, a departure has no stop times. A ghost bus there leaves the response when it is finished (part 6).
 - **A line, only when there is something to say**:
@@ -500,7 +500,9 @@ Opened by a stop dot or the stop finder. One row per arrival, in time order. A r
 How each row reads:
 
 - **Tracked**: one number, "2 min", with "usually 2–3 min" under it, and "2 stops away · departed 16:40". A late start reads "departed 20:32 (2 min late)", and on a Kırmızı row "departed 20:32 (2 min late) as Sarı Ring": a start that reads a later minute than its departure time, by the minutes between the two. The brackets follow the time, so that they read as how late the start was and not as how late the bus is now. The row reads "now" while the bus is at the stop and drops at its departed stop passage.
-  - The bus is at the stop from 40 m before it along the path to 40 m after, by where its estimate puts it: where the pin is. On a line whose estimates don't show, by its latest fix.
+  - "now" starts where the bus's estimate puts it 40 m before the stop along the path: where the pin is. On a line whose estimates don't show, where its latest fix is.
+  - The row drops once a fix has the bus more than 40 m past the stop along the path. Where the estimate puts the bus never drops a row, so the pin can be past the stop while the row still reads "now".
+    - The estimate has the bus drive at a steady speed, so it puts a bus that stands at the stop past it too early, and the next fix would bring the row back. Dropped by the estimate, 55% of the record's rows came back ([58](issues/58-estimates-for-tracked-buses.md)).
   - "now" has no range under it. At the stop the row no longer says how many stops away the bus is: it reads "now" and "departed 16:40".
   - A range whose two ends read the same minute reads "usually 2 min". An end that has passed reads 0.
 - **Ghost bus**: the range leads, "10–13 min", with "most likely 12 min" under it, and "Departure 17:05, no signal. Probably between BÖTE Karşısı and ODTÜKENT Spor Salonu." The row drops once the late end of its range has passed.

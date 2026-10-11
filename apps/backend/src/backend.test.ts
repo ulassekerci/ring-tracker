@@ -1123,6 +1123,19 @@ test("a vehicle that leaves a first stop inside a departure's window has started
   })
 })
 
+test("a tracked departure's fix has its time to the nearest second, as the stop times that count from it are", async () => {
+  await record.listed('06 BK 1001', '08:52:00')
+  await fixes('06 BK 1001', [
+    ['08:58:40', sariKirmizi(0)],
+    ['08:59:20.600', sariKirmizi(400)],
+  ])
+  const backend = backendByHand()
+
+  expect(await departureAt(backend, '08:59:22', 'yellow-red', '09:00')).toMatchObject({
+    fix: { place: 400, time: written('08:59:21') },
+  })
+})
+
 /** A vehicle listed at `a2Metro`, that leaves it at 08:59:20 and so starts the 09:00 Sarı-Kırmızı. */
 async function startsThe0900(plate: string) {
   await record.listed(plate, '08:52:00')

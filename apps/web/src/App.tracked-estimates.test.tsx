@@ -122,7 +122,7 @@ test("a tracked row counts down from the backend's time with no new fix: a minut
   expect(said()).toEqual([['Sarı Ring', '1 min · usually 1–2 min', '1 stop away · departed 16:39']])
 })
 
-test('a tracked row reads "now" while its bus is at the stop by where its estimates put it, from 40 m before the stop along the path to 40 m after, and drops beyond that, with its latest fix still 240 m before the stop', async () => {
+test('a tracked row reads "now" from where its estimates put the bus 40 m before the stop along the path, and stays while they put it more than 40 m past the stop: it drops once a fix has the bus there', async () => {
   live = tracking(the1640)
   await page()
   await openStop('Kolej')
@@ -135,11 +135,28 @@ test('a tracked row reads "now" while its bus is at the stop by where its estima
   await seconds(3)
   expect(said()).toEqual([['Sarı Ring', 'now', 'departed 16:39']])
 
-  // 16:47:18: its stop times put it 2 m/s on to Makine Mühendisliği, so it is 36 m past Kolej.
-  await seconds(36)
+  // 16:47:21: its stop times put it 2 m/s on to Makine Mühendisliği, so it is 42 m past Kolej. Its latest fix is
+  // still 240 m before the stop.
+  await seconds(39)
   expect(said()).toEqual([['Sarı Ring', 'now', 'departed 16:39']])
 
-  // 16:47:21: 42 m past it.
+  // Its fix of 16:47:22 is 40 m past Kolej, and it drives 2 m/s on from there.
+  live = tracking({
+    ...the1640,
+    fix: { place: 440, time: '2026-10-08T16:47:22+03:00' },
+    stopTimes: [442, 442, 552, 702, 852, 1202],
+    ranges: [null, null, [520, 600], [640, 800], [700, 1150], [1000, 1500]],
+  })
+  await seconds(3)
+  expect(said()).toEqual([['Sarı Ring', 'now', 'departed 16:39']])
+
+  // Its fix of 16:47:25 is 41 m past.
+  live = tracking({
+    ...the1640,
+    fix: { place: 441, time: '2026-10-08T16:47:25+03:00' },
+    stopTimes: [445, 445, 555, 705, 855, 1205],
+    ranges: [null, null, [520, 600], [640, 800], [700, 1150], [1000, 1500]],
+  })
   await seconds(3)
   expect(said()).toEqual(['No more buses here today.'])
 })
@@ -208,7 +225,8 @@ test("a tracked pin sits where its estimates put the bus now along its line's pa
   // It stays there.
   await seconds(30)
   expect(placeOf(pin('06 BK 1001'))).toEqual(near(north(40)))
-})
+  // The pin moves through 15 min of frames here, which takes over 5 s when every test file runs at once.
+}, 15_000)
 
 test('a new fix that puts the bus elsewhere moves its pin there in a second, backwards too, and not at once', async () => {
   live = tracking(the1640)

@@ -68,8 +68,8 @@ Built on 2026-10-11:
   - `ranges` has the two ends at each stop on the same clock, or `null`. A stop has none when it isn't ahead of the trip's latest known stop passage.
   - A tracked departure with no profile has its fix and no stop times, as one on a line whose estimates don't show.
 - **The page's rows**:
-  - **"now" and the drop are read from where the estimate puts the bus**, as the note above asked: from 40 m before the stop along the path to 40 m after, and the row drops beyond that.
-  - **The bus is taken to drive at a steady speed between stops**, so a bus that stands at a stop is put past it too early. Its row can drop while it still stands there and come back with the next fix. It happened once in the browser (below). The user should know this one.
+  - **"now" starts where the estimate puts the bus 40 m before the stop** along the path, as the note above asked. The drop was read from that place too, and is by the latest fix now: changed the same day (below).
+  - **The bus is taken to drive at a steady speed between stops**, so a bus that stands at a stop is put past it too early. Its pin creeps ahead of it there, and the next fix takes it back. A row dropped by that place came back with the next fix on about half of the record's rows (below).
   - **"now" has no "usually" under it.** A bus under half a minute away reads "now" and "1 stop away · departed 16:21". At the stop it reads "now" and "departed 16:21". Part 7 says so now.
   - **A range whose two ends read the same minute reads "usually 2 min".** The "!" is by the minutes the row reads. Part 7 says so now. The user should know this one.
   - **Rows are read at the newest answer's time**, as since [57](57-estimates-for-departures-that-havent-started.md). A pin runs on between answers. So a pin can be up to one ask ahead of its rows, and up to 10 s ahead when no answer comes, before everything stops. Part 7 has "the pin always agrees with the rows". The user should know this one.
@@ -96,7 +96,7 @@ Built on 2026-10-11:
 - **In the browser**, 375 × 812, against a throwaway copy of the local Postgres: the imported record, nightly run 14, and 2026-10-08's rows copied into the record's tables second by second from 16:26, with the backend's clock set to that day.
   - **Rows**: Makine Mühendisliği read "Sarı Ring 3 min · usually 2–3 min · 3 stops away · departed 16:21 (1 min late)", "Kırmızı Ring 5 min · usually 4–6 min · 5 stops away · departed 16:00 as Sarı Ring" and "Kırmızı Ring 17 min · usually 16–20 min · 16 stops away · departed 16:21 (1 min late) as Sarı Ring".
   - **The minutes counted down**: the Sarı row read 3, 2 and 1 min, and once 3 again for 6 s when a fix moved its estimate. "usually" moved with the fixes: "1–2 min", "1 min", "0–1 min".
-  - **"now" and the drop**: the Sarı row read "now" with "1 stop away" from 16:34:31, "now" with "departed 16:21 (1 min late)" from 16:35:04, and dropped at 16:35:13. It came back as "now" at 16:35:28 for 3 s, when a fix put the bus back inside the 40 m, and dropped for good at 16:35:31. The 16:00 bus's Kırmızı row read "now" at 16:35:49 and dropped at 16:36:25, once.
+  - **"now" and the drop**: the Sarı row read "now" with "1 stop away" from 16:34:31, "now" with "departed 16:21 (1 min late)" from 16:35:04, and dropped at 16:35:13. It came back as "now" at 16:35:28 for 3 s, when a fix put the bus back inside the 40 m, and dropped for good at 16:35:31. The 16:00 bus's Kırmızı row read "now" at 16:35:49 and dropped at 16:36:25, once. This was by the first rule, where the estimate's place dropped a row.
   - **Pins** moved 1 to 4 px a second between fixes, with the notch turning along the road. An answer with a new fix corrected them within a second: 5 px back for one and 20 px forward for the other, in the same answer. A bus standing at a stop had its pin creep 18 px ahead, and the next fix took it back.
   - **A selected bus** had its ring, its sheet and its route line from the bus to the section's end.
   - **Not seen in the browser**: a "!", a line whose estimates don't show, and a pin stopping at 10 s. All three are in the tests.
@@ -109,3 +109,26 @@ Built on 2026-10-11:
   - Where an estimate puts a bus is `apps/web/src/place.ts`, apart from the glide, since the rows read it too.
   - Left as they are: the replay's `watch`; a row that tells "now" apart by comparing with the copy's word; and the pin's colour by the newest answer's time.
 - **Words the glossary doesn't have**: pace, pair, prior, horizon, spread and factor are in the code and in part 5. They are the user's to add.
+
+Changed on 2026-10-11, after the user asked how often a row drops and comes back:
+
+- **A tracked row drops by its latest fix now**: once a fix has the bus more than 40 m past the stop along the path. "now" still starts where the estimate puts the bus 40 m before the stop. Part 7 says so now.
+  - So the pin can be past the stop while the row still reads "now".
+- **Dropped by where the estimate puts the bus, about half of the rows came back.** The page's rows were played over every trip the replay estimates in the local record: 6,228 trips on the lines whose estimates show and 164,839 rows, with an answer every 3 s and the same way and 40 m as `apps/web/src/place.ts`.
+  - **With a fix on the page 2 s after its time**: 55.3% of rows came back at least once, on 99.9% of trips, about 15 of a trip's 26 rows. A row was gone for a median 9 s (p90 21 s) and back for a median 3 s (p90 9 s), nearly always reading "now".
+  - **0 s after**: 56.2%. **5 s after**: 27.6%. A fix that gets to the page later has its bus further on already.
+  - **The first drop** was a median 10 s before the stored departed stop passage (p90 25 s): the row went while the bus still stood at the stop.
+  - **By line**, at 2 s: from 39% on Gri Ring at night to 69% on Kahverengi Ring. June to September had 41 to 49%, the other months 50 to 61%.
+- **Dropped by the latest fix**, in the same run at 2 s:
+  - No row came back.
+  - The row drops a median 15 s after the stored departed stop passage (p10 6 s, p90 27 s): at the first fix past the 40 m, once the page has it.
+  - It reads "now" for a median 39 s (p10 18 s, p90 60 s). The bus is between its reached and its departed stop passage for a median 20 s (p10 8 s, p90 37 s).
+  - "now" starts within a few seconds of the stored reached stop passage: 5 s early at p10, 1 s early at the median, 4 s late at p90.
+  - "now" still goes back to minutes on 3.6% of rows: a fix has the bus short of the 40 m before the stop after the estimate put it there.
+- **The record has only the legacy logger's fixes**, 16 to 17 s apart, each on a whole second. How far apart the new logger's are, and how long one takes to get to the page, aren't in these numbers. A stored stop passage's time is itself worked out between two fixes.
+- **A fix's time is written to the nearest second now**, as stop times are. It was written as the second it is in, with no reason behind the difference: the response's times have been written that way since the first response, and stop times came later as a count that was rounded. With the new logger's milliseconds the page would have had the bus up to a second of driving ahead on its way to the next stop. Part 7 says so now. The response's other times are still the second they are in.
+- **In the browser**, set up as above and fed from 16:33:30, with the sheet of Makine Mühendisliği open. The browser pane was hidden, so the page was made to read itself as visible.
+  - **The Sarı row** read "now" with "1 stop away" from 16:34:30 and "now" with "departed 16:21 (1 min late)" from 16:35:03. It stayed through the fixes of 16:35:07 and 16:35:25, 10 and 11 m past the stop, and dropped once at 16:35:42, with the fix of 16:35:39 123 m past it. By the first rule it dropped at 16:35:13 and came back at 16:35:28.
+  - **The Kırmızı row** of the 16:00 bus read "now" from 16:35:51 and dropped once at 16:37:03. The bus stood 17 m past the stop from 16:36:22, and its next fix after 16:36:29 was 30 s later, 272 m past it. By the first rule it dropped at 16:36:25.
+- **Tests**: `apps/web/src/App.tracked-estimates.test.tsx` has a row that stays on "now" while its estimate puts the bus 42 m past the stop, stays at a fix 40 m past, and drops at one 41 m past. `apps/backend/src/backend.test.ts` has a fix of 08:59:20.6 written as 08:59:21.
+  - The pin's test that runs 15 min of frames has a 15 s timeout now. It takes 3 s alone and took over 5 s in 3 of 5 runs of every test file at once, which failed it. It passed in the 3 runs after.

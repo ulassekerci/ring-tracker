@@ -96,8 +96,9 @@ export function stopRows(stop: string, { stops, lines }: RouteData, live: LiveRe
     const trackedAt = departure.state === 'tracked' ? placeAt(line, departure, now.toMillis()) : undefined
     return boardable(line).flatMap(({ stop: passed, place, section, headsign }, position) => {
       if (passed !== stop) return []
-      // A tracked bus has a row at a stop passage until it has departed that stop. Its start departed the first.
-      if (trackedAt !== undefined && (position === 0 || trackedAt > place + around)) return []
+      // A tracked bus has a row at a stop passage until it has departed that stop, by its latest fix: where its
+      // estimates put it doesn't drop a row, which the next fix could bring back. Its start departed the first.
+      if (departure.state === 'tracked' && (position === 0 || departure.fix.place > place + around)) return []
       const heading = headsign === undefined ? undefined : stops[headsign].name
       const range = (departure.state === 'tracked' && departure.ranges?.[position]) || undefined
       const departs = DateTime.fromISO(departure.time)
@@ -124,8 +125,9 @@ export function stopRows(stop: string, { stops, lines }: RouteData, live: LiveRe
 }
 
 /**
- * Whether a vehicle is at the stop of a stop passage it hasn't departed. `position` is the stop passage's, in
- * the line's stop order, and `place` is where the vehicle is along the line's path.
+ * Whether a vehicle is at the stop of a stop passage whose row hasn't dropped: it has reached the stop.
+ * `position` is the stop passage's, in the line's stop order, and `place` is where the vehicle is along the
+ * line's path.
  */
 export function isAtStop(line: RouteLine, position: number, place: number): boolean {
   return place >= line.stops[position].place - around
