@@ -445,6 +445,7 @@ What it holds:
   - Expected vehicles come nearest the departure's first stop first, by their latest fix. An expected vehicle upstream doesn't list isn't named.
   - The last stop gets no row. Its time moves the pin and fills "should be back by 15:22".
   - A tracked or ghost-bus departure adds the range at each of those stop passages. One that hasn't departed doesn't.
+  - A departure that hasn't started gives its stop times as whole seconds after its departure time, one for each stop of its line's stop order.
   - A due departure keeps its stop times as counted from its departure time. The page moves them so that the first stop's is now (part 5).
   - A tracked departure adds the point its estimates count from, a place along the path and a time: its latest fix. A ghost bus that lost its tracking keeps its last fix there and names no vehicle. A ghost bus that never started counts from its departure time.
   - A tracked departure adds when it started.
@@ -504,13 +505,14 @@ How each row reads:
   - "Bus is waiting at A2 Metro Çıkışı, departs at 15:30.", within 150 m of the first stop;
   - "Bus is on its way to A1 Kapısı, departs at 18:20.", anywhere else.
 - **Due**: minutes to the stop as if the bus departed now, with "due 20:30" under them, and "Bus is waiting at A1 Kapısı, due to depart now." or "The 14:30 bus is on its way back, due to depart now."
-- **Not departed yet**: every remaining departure of the service day, under a "Not departed yet" heading. Minutes when within an hour, "~22:05" when later.
+- **Not departed yet**: every remaining departure of the service day, under a "Not departed yet" heading. Minutes when within an hour, "~22:05" when later, with "departs 21:10" under them.
   - With a continuing bus still on its trip: "The 14:30 bus should be back by 15:22 to drive it."
     - The time is the likely time at the last stop of the trip the bus is on. The rule that chose the departure counts the return its own way (part 6).
     - On a line whose estimates don't show, the sentence is left out.
   - Once that bus is back it reads like a waiting bus, by where it is. Another line's departure time is never shown.
 - **Which bus a waiting, due or not-departed row describes**: the first expected vehicle the response names, the one nearest the departure's first stop. Every expected vehicle that is waiting has its own ⏱ pin. When the response names none, because the only expected vehicle isn't listed, the row says nothing about a bus: a due row reads its minutes and "due 20:30".
 - **A range more than 6 min wide** gets a "!" next to it, on tracked and ghost rows.
+- **Minutes are to the nearest minute**, and a bus under half a minute from the stop reads "now". "~22:05" is to the nearest minute too.
 - **On a line whose estimates don't show**: a tracked row reads "N stops away", and "now" while the bus is at the stop, a ghost row "running · position unknown", both with "Estimates for Lacivert Ring aren't reliable enough to show." The ghost row stays at every stop until the ghost bus is finished (part 6), since the page holds no range to drop it by. A departure that is not departed or due has no stop times, so its row shows no minutes: "departs Doğu Yurtlar at 19:00", naming the line's first stop, with the same sentence.
 - **A line finished for today**: "Mor Ring finished for today · first tomorrow 20:30", naming the service day its next first departure is on. Only a line that had a departure today reads this. A line that doesn't run today isn't mentioned in the sheet.
 - **At a first stop**, a departure's row drops at its start and comes back if the start is taken back.

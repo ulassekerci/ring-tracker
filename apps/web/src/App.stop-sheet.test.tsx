@@ -44,7 +44,7 @@ const departure = (
   line: string,
   time: string,
   state: LiveUnstartedDeparture['state'] = 'notDeparted',
-): LiveDeparture => ({
+): LiveUnstartedDeparture => ({
   line,
   time: `2026-10-08T${time}:00+03:00`,
   state,
@@ -268,6 +268,89 @@ test('the rows are every departure left today that serves the stop, in the order
     ['Kahverengi Ring', 'departs A1 Kapısı at 20:00', "Estimates for Kahverengi Ring aren't reliable enough to show."],
     ['Mor Ring', 'departs A1 Kapısı at 20:30', "Estimates for Mor Ring aren't reliable enough to show."],
     ['Mor Ring', 'departs A1 Kapısı at 21:10', "Estimates for Mor Ring aren't reliable enough to show."],
+  ])
+})
+
+/** A Kahverengi departure's stop times: a minute to depart A1 Kapısı, and two more to each stop after it. */
+const brownTimes = [60, 180, 300, 420, 540, 660, 780, 900, 1020, 1140, 1260, 1380]
+
+/** A Kahverengi departure of 8 October that has its stop times, as on a line whose estimates show. */
+const brown = (time: string, state?: LiveUnstartedDeparture['state']): LiveUnstartedDeparture => ({
+  ...departure('brown', time, state),
+  stopTimes: brownTimes,
+})
+
+test('under "Not departed yet", a row leads with the minutes to the stop while the bus is within an hour of it and with "~19:03" when it is later, over when it departs', async () => {
+  backendTime = new Date('2026-10-08T18:00:00+03:00')
+  live = liveWith({ departures: [brown('18:20'), brown('18:57'), brown('19:00')] })
+
+  // İİBF is Kahverengi's second stop: 3 min after the departure time.
+  await openSheet('İİBF')
+
+  await says([
+    'Not departed yet',
+    ['Kahverengi Ring', '23 min · departs 18:20'],
+    ['Kahverengi Ring', '60 min · departs 18:57'],
+    ['Kahverengi Ring', '~19:03 · departs 19:00'],
+  ])
+})
+
+test('a ghost bus\'s row leads with no time though its departure has stop times: it reads "running · position unknown"', async () => {
+  backendTime = new Date('2026-10-08T18:22:00+03:00')
+  live = liveWith({ departures: [brown('18:20', 'ghostBus'), brown('18:40')] })
+
+  await openSheet('İİBF')
+
+  await says([
+    ['Kahverengi Ring', 'running · position unknown', 'Departure 18:20, no signal.'],
+    'Not departed yet',
+    ['Kahverengi Ring', '21 min · departs 18:40'],
+  ])
+})
+
+test("the minutes count down from the backend's time in each answer, not from the phone's clock, and stand still while no answer comes", async () => {
+  // The phone's clock is 7 min fast.
+  vi.useFakeTimers({ now: Date.parse('2026-10-08T18:07:00+03:00') })
+  const after = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
+  backendTime = new Date('2026-10-08T18:00:00+03:00')
+  live = liveWith({ departures: [brown('18:20')] })
+  render(<App />)
+  await after(0)
+  fireEvent.click(within(screen.getByTestId('map')).getByRole('button', { name: 'İİBF' }))
+  expect(said()).toEqual(['Not departed yet', ['Kahverengi Ring', '23 min · departs 18:20']])
+
+  // The bus is 21 min 40 s from İİBF at 18:01:20.
+  backendTime = new Date('2026-10-08T18:01:20+03:00')
+  await after(3_000)
+  expect(said()).toEqual(['Not departed yet', ['Kahverengi Ring', '22 min · departs 18:20']])
+
+  // Half a minute on it is 21 min 10 s from it. The row is grey by then, and says what it said.
+  reachable = false
+  await after(30_000)
+  expect(said()).toEqual(['Not departed yet', ['Kahverengi Ring', '22 min · departs 18:20']])
+})
+
+test('the rows are in the order their buses are likely at the stop, and a row with no such time is placed by its departure time', async () => {
+  backendTime = new Date('2026-10-08T18:00:00+03:00')
+  /** A Lacivert departure's stop times: five minutes to each stop, which puts Makine Mühendisliği at 25 min. */
+  const blueTimes = Array.from({ length: 21 }, (_, position) => position * 300)
+  live = liveWith({
+    departures: [
+      { ...departure('blue', '18:30'), stopTimes: blueTimes },
+      brown('18:40'),
+      // It has no profile.
+      departure('blue', '18:45'),
+    ],
+  })
+
+  // Kahverengi is there 13 min after its departure time.
+  await openSheet('Makine Mühendisliği')
+
+  await says([
+    'Not departed yet',
+    ['Lacivert Ring', 'departs Doğu Yurtlar at 18:45'],
+    ['Kahverengi Ring', '53 min · departs 18:40'],
+    ['Lacivert Ring', '55 min · departs 18:30'],
   ])
 })
 

@@ -1,5 +1,6 @@
-// The backend: loads `data/`, rebuilds today from the record in the Postgres `DATABASE_URL` names, then keeps
-// reading the record and answers the page. It refuses to start on a `data/` file it can't load.
+// The backend: loads `data/`, then history and the replay's results from the last finished nightly run in the
+// Postgres `DATABASE_URL` names, rebuilds today from the record there, then keeps reading the record and
+// answers the page. It refuses to start on a `data/` file it can't load.
 //
 // At 06:05 it starts the nightly run, as its own process.
 import { join } from 'node:path'
@@ -39,6 +40,7 @@ let reading = false
 let askedMeanwhile = false
 let rebuilt = false
 let failing = false
+let loadFailing = false
 const rebuildStartedAt = performance.now()
 
 /**
@@ -55,6 +57,20 @@ async function read() {
     do {
       askedMeanwhile = false
       const result = await backend.read()
+      if (result.successful) {
+        const { loaded, loadError } = result
+        if (loaded) {
+          const { run, trips, took } = loaded
+          if (run === undefined) console.log('backend: no nightly run has finished, so no line shows estimates')
+          else console.log(`backend: history loaded from nightly run ${run}: ${trips} trips in ${took} ms`)
+        }
+        if (loadError && !loadFailing) {
+          console.error(
+            `backend: what the newest nightly run left can't be loaded, so it keeps what it has: ${reason(loadError)}`,
+          )
+        }
+        loadFailing = Boolean(loadError)
+      }
       if (result.successful && !rebuilt) {
         // Counted from the first read's start: a slow rebuild's answer comes to a later read.
         const took = Math.round(performance.now() - rebuildStartedAt)

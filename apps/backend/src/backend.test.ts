@@ -1,13 +1,15 @@
 import { gunzipSync } from 'node:zlib'
 import { createTestDatabase } from '@ring/db/testing'
 import type { TestDatabase } from '@ring/db/testing'
-import type { LiveResponse } from '@ring/types'
+import type { LiveResponse, LiveUnstartedDeparture } from '@ring/types'
+import { DateTime } from 'luxon'
 import postgres from 'postgres'
 import { afterAll, afterEach, beforeAll, beforeEach, expect, onTestFinished, test, vi } from 'vitest'
 import { createBackend } from './backend.ts'
 import type { Backend } from './backend.ts'
 import { loadData, ServiceTime } from './data/load.ts'
 import type { Data } from './data/load.ts'
+import { nightlyRun } from './nightly-run/nightly-run.ts'
 
 // The files as committed.
 const data = loadData()
@@ -24,7 +26,9 @@ afterAll(async () => {
 })
 
 beforeEach(async () => {
-  await db.sql`truncate observations, listings, blind_spots, last_successful_poll restart identity`
+  await db.sql`
+    truncate observations, listings, blind_spots, last_successful_poll, trips, stop_passages, trip_fixes,
+      service_day_fingerprints, nightly_runs, replay_results restart identity`
 })
 
 afterEach(async () => {
@@ -1876,4 +1880,289 @@ test('a new listing that assigns the departure its own vehicle has started loses
   expect(live.vehicles).toEqual([
     expect.objectContaining({ plate: '06 BK 1001', listedAt: written('20:28:00'), at: 'firstStop' }),
   ])
+})
+
+/**
+ * A past tracked trip as the derivation leaves it: of the line with this id, on this service day, departing at
+ * this HH:MM. `minutes` is how long after its departure time it departed its line's first stop and reached each
+ * of the stops after it.
+ */
+async function pastTrip(day: string, line: string, clock: string, minutes: number[]) {
+  const departure = at(`${day} ${clock}:00`)
+  const after = (minutes: number) => new Date(departure.getTime() + minutes * 60_000)
+  const trip = { service_day: day, line, departure, status: 'tracked', plate: '06 BK 1001' }
+  const [{ id }] = await db.sql`
+    insert into trips ${db.sql({ ...trip, started_at: departure, finished_at: null, ended: 'lost' })}
+    returning id`
+  const { stops } = data.lines.find(({ id }) => id === line)!
+  const passages = minutes.map((time, position) => ({
+    trip_id: id,
+    position,
+    stop: stops[position],
+    reached_at: position === 0 ? null : after(time),
+    departed_at: position === 0 ? after(time) : null,
+  }))
+  await db.sql`insert into stop_passages ${db.sql(passages)}`
+}
+
+/**
+ * How long a past trip of Kahverengi took to each of the line's 12 stops, in minutes after its departure time:
+ * it departed `a1Kapisi` 1 min after it, and reached each stop after that 2 min after the one before.
+ */
+const brownMinutes = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23]
+
+/** The stop times those trips give a departure of Kahverengi, as the response writes them. */
+const brownStopTimes = [60, 180, 300, 420, 540, 660, 780, 900, 1020, 1140, 1260, 1380]
+
+/** The stop times it has from trips that took a minute longer to every stop. */
+const slowerStopTimes = [120, 240, 360, 480, 600, 720, 840, 960, 1080, 1200, 1320, 1440]
+
+/**
+ * Kahverengi's past trips, on two service days in semester: one on Monday 5 October, and this many on Tuesday
+ * the 6th, a minute apart from 18:30. The replay scores Tuesday's, each against Monday's, and a line shows
+ * estimates from 30 scored trips.
+ */
+async function brownTrips(onTuesday: number, minutes = brownMinutes) {
+  await db.sql`delete from trips where line = 'brown' and status = 'tracked'`
+  await pastTrip('2026-10-05', 'brown', '18:30', minutes)
+  for (let minute = 30; minute < 30 + onTuesday; minute++) {
+    await pastTrip('2026-10-06', 'brown', `18:${minute}`, minutes)
+  }
+}
+
+/** A nightly run as the timer starts it at `clock`, with the files as committed. */
+const nightlyRunAt = (clock: string) =>
+  nightlyRun({ data, databaseUrl: db.url, now: () => DateTime.fromJSDate(at(clock)) })
+
+/** Kahverengi's departures in a response, of those no vehicle has started. */
+const ofBrown = ({ departures }: LiveResponse) =>
+  departures.filter(
+    (departure): departure is LiveUnstartedDeparture => departure.line === 'brown' && departure.state !== 'tracked',
+  )
+
+test("on a line whose estimates show, a departure no vehicle has started gives the likely time at each stop of its line's stop order, the last one too: the profile's median time to the stop, in seconds after its departure time", async () => {
+  await brownTrips(30)
+  await nightlyRunAt('06:05:00')
+  const backend = backendByHand()
+
+  const live = await backend.live('08:00:00')
+
+  expect(ofBrown(live)[0]).toEqual({
+    line: 'brown',
+    time: written('18:20:00'),
+    state: 'notDeparted',
+    stopTimes: brownStopTimes,
+  })
+  // A line says that its estimates don't show only while that is so.
+  expect(live.lines).toEqual({
+    'yellow-red': { noEstimates: true },
+    blue: { noEstimates: true },
+    purple: { noEstimates: true },
+    'gray-day': { noEstimates: true },
+    'gray-night': { noEstimates: true },
+  })
+})
+
+test('a backend started with no finished nightly run learns of the first one on its next read, and loads history and the replay\'s results without a restart', async () => {
+  await brownTrips(30)
+  const backend = backendByHand()
+  expect((await backend.live('08:00:00')).lines.brown).toEqual({ noEstimates: true })
+
+  await nightlyRunAt('08:00:05')
+
+  const live = await backend.live('08:00:06')
+  expect(live.lines.brown).toBeUndefined()
+  expect(ofBrown(live)[0]).toMatchObject({ time: written('18:20:00'), stopTimes: brownStopTimes })
+})
+
+test('a nightly run started by hand is picked up the same way: every stop time is counted again from the history it left, and today stays as it is', async () => {
+  await brownTrips(30)
+  await nightlyRunAt('06:05:00')
+  await record.listed('06 DF 8064', '08:50:00')
+  await record.fix('06 DF 8064', '08:50:00', a1Gate)
+  const backend = backendByHand()
+  const before = await backend.live('08:50:01')
+  expect(ofBrown(before)[0]).toMatchObject({ stopTimes: brownStopTimes })
+
+  // Past days derived again have every trip of Kahverengi a minute later at each stop.
+  await brownTrips(
+    30,
+    brownMinutes.map((minutes) => minutes + 1),
+  )
+  await nightlyRun({
+    data,
+    databaseUrl: db.url,
+    days: { first: '2026-09-01', last: '2026-09-01' },
+    now: () => DateTime.fromJSDate(at('08:50:10')),
+  })
+
+  const after = await backend.live('08:50:11')
+  expect(ofBrown(after).map(({ time, ...rest }) => rest)).toEqual(
+    Array.from({ length: 6 }, () => ({
+      line: 'brown',
+      state: 'notDeparted',
+      stopTimes: slowerStopTimes,
+    })),
+  )
+  // The rows of the record aren't read again: the vehicle is the one a read before the run brought.
+  expect(after.vehicles).toEqual(before.vehicles)
+  expect(after.vehicles).toHaveLength(1)
+})
+
+test("a line starts and stops showing estimates across a reload, as the replay's results say", async () => {
+  // The replay scores 29 trips of Kahverengi in semester: one short of what it takes to start.
+  await brownTrips(29)
+  await nightlyRunAt('06:05:00')
+  const backend = backendByHand()
+  const brown = async (clock: string) => {
+    const live = await backend.live(clock)
+    return { line: live.lines.brown, stopTimes: ofBrown(live).map(({ stopTimes }) => stopTimes) }
+  }
+  const sixWith = (stopTimes: number[] | undefined) => Array.from({ length: 6 }, () => stopTimes)
+
+  expect(await brown('08:00:00')).toEqual({ line: { noEstimates: true }, stopTimes: sixWith(undefined) })
+
+  await brownTrips(30)
+  await nightlyRunAt('08:00:10')
+  expect(await brown('08:00:11')).toEqual({ line: undefined, stopTimes: sixWith(brownStopTimes) })
+
+  // Once a line shows estimates it stops under 20 scored trips.
+  await brownTrips(19)
+  await nightlyRunAt('08:00:20')
+  expect(await brown('08:00:21')).toEqual({ line: { noEstimates: true }, stopTimes: sixWith(undefined) })
+})
+
+/** From here on, until `back` is called or the test ends, Postgres can't read the replay's results. */
+async function loseReplayResults() {
+  await db.sql`alter table replay_results rename to replay_results_lost`
+  const back = async () => {
+    await db.sql`alter table if exists replay_results_lost rename to replay_results`
+  }
+  onTestFinished(back)
+  return { back }
+}
+
+test("until history and the replay's results are loaded the backend answers \"not ready\", though it could read the record", async () => {
+  await brownTrips(30)
+  await nightlyRunAt('06:05:00')
+  const results = await loseReplayResults()
+  const backend = backendByHand()
+
+  expect(await backend.read('09:00:00')).toMatchObject({ successful: false })
+  for (const path of ['/live', '/network', '/health']) {
+    expect((await backend.ask('09:00:00', path)).status).toBe(503)
+  }
+
+  await results.back()
+  expect(await backend.read('09:00:03')).toMatchObject({ successful: true })
+  expect((await backend.ask('09:00:03', '/health')).status).toBe(200)
+  expect(ofBrown(await backend.live('09:00:04'))[0]).toMatchObject({ stopTimes: brownStopTimes })
+})
+
+test("a backend that can't load what a newer nightly run left keeps what it has and goes on reading the record, and loads it on a later read", async () => {
+  await brownTrips(30)
+  await nightlyRunAt('06:05:00')
+  const backend = backendByHand()
+  expect(ofBrown(await backend.live('08:50:00'))[0]).toMatchObject({ stopTimes: brownStopTimes })
+
+  await brownTrips(
+    30,
+    brownMinutes.map((minutes) => minutes + 1),
+  )
+  await nightlyRunAt('08:50:10')
+  const results = await loseReplayResults()
+  await record.listed('06 DF 8064', '08:50:10')
+  await record.fix('06 DF 8064', '08:50:10', a1Gate)
+  await record.polled('08:50:11')
+
+  expect(await backend.read('08:50:11')).toEqual({ successful: true, rows: 2, loadError: expect.anything() })
+  const kept = await backend.served('08:50:11')
+  expect(ofBrown(kept)[0]).toMatchObject({ stopTimes: brownStopTimes })
+  expect(kept.vehicles).toEqual([expect.objectContaining({ plate: '06 DF 8064' })])
+
+  await results.back()
+  const loaded = await backend.live('08:50:14')
+  expect(ofBrown(loaded)[0]).toMatchObject({ stopTimes: slowerStopTimes })
+})
+
+test('the backend holds the history of the last 189 days: a trip from before them is left out for a line and semester status with 8 trips in the 182 days a profile learns from', async () => {
+  // 8 October is 189 days after 2 April.
+  await pastTrip('2026-04-01', 'brown', '18:30', brownMinutes)
+  await pastTrip('2026-04-02', 'brown', '18:30', brownMinutes)
+  for (let minute = 30; minute < 38; minute++) await pastTrip('2026-09-29', 'brown', `18:${minute}`, brownMinutes)
+  await nightlyRunAt('06:05:00')
+  const backend = backendByHand()
+
+  expect(await backend.read('08:00:00')).toEqual({
+    successful: true,
+    rows: 0,
+    loaded: { run: 1, trips: 9, took: expect.any(Number) },
+  })
+})
+
+test('a line and semester status with under 8 trips in the last 182 days gets all its history: its departures are estimated from trips older than 189 days', async () => {
+  // Kahverengi's trips in semester are all of March, and Sarı-Kırmızı's of the last week of September.
+  await pastTrip('2026-03-09', 'brown', '18:30', brownMinutes)
+  for (let minute = 30; minute < 60; minute++) await pastTrip('2026-03-10', 'brown', `18:${minute}`, brownMinutes)
+  await pastTrip('2026-03-09', 'yellow-red', '09:00', [1, 3, 5])
+  for (let minute = 0; minute < 8; minute++) await pastTrip('2026-09-29', 'yellow-red', `09:0${minute}`, [1, 3, 5])
+  await nightlyRunAt('06:05:00')
+  const backend = backendByHand()
+
+  expect(await backend.read('08:00:00')).toMatchObject({ loaded: { trips: 31 + 8 } })
+  expect(ofBrown(await backend.live('08:00:01'))[0]).toMatchObject({ stopTimes: brownStopTimes })
+})
+
+test('a departure with no profile has no stop times, on a line whose estimates show too', async () => {
+  // The tables as no run leaves them: the results say that Kahverengi shows estimates, and no trip of it is held.
+  const shows = { line: 'brown', in_semester: true, scored_trips: 30, estimates_show: true }
+  await db.sql`insert into replay_results ${db.sql(shows)}`
+  await db.sql`insert into nightly_runs (finished_at) values (${at('06:05:00')})`
+  const backend = backendByHand()
+
+  const live = await backend.live('08:00:00')
+
+  expect(live.lines.brown).toBeUndefined()
+  expect(ofBrown(live)[0]).toEqual({ line: 'brown', time: written('18:20:00'), state: 'notDeparted' })
+})
+
+test('a departure keeps its stop times as counted from its departure time once that time has passed, while it is due and as a ghost bus', async () => {
+  await brownTrips(30)
+  await nightlyRunAt('06:05:00')
+  // Listed 5 min before the 18:20 by its first stop, `a1Kapisi`: its listing makes it expected for it.
+  await record.listed('06 BK 1001', '18:15:00')
+  await record.fix('06 BK 1001', '18:15:00', a1Gate)
+  const backend = backendByHand()
+  const the1820 = async (clock: string) => ofBrown(await backend.live(clock))[0]
+
+  expect(await the1820('18:21:00')).toEqual({
+    line: 'brown',
+    time: written('18:20:00'),
+    state: 'due',
+    expected: ['06 BK 1001'],
+    stopTimes: brownStopTimes,
+  })
+  expect(await the1820('18:23:00')).toEqual({
+    line: 'brown',
+    time: written('18:20:00'),
+    state: 'ghostBus',
+    stopTimes: brownStopTimes,
+  })
+})
+
+test("at 06:00 the new service day's departures get their stop times from the history the backend holds", async () => {
+  await brownTrips(30)
+  await nightlyRunAt('06:05:00')
+  const backend = backendByHand()
+  await backend.live('23:00:00')
+
+  const live = await backend.live('+1 06:00:01')
+
+  expect(ofBrown(live)[0]).toEqual({
+    line: 'brown',
+    time: written('+1 18:20:00'),
+    state: 'notDeparted',
+    stopTimes: brownStopTimes,
+  })
+  expect(live.lines.brown).toBeUndefined()
 })

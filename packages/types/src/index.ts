@@ -156,6 +156,12 @@ export interface LiveUnstartedDeparture {
    * first. Sent only while there is one.
    */
   expected?: string[]
+  /**
+   * The likely time at each stop of its line's stop order, the last one too, in whole seconds after its
+   * departure time: the profile's median time to the stop. It has no range. Sent only on a line whose
+   * estimates show, and only when the departure has a profile.
+   */
+  stopTimes?: number[]
 }
 
 /** A departure a vehicle started, while that vehicle's trip is on the map. */

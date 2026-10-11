@@ -3,6 +3,7 @@ import type { DateTime } from 'luxon'
 import { serviceDayOf, ServiceTime } from '../data/load.ts'
 import type { Data, Departure, Line, Polygon } from '../data/load.ts'
 import { Expected, metresFromFirstStop } from '../expected/expected.ts'
+import type { Predictor } from '../predictor/predictor.ts'
 import type { Listing, Observation, RecordRead } from '../record/record.ts'
 import { inTimeOrder } from '../record/service-day.ts'
 import type { IdentifiedRow, RecordRow } from '../record/service-day.ts'
@@ -70,6 +71,8 @@ export class Today {
   private readonly data: Pick<Data, 'garage' | 'lines' | 'serviceDay' | 'stops'>
   private readonly campus: Polygon
   private readonly garagePolygon: Polygon
+  /** What today's estimates are counted from: `learn` gives it another. */
+  predictor: Predictor
   /** The service day today is. */
   private day: string
   /** The service day's departures. */
@@ -93,11 +96,16 @@ export class Today {
   upstreamUnreachable = true
 
   /** `time` is the time it is: today is the service day it is on. */
-  constructor(data: Pick<Data, 'campus' | 'garage' | 'lines' | 'serviceDay' | 'stops'>, time: DateTime) {
+  constructor(
+    data: Pick<Data, 'campus' | 'garage' | 'lines' | 'serviceDay' | 'stops'>,
+    time: DateTime,
+    predictor: Predictor,
+  ) {
     this.data = data
     this.campus = data.campus
     this.garagePolygon = data.garage
     this.garage = new Garage(data.garage)
+    this.predictor = predictor
     this.day = serviceDayOf(time)
     this.startDay()
   }
@@ -105,9 +113,18 @@ export class Today {
   /** Starts the service day today is: its departures, with no trip yet. */
   private startDay(): void {
     const day = this.data.serviceDay(this.day)
-    this.departures = new Departures(this.data, day)
+    this.departures = new Departures(this.data, day, this.predictor)
     this.expected = new Expected(this.data, day)
     this.trips = new Trips(this.data, day, this.expected)
+  }
+
+  /**
+   * Takes the predictor a newer nightly run left: every estimate of today is counted again, from it. What
+   * the record says of today stays as it is.
+   */
+  learn(predictor: Predictor): void {
+    this.predictor = predictor
+    this.departures = new Departures(this.data, this.data.serviceDay(this.day), predictor)
   }
 
   /** Gives the rules the record's next row: the trip rules first, whose starts the expected vehicles follow. */
@@ -124,6 +141,11 @@ export class Today {
   /** What today says of having no timetable. */
   get noTimetable(): NoTimetableDays {
     return this.departures.noTimetable
+  }
+
+  /** The lines whose estimates don't show today. */
+  get noEstimates(): ReadonlySet<Line> {
+    return this.departures.noEstimates
   }
 
   /** The 06:00 today runs from. A row of the record from before it isn't today's. */

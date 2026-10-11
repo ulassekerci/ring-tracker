@@ -49,7 +49,7 @@ The logger and the backend run as TypeScript with `node file.ts`, with no build 
 
 - **The page asks the backend at `http://localhost:3000` when started with `dev`**, and at `https://api.ringnerede.com` when built. `VITE_BACKEND_URL`, set in the shell, names another one for either.
 - **The backend lets one origin read its answers**, `https://ringnerede.com`. For a page on your own machine, set `PAGE_ORIGIN=http://localhost:5173` in `.env`.
-- **The backend reads the record from the Postgres `DATABASE_URL` names, and never writes to it.** Until it has rebuilt today from the record, every answer is "not ready", with status 503.
+- **The backend reads the record from the Postgres `DATABASE_URL` names, and never writes to it.** It first loads history and the replay's results from the last finished nightly run there, then rebuilds today from the record. Until it has done both, every answer is "not ready", with status 503. It loads them again when a newer run finishes.
 - **At 06:05 the backend starts the nightly run**, as its own process. See The nightly run.
 - **The map's tiles, fonts and icons come from OpenFreeMap's public servers**, as `apps/web/src/basemap-style.json` names them.
 

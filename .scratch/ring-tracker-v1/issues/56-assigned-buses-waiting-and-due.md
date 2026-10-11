@@ -58,7 +58,7 @@ The page:
 - [x] A late start reads "departed 20:32 (2 min late)".
 - [x] A waiting bus's sheet reads Departure, Plate, Bus, Doors and Listed at, and the map draws the whole of its departure's first section. A due bus's status reads "Not departed · due 20:30, departs now · waiting at A1 Kapısı".
 - [x] An unmatched vehicle that lost a departure, while that departure's window is open, reads "No arrival estimate. It was due to drive the 20:30 Mor Ring and hasn't departed." Its status reads "Listed, waiting at A1 Kapısı" within 150 m of that departure's first stop, and "Listed" anywhere else.
-- [ ] With [57](57-estimates-for-departures-that-havent-started.md) built: a waiting row leads with minutes to the stop, and a due row with minutes as if the bus departed now.
+- [x] With [57](57-estimates-for-departures-that-havent-started.md) built: a waiting row leads with minutes to the stop, and a due row with minutes as if the bus departed now.
 - [x] Tests on made-up records cover each assignment rule, each way of losing a departure, the three ways a ghost bus begins, and a restart in each state.
 - [x] Checked in a phone-sized browser window by feeding a recorded day through a local logger's tables: a bus waiting at the garage, on its way, at the first stop, due, and one that never departs.
 
@@ -117,3 +117,8 @@ Built on 2026-10-11:
   - **Lost at the first stop, then a late start**: 06 DN 6789 read "Listed, waiting at A1 Kapısı" from 18:23, and "Tracked · departed 18:23 (3 min late)" under Kahverengi Ring once it pulled away.
   - **The route line** of 06 DV 5326 waiting in the garage ran yellow from A2 Metro Çıkışı to Doğu Yurtlar, with no red.
   - **Not seen in the browser**: two vehicles expected for one departure, and a start taken back. Both are in the tests.
+
+With [57](57-estimates-for-departures-that-havent-started.md) built, on 2026-10-11:
+
+- **A waiting row leads with the minutes to the stop** over "departs 20:30", and a due row with the minutes as if the bus departed now over "due 20:30". Both keep their sentence. A row whose departure has no stop times reads as before.
+- Seen in the browser with 2026-10-08's 20:30 Mor Ring: 57's notes have it.

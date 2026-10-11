@@ -1,5 +1,6 @@
 import type { LiveTimetableBack, RouteData } from '@ring/types'
 import { DateTime } from 'luxon'
+import type { ReactNode } from 'react'
 import { cn } from './cn.ts'
 import { copy } from './copy.ts'
 import type { Live } from './live.ts'
@@ -7,7 +8,7 @@ import { SheetFrame } from './SheetFrame.tsx'
 import { Swatch } from './Swatch.tsx'
 import { finishedLines, firstDeparturesAt, isAtStop, isNotDepartedYet, stopRows, stopsAway } from './stop-rows.ts'
 import type { StopRow } from './stop-rows.ts'
-import { dayAfter, formatDay, formatStart, formatTime, serviceDayOf } from './time.ts'
+import { dayAfter, formatDay, formatLikelyTime, formatStart, formatTime, serviceDayOf } from './time.ts'
 import { TrackedMark } from './TrackedMark.tsx'
 import { WaitingMark } from './WaitingMark.tsx'
 
@@ -28,7 +29,7 @@ export function StopSheet({
   live: Live
   onClose: () => void
 }) {
-  const rows = response ? stopRows(stop, data, response) : []
+  const rows = response && updated ? stopRows(stop, data, response, updated) : []
   const notDeparted = rows.filter(isNotDepartedYet)
   /** The rows above the heading: every other. */
   const others = rows.filter((row) => !isNotDepartedYet(row))
@@ -54,7 +55,7 @@ export function StopSheet({
   const list = (rows: StopRow[]) => (
     <ul>
       {rows.map((row) => (
-        <Row key={`${row.departure.line} ${row.departure.time} ${row.position}`} row={row} />
+        <Row key={`${row.departure.line} ${row.departure.time} ${row.position}`} row={row} now={updated} />
       ))}
     </ul>
   )
@@ -122,10 +123,11 @@ function TimetableBack({
 
 /**
  * One row: a departure that hasn't departed, one whose bus is waiting, a due one, a ghost bus, or a tracked
- * bus. None has an estimate to show.
+ * bus. A row that has the likely time of its stop passage leads with it, as it reads at `now`: the backend's
+ * time in the newest answer, so it stands still while no answer comes.
  */
-function Row({ row }: { row: StopRow }) {
-  const { departure, line, position, section, headsign, firstStop, noEstimates, waitingAt } = row
+function Row({ row, now }: { row: StopRow; now?: DateTime }) {
+  const { departure, line, position, section, headsign, firstStop, noEstimates, waitingAt, likelyTime } = row
   const [first] = line.sections
   /** A time as the row says it: one of a section that isn't the line's first names the departure by the first. */
   const said = (time: string) => copy.stop.departureTime(time, section === first ? undefined : first.name)
@@ -137,7 +139,14 @@ function Row({ row }: { row: StopRow }) {
   const due = departure.state === 'due'
   /** Whether the row is of a departure that hasn't departed and whose bus is waiting. */
   const waiting = departure.state === 'notDeparted' && waitingAt !== undefined
-  /** What the row says under its name. A due departure with no waiting bus to describe has nothing there. */
+  /** When the departure departs, as its row says it next to its name or under what it leads with. */
+  const when = due ? copy.stop.due(time) : copy.stop.departsAt(time)
+  /** What the row leads with, when it has the likely time of its stop passage. */
+  const lead = likelyTime && now && formatLikelyTime(now, likelyTime)
+  /**
+   * What the row says under its name. A due departure with no waiting bus to describe has nothing there, and
+   * neither has a departure with no bus to describe whose row leads with a time.
+   */
   const sentence = tracked
     ? copy.tracked.departed(said(formatStart(departs, DateTime.fromISO(departure.startedAt))))
     : departure.state === 'ghostBus'
@@ -146,7 +155,9 @@ function Row({ row }: { row: StopRow }) {
         ? waitingAt && copy.stop.dueBus(waitingAt, firstStop)
         : waitingAt
           ? copy.stop.waitingBus(waitingAt, firstStop, time)
-          : copy.stop.departs(firstStop, time)
+          : lead === undefined
+            ? copy.stop.departs(firstStop, time)
+            : undefined
 
   return (
     <li
@@ -164,27 +175,36 @@ function Row({ row }: { row: StopRow }) {
         {tracked && <TrackedMark color={section.color} className="size-[22px] border-2" />}
         {(waiting || due) && <WaitingMark due={due} className="size-[22px] border-2" />}
       </p>
-      {(tracked || waiting || due) && (
-        <p className="text-right text-[15px] leading-none font-semibold text-ink-3 tabular-nums">
-          {tracked
-            ? isAtStop(line, position, departure.fix.place)
-              ? copy.stop.now
-              : copy.stop.stopsAway(stopsAway(line, position, departure.fix.place))
-            : due
-              ? copy.stop.due(time)
-              : copy.stop.departsAt(time)}
-        </p>
+      {tracked && (
+        <Aside>
+          {isAtStop(line, position, departure.fix.place)
+            ? copy.stop.now
+            : copy.stop.stopsAway(stopsAway(line, position, departure.fix.place))}
+        </Aside>
       )}
-      {departure.state === 'ghostBus' && (
-        // The first over the second, which a screen reader reads as one phrase.
-        <p className="text-right text-[15px] leading-none font-semibold text-ink-3">
-          {copy.stop.running}
-          <span className="sr-only"> · </span>
-          <small className="mt-[3px] block text-[11px] font-medium">{copy.stop.positionUnknown}</small>
-        </p>
+      {(departure.state === 'notDeparted' || due) && (lead !== undefined || !notDeparted) && (
+        <Aside under={lead === undefined ? undefined : when} className={notDeparted ? 'text-sm' : undefined}>
+          {lead ?? when}
+        </Aside>
       )}
+      {departure.state === 'ghostBus' && <Aside under={copy.stop.positionUnknown}>{copy.stop.running}</Aside>}
       {sentence !== undefined && <p className="col-span-full text-[12.5px] text-ink-2 tabular-nums">{sentence}</p>}
       {noEstimates && <p className="col-span-full text-xs text-ink-3">{copy.stop.noEstimates(line.name)}</p>}
     </li>
+  )
+}
+
+/** What a row says on its right: one thing, or that over `under`, which a screen reader reads as one phrase. */
+function Aside({ children, under, className }: { children: ReactNode; under?: string; className?: string }) {
+  return (
+    <p className={cn('text-right text-[15px] leading-none font-semibold text-ink-3 tabular-nums', className)}>
+      {children}
+      {under !== undefined && (
+        <>
+          <span className="sr-only"> · </span>
+          <small className="mt-[3px] block text-[11px] font-medium">{under}</small>
+        </>
+      )}
+    </p>
   )
 }

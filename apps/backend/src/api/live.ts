@@ -7,13 +7,13 @@ import type { ShownVehicle, Today } from '../today/today.ts'
 
 /** The live response at `time`, made from today as it is then. */
 export function liveResponse(today: Today, time: DateTime): LiveResponse {
-  // With no finished nightly run, no line shows estimates.
-  const lines: Record<string, LiveLine> = Object.fromEntries(
-    today.lines.map((line) => [line.id, { noEstimates: true }]),
-  )
+  // A line with nothing to say isn't there.
+  const lines: Record<string, LiveLine> = {}
+  for (const line of today.lines) if (today.noEstimates.has(line)) lines[line.id] = { noEstimates: true }
   for (const { line, nextFirstDeparture: next } of today.finishedLines(time)) {
-    lines[line.id].finished = true
-    if (next) lines[line.id].nextFirstDeparture = { serviceDay: next.serviceDay, time: liveTime(next.time) }
+    const said = (lines[line.id] ??= {})
+    said.finished = true
+    if (next) said.nextFirstDeparture = { serviceDay: next.serviceDay, time: liveTime(next.time) }
   }
   const day = liveDay(today.noTimetable)
   return {
@@ -44,8 +44,13 @@ function liveVehicle(vehicle: ShownVehicle): LiveVehicle {
 function liveDeparture(departure: UnfinishedDeparture): LiveDeparture {
   const said = { line: departure.line.id, time: liveTime(departure.time) }
   if (departure.state !== 'tracked') {
-    const { state, expected } = departure
-    return { ...said, state, ...(expected.length > 0 && { expected }) }
+    const { state, expected, stopTimes } = departure
+    return {
+      ...said,
+      state,
+      ...(expected.length > 0 && { expected }),
+      ...(stopTimes && { stopTimes: stopTimes.map((time) => secondsAfter(departure.time, time)) }),
+    }
   }
   const { trip } = departure
   // A trip has no fix yet when its projection didn't keep the one that left the first stop.
@@ -81,6 +86,9 @@ const zone = 'Europe/Istanbul'
 /** A time as the response writes it. */
 const liveTime = (time: DateTime): LiveTime =>
   time.setZone(zone).startOf('second').toISO({ suppressMilliseconds: true })!
+
+/** How long after a departure time a time is, in whole seconds. */
+const secondsAfter = (departure: DateTime, time: DateTime) => Math.round(time.diff(departure).as('seconds'))
 
 /** The live response as the backend serves it: made once, and sent to every phone from memory. */
 export interface LiveCopy {

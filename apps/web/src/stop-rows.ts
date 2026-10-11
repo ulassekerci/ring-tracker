@@ -8,6 +8,7 @@ import type {
   RouteLine,
   RouteSection,
 } from '@ring/types'
+import { DateTime } from 'luxon'
 
 /** A row of a stop sheet: one stop passage a rider can board, of one departure. */
 export interface StopRow {
@@ -28,6 +29,11 @@ export interface StopRow {
    * response names. None when it names none, or when that vehicle is on a trip.
    */
   waitingAt?: LiveVehicleAt
+  /**
+   * The likely time of the stop passage, of a departure that hasn't departed or is due. None when the response
+   * gives the departure no stop times.
+   */
+  likelyTime?: DateTime
 }
 
 /**
@@ -59,11 +65,24 @@ const boardable = (line: RouteLine) => line.stops.slice(0, -1)
 const boards = (line: RouteLine, stop: string) => boardable(line).some((passed) => passed.stop === stop)
 
 /**
- * The rows of a stop's sheet: for each departure of the live response in turn, each stop passage of its trip
- * at the stop that a rider can board.
+ * The likely time at each stop of its line's stop order, of a departure that hasn't departed or is due and has
+ * its stop times. A due departure is counted as if the bus departed at `now`: its stop times are moved so that
+ * the first stop's is now.
  */
-export function stopRows(stop: string, { stops, lines }: RouteData, live: LiveResponse): StopRow[] {
-  return live.departures.flatMap((departure) => {
+function likelyTimes(departure: LiveDeparture, now: DateTime): DateTime[] | undefined {
+  if (departure.state === 'tracked' || departure.state === 'ghostBus' || !departure.stopTimes) return undefined
+  const { state, time, stopTimes } = departure
+  const from = state === 'due' ? now.minus({ seconds: stopTimes[0] }) : DateTime.fromISO(time)
+  return stopTimes.map((seconds) => from.plus({ seconds }))
+}
+
+/**
+ * The rows of a stop's sheet at `now`, the backend's time in the live response's answer: for each departure of
+ * the response, each stop passage of its trip at the stop that a rider can board. They are in the order of their
+ * likely times, and a row with none is placed by its departure time.
+ */
+export function stopRows(stop: string, { stops, lines }: RouteData, live: LiveResponse, now: DateTime): StopRow[] {
+  const rows = live.departures.flatMap((departure) => {
     const line = lines.find((line) => line.id === departure.line)
     if (!line) return []
     const firstStop = stops[line.stops[0].stop].name
@@ -71,6 +90,7 @@ export function stopRows(stop: string, { stops, lines }: RouteData, live: LiveRe
     const [expected] = (departure.state !== 'tracked' && departure.expected) || []
     const vehicle = live.vehicles.find(({ plate }) => plate === expected)
     const waitingAt = vehicle && 'lat' in vehicle ? vehicle.at : undefined
+    const likely = likelyTimes(departure, now)
     return boardable(line).flatMap(({ stop: passed, place, section, headsign }, position) => {
       if (passed !== stop) return []
       // A tracked bus has a row at a stop passage until it has departed that stop. Its start departed the first.
@@ -86,10 +106,14 @@ export function stopRows(stop: string, { stops, lines }: RouteData, live: LiveRe
           firstStop,
           noEstimates,
           waitingAt,
+          likelyTime: likely?.[position],
         },
       ]
     })
   })
+  const placedBy = ({ likelyTime, departure }: StopRow) =>
+    (likelyTime ?? DateTime.fromISO(departure.time)).toMillis()
+  return rows.sort((one, other) => placedBy(one) - placedBy(other))
 }
 
 /**

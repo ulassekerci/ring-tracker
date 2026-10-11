@@ -168,6 +168,14 @@ test('at 06:05 it starts the nightly run as its own process, and keeps answering
     { day: '2026-03-10' },
   ])
   expect(await db.sql`select from nightly_runs`).toHaveLength(1)
+
+  // It started with no finished run, and loads what this one left without restarting.
+  const loads = () => printed.filter((line) => /no nightly run has finished|history loaded/.test(line))
+  await vi.waitFor(() => expect(loads()).toHaveLength(2), { timeout: 8000, interval: 100 })
+  expect(loads()).toEqual([
+    'backend: no nightly run has finished, so no line shows estimates',
+    expect.stringMatching(/^backend: history loaded from nightly run 1: 0 trips in \d+ ms$/),
+  ])
 }, 30_000)
 
 test('a nightly run that crashes doesn’t take the backend down', async () => {
@@ -196,6 +204,6 @@ test('a backend that starts after 06:05 starts no nightly run', async () => {
   // It says so when it starts one, which it would have by the time today is rebuilt.
   await vi.waitFor(async () => expect((await fetch(`${backend}/health`)).status).toBe(200), { timeout: 8000 })
 
-  expect(printed.filter((line) => line.includes('nightly run'))).toEqual([])
+  expect(printed.filter((line) => line.includes('the nightly run'))).toEqual([])
   expect(await db.sql`select from nightly_runs`).toHaveLength(0)
 }, 15_000)

@@ -53,11 +53,14 @@ export interface Spread {
   high: number
 }
 
+/** A line in one semester status, which is what a profile's trips are of, as a key. `line` is the line's id. */
+export const lineInStatus = (line: string, inSemester: boolean) => `${line} ${inSemester}`
+
 /** A profile learns from the trips of the service days up to this many days before its departure's. */
-const lastDays = 182
+export const lastDays = 182
 
 /** The fewest trips those days, and the stretch around the departure time, are taken with. */
-const fewest = 8
+export const fewest = 8
 
 /** The trips that count departed within this of the departure's service time, in seconds. */
 const within = 30 * 60

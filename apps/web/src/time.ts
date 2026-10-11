@@ -15,6 +15,21 @@ export function formatTime(time: DateTime, { seconds = false } = {}) {
     .toFormat(seconds ? 'HH:mm:ss' : 'HH:mm')
 }
 
+/** A likely time reads as the minutes to it while it is at most this far off, in seconds. */
+const minutesWithin = 3600
+
+/**
+ * How a likely time reads on the page at `now`: as the minutes to it while it is within an hour, and as the
+ * time it is when it is later. Both are to the nearest minute.
+ */
+export function formatLikelyTime(now: DateTime, time: DateTime): string {
+  const seconds = time.diff(now).as('seconds')
+  // `formatTime` drops the seconds, so half a minute on reads to the nearest minute.
+  if (seconds > minutesWithin) return copy.stop.about(formatTime(time.plus({ seconds: 30 })))
+  const minutes = Math.round(seconds / 60)
+  return minutes > 0 ? copy.stop.minutes(minutes) : copy.stop.now
+}
+
 /**
  * How many minutes late a time is for when it was due, as the page reads the two: the minutes between what
  * they read, to the minute. None when it reads no later.

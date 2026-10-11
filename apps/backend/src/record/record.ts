@@ -44,6 +44,8 @@ export interface RecordRead {
   blindSpots: BlindSpot[]
   /** The time of the last successful poll. None before the logger's first. */
   lastSuccessfulPoll?: DateTime
+  /** The id of the newest finished nightly run: a later run's is higher. None before the first. */
+  finishedRun?: number
   /** How many rows it took from the record. */
   rows: number
 }
@@ -51,7 +53,8 @@ export interface RecordRead {
 /** The record, as the backend reads it. It never writes to it. */
 export interface RecordReader {
   /**
-   * One read: every row after the last one read, and which of the listings read as open have closed. A row
+   * One read: every row after the last one read, which of the listings read as open have closed, the time of
+   * the last successful poll and the newest finished nightly run. A row
    * from before `from` is skipped: an observation polled before it, and a listing or a blind spot that had
    * ended by it. The first read takes every row from `from` on, and the listings open then. That is a whole
    * day, which comes in time order, also where a row was written later than it happened.
@@ -60,6 +63,11 @@ export interface RecordReader {
    * is read twice or passed over.
    */
   read(from: DateTime): Promise<RecordRead>
+  /**
+   * Asks the same Postgres for something that isn't the record's, on the connection the record is read on:
+   * what the nightly run wrote. `ask` gets one snapshot, which it can only read.
+   */
+  snapshot<T>(ask: (tx: postgres.TransactionSql) => Promise<T>): Promise<T>
   /** Calls `readNow` on each of the logger's notifications, from when the promise resolves. */
   listen(readNow: () => void): Promise<void>
   /** Closes its Postgres connections. */
@@ -78,7 +86,14 @@ export type ListingRow = { id: number; plate: string; listed_at: Date; unlisted_
 export type BlindSpotRow = { id: number; started_at: Date; ended_at: Date }
 
 /** What one read brings from Postgres. */
-type Rows = [ObservationRow[], ListingRow[], ListingRow[], BlindSpotRow[], { polled_at: Date }[]]
+type Rows = [
+  ObservationRow[],
+  ListingRow[],
+  ListingRow[],
+  BlindSpotRow[],
+  { polled_at: Date }[],
+  { id: number | null }[],
+]
 
 export interface RecordOptions {
   /** How long a read waits for Postgres, in ms. */
@@ -99,9 +114,6 @@ export function openRecord(databaseUrl: string, { readWithin = 3_000 }: RecordOp
   /** The ids of the listings read as open. */
   const open = new Set<number>()
 
-  /** The read Postgres hasn't answered yet. */
-  let waiting: Promise<Rows> | undefined
-
   function ask(from: DateTime): Promise<Rows> {
     const since = from.toJSDate()
     // One snapshot of the record, so a listing and the observation written with it are read together.
@@ -119,20 +131,14 @@ export function openRecord(databaseUrl: string, { readWithin = 3_000 }: RecordOp
         select id, started_at, ended_at from blind_spots
         where id > ${last.blindSpot} and ended_at >= ${since} order by id`,
       tx<{ polled_at: Date }[]>`select polled_at from last_successful_poll`,
+      tx<{ id: number | null }[]>`select max(id) as id from nightly_runs`,
     ]) as Promise<Rows>
   }
 
+  const asked = askWithin(ask, readWithin)
+
   async function read(from: DateTime): Promise<RecordRead> {
-    // While Postgres is starting, postgres.js keeps a query waiting without a word.
-    const asked = (waiting ??= ask(from))
-    let observations, listings, closed, blindSpots, polls
-    try {
-      ;[observations, listings, closed, blindSpots, polls] = await within(asked, readWithin)
-    } catch (error) {
-      if (!(error instanceof NoAnswer)) waiting = undefined
-      throw error
-    }
-    waiting = undefined
+    const [observations, listings, closed, blindSpots, polls, runs] = await asked(from)
 
     // Only a read that came back moves on: one that failed is made again by the next.
     last.observation = lastId(observations, last.observation)
@@ -147,12 +153,15 @@ export function openRecord(databaseUrl: string, { readWithin = 3_000 }: RecordOp
       closed: closed.map(listing),
       blindSpots: blindSpots.map(blindSpot),
       lastSuccessfulPoll: polls[0] && DateTime.fromJSDate(polls[0].polled_at),
+      finishedRun: runs[0].id ?? undefined,
       rows: observations.length + listings.length + closed.length + blindSpots.length,
     }
   }
 
   return {
     read,
+    snapshot: <T>(ask: (tx: postgres.TransactionSql) => Promise<T>) =>
+      sql.begin('isolation level repeatable read read only', ask) as Promise<T>,
     async listen(readNow) {
       await sql.listen(readNowChannel, readNow)
     },
@@ -190,8 +199,32 @@ export function blindSpot(row: BlindSpotRow): BlindSpot {
   return { startedAt: DateTime.fromJSDate(row.started_at), endedAt: DateTime.fromJSDate(row.ended_at) }
 }
 
-/** A read that Postgres didn't answer in time. */
+/** Something asked of Postgres that it didn't answer in time. */
 class NoAnswer extends Error {}
+
+/**
+ * `ask`, with `ms` for Postgres to answer it in. An ask it hasn't answered by then fails and stays asked, and
+ * the next one waits for the same answer: while Postgres is starting, postgres.js keeps a query waiting
+ * without a word.
+ */
+export function askWithin<Args extends unknown[], Answer>(
+  ask: (...args: Args) => Promise<Answer>,
+  ms: number,
+): (...args: Args) => Promise<Answer> {
+  /** The ask Postgres hasn't answered yet. */
+  let waiting: Promise<Answer> | undefined
+  return async (...args) => {
+    const asked = (waiting ??= ask(...args))
+    try {
+      const answer = await within(asked, ms)
+      waiting = undefined
+      return answer
+    } catch (error) {
+      if (!(error instanceof NoAnswer)) waiting = undefined
+      throw error
+    }
+  }
+}
 
 /** What `asked` resolves to, when it does within `ms`. */
 async function within<T>(asked: Promise<T>, ms: number): Promise<T> {

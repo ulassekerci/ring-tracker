@@ -126,8 +126,15 @@ export const copy = {
       `Bus is ${copy.waiting.where(at, firstStop)}, due to depart now.`,
     /** What a tracked bus reads on a line whose estimates don't show: how many stops away it is. */
     stopsAway: (stops: number) => (stops === 1 ? '1 stop away' : `${stops} stops away`),
-    /** What it reads in that place while it is at the stop. */
+    /**
+     * What it reads in that place while it is at the stop, and what a row leads with when its bus is likely at
+     * the stop in under half a minute.
+     */
     now: 'now',
+    /** What a row leads with: the minutes to the stop. */
+    minutes: (minutes: number) => `${minutes} min`,
+    /** What it leads with when the bus is more than an hour from the stop: the likely time. */
+    about: (time: string) => `~${time}`,
     /** What a ghost bus reads on a line whose estimates don't show: the first over the second. */
     running: 'running',
     positionUnknown: 'position unknown',

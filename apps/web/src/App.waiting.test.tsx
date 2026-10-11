@@ -251,6 +251,47 @@ test('a due departure\'s rows read "due" with its time and that its bus is due t
   expect(said()).toEqual([['Mor Ring', 'due 20:30', 'Bus is at the garage, due to depart now.']])
 })
 
+/** Mor Ring's stop times: a minute to depart A1 Kapısı, 4 min to Kolej and 10 to Doğu Yurtlar. */
+const morTimes = [60, 240, 600]
+
+test('with stop times, a waiting row leads with the minutes to the stop, over when its departure departs', async () => {
+  live = liveWith({
+    vehicles: [waiting('06 BK 1001', 'garage')],
+    departures: [{ ...the2030('notDeparted', '06 BK 1001'), stopTimes: morTimes }],
+  })
+  await page()
+
+  // It is 20:25, and the bus is likely at Kolej at 20:34.
+  await openStop('Kolej')
+  expect(said()).toEqual([
+    ['Mor Ring', '9 min · departs 20:30', 'Bus is at the garage, departs A1 Kapısı at 20:30.'],
+  ])
+})
+
+test('with stop times, a due row leads with the minutes to the stop as if the bus departed now, over when it was due, with or without a bus to describe', async () => {
+  vi.setSystemTime(Date.parse('2026-10-08T20:32:00+03:00'))
+  live = liveWith({
+    vehicles: [waiting('06 BK 1001', 'firstStop')],
+    departures: [{ ...the2030('due', '06 BK 1001'), stopTimes: morTimes }],
+  })
+  await page()
+
+  // Kolej is 3 min after the first stop.
+  await openStop('Kolej')
+  expect(said()).toEqual([['Mor Ring', '3 min · due 20:30', 'Bus is waiting at A1 Kapısı, due to depart now.']])
+  await openStop('A1 Kapısı')
+  expect(said()).toEqual([['Mor Ring', 'now · due 20:30', 'Bus is waiting at A1 Kapısı, due to depart now.']])
+
+  // It goes on being 3 min away for as long as the departure is due.
+  await after(60_000)
+  await openStop('Kolej')
+  expect(said()).toEqual([['Mor Ring', '3 min · due 20:30', 'Bus is waiting at A1 Kapısı, due to depart now.']])
+
+  live = liveWith({ departures: [{ ...the2030('due'), stopTimes: morTimes }] })
+  await nextAnswer()
+  expect(said()).toEqual([['Mor Ring', '3 min · due 20:30']])
+})
+
 test('a row describes the first expected vehicle the response names, and says nothing about a bus when it names none or that vehicle is on a trip', async () => {
   const the2110: LiveUnstartedDeparture = { line: 'purple', time: '2026-10-08T21:10:00+03:00', state: 'notDeparted' }
   live = liveWith({
