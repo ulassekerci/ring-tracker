@@ -2538,4 +2538,5 @@ test("a recorded trip fed through the backend one fix at a time gets, at each fi
   // The vehicle drives both faster than the history, and the estimates say so from the stop passages on.
   expect(replayedOf('21:50').at(-2)!.pace).toBeLessThan(0.95)
   expect(replayedOf('23:10').at(-2)!.pace).toBeLessThan(0.95)
-})
+  // Two trips of 108 fixes and a replay, which can take over 5 s when every test file runs at once.
+}, 15_000)

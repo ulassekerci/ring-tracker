@@ -1,5 +1,5 @@
-import { animate, motionValue, useMotionValueEvent } from 'framer-motion'
 import type { Marker as MapMarker } from 'maplibre-gl'
+import { animate, motionValue, useMotionValueEvent } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import type { Ref } from 'react'
 import { Marker } from 'react-map-gl/maplibre'

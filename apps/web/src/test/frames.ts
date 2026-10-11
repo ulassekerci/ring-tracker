@@ -1,4 +1,4 @@
-// Animation frames for tests. framer-motion keeps the `requestAnimationFrame` it finds when it is loaded, which
+// Animation frames for tests. Motion keeps the `requestAnimationFrame` it finds when it is loaded, which
 // a test's fake timers can't replace afterwards. This one runs on `setTimeout`, so frames follow whichever
 // timers the test has.
 import { afterEach } from 'vitest'
@@ -24,7 +24,7 @@ globalThis.requestAnimationFrame = (callback) => {
 }
 globalThis.cancelAnimationFrame = (frame) => void waiting.delete(frame)
 
-// A frame whose timer went with a test's fake timers runs here. Until its frame has run, framer-motion asks
+// A frame whose timer went with a test's fake timers runs here. Until its frame has run, Motion asks
 // for no other, and nothing would move in the tests after.
 afterEach(() => {
   for (const frame of [...waiting.keys()]) run(frame)

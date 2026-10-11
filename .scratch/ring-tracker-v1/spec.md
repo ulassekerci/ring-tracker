@@ -563,7 +563,7 @@ Opened by a pin. The pin gets a ring, and the map draws what is left of the sect
 
 ### The page
 
-- **Stack**: React, Vite and TypeScript, Tailwind 4 with the `cn` helper (clsx and tailwind-merge), lucide-react for icons, luxon for times. If the page needs animation or state management, it uses framer-motion and zustand, not code written from scratch. No router and no data library.
+- **Stack**: React, Vite and TypeScript, Tailwind 4 with the `cn` helper (clsx and tailwind-merge), lucide-react for icons, luxon for times. If the page needs animation or state management, it uses Motion and zustand, not code written from scratch. Motion is the `motion` package, imported from `motion/react`: the library that was framer-motion. No router and no data library.
 - **The map**: MapLibre GL 6 through react-map-gl (`react-map-gl/maplibre`).
   - A gliding pin is moved through the marker the component hands out by ref, not through React props.
   - The user's style, `basemap-style.json`, ships with the page. It is on the prototype branches today.
