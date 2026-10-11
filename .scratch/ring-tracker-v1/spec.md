@@ -511,10 +511,8 @@ How each row reads:
     - The estimate has the bus drive at a steady speed, so it puts a bus that stands at the stop past it too early, and the next fix would bring the row back. Dropped by the estimate, 55% of the record's rows came back ([58](issues/58-estimates-for-tracked-buses.md)).
   - "now" has no range under it: the row reads "now" and "departed 16:40".
   - A range whose two ends read the same minute reads "usually 2 min". An end that has passed reads 0.
-- **Ghost bus**: on its right it reads as a tracked row does: one number from its likely time, "12 min", with its range under it, "usually 10–13 min". Under its name it reads "Departure 17:05, no signal.", and on a line of its own "Probably between BÖTE Karşısı and ODTÜKENT Spor Salonu." The row drops once the late end of its range has passed.
-  - "Probably between X and Y" is read from the ghost bus's stop ranges: X is the last stop along the route whose range has ended, and Y is the first whose range hasn't begun.
-  - Until a range has ended, X is the line's first stop. With none still to begin, Y is the line's last stop.
-  - Where X and Y are one stop, on a line that passes it twice, it reads "Probably near Makine Mühendisliği."
+- **Ghost bus**: on its right it reads as a tracked row does: one number from its likely time, "12 min", with its range under it, "usually 10–13 min". Under its name it reads "Departure 17:05, no signal." The row drops once the late end of its range has passed.
+  - The row doesn't say where the bus probably is, and neither does its vehicle sheet: its pin on the map shows that, more easily than two stop names do.
   - The row reads "now" once its likely time is under half a minute away, and after it has passed. Its range stays under it, "usually 0–1 min": an end that has passed reads 0.
     - A tracked row's "now" has no range under it. A ghost bus's range stands as it was at its departure time, so its likely time can pass minutes before the range ends.
   - Once the late end is under half a minute away, "now" has nothing under it.
@@ -537,7 +535,7 @@ How each row reads:
 - **At a first stop**, a departure's row drops at its start and comes back if the start is taken back.
 - **Unmatched vehicles** appear in no stop sheet.
 
-Words, not percentiles, in every row: "usually", "probably between", "no signal". No trip counts. The one percentile on the page is the Confidence in a ghost bus's vehicle sheet. "Departed" and "departs" everywhere.
+Words, not percentiles, in every row: "usually", "no signal". No trip counts. The one percentile on the page is the Confidence in a ghost bus's vehicle sheet. "Departed" and "departs" everywhere.
 
 ### The vehicle sheet
 
@@ -547,8 +545,7 @@ Opened by a pin. The pin gets a ring, and the map draws what is left of the sect
 - **Tracked or waiting**: Departure, Plate, Bus (make and model), Doors. A waiting bus adds Listed at.
   - A waiting bus's status reads where it is and when it departs, naming the first stop once: "At the garage · departs A1 Kapısı at 20:30", "Waiting at A1 Kapısı · departs at 20:30" or "On its way to A1 Kapısı · departs at 20:30".
   - A due bus's status reads "Not departed · due 20:30, departs now · waiting at A1 Kapısı".
-- **Ghost bus**: Departure, Probably between, and Confidence as "p10–p90 ±1.4 min". A bus that lost its tracking reads the same: no plate and no "last seen".
-  - **Probably between** reads as in the stop sheet, and "Probably near" where the stop sheet does.
+- **Ghost bus**: Departure, and Confidence as "p10–p90 ±1.4 min". A bus that lost its tracking reads the same: no plate and no "last seen".
   - The sheet is named by the section the pin is on, with the ghost icon, and its status reads "Ghost bus · no signal".
   - **Confidence** is half the time between the two ends of the range at the next stop, as the response holds them. The next stop is the first stop a rider can board whose likely time hasn't passed, or the last such stop once none is left.
   - It gets a "!" when that stop's row has one.

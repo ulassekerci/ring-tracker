@@ -90,60 +90,35 @@ function said() {
     )
 }
 
-test('a ghost bus\'s row leads with the minutes to its stop time, with "usually 1–3 min" under it from its range, and reads "Departure 16:40, no signal." over the two stops the bus is probably between: a Kırmızı row names the departure by Sarı Ring', async () => {
+test('a ghost bus\'s row leads with the minutes to its stop time, with "usually 1–3 min" under it from its range, and reads "Departure 16:40, no signal." and not where the bus probably is: a Kırmızı row names the departure by Sarı Ring', async () => {
   live = ghost()
   await page()
 
   await openStop('Makine Mühendisliği')
 
-  // Kolej's range has ended, and Makine Mühendisliği's is the first that hasn't begun.
   expect(said()).toEqual([
-    ['Sarı Ring', '1 min · usually 1–3 min', 'Departure 16:40, no signal.', 'Probably between Kolej and Makine Mühendisliği.'],
-    [
-      'Kırmızı Ring',
-      '6 min · usually 5–10 min',
-      'Departure 16:40 as Sarı Ring, no signal.',
-      'Probably between Kolej and Makine Mühendisliği.',
-    ],
+    ['Sarı Ring', '1 min · usually 1–3 min', 'Departure 16:40, no signal.'],
+    ['Kırmızı Ring', '6 min · usually 5–10 min', 'Departure 16:40 as Sarı Ring, no signal.'],
   ])
 })
 
-test("a ghost bus's row counts down with no new answer's help, it reads \"now\" once its stop time is under half a minute away with its range still under it, an end of the range that has passed reads 0, \"now\" has nothing under it once the late end is under half a minute away, and the row drops once that end has passed: between a stop and the same stop again the bus is near it", async () => {
+test("a ghost bus's row counts down with no new answer's help, it reads \"now\" once its stop time is under half a minute away with its range still under it, an end of the range that has passed reads 0, \"now\" has nothing under it once the late end is under half a minute away, and the row drops once that end has passed", async () => {
   live = ghost()
   await page()
   await openStop('Makine Mühendisliği')
   const sariRow = () => said().find(([name]) => name === 'Sarı Ring')
 
-  // 16:47:00: its range on Sarı Ring began 80 s ago and ends in 88 s, and its stop time has passed. Makine
-  // Mühendisliği's range has begun, so the first that hasn't is Doğu Yurtlar's.
+  // 16:47:00: its range on Sarı Ring began 80 s ago and ends in 88 s, and its stop time has passed.
   await seconds(120)
-  expect(sariRow()).toEqual([
-    'Sarı Ring',
-    'now · usually 0–1 min',
-    'Departure 16:40, no signal.',
-    'Probably between Kolej and Doğu Yurtlar.',
-  ])
+  expect(sariRow()).toEqual(['Sarı Ring', 'now · usually 0–1 min', 'Departure 16:40, no signal.'])
 
-  // 16:48:27, a second before its late end. Doğu Yurtlar's range has begun too.
+  // 16:48:27, a second before its late end.
   await seconds(87)
-  expect(sariRow()).toEqual([
-    'Sarı Ring',
-    'now',
-    'Departure 16:40, no signal.',
-    'Probably between Kolej and Makine Mühendisliği.',
-  ])
+  expect(sariRow()).toEqual(['Sarı Ring', 'now', 'Departure 16:40, no signal.'])
 
-  // The next answer is of 16:48:30. The last range that has ended is Makine Mühendisliği's on Sarı Ring, and
-  // the first that hasn't begun is the same stop's on Kırmızı Ring.
+  // The next answer is of 16:48:30.
   await seconds(3)
-  expect(said()).toEqual([
-    [
-      'Kırmızı Ring',
-      '3 min · usually 1–6 min',
-      'Departure 16:40 as Sarı Ring, no signal.',
-      'Probably near Makine Mühendisliği.',
-    ],
-  ])
+  expect(said()).toEqual([['Kırmızı Ring', '3 min · usually 1–6 min', 'Departure 16:40 as Sarı Ring, no signal.']])
 })
 
 test('a ghost bus\'s range more than 6 min wide, by the minutes its row reads, gets a "!" next to it', async () => {
@@ -161,12 +136,7 @@ test('a ghost bus\'s row at a stop passage it has no range at leads with its lik
   live = ghost(withRange(2, null))
   await page()
   await openStop('Makine Mühendisliği')
-  expect(said()[0]).toEqual([
-    'Sarı Ring',
-    '1 min',
-    'Departure 16:40, no signal.',
-    'Probably between Kolej and Doğu Yurtlar.',
-  ])
+  expect(said()[0]).toEqual(['Sarı Ring', '1 min', 'Departure 16:40, no signal.'])
 
   // 16:46:12: its stop time was 16:46:10.
   await seconds(72)
@@ -268,7 +238,7 @@ const routeLines = () =>
       return { color: properties.color, path: geometry.coordinates }
     })
 
-test("a ghost bus's pin opens its sheet, titled by the section it is on, with its Departure, the stops it is Probably between and its Confidence, and no plate: the pin gets a ring, and the map draws what is left of that section from the pin", async () => {
+test("a ghost bus's pin opens its sheet, titled by the section it is on, with its Departure and its Confidence, and no plate: the pin gets a ring, and the map draws what is left of that section from the pin", async () => {
   live = ghost()
   await page()
 
@@ -279,38 +249,28 @@ test("a ghost bus's pin opens its sheet, titled by the section it is on, with it
   // Its next stop is Makine Mühendisliği, where its range is 168 s from end to end: half of that is 1.4 min.
   expect(rows()).toEqual([
     ['Departure', '16:40'],
-    ['Probably between', 'Kolej and Makine Mühendisliği'],
     ['Confidence', 'p10–p90 ±1.4 min'],
   ])
   expect(pin().getAttribute('aria-current')).toBe('true')
   expect(routeLines()).toEqual([{ color: '#FFFF57', path: [near(north(520)), near(north(1000))] }])
 })
 
-test("Probably between runs from the line's first stop until a range has ended and to its last once none is still to begin, and the Confidence is of the first stop a rider can board whose likely time hasn't passed, and of the last such stop once none is left", async () => {
+test("the Confidence is of the first stop a rider can board whose likely time hasn't passed, and of the last such stop once none is left", async () => {
   live = ghost()
-  // No range has ended, and the bus has still to depart A2 Metro Çıkışı, where its range is 36 s wide.
+  // The bus has still to depart A2 Metro Çıkışı, where its range is 36 s wide.
   await page('16:40:30')
   await openGhost()
-  expect(rows().slice(1)).toEqual([
-    ['Probably between', 'A2 Metro Çıkışı and Kolej'],
-    ['Confidence', 'p10–p90 ±0.3 min'],
-  ])
+  expect(rows().at(-1)).toEqual(['Confidence', 'p10–p90 ±0.3 min'])
 
   // 16:46:30: its likely time at Makine Mühendisliği has passed, though its range there hasn't ended. The next
   // stop is Doğu Yurtlar, where its range is 216 s wide and hasn't begun.
   await seconds(360)
-  expect(rows().slice(1)).toEqual([
-    ['Probably between', 'Kolej and Doğu Yurtlar'],
-    ['Confidence', 'p10–p90 ±1.8 min'],
-  ])
+  expect(rows().at(-1)).toEqual(['Confidence', 'p10–p90 ±1.8 min'])
 
-  // 16:56:00: every range but the last stop's has ended, and that one has begun. A rider can't board there, so
-  // the Confidence stays that of Makine Mühendisliği on Kırmızı Ring, where its range was 300 s wide.
+  // 16:56:00: the last stop is the only one left. A rider can't board there, so the Confidence stays that of
+  // Makine Mühendisliği on Kırmızı Ring, where its range was 300 s wide.
   await seconds(570)
-  expect(rows().slice(1)).toEqual([
-    ['Probably between', 'Makine Mühendisliği and A2 Metro Çıkışı'],
-    ['Confidence', 'p10–p90 ±2.5 min'],
-  ])
+  expect(rows().at(-1)).toEqual(['Confidence', 'p10–p90 ±2.5 min'])
   // The pin moves through 15 min of frames here, which takes over 5 s when every test file runs at once.
 }, 15_000)
 
@@ -326,7 +286,7 @@ test('the Confidence gets a "!" when its stop\'s row has one, and the sheet has 
 
   live = ghost(withRange(4, null))
   await seconds(3)
-  expect(rows().map(([term]) => term)).toEqual(['Departure', 'Probably between'])
+  expect(rows().map(([term]) => term)).toEqual(['Departure'])
 })
 
 test('once the response holds a ghost bus no more, as when it is finished, its pin goes and its sheet closes', async () => {

@@ -91,12 +91,6 @@ export const copy = {
      * and 90th percentiles of arrivals. `minutes` is that half, to a tenth of a minute.
      */
     confidence: (minutes: string) => `p10–p90 ±${minutes} min`,
-    /**
-     * Where a ghost bus probably is: between two stops, by their names. On a line that passes a stop twice the
-     * two can be the same stop, and the bus is then near it.
-     */
-    where: ({ from, to }: { from: string; to: string }) =>
-      from === to ? { term: 'Probably near', stops: from } : { term: 'Probably between', stops: `${from} and ${to}` },
   },
   unmatched: {
     title: 'Unknown Ring',
@@ -167,11 +161,6 @@ export const copy = {
     positionUnknown: 'position unknown',
     /** What a ghost bus's row says under its name. */
     noSignal: (time: string) => `Departure ${time}, no signal.`,
-    /**
-     * Under that, on a line of its own: where the ghost bus probably is, as `ghost.where` says it. A ghost bus
-     * on a line whose estimates don't show has none.
-     */
-    probably: (where: { term: string; stops: string }) => `${where.term} ${where.stops}.`,
     noEstimates: (line: string) => `Estimates for ${line} aren't reliable enough to show.`,
     /**
      * A line with no departure left today. `next` is its next first departure: its time, and the service day

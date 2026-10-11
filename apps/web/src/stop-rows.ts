@@ -9,7 +9,6 @@ import type {
   RouteSection,
 } from '@ring/types'
 import { DateTime } from 'luxon'
-import { isPlacedGhost, probablyBetween } from './ghost.ts'
 import { around, placeAt } from './place.ts'
 
 /** A row of a stop sheet: one stop passage a rider can board, of one departure. */
@@ -35,8 +34,6 @@ export interface StopRow {
   likelyTime?: DateTime
   /** The range of the stop passage, of a tracked departure or a ghost bus whose response gives it one there. */
   range?: { from: DateTime; to: DateTime }
-  /** The names of the two stops a ghost bus that has its stop times is probably between. */
-  between?: { from: string; to: string }
   /**
    * Where a tracked departure's bus is along the line's path, as a stop's place is: where its estimates put
    * it at the time the rows are of, and on its latest fix when it has none.
@@ -102,8 +99,6 @@ export function stopRows(stop: string, { stops, lines }: RouteData, live: LiveRe
     const waitingAt = vehicle && 'lat' in vehicle ? vehicle.at : undefined
     const likely = likelyTimes(departure, now)
     const trackedAt = departure.state === 'tracked' ? placeAt(line, departure, now.toMillis()) : undefined
-    const nameOf = (position: number) => stops[line.stops[position].stop].name
-    const between = isPlacedGhost(departure) ? probablyBetween(line, departure, now.toMillis()) : undefined
     return boardable(line).flatMap(({ stop: passed, place, section, headsign }, position) => {
       if (passed !== stop) return []
       // A tracked bus has a row at a stop passage until it has departed that stop, by its latest fix: where its
@@ -127,7 +122,6 @@ export function stopRows(stop: string, { stops, lines }: RouteData, live: LiveRe
           waitingAt,
           likelyTime: likely?.[position],
           ...(range && { range }),
-          ...(between && { between: { from: nameOf(between[0]), to: nameOf(between[1]) } }),
           place: trackedAt,
         },
       ]

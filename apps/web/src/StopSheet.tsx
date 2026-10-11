@@ -131,7 +131,6 @@ function TimetableBack({
 function Row({ row, now }: { row: StopRow; now?: DateTime }) {
   const { departure, line, position, section, headsign, firstStop, noEstimates, waitingAt, likelyTime, range, place } =
     row
-  const { between } = row
   const [first] = line.sections
   /** A time as the row says it: one of a section that isn't the line's first names the departure by the first. */
   const said = (time: string) => copy.stop.departureTime(time, section === first ? undefined : first.name)
@@ -221,9 +220,6 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
           </Aside>
         ))}
       {sentence !== undefined && <p className="col-span-full text-[12.5px] text-ink-2 tabular-nums">{sentence}</p>}
-      {between && (
-        <p className="col-span-full text-[12.5px] text-ink-2">{copy.stop.probably(copy.ghost.where(between))}</p>
-      )}
       {noEstimates && <p className="col-span-full text-xs text-ink-3">{copy.stop.noEstimates(line.name)}</p>}
     </li>
   )

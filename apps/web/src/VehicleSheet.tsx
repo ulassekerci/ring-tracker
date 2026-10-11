@@ -76,18 +76,16 @@ function TrackedSheet({
 }
 
 /**
- * A ghost bus's sheet: the section it is on, its departure, the stops it is probably between, and its
- * Confidence when it has a range at its next stop. Which vehicle it is isn't known, so it has no plate.
+ * A ghost bus's sheet: the section it is on, its departure, and its Confidence when it has a range at its next
+ * stop. Which vehicle it is isn't known, so it has no plate.
  */
 function GhostSheet({
-  vehicle: { section, departure, between, confidence },
+  vehicle: { section, departure, confidence },
   onClose,
 }: {
   vehicle: GhostVehicle
   onClose: () => void
 }) {
-  const where = copy.ghost.where(between)
-
   return (
     <SheetFrame
       title={
@@ -104,7 +102,6 @@ function GhostSheet({
         <Row term={copy.vehicle.departure}>
           <span className="tabular-nums">{formatTime(DateTime.fromISO(departure.time))}</span>
         </Row>
-        <Row term={where.term}>{where.stops}</Row>
         {confidence && (
           <Row term={copy.vehicle.confidence}>
             <span className="tabular-nums">{copy.ghost.confidence((confidence.seconds / 60).toFixed(1))}</span>

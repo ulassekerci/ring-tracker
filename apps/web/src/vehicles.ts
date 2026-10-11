@@ -10,7 +10,7 @@ import type {
   RouteSection,
 } from '@ring/types'
 import { DateTime } from 'luxon'
-import { isPlacedGhost, nextStopOf, probablyBetween } from './ghost.ts'
+import { isPlacedGhost, nextStopOf } from './ghost.ts'
 import type { GhostDeparture } from './ghost.ts'
 import { pointAt } from './path.ts'
 import { placeAt } from './place.ts'
@@ -96,8 +96,6 @@ export interface GhostVehicle {
   section: RouteSection
   line: RouteLine
   departure: GhostDeparture
-  /** The names of the two stops it is probably between. */
-  between: { from: string; to: string }
   /**
    * Its Confidence: half the time between the two ends of its range at its next stop, in seconds, as the
    * response holds them, and whether that range is wide as that stop's row reads it. None when it has no range
@@ -122,8 +120,6 @@ export function shownVehicles(live: LiveResponse, time: number, data?: RouteData
     const point = pointAt(line, place)
     if (!point) return []
     const { lat, lng, section } = point
-    const nameOf = (position: number) => data!.stops[line.stops[position].stop].name
-    const [from, to] = probablyBetween(line, departure, time)
     const range = rangeAt(departure, nextStopOf(line, departure, time))
     return [
       {
@@ -135,7 +131,6 @@ export function shownVehicles(live: LiveResponse, time: number, data?: RouteData
         section,
         line,
         departure,
-        between: { from: nameOf(from), to: nameOf(to) },
         ...(range && {
           confidence: {
             seconds: range.to.diff(range.from).as('seconds') / 2,
