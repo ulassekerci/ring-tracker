@@ -341,9 +341,10 @@ A vehicle is expected for at most one departure at a time. A departure can have 
 - **Assigned bus**: a listing makes its vehicle expected for the departure due 0 to 9 min after the listing opened.
   - With two departures in that stretch, it gets the one due closest to 8 min after the listing opened. Of two as close, the earlier. At the same time, the one whose first stop is nearest the vehicle, by its first fix after the listing opened.
   - A listing that assigns nothing makes its vehicle expected for nothing until the vehicle finishes a trip.
-  - **A new listing decides afresh**, also for a vehicle that was expected for a departure or had lost one. From then the vehicle is expected for the departure the new listing assigns, or for nothing. That can be a departure it lost. Being replaced this way is not a loss. One exception: the listing that opens after a blind spot assigns nothing by itself (below).
+  - **A new listing decides afresh**, also for a vehicle that was expected for a departure or had lost one. From then the vehicle is expected for the departure the new listing assigns, or for nothing. That can be a departure it lost. Being replaced this way is not a loss. Two exceptions: the listing that opens after a blind spot assigns nothing by itself (below), and neither does one that opens while its vehicle is on a trip (Continuing bus).
 - **Continuing bus**, in two phases:
   - **On its trip**: expected for the first departure of the same line it can be back in time for. Its return is its start plus the line's median trip duration in that semester status, taken from departures within ±30 min. It is in time if that is before the departure's window closes.
+    - Only this rule says what a vehicle on a trip is expected for. Starting a trip drops any other departure a listing assigned the vehicle, which is not a loss, and a listing that opens during the trip assigns nothing.
   - **Once back**, meaning its trip arrived and upstream still lists it: on each fix, expected for the first departure after its return from the first stop it is nearest to then, whatever the line. A trip that ended lost is not "back".
     - A departure whose time has passed is never chosen. With none to choose, the vehicle is expected for nothing.
     - The choice is fixed at the departure's time. One departure only: the vehicle starts it or loses it.
