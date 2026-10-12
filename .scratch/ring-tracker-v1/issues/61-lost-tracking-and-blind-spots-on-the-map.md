@@ -78,7 +78,7 @@ Built on 2026-10-12:
 Measured on 2026-10-12, after building, on the imported record's 6,649 tracked trips:
 
 - **About 1 trip in 7 shows a ghost bus at least once**: 747 trips have a fix over 60 s old, and 251 trips end lost when their listing closes, mostly mid-trip. The record holds no speeds, and 84% of its rows have no `ago`.
-- **Most stale fixes are a bus standing at a stop**, not a lost tracker. Of 1,075 stretches with no new fix for over 60 s, 723 had the bus move under 20 m across them, 630 of them at a stop: Doğu Yurtlar 273, Havacılık ve Uzay Mühendisliği 86, İsa Demiray 63, A1 Kapısı 48. Half are over in 70 s, 90% in 106 s. None was in the garage. The live logger counts a new fix only when `ago` drops or a field changes, so a standing bus goes stale there too.
+- **Most stale fixes are a bus standing at a stop**, not a lost tracker. Of 1,075 stretches with no new fix for over 60 s, 723 had the bus move under 20 m across them, 650 of them within 40 m of a stop: Doğu Yurtlar 271, Havacılık ve Uzay Mühendisliği 85, İsa Demiray 63, A1 Kapısı 48. Of those at a stop, half are over in 70 s, 90% in 107 s. None was in the garage. The live logger counts a new fix only when `ago` drops or a field changes, so a standing bus goes stale there too.
 - **What other rules would do**, on the 210 semester days, all lines together:
 
   | Rule | Wrong "no signal" for a standing bus | Driving bus shown tracked past 60 s |
