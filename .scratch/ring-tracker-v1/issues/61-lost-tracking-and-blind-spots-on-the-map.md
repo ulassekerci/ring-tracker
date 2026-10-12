@@ -74,3 +74,20 @@ Built on 2026-10-12:
 - **The check by hand**, at 13:21 against the real upstream, on a copy of `ring_dev` that was dropped after. The local logger caught 06 DF 8063 starting the 13:20 Sarı-Kırmızı, and was stopped at 13:21:34 with the bus's sheet open, at phone size.
   - At 13:21:48 its pin was a ghost pin, the same pin, under "Live positions unavailable right now. Showing estimates." The sheet read "Ghost bus · no signal", with Departure and Confidence, no plate. The "?" pins were gone.
   - The logger was started again at 13:22:15 and wrote a blind spot from 13:21:34 to 13:22:18. Within 6 s the pin and sheet were tracked again, with the plate, and the banner was gone.
+
+Measured on 2026-10-12, after building, on the imported record's 6,649 tracked trips:
+
+- **About 1 trip in 7 shows a ghost bus at least once**: 747 trips have a fix over 60 s old, and 251 trips end lost when their listing closes, mostly mid-trip. The record holds no speeds, and 84% of its rows have no `ago`.
+- **Most stale fixes are a bus standing at a stop**, not a lost tracker. Of 1,075 stretches with no new fix for over 60 s, 723 had the bus move under 20 m across them, 630 of them at a stop: Doğu Yurtlar 273, Havacılık ve Uzay Mühendisliği 86, İsa Demiray 63, A1 Kapısı 48. Half are over in 70 s, 90% in 106 s. None was in the garage. The live logger counts a new fix only when `ago` drops or a field changes, so a standing bus goes stale there too.
+- **What other rules would do**, on the 210 semester days, all lines together:
+
+  | Rule | Wrong "no signal" for a standing bus | Driving bus shown tracked past 60 s |
+  |---|---|---|
+  | 60 s everywhere | 3.3 a day, 71 s a day | none |
+  | 75 s everywhere | 1.2 a day, 38 s a day | 1.6 a day, 20 s a day |
+  | 90 s everywhere | 0.6 a day, 24 s a day | 1.6 a day, 34 s a day |
+  | 120 s everywhere | 0.2 a day, 13 s a day | 1.6 a day, 54 s a day |
+  | 120 s at a stop, 60 s elsewhere | 0.5 a day, 21 s a day | 0.5 a day, 15 s a day |
+
+  A driving bus shown tracked has the same pin either way, carried on by the same estimates. Its rows read "now" or "N stops away" with the tracked mark instead of "no signal".
+- **Decided: 60 s stays for v1.** The user would rather have the flicker than possibly wrong information. The stop rule is in the map's out of scope, for after v1.
