@@ -93,8 +93,6 @@ export interface TripsFollower {
   started(trip: TrackedTrip): void
   /** A start was taken back. */
   takenBack(trip: TrackedTrip, why: TakenBack): void
-  /** A trip was lost in the garage, where it can't resume. */
-  lostInGarage(trip: TrackedTrip): void
 }
 
 /** A departure, with its times as numbers. */
@@ -300,7 +298,6 @@ export class Trips {
         underway.trip.ended = 'lost'
         underway.passages.lostAt(since)
         underway.trip.fixes = underway.trip.fixes.filter((fix) => fix.time <= since)
-        this.follower?.lostInGarage(underway.trip)
       }
       vehicle.underway = vehicle.lost = undefined
     }

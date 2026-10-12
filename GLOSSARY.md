@@ -95,7 +95,7 @@ The vehicle upstream expects to drive a departure, because its listing opened sh
 _Avoid_: claim, claimed vehicle
 
 **Continuing bus**:
-A vehicle expected to drive a departure because it is on, or back from, a trip, and upstream still lists it. While on its trip, it is expected for the first departure of the same line it can be back at the first stop in time for. Once back, it is expected for the first departure after its return from the first stop it is nearest to, whatever the line.
+A vehicle expected to drive a departure because it is back from a trip and upstream still lists it. It is expected for the first departure after its return from the first stop it is nearest to, whatever the line. A vehicle still on its trip is no continuing bus: it is expected for nothing.
 _Avoid_: due-back bus, returning bus, returning vehicle
 
 **Expected vehicle**:

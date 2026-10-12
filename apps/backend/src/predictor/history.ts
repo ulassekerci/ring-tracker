@@ -18,8 +18,6 @@ interface HistoryRow {
   line: string
   plate: string
   departure: Date
-  /** How long it took from its start to its arrival, in seconds. Null of a trip that never arrived. */
-  took: number | null
   /** Each with its times as seconds after the departure time. */
   passages: [position: number, reached: number | null, departed: number | null][]
 }
@@ -81,7 +79,6 @@ async function readTrips(
   // The passages come as JSON: a number array's null would come back as not a number.
   const rows = await sql<HistoryRow[]>`
     select trips.id, trips.service_day::text as day, trips.line, trips.plate, trips.departure,
-      extract(epoch from trips.finished_at - trips.started_at)::float8 as took,
       json_agg(
         json_build_array(
           passage.position,
@@ -95,7 +92,7 @@ async function readTrips(
     order by trips.service_day, trips.departure, trips.id`
   // What is asked of the files and of the calendar once for each service day, not for each trip.
   const days = new Map<string, { inSemester: boolean; startsAt: number }>()
-  return rows.map(({ id, day, line, plate, departure, took, passages }) => {
+  return rows.map(({ id, day, line, plate, departure, passages }) => {
     if (!days.has(day)) {
       const startsAt = new ServiceTime(0).toLuxon(day).toMillis()
       days.set(day, { inSemester: data.serviceDay(day).inSemester, startsAt })
@@ -108,7 +105,6 @@ async function readTrips(
       inSemester,
       time: new ServiceTime((departure.getTime() - startsAt) / 1000),
       plate,
-      ...(took !== null && { took }),
       passages: passages.map(([position, reached, departed]): PastPassage => ({
         position,
         ...(reached !== null && { reached }),

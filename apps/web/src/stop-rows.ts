@@ -3,7 +3,6 @@ import type {
   LiveLine,
   LiveResponse,
   LiveTime,
-  LiveTrackedDeparture,
   LiveVehicleAt,
   RouteData,
   RouteLine,
@@ -31,11 +30,6 @@ export interface StopRow {
    * response names. None when it names none, or when that vehicle is on a trip.
    */
   waitingAt?: LiveVehicleAt
-  /**
-   * The continuing bus the row describes, still on its trip: that first expected vehicle, when it drives a
-   * tracked departure of the row's line.
-   */
-  continuing?: ContinuingBus
   /** The likely time of the stop passage. None when the response gives the departure no stop times. */
   likelyTime?: DateTime
   /** The range of the stop passage, of a tracked departure or a ghost bus whose response gives it one there. */
@@ -45,17 +39,6 @@ export interface StopRow {
    * it at the time the rows are of, and on its latest fix when it has none.
    */
   place?: number
-}
-
-/** A continuing bus still on its trip, as the row of the departure it is expected for says it. */
-export interface ContinuingBus {
-  /** The departure time of the trip it is on. */
-  tripTime: DateTime
-  /**
-   * When it should be back: the likely time at that trip's last stop. None when the response gives the trip
-   * no stop times, as on a line whose estimates don't show.
-   */
-  backBy?: DateTime
 }
 
 /**
@@ -100,22 +83,6 @@ function likelyTimes(departure: LiveDeparture, now: DateTime): DateTime[] | unde
   return stopTimes.map((seconds) => from.plus({ seconds }))
 }
 
-/** The continuing bus with this plate, when the response has it on a trip of a line at `now`. */
-function continuingBus(
-  live: LiveResponse,
-  line: RouteLine,
-  plate: string,
-  now: DateTime,
-): ContinuingBus | undefined {
-  const trip = live.departures.find(
-    (departure): departure is LiveTrackedDeparture =>
-      departure.state === 'tracked' && departure.vehicle === plate && departure.line === line.id,
-  )
-  if (!trip) return undefined
-  const backBy = likelyTimes(trip, now)?.at(-1)
-  return { tripTime: DateTime.fromISO(trip.time), ...(backBy && { backBy }) }
-}
-
 /**
  * The rows of a stop's sheet at `now`, the backend's time in the live response's answer: for each departure of
  * the response, each stop passage of its trip at the stop that a rider can board. They are in the order of their
@@ -130,7 +97,6 @@ export function stopRows(stop: string, { stops, lines }: RouteData, live: LiveRe
     const [expected] = (departure.state !== 'tracked' && departure.expected) || []
     const vehicle = live.vehicles.find(({ plate }) => plate === expected)
     const waitingAt = vehicle && 'lat' in vehicle ? vehicle.at : undefined
-    const continuing = expected === undefined ? undefined : continuingBus(live, line, expected, now)
     const likely = likelyTimes(departure, now)
     const trackedAt = departure.state === 'tracked' ? placeAt(line, departure, now.toMillis()) : undefined
     return boardable(line).flatMap(({ stop: passed, place, section, headsign }, position) => {
@@ -154,7 +120,6 @@ export function stopRows(stop: string, { stops, lines }: RouteData, live: LiveRe
           firstStop,
           noEstimates,
           waitingAt,
-          ...(continuing && { continuing }),
           likelyTime: likely?.[position],
           ...(range && { range }),
           place: trackedAt,

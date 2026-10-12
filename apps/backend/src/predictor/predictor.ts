@@ -3,7 +3,7 @@ import type { Data, Departure, Line, ServiceDay } from '../data/load.ts'
 import { readRecentHistory } from './history.ts'
 import { drivenOf, priorReads } from './pace.ts'
 import type { Driven } from './pace.ts'
-import { lineInStatus, profileOf, tripDurationOf } from './profile.ts'
+import { lineInStatus, profileOf } from './profile.ts'
 import type { PastTrip, Profile } from './profile.ts'
 import type { ByBus, ByHorizon, Factors } from './range.ts'
 
@@ -70,14 +70,6 @@ export class Predictor {
   /** The profile of one departure on a service day, made as the replay makes the one it scores. */
   profileOf(day: Pick<ServiceDay, 'date' | 'inSemester'>, departure: Departure): Profile | undefined {
     return profileOf(this.history, day, departure)
-  }
-
-  /**
-   * How long a trip of one departure on a service day takes from its start to its arrival, in seconds: the
-   * median of the past trips its profile is of that arrived. None when none did.
-   */
-  tripDuration(day: Pick<ServiceDay, 'date' | 'inSemester'>, departure: Departure): number | undefined {
-    return tripDurationOf(this.history, day, departure)
   }
 
   /**

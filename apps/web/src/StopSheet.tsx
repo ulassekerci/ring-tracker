@@ -8,16 +8,7 @@ import { SheetFrame } from './SheetFrame.tsx'
 import { Swatch } from './Swatch.tsx'
 import { finishedLines, firstDeparturesAt, isAtStop, isNotDepartedYet, stopRows, stopsAway } from './stop-rows.ts'
 import type { StopRow } from './stop-rows.ts'
-import {
-  dayAfter,
-  formatDay,
-  formatLikelyTime,
-  formatNearestMinute,
-  formatStart,
-  formatTime,
-  minutesTo,
-  serviceDayOf,
-} from './time.ts'
+import { dayAfter, formatDay, formatLikelyTime, formatStart, formatTime, minutesTo, serviceDayOf } from './time.ts'
 import { GhostMark } from './GhostMark.tsx'
 import { TrackedMark } from './TrackedMark.tsx'
 import { Wide } from './Wide.tsx'
@@ -138,20 +129,8 @@ function TimetableBack({
  * time in the newest answer, so it stands still while no answer comes.
  */
 function Row({ row, now }: { row: StopRow; now?: DateTime }) {
-  const {
-    departure,
-    line,
-    position,
-    section,
-    headsign,
-    firstStop,
-    noEstimates,
-    waitingAt,
-    continuing,
-    likelyTime,
-    range,
-    place,
-  } = row
+  const { departure, line, position, section, headsign, firstStop, noEstimates, waitingAt, likelyTime, range, place } =
+    row
   const [first] = line.sections
   /** A time as the row says it: one of a section that isn't the line's first names the departure by the first. */
   const said = (time: string) => copy.stop.departureTime(time, section === first ? undefined : first.name)
@@ -189,32 +168,20 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
   /** How many stops away a tracked bus is, until it is at the stop. */
   const away = place === undefined || atStop ? undefined : copy.stop.stopsAway(stopsAway(line, position, place))
   /**
-   * When the row's continuing bus should be back, as the row says it: to the nearest minute, as a likely time
-   * reads.
-   */
-  const backBy = continuing?.backBy && formatNearestMinute(continuing.backBy)
-  /** What the row says of a continuing bus still on its trip, which it names by that trip's departure time. */
-  const onItsTrip =
-    continuing &&
-    (due
-      ? copy.stop.dueContinuingBus(formatTime(continuing.tripTime))
-      : backBy && copy.stop.continuingBus(formatTime(continuing.tripTime), backBy))
-  /**
-   * What the row says under its name. A due departure with no bus to describe has nothing there, and neither
-   * has a departure with no bus to describe whose row leads with a time.
+   * What the row says under its name. A due departure with no waiting bus to describe has nothing there, and
+   * neither has a departure with no bus to describe whose row leads with a time.
    */
   const sentence = tracked
     ? copy.stop.departed(said(formatStart(departs, DateTime.fromISO(departure.startedAt))))
     : ghost
       ? copy.stop.noSignal(time)
-      : (onItsTrip ??
-        (due
-          ? waitingAt && copy.stop.dueBus(waitingAt, firstStop)
-          : waitingAt
-            ? copy.stop.waitingBus(waitingAt, firstStop, time)
-            : lead === undefined
-              ? copy.stop.departs(firstStop, time)
-              : undefined))
+      : due
+        ? waitingAt && copy.stop.dueBus(waitingAt, firstStop)
+        : waitingAt
+          ? copy.stop.waitingBus(waitingAt, firstStop, time)
+          : lead === undefined
+            ? copy.stop.departs(firstStop, time)
+            : undefined
 
   return (
     <li
@@ -239,8 +206,7 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
           {lead ?? away}
         </Aside>
       )}
-      {/* A row that says when its bus should be back says when it departs here, with a time to lead with or not. */}
-      {(departure.state === 'notDeparted' || due) && (lead !== undefined || !notDeparted || onItsTrip) && (
+      {(departure.state === 'notDeparted' || due) && (lead !== undefined || !notDeparted) && (
         <Aside under={lead === undefined ? undefined : when} className={notDeparted ? 'text-sm' : undefined}>
           {lead ?? when}
         </Aside>

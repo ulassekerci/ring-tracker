@@ -345,28 +345,21 @@ A vehicle is expected for at most one departure at a time. A departure can have 
 - **Assigned bus**: a listing makes its vehicle expected for the departure due 0 to 9 min after the listing opened.
   - With two departures in that stretch, it gets the one due closest to 8 min after the listing opened. Of two as close, the earlier. At the same time, the one whose first stop is nearest the vehicle, by its first fix after the listing opened.
   - A listing that assigns nothing makes its vehicle expected for nothing until the vehicle finishes a trip.
-  - **A new listing decides afresh**, also for a vehicle that was expected for a departure or had lost one. From then the vehicle is expected for the departure the new listing assigns, or for nothing. That can be a departure it lost. Being replaced this way is not a loss. Two exceptions: the listing that opens after a blind spot assigns nothing by itself (below), and neither does one that opens while its vehicle is on a trip (Continuing bus).
-- **Continuing bus**, in two phases:
-  - **On its trip**: expected for the first departure of the same line it can be back in time for. Its return is its start plus the line's median trip duration in that semester status, taken from departures within ±30 min. It is in time if that is before the departure's window closes.
-    - Only this rule says what a vehicle on a trip is expected for. Starting a trip drops any other departure a listing assigned the vehicle, which is not a loss, and a listing that opens during the trip assigns nothing.
-    - The median is of the past trips the departure's profile is made of (part 5) that arrived. So with fewer than 8 within ±30 min, it is of the 8 nearest. With none that arrived, the vehicle is expected for nothing while on its trip.
-    - The departure is chosen once, at the start, however far ahead it is. A nightly run that finishes during the trip doesn't change it in a running backend. A backend that restarts after that run chooses anew for every start of the day, with the run's durations.
-    - A start that is taken back was no trip. The vehicle is expected for what it was before the start, unless another vehicle has started that since.
-  - **Once back**, meaning its trip arrived and upstream still lists it: on each fix, expected for the first departure after its return from the first stop it is nearest to then, whatever the line. A trip that ended lost is not "back".
-    - A departure whose time has passed is never chosen. With none to choose, the vehicle is expected for nothing.
-    - The choice is fixed at the departure's time. One departure only: the vehicle starts it or loses it.
-    - A change of choice before then is not a loss.
-    - A bus that reaches its trip's last stop after the time of the departure it is expected for keeps that departure.
+  - **A new listing decides afresh**, also for a vehicle that was expected for a departure or had lost one. From then the vehicle is expected for the departure the new listing assigns, or for nothing. That can be a departure it lost. Being replaced this way is not a loss. Two exceptions: the listing that opens after a blind spot assigns nothing by itself (below), and neither does one that opens while its vehicle is on a trip (below).
+- **Continuing bus**: a vehicle that is back from a trip, meaning its trip arrived and upstream still lists it. On each fix it is expected for the first departure after that fix from the first stop it is nearest to then, whatever the line. A trip that ended lost is not "back".
+  - A departure whose time has passed is never chosen. With none to choose, the vehicle is expected for nothing.
+  - The choice is fixed at the departure's time. One departure only: the vehicle starts it or loses it.
+  - A change of choice before then is not a loss.
+- **A vehicle on a trip is expected for nothing.** Nothing upstream says whether it will drive its line's next departure or another vehicle will. Counting its return from how long the line's trips take named the vehicle that then started the departure 59% of the time in the record, which is too often wrong to show a rider ([Continuing buses](issues/60-continuing-buses.md)).
+  - Starting a trip drops any departure a listing assigned the vehicle, which is not a loss.
+  - A listing that opens during the trip assigns nothing while the trip goes on, which the listing's first fix says. If the trip is over by then, the listing decides afresh.
+  - A start that is taken back was no trip. The vehicle is expected for what it was before the start, unless another vehicle has started that since.
 - **Losing a departure**. An expected vehicle that hasn't started its departure loses it at the first of:
   - 3 min after the departure time;
   - another vehicle starting the departure;
-  - upstream unlisting it, unless it is a continuing bus still on its trip. A listing that a blind spot closes isn't unlisted (below);
+  - upstream unlisting it. A listing that a blind spot closes isn't unlisted (below);
   - its start being taken back because it went into the garage or step 4 rejected it.
 - **After a loss** the vehicle is expected for nothing until it next finishes a trip or a new listing assigns it a departure. That can be the departure it lost. Unless it is on a trip, it is an unmatched vehicle meanwhile, and it can still start the departure it lost.
-- **A continuing bus still on its trip that upstream unlists** keeps the departure it is expected for. Its trip follows the lost-tracking rules (below).
-  - The response names only listed vehicles, so it names this one again when the trip resumes.
-  - If the trip doesn't resume, the listing the vehicle comes back with decides afresh.
-  - A trip lost in the garage is over, and can't resume. Its vehicle is on no trip and isn't back. It keeps the departure while upstream lists it. Once it is both in the garage and unlisted it has lost the departure, whichever came first.
 
 ### A start, and a start taken back
 
@@ -453,7 +446,7 @@ What it holds:
   - An unmatched vehicle that lost a departure names it, while that departure's window is open. Meanwhile it also says where its latest fix is, as a waiting bus does.
 - **Each departure of the service day that hasn't finished**: line, departure time, state (not departed, due, tracked or ghost bus), its vehicle or the listed vehicles expected for it, and the likely time at every stop passage a rider can board and at the trip's last stop.
   - Expected vehicles come nearest the departure's first stop first, by their latest fix. An expected vehicle upstream doesn't list isn't named.
-  - The last stop gets no row. Its time moves the pin and fills "should be back by 15:22".
+  - The last stop gets no row. Its time moves the pin.
   - A tracked or ghost-bus departure adds the range at each of those stop passages. One that hasn't departed doesn't.
   - A departure that hasn't started gives its stop times as whole seconds after its departure time, one for each stop of its line's stop order.
   - A tracked departure gives its stop times the same way, counted from its latest fix. A stop the trip is past has the fix's time.
@@ -486,7 +479,7 @@ A full-screen map that stays quiet until touched: stop dots and vehicle pins, no
 - **Pins carry no labels.**
   - **Tracked bus**: a pin in its section's colour with a heading notch.
   - **Ghost bus**: a pin in its section's colour at its most likely spot, with the ghost icon.
-  - **Waiting bus**: a ⏱ pin where the bus is, at the garage or anywhere else, until it starts its departure or loses it. It has no pin during a blind spot, while its listing is closed. A continuing bus still on its trip has no ⏱: its pin is the tracked pin of the trip it is on.
+  - **Waiting bus**: a ⏱ pin where the bus is, at the garage or anywhere else, until it starts its departure or loses it. It has no pin during a blind spot, while its listing is closed.
   - **Unmatched vehicle**: a dark fill, a dotted ring and a pale "?", never Gri Ring's grey.
 - **Pins glide, tracked and ghost alike.** A pin sits where its estimate puts the bus now, along the path, all the way to the trip's last stop. A new fix that corrects a pin moves it there in about a second, backwards included, so the pin always agrees with the rows.
   - A tracked pin drives at a steady speed from its latest fix to where each stop ahead is reached, 40 m before the stop along the path, at that stop's time. It stays where the last stop is reached.
@@ -531,12 +524,9 @@ How each row reads:
   - "Bus is at the garage, departs A1 Kapısı at 20:30.", only while its latest fix is inside the garage;
   - "Bus is waiting at A2 Metro Çıkışı, departs at 15:30.", within 150 m of the first stop;
   - "Bus is on its way to A1 Kapısı, departs at 18:20.", anywhere else.
-- **Due**: minutes to the stop as if the bus departed now, with "due 20:30" under them, and "Bus is waiting at A1 Kapısı, due to depart now." or "The 14:30 bus is on its way back, due to depart now."
+- **Due**: minutes to the stop as if the bus departed now, with "due 20:30" under them, and where the bus is, as in "Bus is waiting at A1 Kapısı, due to depart now."
 - **Not departed yet**: every remaining departure of the service day, under a "Not departed yet" heading. Minutes when within an hour, "~22:05" when later, with "departs 21:10" under them.
-  - With a continuing bus still on its trip: "The 14:30 bus should be back by 15:22 to drive it."
-    - The time is the likely time at the last stop of the trip the bus is on. The rule that chose the departure counts the return its own way (part 6).
-    - On a line whose estimates don't show, the sentence is left out.
-  - Once that bus is back it reads like a waiting bus, by where it is. Another line's departure time is never shown.
+  - A continuing bus reads like a waiting bus, by where it is. Another line's departure time is never shown.
 - **Which bus a waiting, due or not-departed row describes**: the first expected vehicle the response names, the one nearest the departure's first stop. Every expected vehicle that is waiting has its own ⏱ pin. When the response names none, because the only expected vehicle isn't listed, the row says nothing about a bus: a due row reads its minutes and "due 20:30".
 - **A range more than 6 min wide** gets a "!" next to it, on tracked and ghost rows.
 - **Minutes are to the nearest minute**, and a bus under half a minute from the stop reads "now". "~22:05" is to the nearest minute too.

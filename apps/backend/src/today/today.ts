@@ -114,8 +114,7 @@ export class Today {
   private startDay(): void {
     const day = this.data.serviceDay(this.day)
     this.departures = new Departures(this.data, day, this.predictor)
-    // The predictor is read when a trip starts, so a newer nightly run's is the one asked from then on.
-    this.expected = new Expected(this.data, day, (departure) => this.predictor.tripDuration(day, departure))
+    this.expected = new Expected(this.data, day)
     this.trips = new Trips(this.data, day, this.expected)
   }
 

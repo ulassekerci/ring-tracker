@@ -1,6 +1,5 @@
 import type {
   LiveResponse,
-  LiveTrackedDeparture,
   LiveUnstartedDeparture,
   LiveVehicleAt,
   LiveWaitingVehicle,
@@ -293,7 +292,7 @@ test('with stop times, a due row leads with the minutes to the stop as if the bu
   expect(said()).toEqual([['Mor Ring', '3 min · due 20:30']])
 })
 
-test('a row describes the first expected vehicle the response names, and says nothing about a bus when it names none or that vehicle is on a trip of another line', async () => {
+test('a row describes the first expected vehicle the response names, and says nothing about a bus when it names none or that vehicle is on a trip', async () => {
   const the2110: LiveUnstartedDeparture = { line: 'purple', time: '2026-10-08T21:10:00+03:00', state: 'notDeparted' }
   live = liveWith({
     vehicles: [waiting('06 BK 1001', 'garage'), waiting('06 BK 1002', 'firstStop')],
@@ -329,99 +328,6 @@ test('a row describes the first expected vehicle the response names, and says no
   live = { ...driving, departures: [...driving.departures, { ...the2110, expected: ['06 BK 1001', '06 BK 1002'] }] }
   await nextAnswer()
   expect(said()).toEqual(['Not departed yet', ['Mor Ring', 'Departs A1 Kapısı at 21:10']])
-})
-
-/**
- * The 19:50 Mor Ring, which `06 BK 1001` drives and is past Kolej on, with its stop times when its line's
- * estimates show.
- */
-const the1950 = (stopTimes?: number[]): LiveTrackedDeparture => ({
-  line: 'purple',
-  time: '2026-10-08T19:50:00+03:00',
-  state: 'tracked',
-  vehicle: '06 BK 1001',
-  startedAt: '2026-10-08T19:50:20+03:00',
-  fix: { place: 700, time: '2026-10-08T20:24:57+03:00' },
-  ...(stopTimes && { stopTimes }),
-})
-
-test('a departure whose first expected vehicle is still on a trip of its line reads, under "Not departed yet", when that bus should be back: the likely time at its trip’s last stop. Neither its row nor its bus has a stopwatch, and once the bus is back the row reads as a waiting bus’s', async () => {
-  // Likely at Doğu Yurtlar, where its trip ends, 38 min and 20 s after 19:50.
-  const onItsTrip = [{ plate: '06 BK 1001' }]
-  live = liveWith({
-    vehicles: onItsTrip,
-    departures: [the1950([20, 1500, 2300]), the2030('notDeparted', '06 BK 1001')],
-  })
-  await page()
-  expect(pins().map((pin) => pin.getAttribute('aria-label'))).toEqual(['Mor Ring 06 BK 1001'])
-  expect(waitingMarks(screen.getByTestId('map'))).toEqual([])
-
-  await openStop('Kolej')
-  expect(said()).toEqual([
-    'Not departed yet',
-    ['Mor Ring', 'departs 20:30', 'The 19:50 bus should be back by 20:28 to drive it.'],
-  ])
-  expect(waitingMarks(screen.getByRole('listitem'))).toEqual([])
-
-  // With its own stop times, the row leads with them as any other.
-  live = liveWith({
-    vehicles: onItsTrip,
-    departures: [the1950([20, 1500, 2300]), { ...the2030('notDeparted', '06 BK 1001'), stopTimes: morTimes }],
-  })
-  await nextAnswer()
-  expect(said()).toEqual([
-    'Not departed yet',
-    ['Mor Ring', '9 min · departs 20:30', 'The 19:50 bus should be back by 20:28 to drive it.'],
-  ])
-
-  live = liveWith({
-    vehicles: [waiting('06 BK 1001', 'firstStop')],
-    departures: [the2030('notDeparted', '06 BK 1001')],
-  })
-  await nextAnswer()
-  expect(said()).toEqual([['Mor Ring', 'departs 20:30', 'Bus is waiting at A1 Kapısı, departs at 20:30.']])
-})
-
-test('on a line whose estimates don’t show, a departure whose expected vehicle is still on its trip doesn’t read when that bus should be back', async () => {
-  live = liveWith({
-    vehicles: [{ plate: '06 BK 1001' }],
-    departures: [the1950(), the2030('notDeparted', '06 BK 1001')],
-    lines: { purple: { noEstimates: true } },
-  })
-  await page()
-
-  await openStop('Kolej')
-  expect(said()).toEqual([
-    'Not departed yet',
-    ['Mor Ring', 'Departs A1 Kapısı at 20:30', "Estimates for Mor Ring aren't reliable enough to show."],
-  ])
-})
-
-test('a due departure whose expected vehicle is still on its trip reads that the bus is on its way back, on a line whose estimates don’t show too', async () => {
-  vi.setSystemTime(Date.parse('2026-10-08T20:31:00+03:00'))
-  live = liveWith({
-    vehicles: [{ plate: '06 BK 1001' }],
-    departures: [the1950([20, 1500, 2520]), the2030('due', '06 BK 1001')],
-  })
-  await page()
-
-  await openStop('Kolej')
-  expect(said()).toEqual([['Mor Ring', 'due 20:30', 'The 19:50 bus is on its way back, due to depart now.']])
-
-  live = liveWith({
-    vehicles: [{ plate: '06 BK 1001' }],
-    departures: [the1950(), the2030('due', '06 BK 1001')],
-    lines: { purple: { noEstimates: true } },
-  })
-  await nextAnswer()
-  expect(said()).toEqual([
-    [
-      'Mor Ring',
-      'due 20:30',
-      'The 19:50 bus is on its way back, due to depart now.',
-      "Estimates for Mor Ring aren't reliable enough to show.",
-    ],
-  ])
 })
 
 /** Opens a vehicle's sheet from its pin. */

@@ -25,12 +25,6 @@ interface Timed {
   closes: number
 }
 
-/**
- * How long a trip of a departure takes from its start to its arrival, in seconds, as the line's past trips
- * have it. None when no past trip says.
- */
-export type TripDuration = (departure: Departure) => number | undefined
-
 /** What the rules hold of one vehicle. */
 interface Vehicle {
   /** The departure it is expected for. */
@@ -42,12 +36,13 @@ interface Vehicle {
    * it is nearest.
    */
   undecided?: Departure[]
-  /** The trip it is on: the one it started, until that arrives or is lost in the garage. */
+  /**
+   * The trip it last started, until a fix of the vehicle finds it arrived or a new listing's first fix finds it
+   * over.
+   */
   trip?: TrackedTrip
   /** What the rules held of it before it started that trip, which it is given back if the start is taken back. */
   before?: Vehicle
-  /** Whether upstream unlisted it on that trip, and hasn't listed it since. */
-  unlisted?: boolean
   /**
    * What a listing that opened during that trip would have it expected for. The listing's first fix says
    * whether the trip goes on, and so whether the listing assigns anything.
@@ -69,8 +64,8 @@ type Assigned = Pick<Vehicle, 'expected' | 'undecided'>
  * at most, and a departure can have several.
  *
  * A listing says what its vehicle is expected for until the vehicle starts a trip. On a trip it is expected
- * for the departure of its line it should be back for, and once back for the first departure from the first
- * stop it is nearest.
+ * for nothing: nothing says whether it will drive its line's next departure. Once back it is expected for the
+ * first departure from the first stop it is nearest.
  *
  * A vehicle that hasn't started its departure 3 min after the departure time has lost it. The rows don't say
  * so, the time asked of does: what is held is as the rows alone leave it. So the clock may run ahead of the
@@ -84,15 +79,13 @@ export class Expected implements TripsFollower {
   private readonly stops: Record<string, Stop>
   /** The first stops of the lines that have a departure on the day, by stop id. */
   private readonly firstStops: string[]
-  private readonly tripDuration: TripDuration
   private readonly vehicles = new Map<string, Vehicle>()
   /** The plate of the vehicle whose start stands on each departure that has one. */
   private readonly starts = new Map<Departure, string>()
 
   /** `day` is a service day with a timetable, or one with none, which has no departure to expect a vehicle for. */
-  constructor(data: Pick<Data, 'stops'>, day: ServiceDay, tripDuration: TripDuration) {
+  constructor(data: Pick<Data, 'stops'>, day: ServiceDay) {
     this.stops = data.stops
-    this.tripDuration = tripDuration
     const millis = (time: Departure['time']) => time.toLuxon(day.date).toMillis()
     this.departures = day.departures.map((departure) => ({
       departure,
@@ -148,8 +141,7 @@ export class Expected implements TripsFollower {
 
   /**
    * A vehicle started a departure: every other vehicle expected for it loses it. The vehicle is on a trip
-   * from here, and is expected for the departure it continues to. Any other departure it was expected for is
-   * dropped, which is no loss.
+   * from here, and expected for nothing. Any other departure it was expected for is dropped, which is no loss.
    */
   started(trip: TrackedTrip): void {
     const { departure, plate } = trip
@@ -158,25 +150,7 @@ export class Expected implements TripsFollower {
       if (other !== plate && vehicle.expected === departure) lose(vehicle)
     }
     // What it held before its trip before this one is let go: one start is taken back at most.
-    const vehicle: Vehicle = { trip, before: { ...this.vehicles.get(plate), before: undefined } }
-    this.vehicles.set(plate, vehicle)
-    const next = this.continuesTo(trip)
-    if (next) this.expect(plate, vehicle, next)
-  }
-
-  /**
-   * The departure a vehicle on a trip continues to: the first later one of its line that it can be back in
-   * time for. It is back by its start plus how long the line's past trips took, and in time when that is
-   * before the departure's window closes. None when no past trip says how long.
-   */
-  private continuesTo({ departure, startedAt }: TrackedTrip): Departure | undefined {
-    const took = this.tripDuration(departure)
-    if (took === undefined) return undefined
-    const backAt = startedAt.toMillis() + took * 1000
-    const from = this.times.get(departure)!
-    return this.departures.find(
-      (later) => later.departure.line === departure.line && later.time > from && backAt < later.closes,
-    )?.departure
+    this.vehicles.set(plate, { trip, before: { ...this.vehicles.get(plate), before: undefined } })
   }
 
   /**
@@ -197,18 +171,6 @@ export class Expected implements TripsFollower {
   }
 
   /**
-   * A trip was lost in the garage, where it can't resume: its vehicle is on no trip from here, and isn't back.
-   * It keeps the departure it should have been back for while upstream lists it, and has lost it when upstream
-   * doesn't.
-   */
-  lostInGarage(trip: TrackedTrip): void {
-    const vehicle = this.vehicles.get(trip.plate)
-    if (vehicle?.trip !== trip) return
-    vehicle.trip = vehicle.before = undefined
-    if (vehicle.unlisted) lose(vehicle)
-  }
-
-  /**
    * A listing opens, and decides afresh what its vehicle is expected for: the departure due 0 to 9 min after
    * it opened, or nothing. Of two, the one due closest to 8 min after it opened, and the earlier of two as
    * close. What the vehicle was expected for or had lost before is dropped, which is no loss.
@@ -223,11 +185,8 @@ export class Expected implements TripsFollower {
     const together = due.filter(({ time }) => time === nearest?.time).map(({ departure }) => departure)
     const assigned: Assigned = together.length > 1 ? { undecided: together } : { expected: nearest?.departure }
     const vehicle = this.vehicles.get(plate)
-    if (!vehicle?.trip) this.assign(plate, assigned)
-    else {
-      vehicle.toAssign = assigned
-      vehicle.unlisted = undefined
-    }
+    if (vehicle?.trip) vehicle.toAssign = assigned
+    else this.assign(plate, assigned)
   }
 
   /** A vehicle is as its listing has it: expected for what that assigned, and for nothing else. */
@@ -284,15 +243,11 @@ export class Expected implements TripsFollower {
     if (next) this.expect(plate, vehicle, next.departure)
   }
 
-  /**
-   * A listing closes: upstream unlisted its vehicle, which loses the departure it is expected for. A vehicle
-   * on a trip keeps the departure it should be back for.
-   */
+  /** A listing closes: upstream unlisted its vehicle, which loses the departure it is expected for. */
   private unlisted({ plate }: Listing): void {
     const vehicle = this.vehicles.get(plate)
     if (!vehicle) return
     vehicle.toAssign = undefined
-    if (vehicle.trip) vehicle.unlisted = true
     // What it held before its trip was its listing's, and is lost with it if the start is taken back.
     const assigned = vehicle.trip ? vehicle.before : vehicle
     if (!assigned) return

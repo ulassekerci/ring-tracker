@@ -15,8 +15,6 @@ export interface PastTrip {
   time: ServiceTime
   /** The vehicle that drove it. */
   plate: string
-  /** How long it took from its start to its arrival, in seconds. None of a trip that never arrived. */
-  took?: number
   /** Its stop passages, in its line's stop order. It has at least one. */
   passages: PastPassage[]
 }
@@ -280,33 +278,6 @@ export function profileOf(
   day: Pick<ServiceDay, 'date' | 'inSemester'>,
   departure: { line: Pick<Line, 'id' | 'places'>; time: Departure['time'] },
 ): Profile | undefined {
-  return Profile.of(departure.line, countingFor(history, day, departure))
-}
-
-/**
- * How long a trip of one departure on a service day takes from its start to its arrival, in seconds: the
- * median of the past trips in `history` that count for the departure and arrived. None when none did.
- */
-export function tripDurationOf(
-  history: PastTrip[],
-  day: Pick<ServiceDay, 'date' | 'inSemester'>,
-  departure: { line: Pick<Line, 'id'>; time: Departure['time'] },
-): number | undefined {
-  const took = countingFor(history, day, departure).flatMap((trip) => trip.took ?? [])
-  return took.length > 0 ? percentile(took, 0.5) : undefined
-}
-
-/**
- * The past trips in `history` that count for one departure on a service day: those of its line in the day's
- * semester status, on the service days up to 182 days before it, that departed within 30 min of its service
- * time. With fewer than 8 in those 182 days, every earlier one of that status is among them, and with fewer
- * than 8 within the 30 min, the 8 nearest count.
- */
-function countingFor(
-  history: PastTrip[],
-  day: Pick<ServiceDay, 'date' | 'inSemester'>,
-  departure: { line: Pick<Line, 'id'>; time: Departure['time'] },
-): PastTrip[] {
   const past = history.filter(
     (trip) =>
       trip.line === departure.line.id && trip.inSemester === day.inSemester && trip.serviceDay < day.date,
@@ -316,8 +287,11 @@ function countingFor(
   const pool = lately.length >= fewest ? lately : past
   const apart = (trip: PastTrip) => Math.abs(trip.time.seconds - departure.time.seconds)
   const near = pool.filter((trip) => apart(trip) <= within)
-  if (near.length >= fewest) return near
+  if (near.length >= fewest) return Profile.of(departure.line, near)
   // The stretch widens to the 8th nearest trip, and a pool of fewer counts whole.
   const widened = pool.map(apart).sort((a, b) => a - b)[fewest - 1] ?? Infinity
-  return pool.filter((trip) => apart(trip) <= widened)
+  return Profile.of(
+    departure.line,
+    pool.filter((trip) => apart(trip) <= widened),
+  )
 }

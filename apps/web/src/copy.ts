@@ -141,14 +141,6 @@ export const copy = {
     /** Where a due departure's waiting bus is. */
     dueBus: (at: LiveVehicleAt, firstStop: string) =>
       `Bus is ${copy.waiting.where(at, firstStop)}, due to depart now.`,
-    /**
-     * What a departure reads whose bus is still on the trip before: `tripTime` is that trip's departure time,
-     * and `backBy` the likely time at its last stop.
-     */
-    continuingBus: (tripTime: string, backBy: string) =>
-      `The ${tripTime} bus should be back by ${backBy} to drive it.`,
-    /** What it reads once it is due. */
-    dueContinuingBus: (tripTime: string) => `The ${tripTime} bus is on its way back, due to depart now.`,
     /** What a tracked bus's row leads with on a line whose estimates don't show: how many stops away it is. */
     stopsAway: (stops: number) => (stops === 1 ? '1 stop away' : `${stops} stops away`),
     /**
