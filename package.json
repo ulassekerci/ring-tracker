@@ -13,7 +13,7 @@
     "morning-check": "node --env-file-if-exists=.env apps/backend/src/morning-check/main.ts"
   },
   "devDependencies": {
-    "@types/node": "^24.19.1",
+    "@types/node": "^26.6.5",
     "typescript": "^7.0.2",
     "vitest": "^5.0.3"
   }

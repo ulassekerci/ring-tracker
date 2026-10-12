@@ -19,7 +19,7 @@ One pnpm workspace with one lockfile. The logger and the backend share no code, 
 
 ## Set-up
 
-Needs Node 24 and pnpm 11.
+Runs on Node 26 and pnpm 11, as the tests and the images do. Older Node versions aren't tried.
 
 ```
 pnpm install
@@ -70,7 +70,7 @@ docker build -f apps/logger/Dockerfile -t ring-logger .
 docker build -f apps/backend/Dockerfile -t ring-backend .
 ```
 
-- **Each installs only its own app's dependencies**, from the one lockfile, with the pnpm that `packageManager` names. Both run on Node 26, the version the tests have run on, as the user `node`.
+- **Each installs only its own app's dependencies**, from the one lockfile, with the pnpm that `packageManager` names. Both run on Node 26, as the user `node`.
 - **Nothing that differs between machines is built in.** Each reads its addresses from the container's environment: `DATABASE_URL` for both, `UPSTREAM_URL` for the logger when it is set, and for the backend `NTFY_URL`, `LEGACY_DATABASE_URL` and `RESTORED_DATABASE_URL`, with `PAGE_ORIGIN` and `PORT` when they are set. `.dockerignore` keeps `.env` out of every build.
 - **The logger's image holds the logger alone.** Node is the container's first process, so Docker's stop signal reaches the logger, which exits at once: `docker stop` returns in about 0.2 s.
 - **The backend's image holds the backend, `data/` and the commands.** A command is typed in the container's terminal as on the laptop, such as `pnpm nightly-run 2025-09-25 2026-09-13`. With no `.env` there, each first prints ".env not found. Continuing without it."
