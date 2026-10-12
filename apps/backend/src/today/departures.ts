@@ -2,7 +2,6 @@ import type { DateTime } from 'luxon'
 import { dayAfter, serviceDayOf } from '../data/load.ts'
 import type { Data, Departure, Line, NoTimetable, ServiceDay } from '../data/load.ts'
 import type { Predictor } from '../predictor/predictor.ts'
-import type { Profile } from '../predictor/profile.ts'
 import { ghostRanges } from '../predictor/range.ts'
 import type { Range } from '../predictor/range.ts'
 import type { KeptFix, TrackedTrip } from '../trips/trips.ts'
@@ -10,7 +9,7 @@ import { Estimates, latestFix } from './estimates.ts'
 import type { LatestEstimates } from './estimates.ts'
 
 /** A departure that hasn't finished. */
-export type UnfinishedDeparture = UnstartedDeparture | TrackedDeparture
+export type UnfinishedDeparture = UnstartedDeparture | StartedDeparture
 
 /** A departure no vehicle has started. */
 export interface UnstartedDeparture {
@@ -36,23 +35,35 @@ export interface UnstartedDeparture {
   ranges?: (Range | undefined)[]
 }
 
-/** A departure a vehicle started, while that vehicle's trip is on the map. */
-export interface TrackedDeparture {
+/**
+ * A departure a vehicle started, while that vehicle's trip is on the map: tracked, or a ghost bus once it has
+ * lost its tracking.
+ */
+export interface StartedDeparture {
   line: Line
   /** Its departure time. */
   time: DateTime
-  state: 'tracked'
+  state: OnTheMap
   trip: TrackedTrip
-  /** The trip's latest fix, which its estimates count from. */
+  /** The trip's latest fix, which its estimates count from. A ghost bus names no vehicle, and keeps it. */
   fix: KeptFix
-  /** Its arrival estimates. None on a line whose estimates don't show, and none when it has no profile. */
+  /**
+   * Its arrival estimates: a ghost bus's are the ones made at its fix. None on a line whose estimates don't
+   * show, and none when it has no profile.
+   */
   estimates?: LatestEstimates
 }
 
-/** A start that stands: its trip, and whether that is on the map. */
+/**
+ * How a started trip is on the map: tracked, or a ghost bus carried on from its last fix once it has lost its
+ * tracking.
+ */
+export type OnTheMap = 'tracked' | 'ghostBus'
+
+/** A start that stands: its trip, and how that is on the map. None once the trip is over. */
 export interface Start {
   trip: TrackedTrip
-  onTheMap: boolean
+  onTheMap?: OnTheMap
 }
 
 /** The starts that stand, by their departures. */
@@ -95,16 +106,17 @@ export interface NoTimetableDays {
 
 /**
  * One service day's departures, and what the starts that stand, the expected vehicles and the clock make of
- * them. A departure a vehicle started is tracked until its trip ends, and finished from then. One no vehicle
- * started is as the clock and its expected vehicles have it. A day with no timetable has none.
+ * them. A departure a vehicle started is as its start says while its trip is on the map, tracked or a ghost bus
+ * that lost its tracking, and finished once the trip is over. One no vehicle started is as the clock and its
+ * expected vehicles have it. A day with no timetable has none.
  *
  * The predictor says which lines show estimates on the day, and gives a departure of such a line its stop times:
  * one no vehicle started has them counted from its departure time, and a tracked one from its latest fix. A
- * ghost bus has its range at each stop with them.
+ * ghost bus has its range at each stop with them. One that lost its tracking keeps those of its last fix.
  *
  * A ghost bus is finished once even the late end of its range has it at its last stop, on a line whose
  * estimates don't show too, and never while a range at another stop is still open. With no profile it is
- * finished when its window closes.
+ * finished when its window closes, and so is one that lost its tracking.
  */
 export class Departures {
   /** What the day says of having no timetable: of itself, and of the day after it. */
@@ -143,7 +155,9 @@ export class Departures {
       return {
         departure,
         time,
-        finishedAt: ranges ? time.plus({ seconds: lastStopBy(profile!, ranges) }) : departure.window.to.toLuxon(day),
+        finishedAt: ranges
+          ? time.plus({ seconds: lastStopBy(profile!.toStop(ranges.length - 1), ranges) })
+          : departure.window.to.toLuxon(day),
         ...(profile && shows && { stopTimes: profile.estimates(time), ghostRanges: ranges }),
       }
     })
@@ -166,9 +180,14 @@ export class Departures {
       const { line } = departure
       const start = starts.get(departure)
       if (start?.onTheMap) {
-        const { trip } = start
+        const { trip, onTheMap: state } = start
         const made = estimates.get(trip)
-        return [{ line, time: departs, state: 'tracked', trip, fix: latestFix(trip), ...(made && { estimates: made }) }]
+        // A ghost bus that lost its tracking is finished by the range made at its last fix, as one that never
+        // started is by its own. With none, it is finished when one that never started would be.
+        const lastStop = made && departs.plus({ seconds: lastStopBy(made.stopTimes.at(-1)!, made.ranges) })
+        if (state === 'ghostBus' && time >= (lastStop ?? finishedAt)) return []
+        const shown = made && !this.noEstimates.has(line) && { estimates: made }
+        return [{ line, time: departs, state, trip, fix: latestFix(trip), ...shown }]
       }
       if (start || time >= finishedAt) return []
       const state = time < departs ? 'notDeparted' : expected.has(departure) ? 'due' : 'ghostBus'
@@ -188,12 +207,11 @@ export class Departures {
 
 /**
  * By when a ghost bus is at its line's last stop, in whole seconds after its departure time: the late end of
- * its range there. With no range there, it is the profile's median time to the stop. It is never before the
+ * its range there. With no range there, it is `likely`, its likely time at the stop. It is never before the
  * late end of a range at a stop before it, so that no stop's range is cut short.
  */
-function lastStopBy(profile: Profile, ranges: (Range | undefined)[]): number {
-  const last = ranges.length - 1
-  return Math.round(Math.max(profile.toStop(last), ...ranges.map((range) => range?.to ?? 0)))
+function lastStopBy(likely: number, ranges: (Range | undefined)[]): number {
+  return Math.round(Math.max(likely, ...ranges.map((range) => range?.to ?? 0)))
 }
 
 /**

@@ -8,6 +8,7 @@ import basemap from './basemap-style.json'
 import { cn } from './cn.ts'
 import { routeLeft } from './path.ts'
 import { VehicleMarker } from './VehicleMarker.tsx'
+import { tripOf } from './vehicles.ts'
 import type { ShownVehicle } from './vehicles.ts'
 
 /** The campus, corner to corner: what the map shows when it opens, before it knows of any stop. */
@@ -23,11 +24,14 @@ const ink = '#172026'
 const rounded = { 'line-cap': 'round', 'line-join': 'round' } as const
 
 /**
- * What a vehicle's pin is kept by from one answer to the next. A tracked bus's pin is its trip's: a vehicle's
- * next trip gets a new one, which glides from nowhere.
+ * What a vehicle's pin is kept by from one answer to the next. A trip's pin is its own: a tracked bus that loses
+ * its tracking turns its pin into the ghost bus's, and back. A vehicle's next trip gets a new one, which glides
+ * from nowhere, and so does a ghost bus that never started once a vehicle starts it.
  */
-const pinOf = (vehicle: ShownVehicle) =>
-  vehicle.kind === 'tracked' ? `${vehicle.plate} ${vehicle.line.id} ${vehicle.departure.time}` : vehicle.id
+const pinOf = (vehicle: ShownVehicle) => {
+  const trip = tripOf(vehicle)
+  return trip === undefined ? vehicle.id : `trip ${trip}`
+}
 
 /**
  * The map, filling what it is given, with a dot for each stop there is and a pin for each vehicle. `selected`

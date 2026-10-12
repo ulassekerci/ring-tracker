@@ -50,12 +50,12 @@ export class Predictor {
   }
 
   /**
-   * The factors a tracked bus's range is scaled by on a line and service day, in each horizon. None on a line
-   * whose estimates don't show that day.
+   * The factors a tracked bus's range is scaled by on a line and service day, in each horizon. A line whose
+   * estimates don't show has them too: when a ghost bus that lost its tracking is finished is read from that
+   * range. None on a line the replay has no result of.
    */
   trackedFactors(line: Pick<Line, 'id'>, day: Pick<ServiceDay, 'inSemester'>): ByHorizon<Factors> | undefined {
-    const result = this.resultOf(line, day)
-    return result?.estimatesShow ? result.factors.tracked : undefined
+    return this.resultOf(line, day)?.factors.tracked
   }
 
   /**

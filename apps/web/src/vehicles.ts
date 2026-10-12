@@ -1,4 +1,5 @@
 import type {
+  LiveDeparture,
   LiveResponse,
   LiveTime,
   LiveTrackedDeparture,
@@ -104,6 +105,18 @@ export interface GhostVehicle {
   confidence?: { seconds: number; wide: boolean }
 }
 
+/** What the page knows a departure by: its line's id and its departure time. */
+const keyOf = (departure: LiveDeparture) => `${departure.line} ${departure.time}`
+
+/**
+ * The trip a tracked bus is on, or a ghost bus that lost its tracking, as the page knows it: by its departure.
+ * None for any other vehicle, and none for a ghost bus that never started, which is no trip.
+ */
+export const tripOf = (vehicle: ShownVehicle) =>
+  vehicle.kind === 'tracked' || (vehicle.kind === 'ghost' && vehicle.departure.fix !== undefined)
+    ? keyOf(vehicle.departure)
+    : undefined
+
 /**
  * The vehicles the page shows: the live response's in its order, and then its ghost buses that have their stop
  * times. A tracked departure's vehicle and a ghost bus are placed along their line's path, and a waiting bus is
@@ -124,7 +137,7 @@ export function shownVehicles(live: LiveResponse, time: number, data?: RouteData
     return [
       {
         kind: 'ghost',
-        id: `${line.id} ${departure.time}`,
+        id: keyOf(departure),
         place,
         lat,
         lng,

@@ -103,7 +103,9 @@ export function stopRows(stop: string, { stops, lines }: RouteData, live: LiveRe
       if (passed !== stop) return []
       // A tracked bus has a row at a stop passage until it has departed that stop, by its latest fix: where its
       // estimates put it doesn't drop a row, which the next fix could bring back. Its start departed the first.
-      if (departure.state === 'tracked' && (position === 0 || departure.fix.place > place + around)) return []
+      // A ghost bus that lost its tracking has departed what its last fix had.
+      const { fix } = departure
+      if (fix && (position === 0 || fix.place > place + around)) return []
       const heading = headsign === undefined ? undefined : stops[headsign].name
       const range = rangeAt(departure, position)
       // A ghost bus has a row at a stop passage until the late end of its range there has passed. With no

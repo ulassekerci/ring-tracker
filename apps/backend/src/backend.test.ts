@@ -348,8 +348,9 @@ test('after a blind spot, the vehicles upstream still lists are shown again, lis
 
   await record.blindSpot('09:00:05', '09:00:40', { '06 DF 8064': [39.9051, 32.7829] })
 
+  // It is still waiting for the departure its listing before assigned it.
   expect(withoutDepartures(await backend.liveWhileQuiet('09:00:41'))).toEqual({
-    vehicles: [{ plate: '06 DF 8064', lat: 39.9051, lng: 32.7829, listedAt: written('09:00:40') }],
+    vehicles: [{ plate: '06 DF 8064', lat: 39.9051, lng: 32.7829, listedAt: written('09:00:40'), at: 'elsewhere' }],
   })
 })
 
@@ -1150,7 +1151,12 @@ const the0900 = (backend: ReturnType<typeof backendByHand>, clock: string) =>
 
 test("a start is taken back when its vehicle is in the garage before it confirms, which is known 2 min after it goes in by the backend's clock: its departure is unstarted again, and the vehicle isn't shown", async () => {
   await startsThe0900('06 BK 1001')
-  await record.fix('06 BK 1001', '09:00:00', inGarage)
+  // It goes on reporting in the garage.
+  await fixes('06 BK 1001', [
+    ['09:00:00', inGarage],
+    ['09:01:00', inGarage],
+    ['09:01:58', inGarage],
+  ])
   const backend = backendByHand()
   // A second short of 2 min in the garage.
   expect((await backend.live('09:01:59')).vehicles).toEqual([{ plate: '06 BK 1001' }])
@@ -1343,46 +1349,87 @@ test('a tracked trip ends when its vehicle starts another trip', async () => {
   expect(live.vehicles).toEqual([{ plate: '06 BK 1001' }])
 })
 
-test('until lost tracking is on the map, a tracked trip ends there when its listing closes, and is back if it resumes', async () => {
+/** What a response says of the departure of a line at an HH:MM. */
+const departureIn = ({ departures }: LiveResponse, line: string, time: string) =>
+  departures.find((departure) => departure.line === line && departure.time === written(`${time}:00`))
+
+test("a tracked departure is a ghost bus once its vehicle's latest fix is over 60 s old, by the backend's clock: it keeps that fix and names no vehicle, and the vehicle isn't shown. A new fix while it is still listed makes it tracked again", async () => {
   await drivesThe0900('06 BK 1001')
   await record.fix('06 BK 1001', '09:04:00', sariKirmizi(3000))
   const backend = backendByHand()
-  expect(await the0900(backend, '09:04:01')).toMatchObject({ state: 'tracked' })
+  const atAMinute = await backend.live('09:05:00')
+  expect(departureIn(atAMinute, 'yellow-red', '09:00')).toMatchObject({ state: 'tracked' })
 
-  await record.unlisted('06 BK 1001', '09:04:10')
+  // No read of the record since.
+  const served = await backend.served('09:05:01')
 
-  const lost = await backend.live('09:04:40')
-  expect(lost.vehicles).toEqual([])
-  // Its window is open until 09:10.
-  expect(lost.departures[0]).toEqual({ line: 'yellow-red', time: written('09:20:00'), state: 'notDeparted' })
+  expect(served.vehicles).toEqual([])
+  expect(departureIn(served, 'yellow-red', '09:00')).toEqual({
+    line: 'yellow-red',
+    time: written('09:00:00'),
+    state: 'ghostBus',
+    fix: { place: 3000, time: written('09:04:00') },
+  })
 
-  // Listed again within 15 min, ahead on its line's path.
-  await record.listed('06 BK 1001', '09:12:00')
-  await record.fix('06 BK 1001', '09:12:00', sariKirmizi(7000))
+  await record.fix('06 BK 1001', '09:05:10', sariKirmizi(3500))
 
-  const resumed = await backend.live('09:12:01')
-  expect(resumed.vehicles).toEqual([{ plate: '06 BK 1001' }])
-  expect(resumed.departures[0]).toEqual({
+  const tracked = await backend.live('09:05:11')
+  expect(tracked.vehicles).toEqual([{ plate: '06 BK 1001' }])
+  expect(departureIn(tracked, 'yellow-red', '09:00')).toEqual({
     line: 'yellow-red',
     time: written('09:00:00'),
     state: 'tracked',
     vehicle: '06 BK 1001',
     startedAt: written('08:59:20'),
-    fix: { place: 7000, time: written('09:12:00') },
+    fix: { place: 3500, time: written('09:05:10') },
   })
 })
 
-test('while upstream can’t be reached every listing counts as closed, so no trip is on the map', async () => {
+test('a listing that closes before its start confirms takes nothing back: the departure is a ghost bus carried on from the last fix, and tracked again when the trip resumes', async () => {
+  await startsThe0900('06 BK 1001')
+  await record.unlisted('06 BK 1001', '08:59:30')
+  const backend = backendByHand()
+
+  const lost = await backend.live('08:59:31')
+
+  expect(lost.vehicles).toEqual([])
+  expect(departureIn(lost, 'yellow-red', '09:00')).toEqual({
+    line: 'yellow-red',
+    time: written('09:00:00'),
+    state: 'ghostBus',
+    fix: { place: 400, time: written('08:59:20') },
+  })
+
+  await listedAt('06 BK 1001', '09:01:00', sariKirmizi(1200))
+
+  expect(departureIn(await backend.live('09:01:01'), 'yellow-red', '09:00')).toMatchObject({
+    state: 'tracked',
+    vehicle: '06 BK 1001',
+    startedAt: written('08:59:20'),
+    fix: { place: 1200, time: written('09:01:00') },
+  })
+})
+
+test("once the last successful poll is 10 s old, before the logger has written the blind spot's row, every tracked bus is a ghost bus carried on from its last fix. A second short of that, nothing changes", async () => {
   await drivesThe0900('06 BK 1001')
   const backend = backendByHand()
-  expect(await the0900(backend, '08:59:41')).toMatchObject({ state: 'tracked' })
+  await backend.live('08:59:41')
+
+  const short = await backend.liveWhileQuiet('08:59:50')
+  expect(short.upstreamUnreachable).toBeUndefined()
+  expect(short.vehicles).toEqual([{ plate: '06 BK 1001' }])
+  expect(departureIn(short, 'yellow-red', '09:00')).toMatchObject({ state: 'tracked', vehicle: '06 BK 1001' })
 
   const quiet = await backend.liveWhileQuiet('08:59:51')
 
   expect(quiet.upstreamUnreachable).toBe(true)
   expect(quiet.vehicles).toEqual([])
-  expect(quiet.departures[0]).toEqual({ line: 'yellow-red', time: written('09:20:00'), state: 'notDeparted' })
-  expect(await the0900(backend, '08:59:52')).toMatchObject({ state: 'tracked' })
+  expect(departureIn(quiet, 'yellow-red', '09:00')).toEqual({
+    line: 'yellow-red',
+    time: written('09:00:00'),
+    state: 'ghostBus',
+    fix: { place: 995, time: written('08:59:40') },
+  })
 })
 
 test('a line isn’t finished while its last departure is tracked, and is once that trip ends', async () => {
@@ -1435,6 +1482,7 @@ test('a backend started mid-trip shows the same trips as one that ran all day', 
     ['09:19:40', sariKirmizi(0)],
     ['09:20:20', sariKirmizi(400)],
   ])
+  await record.fix('06 BK 1001', '09:20:00', sariKirmizi(9400))
   await allDay.live('09:20:21')
 
   const restarted = backendByHand()
@@ -1448,7 +1496,7 @@ test('a backend started mid-trip shows the same trips as one that ran all day', 
       state: 'tracked',
       vehicle: '06 BK 1001',
       startedAt: written('08:59:20'),
-      fix: { place: 9000, time: written('09:19:00') },
+      fix: { place: 9400, time: written('09:20:00') },
     },
     {
       line: 'yellow-red',
@@ -1753,6 +1801,147 @@ test("while upstream can't be reached a due departure stays due, and names no ex
   expect(the2030(quiet)).toEqual({ line: 'purple', time: written('20:30:00'), state: 'due' })
 })
 
+test("a vehicle listed before and after a blind spot keeps the departure it was expected for: a listing the blind spot closes isn't an unlisting, and the new listing assigns nothing by itself. It is a waiting bus with no pin while its listing is closed", async () => {
+  await listedAt('06 BK 1001', '20:22:00', mor(0))
+  const backend = backendByHand()
+  await backend.live('20:24:00')
+
+  const during = await backend.liveWhileQuiet('20:24:10')
+  expect(during.vehicles).toEqual([])
+  expect(the2030(during)).toEqual({ line: 'purple', time: written('20:30:00'), state: 'notDeparted' })
+
+  await record.blindSpot('20:24:00', '20:31:00', { '06 BK 1001': mor(0) })
+
+  // A listing that opened at 20:31 would be for a later departure.
+  const after = await backend.liveWhileQuiet('20:31:01')
+  const [lat, lng] = mor(0)
+  expect(after.vehicles).toEqual([{ plate: '06 BK 1001', lat, lng, listedAt: written('20:31:00'), at: 'firstStop' }])
+  expect(the2030(after)).toEqual({ line: 'purple', time: written('20:30:00'), state: 'due', expected: ['06 BK 1001'] })
+})
+
+test('a vehicle listed before a blind spot and not after it has lost the departure it was expected for: its listing closed in the blind spot', async () => {
+  await listedAt('06 BK 1001', '20:22:00', mor(0))
+  const backend = backendByHand()
+  await backend.live('20:24:00')
+
+  // Upstream lists another vehicle after it.
+  await record.blindSpot('20:24:00', '20:27:00', { '06 BK 1002': a1Gate })
+
+  expect(the2030(await backend.live('20:30:01'))).toMatchObject({ state: 'ghostBus' })
+})
+
+test('a vehicle first seen after a blind spot is expected for nothing, though its listing opens 8 min before a departure', async () => {
+  await record.polled('20:20:00')
+  await record.blindSpot('20:20:00', '20:22:00', { '06 BK 1002': mor(0) })
+  const backend = backendByHand()
+
+  const live = await backend.liveWhileQuiet('20:22:01')
+
+  expect(the2030(live)).toEqual({ line: 'purple', time: written('20:30:00'), state: 'notDeparted' })
+  const [lat, lng] = mor(0)
+  expect(live.vehicles).toEqual([{ plate: '06 BK 1002', lat, lng, listedAt: written('20:22:00') }])
+})
+
+test("a tracked bus's trip goes on across a blind spot by the rule for a resume: listed again within 15 min, ahead on its line's path", async () => {
+  await tracksThe1820('06 BK 1002')
+  await record.polled('18:20:31')
+  await record.blindSpot('18:20:31', '18:22:00', { '06 BK 1002': brown(1000) })
+  const backend = backendByHand()
+
+  const live = await backend.liveWhileQuiet('18:22:01')
+
+  expect(live.vehicles).toEqual([{ plate: '06 BK 1002' }])
+  expect(departureIn(live, 'brown', '18:20')).toMatchObject({
+    state: 'tracked',
+    vehicle: '06 BK 1002',
+    fix: { place: 1000, time: written('18:22:00') },
+  })
+})
+
+test('a vehicle whose trip is over after a blind spot is expected for nothing, though its new listing opens 8 min before a departure', async () => {
+  await tracksThe1820('06 BK 1002')
+  await record.polled('18:31:00')
+  // Its trip doesn't resume off its line's path. A waiting bus would be shown there.
+  await record.blindSpot('18:31:00', '18:32:00', { '06 BK 1002': outsideCampus })
+  const backend = backendByHand()
+
+  const live = await backend.liveWhileQuiet('18:32:01')
+
+  expect(departureIn(live, 'brown', '18:20')).toBeUndefined()
+  expect(departureIn(live, 'brown', '18:40')).toEqual({
+    line: 'brown',
+    time: written('18:40:00'),
+    state: 'notDeparted',
+    stopTimes: brownStopTimes,
+  })
+  expect(live.vehicles).toEqual([])
+})
+
+test('a backend restarted during or after a blind spot shows what one that ran through it shows', async () => {
+  await tracksThe1820('06 BK 1002')
+  const allDay = backendByHand()
+  await allDay.live('18:20:31')
+  await record.fix('06 BK 1002', '18:33:00', brown(2000))
+  await listedAt('06 BK 1001', '18:32:00', brown(0))
+  await allDay.live('18:33:00')
+  /** What `backend` serves at `clock` with no successful poll since 18:33, and that `allDay` serves the same. */
+  const sameAsAllDay = async (backend: typeof allDay, clock: string) => {
+    const served = await backend.liveWhileQuiet(clock)
+    expect(await allDay.liveWhileQuiet(clock)).toEqual(served)
+    const etagOf = async (backend: typeof allDay) => (await backend.ask(clock)).headers.get('ETag')
+    expect(await etagOf(backend)).toBe(await etagOf(allDay))
+    return served
+  }
+
+  const during = backendByHand()
+  const quiet = await sameAsAllDay(during, '18:33:20')
+  expect(quiet.vehicles).toEqual([])
+  expect(departureIn(quiet, 'brown', '18:20')).toMatchObject({ state: 'ghostBus', fix: { place: 2000 } })
+
+  await record.blindSpot('18:33:00', '18:34:00', { '06 BK 1002': brown(2300), '06 BK 1001': brown(0) })
+
+  const after = await sameAsAllDay(backendByHand(), '18:34:01')
+  expect(await during.liveWhileQuiet('18:34:01')).toEqual(after)
+  expect(after.vehicles).toEqual([
+    expect.objectContaining({ plate: '06 BK 1001', at: 'firstStop' }),
+    { plate: '06 BK 1002' },
+  ])
+  expect(departureIn(after, 'brown', '18:20')).toMatchObject({ state: 'tracked', fix: { place: 2300 } })
+  expect(departureIn(after, 'brown', '18:40')).toMatchObject({ state: 'notDeparted', expected: ['06 BK 1001'] })
+})
+
+test("a start inside a blind spot counts: its leave-event pairs the vehicle's last fix before the blind spot with its first one after", async () => {
+  await record.listed('06 BK 1001', '08:52:00')
+  await record.fix('06 BK 1001', '08:58:40', sariKirmizi(0))
+  await record.polled('08:59:00')
+  await record.blindSpot('08:59:00', '08:59:40', { '06 BK 1001': sariKirmizi(400) })
+  const backend = backendByHand()
+
+  const live = await backend.liveWhileQuiet('08:59:41')
+
+  expect(live.vehicles).toEqual([{ plate: '06 BK 1001' }])
+  expect(departureIn(live, 'yellow-red', '09:00')).toEqual({
+    line: 'yellow-red',
+    time: written('09:00:00'),
+    state: 'tracked',
+    vehicle: '06 BK 1001',
+    startedAt: written('08:59:40'),
+    fix: { place: 400, time: written('08:59:40') },
+  })
+})
+
+test('a departure nobody started across a blind spot is a ghost bus on the map, during it and after', async () => {
+  await record.polled('08:58:00')
+  const backend = backendByHand()
+  const ghostBus = { line: 'yellow-red', time: written('09:00:00'), state: 'ghostBus' }
+
+  expect(departureIn(await backend.liveWhileQuiet('09:00:00'), 'yellow-red', '09:00')).toEqual(ghostBus)
+
+  await record.blindSpot('08:58:00', '09:01:00', {})
+
+  expect(departureIn(await backend.liveWhileQuiet('09:01:01'), 'yellow-red', '09:00')).toEqual(ghostBus)
+})
+
 /**
  * What `allDay` serves at `clock`, after a read of the record then. A backend started then serves the same
  * bytes.
@@ -1884,6 +2073,7 @@ test('a vehicle that starts another departure than the one its listing assigned 
     { line: 'brown', time: written('19:00:00'), state: 'notDeparted' },
     expect.objectContaining({ line: 'blue', state: 'tracked', vehicle: '06 BK 1001' }),
   ])
+  await record.fix('06 BK 1001', '19:00:00', sariKirmizi(8800))
   expect(await at1900('19:00:30')).toEqual([
     { line: 'brown', time: written('19:00:00'), state: 'ghostBus' },
     expect.objectContaining({ line: 'blue', state: 'tracked', vehicle: '06 BK 1001' }),
@@ -2443,10 +2633,11 @@ async function spreadBrownTrips() {
   }
 }
 
-test("a tracked departure gives the range at each stop ahead: the spread of the past trips' times from its latest known stop passage, scaled by the factors the last finished run left for the line, its semester status and the estimate's horizon", async () => {
-  await spreadBrownTrips()
-  await nightlyRunAt('06:05:00')
-  // A run fits these on the arrivals of tracked trips with fixes, which this history has none of.
+/**
+ * Sets the factors of a tracked bus's range on Kahverengi in semester. A run fits them on the arrivals of
+ * tracked trips with fixes, which the spread trips have none of.
+ */
+async function trackedFactorsOfBrown() {
   const factors = {
     tracked_f_low_up_to_10_min: 0.5,
     tracked_f_high_up_to_10_min: 2,
@@ -2454,6 +2645,12 @@ test("a tracked departure gives the range at each stop ahead: the spread of the 
     tracked_f_high_beyond: 3,
   }
   await db.sql`update replay_results set ${db.sql(factors)} where line = 'brown' and in_semester`
+}
+
+test("a tracked departure gives the range at each stop ahead: the spread of the past trips' times from its latest known stop passage, scaled by the factors the last finished run left for the line, its semester status and the estimate's horizon", async () => {
+  await spreadBrownTrips()
+  await nightlyRunAt('06:05:00')
+  await trackedFactorsOfBrown()
   await record.listed('06 BK 1002', '18:12:00')
   await fixes('06 BK 1002', [
     ['18:20:00', brown(0)],
@@ -2488,6 +2685,113 @@ test("a tracked departure gives the range at each stop ahead: the spread of the 
       [924, 2112],
     ],
   })
+})
+
+/**
+ * A vehicle on the 18:20 Kahverengi, whose departure has the ranges of the test before: its last fix is at
+ * 18:20:30, and the late end of its range at the line's last stop is 2,112 s after 18:20.
+ */
+async function tracksThe1820(plate: string) {
+  await spreadBrownTrips()
+  await nightlyRunAt('06:05:00')
+  await trackedFactorsOfBrown()
+  await record.listed(plate, '18:12:00')
+  await fixes(plate, [
+    ['18:20:00', brown(0)],
+    ['18:20:30', brown(255.75)],
+  ])
+}
+
+test('a ghost bus that lost its tracking has the stop times its tracked departure had at its last fix, each with its range as it was then, and is finished once even the late end of its range has it at its last stop', async () => {
+  await tracksThe1820('06 BK 1002')
+  const backend = backendByHand()
+  const tracked = await trackedAt(backend, '18:20:31', 'brown', '18:20')
+  expect(tracked.ranges!.at(-1)).toEqual([924, 2112])
+
+  // A backend started then has the same.
+  const ghost = departureIn(await sameFromARestart(backend, '18:21:31'), 'brown', '18:20')
+
+  expect(ghost).toEqual({
+    line: 'brown',
+    time: written('18:20:00'),
+    state: 'ghostBus',
+    fix: { place: 256, time: written('18:20:30') },
+    stopTimes: tracked.stopTimes,
+    ranges: tracked.ranges,
+  })
+  // 2,112 s after 18:20.
+  expect(await departureAt(backend, '18:55:11', 'brown', '18:20')).toEqual(ghost)
+  expect(await departureAt(backend, '18:55:12', 'brown', '18:20')).toBeUndefined()
+})
+
+test("on a line whose estimates don't show, a ghost bus that lost its tracking has no stop times, and is finished by the range its tracked departure had at its last fix all the same", async () => {
+  await tracksThe1820('06 BK 1002')
+  await db.sql`update replay_results set estimates_show = false where line = 'brown'`
+  const backend = backendByHand()
+  expect((await backend.live('18:20:31')).lines.brown).toEqual({ noEstimates: true })
+
+  const ghost = await departureAt(backend, '18:21:31', 'brown', '18:20')
+
+  expect(ghost).toEqual({
+    line: 'brown',
+    time: written('18:20:00'),
+    state: 'ghostBus',
+    fix: { place: 256, time: written('18:20:30') },
+  })
+  // As where they show: 2,112 s after 18:20, the late end of its range at the last stop. One that never started
+  // is finished 1,644 s after it.
+  expect(await departureAt(backend, '18:55:11', 'brown', '18:20')).toEqual(ghost)
+  expect(await departureAt(backend, '18:55:12', 'brown', '18:20')).toBeUndefined()
+})
+
+test('a tracked departure is a ghost bus from when its listing closes. Listed again within 15 min of that, ahead on its line\'s path and before arriving, the trip resumes, tracked', async () => {
+  await tracksThe1820('06 BK 1002')
+  const backend = backendByHand()
+  const tracked = await trackedAt(backend, '18:20:31', 'brown', '18:20')
+
+  await record.unlisted('06 BK 1002', '18:20:40')
+
+  const lost = await backend.live('18:20:41')
+  expect(lost.vehicles).toEqual([])
+  expect(departureIn(lost, 'brown', '18:20')).toEqual({
+    line: 'brown',
+    time: written('18:20:00'),
+    state: 'ghostBus',
+    fix: { place: 256, time: written('18:20:30') },
+    stopTimes: tracked.stopTimes,
+    ranges: tracked.ranges,
+  })
+
+  await record.listed('06 BK 1002', '18:35:40')
+  await record.fix('06 BK 1002', '18:35:40', brown(3000))
+
+  const resumed = await backend.live('18:35:41')
+  expect(resumed.vehicles).toEqual([{ plate: '06 BK 1002' }])
+  expect(departureIn(resumed, 'brown', '18:20')).toMatchObject({
+    state: 'tracked',
+    vehicle: '06 BK 1002',
+    startedAt: written('18:20:30'),
+    fix: { place: 3000, time: written('18:35:40') },
+  })
+})
+
+test.for([
+  { where: 'in the garage', listed: '18:25:00', asked: '18:25:01', place: inGarage },
+  { where: "a second too late, though ahead on its line's path", listed: '18:35:41', asked: '18:35:42', place: brown(3000) },
+])('a ghost bus that lost its tracking goes once its vehicle is listed anywhere else, $where: its trip is over', async ({
+  listed,
+  asked,
+  place,
+}) => {
+  await tracksThe1820('06 BK 1002')
+  const backend = backendByHand()
+  await backend.live('18:20:31')
+  await record.unlisted('06 BK 1002', '18:20:40')
+  expect(departureIn(await backend.live('18:20:41'), 'brown', '18:20')).toMatchObject({ state: 'ghostBus' })
+
+  await listedAt('06 BK 1002', listed, place)
+
+  expect(departureIn(await backend.live(asked), 'brown', '18:20')).toBeUndefined()
 })
 
 /** A vehicle that starts the 18:20 Kahverengi and passes where its next 4 stops are reached, a minute apart. */

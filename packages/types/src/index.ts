@@ -140,7 +140,7 @@ export interface LiveUnmatchedVehicle {
 /** A departure of the service day that hasn't finished. */
 export type LiveDeparture = LiveUnstartedDeparture | LiveTrackedDeparture
 
-/** A departure no vehicle has started. */
+/** A departure no vehicle has started, or a ghost bus that lost its tracking. */
 export interface LiveUnstartedDeparture {
   /** Its line's id. */
   line: string
@@ -158,17 +158,24 @@ export interface LiveUnstartedDeparture {
   expected?: string[]
   /**
    * The likely time at each stop of its line's stop order, the last one too, in whole seconds after its
-   * departure time: the profile's median time to the stop. Sent only on a line whose estimates show, and only
-   * when the departure has a profile.
+   * departure time: the profile's median time to the stop. A ghost bus that lost its tracking has the ones
+   * its tracked departure had at `fix`. Sent only on a line whose estimates show, and only when the departure
+   * has a profile.
    */
   stopTimes?: number[]
   /**
    * A ghost bus's range at each of those stops, on the same clock: the stretch of time it will most likely
-   * reach the stop in, as it is at its departure time. It doesn't change while the ghost bus runs: one whose
-   * end has passed has ended, and one that starts before now starts now. None where too few past trips have a
-   * time. Sent only for a ghost bus that has `stopTimes`.
+   * reach the stop in, as it is at its departure time, or at `fix` for one that lost its tracking. It doesn't
+   * change while the ghost bus runs: one whose end has passed has ended, and one that starts before now starts
+   * now. None where too few past trips have a time. Sent only for a ghost bus that has `stopTimes`.
    */
   ranges?: ([from: number, to: number] | null)[]
+  /**
+   * The last fix of a ghost bus that lost its tracking: the point its stop times count from, as a tracked
+   * departure's latest fix is. Its vehicle isn't named. Sent only for such a ghost bus: one that never started
+   * counts from its departure time.
+   */
+  fix?: LiveFix
 }
 
 /** A departure a vehicle started, while that vehicle's trip is on the map. */
@@ -183,12 +190,7 @@ export interface LiveTrackedDeparture {
   /** When it started: its leave-event. */
   startedAt: LiveTime
   /** Its vehicle's latest fix: the point its stop times count from. */
-  fix: {
-    /** Where the fix is along the line's path, in whole metres from its start, as a stop's `place` is. */
-    place: number
-    /** When the fix is of, to the nearest second as the stop times are. */
-    time: LiveTime
-  }
+  fix: LiveFix
   /**
    * The likely time at each stop of its line's stop order, the last one too, in whole seconds after its
    * departure time, counted from the fix at its vehicle's pace. A stop the trip is past has the fix's time.
@@ -201,6 +203,14 @@ export interface LiveTrackedDeparture {
    * and none where too few past trips have a time. Sent with `stopTimes`.
    */
   ranges?: ([from: number, to: number] | null)[]
+}
+
+/** A fix of a started trip, as the point its stop times count from. */
+export interface LiveFix {
+  /** Where the fix is along the line's path, in whole metres from its start, as a stop's `place` is. */
+  place: number
+  /** When the fix is of, to the nearest second as the stop times are. */
+  time: LiveTime
 }
 
 /** What there is to say of a line. */

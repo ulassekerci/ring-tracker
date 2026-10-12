@@ -7,7 +7,7 @@ import { stopOf, useSheet } from './sheet.ts'
 import { StopFinder } from './StopFinder.tsx'
 import { StopSheet } from './StopSheet.tsx'
 import { formatTime } from './time.ts'
-import { shownVehicles } from './vehicles.ts'
+import { shownVehicles, tripOf } from './vehicles.ts'
 import { VehicleSheet } from './VehicleSheet.tsx'
 
 /** The page: the map, and under or over it the one sheet that is open. */
@@ -26,8 +26,18 @@ export function App() {
     () => (live.response && updated !== undefined ? shownVehicles(live.response, updated, data) : undefined),
     [live.response, updated, data],
   )
-  // A vehicle sheet is of a vehicle the page shows.
-  const vehicle = sheet?.kind === 'vehicle' ? vehicles?.find(({ id }) => id === sheet.id) : undefined
+  // A vehicle sheet is of a vehicle the page shows: the one its pin was, or else the bus on the trip that was
+  // on. A tracked bus that loses its tracking goes on as a ghost bus, which names no vehicle, and back.
+  const vehicle =
+    sheet?.kind === 'vehicle'
+      ? (vehicles?.find(({ id }) => id === sheet.id) ??
+        vehicles?.find((shown) => sheet.trip !== undefined && tripOf(shown) === sheet.trip))
+      : undefined
+  const openVehicle = (id: string) => {
+    const tapped = vehicles?.find((shown) => shown.id === id)
+    const trip = tapped && tripOf(tapped)
+    open({ kind: 'vehicle', id, ...(trip && { trip }) })
+  }
   // A vehicle sheet closes when its vehicle isn't shown any more. One that isn't shown only because the page
   // was hidden for long stays: the answer the page asks for as it comes back has the vehicle again. Until
   // then nothing shows in the sheet's place.
@@ -56,7 +66,7 @@ export function App() {
           onStop={openStop}
           vehicles={vehicles}
           selectedVehicle={vehicle?.id}
-          onVehicle={(id) => open({ kind: 'vehicle', id })}
+          onVehicle={openVehicle}
           stale={live.stale}
           ahead={live.ahead}
         />

@@ -1,7 +1,7 @@
 import { distance } from '@turf/distance'
 import type { DateTime } from 'luxon'
 import type { Data, Departure, ServiceDay, Stop } from '../data/load.ts'
-import type { Listing, Observation } from '../record/record.ts'
+import type { BlindSpot, Listing, Observation } from '../record/record.ts'
 import type { RecordRow } from '../record/service-day.ts'
 import type { TakenBack, TrackedTrip, TripsFollower } from '../trips/trips.ts'
 
@@ -82,6 +82,18 @@ export class Expected implements TripsFollower {
   private readonly vehicles = new Map<string, Vehicle>()
   /** The plate of the vehicle whose start stands on each departure that has one. */
   private readonly starts = new Map<Departure, string>()
+  /**
+   * Each vehicle as it was before its listing last closed, and when that was. A blind spot that started then
+   * closed the listing, which is no unlisting: the vehicle is given this back.
+   */
+  private readonly closed = new Map<string, { at: DateTime; vehicle: Vehicle }>()
+  /**
+   * The plates of the vehicles the last blind spot gave back what they were, until their listings open after it.
+   * One whose listing doesn't open then was unlisted in it.
+   */
+  private readonly across = new Set<string>()
+  /** When the last blind spot ended. A listing that opens then assigns nothing by itself. */
+  private blindSpotEnd?: DateTime
 
   /** `day` is a service day with a timetable, or one with none, which has no departure to expect a vehicle for. */
   constructor(data: Pick<Data, 'stops'>, day: ServiceDay) {
@@ -98,9 +110,12 @@ export class Expected implements TripsFollower {
 
   /** Takes the record's next row, after the trip rules have taken it. */
   take(row: RecordRow): void {
-    if (row.kind === 'listed') this.listed(row.listing)
+    // The listings that open as a blind spot ends come right after it.
+    if (row.kind !== 'listed' || !this.blindSpotEnd?.equals(row.listing.listedAt)) this.unlistAcross()
+    if (row.kind === 'blindSpot') this.blindSpot(row.blindSpot)
+    else if (row.kind === 'listed') this.listed(row.listing)
     else if (row.kind === 'observed') this.observed(row.observation)
-    else if (row.kind === 'unlisted') this.unlisted(row.listing)
+    else this.unlisted(row.listing)
   }
 
   /** The departure a vehicle is expected for at `time` and hasn't started. */
@@ -171,19 +186,51 @@ export class Expected implements TripsFollower {
   }
 
   /**
+   * A blind spot, which the record holds from its end on. It comes after the listings it closed have closed
+   * and before the ones that open at its end. Those it closed were no unlistings: their vehicles are as they
+   * were before. One whose listing doesn't open at its end was unlisted in it, which the first row after those
+   * listings says.
+   */
+  private blindSpot({ startedAt, endedAt }: BlindSpot): void {
+    for (const [plate, { at, vehicle }] of this.closed) {
+      if (!at.equals(startedAt)) continue
+      this.vehicles.set(plate, vehicle)
+      this.across.add(plate)
+    }
+    this.blindSpotEnd = endedAt
+  }
+
+  /**
    * A listing opens, and decides afresh what its vehicle is expected for: the departure due 0 to 9 min after
    * it opened, or nothing. Of two, the one due closest to 8 min after it opened, and the earlier of two as
    * close. What the vehicle was expected for or had lost before is dropped, which is no loss.
    *
    * One that opens while its vehicle is on a trip assigns nothing. Whether the trip goes on is known at the
    * listing's first fix, so the vehicle is as it was until then.
+   *
+   * One that opens as a blind spot ends assigns nothing by itself either. A vehicle listed before the blind
+   * spot is as it was, and any other is expected for nothing.
    */
   private listed({ plate, listedAt }: Listing): void {
+    this.closed.delete(plate)
+    if (this.blindSpotEnd?.equals(listedAt)) {
+      const before = this.across.delete(plate) ? this.vehicles.get(plate) : undefined
+      if (before?.trip) before.toAssign ??= {}
+      else if (!before) this.listedAs(plate, {})
+      return
+    }
     const opened = listedAt.toMillis()
     const due = this.departures.filter(({ time }) => time >= opened && time <= opened + assignedWithin * 60_000)
     const nearest = least(due, ({ time }) => Math.abs(time - (opened + assignedNearest * 60_000)))
     const together = due.filter(({ time }) => time === nearest?.time).map(({ departure }) => departure)
-    const assigned: Assigned = together.length > 1 ? { undecided: together } : { expected: nearest?.departure }
+    this.listedAs(plate, together.length > 1 ? { undecided: together } : { expected: nearest?.departure })
+  }
+
+  /**
+   * A vehicle's listing assigns it what it assigns: at once, or at the listing's first fix while the vehicle
+   * is on a trip.
+   */
+  private listedAs(plate: string, assigned: Assigned): void {
     const vehicle = this.vehicles.get(plate)
     if (vehicle?.trip) vehicle.toAssign = assigned
     else this.assign(plate, assigned)
@@ -243,10 +290,33 @@ export class Expected implements TripsFollower {
     if (next) this.expect(plate, vehicle, next.departure)
   }
 
-  /** A listing closes: upstream unlisted its vehicle, which loses the departure it is expected for. */
-  private unlisted({ plate }: Listing): void {
+  /**
+   * A listing closes: upstream unlisted its vehicle, which loses the departure it is expected for. Until a
+   * blind spot that started then says it was no unlisting, what the vehicle was before is kept.
+   */
+  private unlisted({ plate, unlistedAt }: Listing): void {
     const vehicle = this.vehicles.get(plate)
     if (!vehicle) return
+    const { before } = vehicle
+    this.closed.set(plate, { at: unlistedAt!, vehicle: { ...vehicle, ...(before && { before: { ...before } }) } })
+    this.unlist(vehicle)
+  }
+
+  /**
+   * The vehicles the last blind spot gave back what they were and that weren't listed again as it ended: their
+   * listings closed in it.
+   */
+  private unlistAcross(): void {
+    for (const plate of this.across) {
+      const vehicle = this.vehicles.get(plate)
+      if (vehicle) this.unlist(vehicle)
+      this.closed.delete(plate)
+    }
+    this.across.clear()
+  }
+
+  /** A vehicle's listing has closed: it loses the departure it is expected for. */
+  private unlist(vehicle: Vehicle): void {
     vehicle.toAssign = undefined
     // What it held before its trip was its listing's, and is lost with it if the start is taken back.
     const assigned = vehicle.trip ? vehicle.before : vehicle

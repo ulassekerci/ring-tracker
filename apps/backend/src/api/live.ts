@@ -41,10 +41,13 @@ function liveVehicle(vehicle: ShownVehicle): LiveVehicle {
   return { ...said, lost: { line: lost.line.id, time: liveTime(lost.time) }, at: lost.at }
 }
 
-/** What the response says of a departure that hasn't finished. */
+/**
+ * What the response says of a departure that hasn't finished. A ghost bus that lost its tracking keeps its
+ * last fix, and names no vehicle.
+ */
 function liveDeparture(departure: UnfinishedDeparture): LiveDeparture {
   const said = { line: departure.line.id, time: liveTime(departure.time) }
-  if (departure.state !== 'tracked') {
+  if (!('trip' in departure)) {
     const { state, expected, stopTimes, ranges } = departure
     return {
       ...said,
@@ -54,15 +57,11 @@ function liveDeparture(departure: UnfinishedDeparture): LiveDeparture {
       ...(ranges && { ranges: ranges.map(liveRange) }),
     }
   }
-  const { trip, fix, estimates } = departure
-  return {
-    ...said,
-    state: 'tracked',
-    vehicle: trip.plate,
-    startedAt: liveTime(trip.startedAt),
-    fix: { place: Math.round(fix.s), time: nearestSecond(fix.time) },
-    ...(estimates && { stopTimes: estimates.stopTimes.map(Math.round), ranges: estimates.ranges.map(liveRange) }),
-  }
+  const { state, trip, fix: kept, estimates } = departure
+  const fix = { place: Math.round(kept.s), time: nearestSecond(kept.time) }
+  const made = estimates && { stopTimes: estimates.stopTimes.map(Math.round), ranges: estimates.ranges.map(liveRange) }
+  if (state === 'ghostBus') return { ...said, state, fix, ...made }
+  return { ...said, state, vehicle: trip.plate, startedAt: liveTime(trip.startedAt), fix, ...made }
 }
 
 /** A range as the response writes it: its two ends in whole seconds, and null where a stop has none. */

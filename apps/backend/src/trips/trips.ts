@@ -256,6 +256,16 @@ export class Trips {
   }
 
   /**
+   * Whether a trip that started is over: it arrived, or it was lost and can't resume. One lost when its
+   * listing closed may resume until its vehicle's next listing has its first fix, unless the vehicle is in the
+   * garage first.
+   */
+  isOver(trip: TrackedTrip): boolean {
+    if (!trip.ended) return false
+    return trip.ended === 'arrived' || this.vehicles.get(trip.plate)?.lost?.underway.trip !== trip
+  }
+
+  /**
    * The day's departures in the order they depart, each with what the record made of it, for a day that is
    * over by `time`: its trips as they are stored. A start that never confirmed, and was never taken back, is
    * declined: it is no trip, and its departure is as one no vehicle started.

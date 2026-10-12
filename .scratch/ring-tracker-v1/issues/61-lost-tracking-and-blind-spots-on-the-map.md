@@ -1,6 +1,6 @@
 # 61: Lost tracking and blind spots on the map
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 56, 58, 59
 
 ## What to build
@@ -23,34 +23,34 @@ Rules and numbers: [part 6](../spec.md#6-live-rules), Lost tracking and Across a
 
 Lost tracking:
 
-- [ ] A tracked departure becomes a ghost bus once its latest fix is over 60 s old or its listing closes. The clock makes the first change, and the response changes then.
-- [ ] Its estimates are the tracked estimates made at its last fix, each with its range at that horizon.
-- [ ] In the response it keeps its last fix as the point its estimates count from, and names no vehicle.
-- [ ] On the page it reads exactly like a ghost bus: no plate and no "last seen", in the pin, the rows and the sheet.
-- [ ] On a line whose estimates don't show, the bus disappears from the map when it becomes a ghost bus.
-- [ ] A new fix while still listed makes it tracked again.
-- [ ] Listed again within 15 min of the unlisting, on the route ahead and before arriving: the trip resumes, tracked.
-- [ ] Listed anywhere else: the trip is over and the ghost bus goes.
-- [ ] Once even the late end of its range has the bus at its last stop, the ghost bus goes.
-- [ ] A listing that ends before its start confirms follows these same rules, and the start isn't taken back.
+- [x] A tracked departure becomes a ghost bus once its latest fix is over 60 s old or its listing closes. The clock makes the first change, and the response changes then.
+- [x] Its estimates are the tracked estimates made at its last fix, each with its range at that horizon.
+- [x] In the response it keeps its last fix as the point its estimates count from, and names no vehicle.
+- [x] On the page it reads exactly like a ghost bus: no plate and no "last seen", in the pin, the rows and the sheet.
+- [x] On a line whose estimates don't show, the bus disappears from the map when it becomes a ghost bus.
+- [x] A new fix while still listed makes it tracked again.
+- [x] Listed again within 15 min of the unlisting, on the route ahead and before arriving: the trip resumes, tracked.
+- [x] Listed anywhere else: the trip is over and the ghost bus goes.
+- [x] Once even the late end of its range has the bus at its last stop, the ghost bus goes.
+- [x] A listing that ends before its start confirms follows these same rules, and the start isn't taken back.
 
 Across a blind spot:
 
-- [ ] The backend acts once the last successful poll is 10 s old, before the logger has written its row. Every tracked bus becomes a ghost bus carried on from its last fix.
-- [ ] A waiting bus has no pin during a blind spot, while its listing is closed.
-- [ ] A vehicle listed before and after keeps the departure it was expected for. A listing that a blind spot closes isn't an unlisting, and the new listing assigns nothing by itself.
-- [ ] Its trip goes on by the rule for a resume: listed again within 15 min, on the route ahead and before arriving.
-- [ ] A vehicle first seen after the blind spot is expected for nothing.
-- [ ] A start inside the blind spot counts: the leave-event pairs the vehicle's last fix before the blind spot with its first one after.
-- [ ] A departure nobody started is a ghost bus on the map.
-- [ ] Under 10 s without a successful poll, nothing changes on the map.
+- [x] The backend acts once the last successful poll is 10 s old, before the logger has written its row. Every tracked bus becomes a ghost bus carried on from its last fix.
+- [x] A waiting bus has no pin during a blind spot, while its listing is closed.
+- [x] A vehicle listed before and after keeps the departure it was expected for. A listing that a blind spot closes isn't an unlisting, and the new listing assigns nothing by itself.
+- [x] Its trip goes on by the rule for a resume: listed again within 15 min, on the route ahead and before arriving.
+- [x] A vehicle first seen after the blind spot is expected for nothing.
+- [x] A start inside the blind spot counts: the leave-event pairs the vehicle's last fix before the blind spot with its first one after.
+- [x] A departure nobody started is a ghost bus on the map.
+- [x] Under 10 s without a successful poll, nothing changes on the map.
 
 Together with the earlier tickets:
 
-- [ ] Two pins for one bus stay: a ghost bus and the "?" of the vehicle that lost its departure. Nothing hides either.
-- [ ] A backend restarted during or after a blind spot shows what one that ran through it shows.
-- [ ] Tests on made-up records cover each way lost tracking ends, and each blind-spot rule.
-- [ ] Checked in a phone-sized browser window against a local backend: stopping the local logger mid-trip for 40 s turns tracked pins into ghost pins under the upstream banner, and starting it again brings them back.
+- [x] Two pins for one bus stay: a ghost bus and the "?" of the vehicle that lost its departure. Nothing hides either.
+- [x] A backend restarted during or after a blind spot shows what one that ran through it shows.
+- [x] Tests on made-up records cover each way lost tracking ends, and each blind-spot rule.
+- [x] Checked in a phone-sized browser window against a local backend: stopping the local logger mid-trip for 40 s turns tracked pins into ghost pins under the upstream banner, and starting it again brings them back.
 
 ## Comments
 
@@ -62,3 +62,15 @@ Note for the builder, from building [60](60-continuing-buses.md) on 2026-10-12, 
   - A waiting vehicle, or one that is back, loses its departure at an unlisting.
   - A listing that opens while its vehicle is on a trip decides at its first fix: it assigns nothing if the trip is underway then, and decides afresh if not. `Vehicle.toAssign` in `apps/backend/src/expected/expected.ts` holds that.
 - **`Expected` takes a vehicle as on its trip until a fix of its finds the trip arrived, or a new listing's first fix finds it over.** A trip that is over any other way, as "Listed anywhere else: the trip is over" has it, reaches `Expected` only then. The vehicle is expected for nothing meanwhile.
+
+Built on 2026-10-12:
+
+- **The vehicle of a ghost bus that lost its tracking isn't shown**, listed or not: 60's note asked what it is meanwhile. Shown, it would be a "?" on its stale fix beside its own ghost pin, which is a "last seen" with a plate on its sheet. `Today.shown` leaves it out. The "?" of a vehicle that lost its departure is another case, and stays.
+- **On a line whose estimates don't show, a ghost bus that lost its tracking still has estimates made at its last fix**, with the line's tracked factors. They decide only when it goes, by the late end of its range at its last stop, as a ghost bus that never started goes by its own range there. The response sends it no stop times. With none made, as with no profile, it goes when it would had it never started. The user should know this one: part 6 says so now.
+- **A listing that a blind spot closes isn't an unlisting.** `Expected.unlisted` still runs at every close, and keeps a copy of the vehicle as it was. The blind spot's row comes in the same write as the closes it makes, and puts back each vehicle whose listing closed at its start. The listing that opens at its end assigns nothing: a vehicle on a trip keeps the trip, and one first seen then is expected for nothing. A vehicle put back that upstream doesn't list at the blind spot's end was unlisted in it, and loses its departure at the first row after the listings that open then. With no row after them, as when upstream lists no vehicle then, it keeps the departure until a row comes.
+- **A trip across a blind spot ends lost at the close and resumes by the rule for a resume**, as any lost trip does. Meanwhile it is a ghost bus from 10 s after the last successful poll.
+- **The page keeps a tracked bus's pin and open sheet across the switch.** The pin is its trip's, so the tracked pin turns into the ghost pin and back. The sheet holds the trip the bus was on, and is that trip's bus's while the vehicle isn't shown. A ghost bus that never started is no trip: once a vehicle starts it, its pin goes and its sheet closes, as before, and a start taken back works the same way. Part 7 says so now. This is my reading of "carries on": the user hasn't said so.
+- **A ghost bus's rows and pin count from its last fix.** Its rows at stop passages the fix is past drop as a tracked bus's do, on a line whose estimates don't show too.
+- **The check by hand**, at 13:21 against the real upstream, on a copy of `ring_dev` that was dropped after. The local logger caught 06 DF 8063 starting the 13:20 Sarı-Kırmızı, and was stopped at 13:21:34 with the bus's sheet open, at phone size.
+  - At 13:21:48 its pin was a ghost pin, the same pin, under "Live positions unavailable right now. Showing estimates." The sheet read "Ghost bus · no signal", with Departure and Confidence, no plate. The "?" pins were gone.
+  - The logger was started again at 13:22:15 and wrote a blind spot from 13:21:34 to 13:22:18. Within 6 s the pin and sheet were tracked again, with the plate, and the banner was gone.

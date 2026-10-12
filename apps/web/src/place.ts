@@ -9,7 +9,7 @@ export const around = 40
 
 /**
  * A departure whose bus the page places along its line's path: a tracked one, or a ghost bus that has its stop
- * times.
+ * times. A ghost bus that lost its tracking has its last fix too.
  */
 export type PlacedDeparture = LiveTrackedDeparture | GhostDeparture
 
@@ -24,24 +24,25 @@ const ways = new WeakMap<PlacedDeparture, Knot[]>()
 
 /**
  * A bus's way as its estimates have it. A tracked bus's is from its latest fix, through where each stop ahead
- * of the fix is reached at that stop's time: a departure with no stop times has its fix alone. A ghost bus's
- * is from its line's first stop at its departure time, through where that stop is departed at its stop time,
- * and on as a tracked bus's.
+ * of the fix is reached at that stop's time: a departure with no stop times has its fix alone. A ghost bus that
+ * lost its tracking has the way its tracked departure had at its last fix. Any other ghost bus's is from its
+ * line's first stop at its departure time, through where that stop is departed at its stop time, and on as a
+ * tracked bus's.
  */
 export function wayOf(line: RouteLine, departure: PlacedDeparture): Knot[] {
   let way = ways.get(departure)
   if (!way) {
-    const { stopTimes = [] } = departure
+    const { stopTimes = [], fix } = departure
     const departs = Date.parse(departure.time)
-    const tracked = departure.state === 'tracked'
-    const from = tracked
-      ? { time: Date.parse(departure.fix.time), place: departure.fix.place }
+    const from = fix
+      ? { time: Date.parse(fix.time), place: fix.place }
       : { time: departs, place: line.stops[0]?.place ?? 0 }
     way = [from]
     for (const [position, seconds] of stopTimes.entries()) {
       const stop = line.stops[position]?.place ?? -Infinity
-      // A stop time is when the stop is reached, and a ghost bus's first one when its first stop is departed.
-      const timed = !tracked && position === 0 ? stop + around : stop - around
+      // A stop time is when the stop is reached, and the first one of a ghost bus that never started when its
+      // first stop is departed.
+      const timed = !fix && position === 0 ? stop + around : stop - around
       // A stop time is never before the one of the stop before it: the way never runs back in time.
       if (timed > from.place) way.push({ time: Math.max(departs + seconds * 1000, way.at(-1)!.time), place: timed })
     }

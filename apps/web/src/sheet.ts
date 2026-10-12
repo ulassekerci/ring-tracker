@@ -3,12 +3,14 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 /**
  * What is open over or under the map: the stop finder's search, a stop's sheet, or a vehicle's. `id` is what
  * the page knows the vehicle by, and `from` is the stop whose sheet its pin was tapped from. That sheet is under
- * the vehicle's, in the entry before it.
+ * the vehicle's, in the entry before it. `trip` is the trip a tracked bus, or a ghost bus that lost its
+ * tracking, was on as its pin was tapped, as the page knows it: the sheet is of the bus on that trip while the
+ * vehicle isn't shown, as when a tracked bus has turned into a ghost bus.
  */
 export type Sheet =
   | { kind: 'finder' }
   | { kind: 'stop'; stop: string }
-  | { kind: 'vehicle'; id: string; from?: string }
+  | { kind: 'vehicle'; id: string; trip?: string; from?: string }
 
 /** The stop whose sheet is open, or is under the vehicle sheet that is open. */
 export function stopOf(sheet: Sheet | null) {

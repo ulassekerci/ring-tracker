@@ -2,7 +2,7 @@ import type { LiveResponse, LiveUnstartedDeparture, Position } from '@ring/types
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from './App.tsx'
-import { liveAnswer, liveWith, pathOf } from './test/backend.ts'
+import { liveAnswer, liveWith, pathOf, vehicle } from './test/backend.ts'
 import { north, outAndBack } from './test/out-and-back.ts'
 
 vi.mock('react-map-gl/maplibre', () => import('./test/map-stand-in.tsx'))
@@ -300,4 +300,14 @@ test('once the response holds a ghost bus no more, as when it is finished, its p
   expect(within(screen.getByTestId('map')).queryByRole('button', { name: /no signal/ })).toBeNull()
   expect(screen.queryByRole('heading', { name: 'Sarı Ring' })).toBeNull()
   expect(routeLines()).toEqual([])
+})
+
+test('a ghost bus and the "?" of the vehicle that lost its departure each have a pin: nothing hides either', async () => {
+  const lostIt = { ...vehicle('06 BK 1001'), lost: { line: 'yellow-red', time: the1640.time } }
+  live = liveWith({ vehicles: [lostIt], departures: [the1640] })
+  await page()
+
+  const map = within(screen.getByTestId('map'))
+  expect(map.getByRole('button', { name: 'Sarı Ring 16:40, no signal' })).toBeDefined()
+  expect(map.getByRole('button', { name: /06 BK 1001/ })).toBeDefined()
 })

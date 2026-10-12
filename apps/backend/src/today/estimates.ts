@@ -40,7 +40,7 @@ const vehicleOnLine = (plate: string, line: Pick<Line, 'id'>) => `${plate} ${lin
 export class Estimates {
   private readonly predictor: Predictor
   private readonly day: ServiceDay
-  /** The profiles of the departures whose trips are on the map: one is held only that long. */
+  /** The profiles of the departures whose trips have estimates: one is held only that long. */
   private readonly profiles = new Map<Departure, Profile | undefined>()
   /** What each trip's latest fix was when its estimates were last made, and those estimates. */
   private readonly lastMade = new WeakMap<TrackedTrip, { latest?: KeptFix; estimates?: LatestEstimates }>()
@@ -55,16 +55,21 @@ export class Estimates {
   }
 
   /**
-   * The estimates of the trips on the map, by trip. A trip of a line whose estimates don't show has none, and
-   * neither has one whose departure has no profile.
+   * The estimates of the trips on the map, by trip: of each tracked trip on a line whose estimates show, and
+   * of each ghost bus that lost its tracking, whose are those of its last fix. Such a ghost bus has them on a
+   * line whose estimates don't show too, where only when it is finished is read from them. A trip whose
+   * departure has no profile has none.
    */
   of(starts: Starts): ReadonlyMap<TrackedTrip, LatestEstimates> {
-    const onTheMap = [...starts.values()].flatMap(({ trip, onTheMap }) => (onTheMap ? [trip] : []))
+    const made = [...starts.values()].flatMap(({ trip, onTheMap }) => {
+      const shows = this.predictor.showsEstimates(trip.departure.line, this.day)
+      return onTheMap === 'ghostBus' || (onTheMap === 'tracked' && shows) ? [trip] : []
+    })
     for (const departure of [...this.profiles.keys()]) {
-      if (!onTheMap.some((trip) => trip.departure === departure)) this.profiles.delete(departure)
+      if (!made.some((trip) => trip.departure === departure)) this.profiles.delete(departure)
     }
     const estimates = new Map<TrackedTrip, LatestEstimates>()
-    for (const trip of onTheMap) {
+    for (const trip of made) {
       const latest = trip.fixes.at(-1)
       let last = this.lastMade.get(trip)
       if (!last || last.latest !== latest) {
@@ -120,7 +125,7 @@ export class Estimates {
     return kept.driven
   }
 
-  /** The profile of a departure whose trip is on the map. */
+  /** The profile of a departure whose trip has estimates. */
   private profileOf(departure: Departure): Profile | undefined {
     if (!this.profiles.has(departure)) this.profiles.set(departure, this.predictor.profileOf(this.day, departure))
     return this.profiles.get(departure)

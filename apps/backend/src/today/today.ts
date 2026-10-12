@@ -15,6 +15,7 @@ import type {
   ExpectedVehicles,
   FinishedLine,
   NoTimetableDays,
+  OnTheMap,
   Starts,
   UnfinishedDeparture,
 } from './departures.ts'
@@ -24,6 +25,9 @@ import type {
  * blind spot starts.
  */
 const unreachableAfter = 10
+
+/** A tracked trip loses its tracking once its vehicle's latest fix is over this old, in seconds. */
+const trackedFor = 60
 
 /**
  * Where a vehicle's latest fix is, by a departure: inside the garage polygon, within 150 m of the departure's
@@ -220,12 +224,15 @@ export class Today {
    */
   shown(time: DateTime): ShownVehicle[] {
     const shown: ShownVehicle[] = []
-    const starts = this.starts(time)
-    const tracked = new Set([...starts.values()].flatMap(({ trip, onTheMap }) => (onTheMap ? [trip.plate] : [])))
+    const onTheMap = new Map<string, OnTheMap>()
+    for (const { trip, onTheMap: as } of this.starts(time).values()) if (as) onTheMap.set(trip.plate, as)
     for (const vehicle of this.listedVehicles()) {
       const { plate, fix } = vehicle
+      const as = onTheMap.get(plate)
+      // A ghost bus names no vehicle, and its own isn't shown.
+      if (as === 'ghostBus') continue
       const waitingFor = this.expected.waitingFor(plate, time)
-      if (tracked.has(plate)) shown.push({ ...vehicle, kind: 'tracked' })
+      if (as === 'tracked') shown.push({ ...vehicle, kind: 'tracked' })
       else if (waitingFor) shown.push({ ...vehicle, kind: 'waiting', at: this.whereBy(waitingFor, fix) })
       else if (!this.garage.holds(plate, time) && booleanPointInPolygon([fix.lng, fix.lat], this.campus)) {
         const lost = this.lostBy(plate, time)
@@ -288,9 +295,11 @@ export class Today {
   }
 
   /**
-   * Today's starts that stand at `time`, each with its trip and whether that is on the map. A trip is on the map
-   * until it ends: on arrival, when its listing closes, or when its vehicle starts another trip. While
-   * upstream can't be reached every listing counts as closed, so no trip is on the map then.
+   * Today's starts that stand at `time`, each with its trip and how that is on the map. A trip is tracked
+   * until it ends, while its vehicle's latest fix is at most 60 s old. Once it is older, or the trip was lost
+   * when its listing closed, the trip is a ghost bus carried on from its last fix, until it is over. While
+   * upstream can't be reached every listing counts as closed, so every trip that isn't over is a ghost bus
+   * then.
    *
    * A vehicle is in the garage 2 min into its stay by `time`, the backend's clock, as it is in `shown`, and
    * not once a poll has been successful that long into it. The clock is ahead of the rows the backend has
@@ -299,7 +308,12 @@ export class Today {
    */
   private starts(time: DateTime): Starts {
     const standing = this.trips.standing(time)
-    const onTheMap = (trip: TrackedTrip) => !trip.ended && !this.upstreamUnreachable
+    const onTheMap = (trip: TrackedTrip): OnTheMap | undefined => {
+      if (this.trips.isOver(trip)) return undefined
+      const fix = this.latest.get(trip.plate)!
+      const fresh = time.diff(fix.time).as('seconds') <= trackedFor
+      return !trip.ended && !this.upstreamUnreachable && fresh ? 'tracked' : 'ghostBus'
+    }
     return new Map([...standing].map(([departure, trip]) => [departure, { trip, onTheMap: onTheMap(trip) }]))
   }
 }

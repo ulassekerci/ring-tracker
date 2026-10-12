@@ -381,7 +381,8 @@ A vehicle is expected for at most one departure at a time. A departure can have 
 
 - **A tracked departure becomes a ghost bus** once its latest fix is over 60 s old or its listing closes.
 - **It reads exactly like a ghost bus**: no plate and no "last seen".
-- **Its estimates** are the tracked estimates made at its last fix, counted down since then, each with its range at that horizon. On a line whose estimates don't show, the bus disappears from the map at the switch.
+- **Its estimates** are the tracked estimates made at its last fix, counted down since then, each with its range at that horizon. On a line whose estimates don't show, the bus disappears from the map at the switch. Its estimates are still made there, only to say when it goes.
+- **Its vehicle isn't shown** while it is a ghost bus, listed or not: its stale fix would be a "last seen".
 - **It ends**:
   - a new fix while still listed: tracked again;
   - listed again within 15 min of the unlisting, on the route ahead and before arriving: the trip resumes, tracked;
@@ -546,6 +547,7 @@ Opened by a pin. The pin gets a ring, and the map draws what is left of the sect
   - A waiting bus's status reads where it is and when it departs, naming the first stop once: "At the garage · departs A1 Kapısı at 20:30", "Waiting at A1 Kapısı · departs at 20:30" or "On its way to A1 Kapısı · departs at 20:30".
   - A due bus's status reads "Not departed · due 20:30, departs now · waiting at A1 Kapısı".
 - **Ghost bus**: Departure, and Confidence as "p10–p90 ±1.4 min". A bus that lost its tracking reads the same: no plate and no "last seen".
+  - A tracked bus's open sheet goes on as the ghost bus's when it loses its tracking, and as the tracked bus's again when it is back. Its pin is the same pin throughout.
   - The sheet is named by the section the pin is on, with the ghost icon, and its status reads "Ghost bus · no signal".
   - **Confidence** is half the time between the two ends of the range at the next stop, as the response holds them. The next stop is the first stop a rider can board whose likely time hasn't passed, or the last such stop once none is left.
   - It gets a "!" when that stop's row has one.
