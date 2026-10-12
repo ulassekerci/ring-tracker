@@ -1,4 +1,4 @@
-import type { LiveResponse, LiveTrackedDeparture, LiveUnstartedDeparture, Position } from '@ring/types'
+import type { LiveLostDeparture, LiveResponse, LiveTrackedDeparture, Position } from '@ring/types'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from './App.tsx'
@@ -69,7 +69,7 @@ const tracking = (departure: LiveTrackedDeparture = the1640): LiveResponse =>
  * it, and names no vehicle. Its vehicle isn't shown.
  */
 function lost({ line, time, fix, stopTimes, ranges }: LiveTrackedDeparture = the1640): LiveResponse {
-  const ghost: LiveUnstartedDeparture = { line, time, state: 'ghostBus', fix, stopTimes, ranges }
+  const ghost: LiveLostDeparture = { line, time, state: 'ghostBus', fix, stopTimes, ranges }
   return liveWith({ departures: [ghost] })
 }
 

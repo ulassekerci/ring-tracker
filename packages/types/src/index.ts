@@ -138,9 +138,9 @@ export interface LiveUnmatchedVehicle {
 }
 
 /** A departure of the service day that hasn't finished. */
-export type LiveDeparture = LiveUnstartedDeparture | LiveTrackedDeparture
+export type LiveDeparture = LiveUnstartedDeparture | LiveLostDeparture | LiveTrackedDeparture
 
-/** A departure no vehicle has started, or a ghost bus that lost its tracking. */
+/** A departure no vehicle has started. */
 export interface LiveUnstartedDeparture {
   /** Its line's id. */
   line: string
@@ -158,24 +158,43 @@ export interface LiveUnstartedDeparture {
   expected?: string[]
   /**
    * The likely time at each stop of its line's stop order, the last one too, in whole seconds after its
-   * departure time: the profile's median time to the stop. A ghost bus that lost its tracking has the ones
-   * its tracked departure had at `fix`. Sent only on a line whose estimates show, and only when the departure
-   * has a profile.
+   * departure time: the profile's median time to the stop. Sent only on a line whose estimates show, and only
+   * when the departure has a profile.
    */
   stopTimes?: number[]
   /**
    * A ghost bus's range at each of those stops, on the same clock: the stretch of time it will most likely
-   * reach the stop in, as it is at its departure time, or at `fix` for one that lost its tracking. It doesn't
-   * change while the ghost bus runs: one whose end has passed has ended, and one that starts before now starts
-   * now. None where too few past trips have a time. Sent only for a ghost bus that has `stopTimes`.
+   * reach the stop in, as it is at its departure time. It doesn't change while the ghost bus runs: one whose
+   * end has passed has ended, and one that starts before now starts now. None where too few past trips have a
+   * time. Sent only for a ghost bus that has `stopTimes`.
    */
   ranges?: ([from: number, to: number] | null)[]
+}
+
+/**
+ * A ghost bus that lost its tracking: a departure a vehicle started, while its latest fix is over 60 s old,
+ * after its listing closed, or while upstream can't be reached. It keeps its last fix and the estimates made
+ * at it, and its vehicle isn't named.
+ */
+export interface LiveLostDeparture {
+  /** Its line's id. */
+  line: string
+  /** Its departure time. */
+  time: LiveTime
+  state: 'ghostBus'
+  /** Its vehicle's last fix: the point its stop times count from. */
+  fix: LiveFix
   /**
-   * The last fix of a ghost bus that lost its tracking: the point its stop times count from, as a tracked
-   * departure's latest fix is. Its vehicle isn't named. Sent only for such a ghost bus: one that never started
-   * counts from its departure time.
+   * The stop times its tracked departure had at the fix, on that departure's clock. Sent only on a line whose
+   * estimates show, and only when the departure has a profile.
    */
-  fix?: LiveFix
+  stopTimes?: number[]
+  /**
+   * The ranges its tracked departure had at the fix, on the same clock. They don't change while the ghost bus
+   * runs: one whose end has passed has ended, and one that starts before now starts now. Sent with
+   * `stopTimes`.
+   */
+  ranges?: ([from: number, to: number] | null)[]
 }
 
 /** A departure a vehicle started, while that vehicle's trip is on the map. */

@@ -9,7 +9,7 @@ import type {
   RouteSection,
 } from '@ring/types'
 import { DateTime } from 'luxon'
-import { around, placeAt } from './place.ts'
+import { around, fixOf, placeAt } from './place.ts'
 
 /** A row of a stop sheet: one stop passage a rider can board, of one departure. */
 export interface StopRow {
@@ -94,7 +94,7 @@ export function stopRows(stop: string, { stops, lines }: RouteData, live: LiveRe
     if (!line) return []
     const firstStop = stops[line.stops[0].stop].name
     const noEstimates = live.lines[line.id]?.noEstimates === true
-    const [expected] = (departure.state !== 'tracked' && departure.expected) || []
+    const [expected] = ('expected' in departure && departure.expected) || []
     const vehicle = live.vehicles.find(({ plate }) => plate === expected)
     const waitingAt = vehicle && 'lat' in vehicle ? vehicle.at : undefined
     const likely = likelyTimes(departure, now)
@@ -104,7 +104,7 @@ export function stopRows(stop: string, { stops, lines }: RouteData, live: LiveRe
       // A tracked bus has a row at a stop passage until it has departed that stop, by its latest fix: where its
       // estimates put it doesn't drop a row, which the next fix could bring back. Its start departed the first.
       // A ghost bus that lost its tracking has departed what its last fix had.
-      const { fix } = departure
+      const fix = fixOf(departure)
       if (fix && (position === 0 || fix.place > place + around)) return []
       const heading = headsign === undefined ? undefined : stops[headsign].name
       const range = rangeAt(departure, position)

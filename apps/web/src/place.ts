@@ -1,4 +1,4 @@
-import type { LiveTrackedDeparture, RouteLine } from '@ring/types'
+import type { LiveDeparture, LiveTrackedDeparture, RouteLine } from '@ring/types'
 import type { GhostDeparture } from './ghost.ts'
 
 /**
@@ -12,6 +12,9 @@ export const around = 40
  * times. A ghost bus that lost its tracking has its last fix too.
  */
 export type PlacedDeparture = LiveTrackedDeparture | GhostDeparture
+
+/** The fix a departure's stop times count from: a tracked one's latest, or a lost one's last. */
+export const fixOf = (departure: LiveDeparture) => ('fix' in departure ? departure.fix : undefined)
 
 /** A point of a bus's way: a place along its line's path, in metres, and when it is there, in ms. */
 export interface Knot {
@@ -32,7 +35,8 @@ const ways = new WeakMap<PlacedDeparture, Knot[]>()
 export function wayOf(line: RouteLine, departure: PlacedDeparture): Knot[] {
   let way = ways.get(departure)
   if (!way) {
-    const { stopTimes = [], fix } = departure
+    const { stopTimes = [] } = departure
+    const fix = fixOf(departure)
     const departs = Date.parse(departure.time)
     const from = fix
       ? { time: Date.parse(fix.time), place: fix.place }

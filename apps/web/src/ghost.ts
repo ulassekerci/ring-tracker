@@ -1,11 +1,11 @@
-import type { LiveDeparture, LiveUnstartedDeparture, RouteLine } from '@ring/types'
+import type { LiveDeparture, LiveLostDeparture, LiveUnstartedDeparture, RouteLine } from '@ring/types'
 
 /**
  * A ghost bus the page can place: one that has its stop times, counted from its departure time, or from its
  * last fix for one that lost its tracking. On a line whose estimates don't show a ghost bus has none, and is no
  * such one.
  */
-export type GhostDeparture = LiveUnstartedDeparture & { state: 'ghostBus'; stopTimes: number[] }
+export type GhostDeparture = (LiveUnstartedDeparture | LiveLostDeparture) & { state: 'ghostBus'; stopTimes: number[] }
 
 export const isPlacedGhost = (departure: LiveDeparture): departure is GhostDeparture =>
   departure.state === 'ghostBus' && departure.stopTimes !== undefined

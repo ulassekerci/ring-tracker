@@ -113,7 +113,7 @@ const keyOf = (departure: LiveDeparture) => `${departure.line} ${departure.time}
  * None for any other vehicle, and none for a ghost bus that never started, which is no trip.
  */
 export const tripOf = (vehicle: ShownVehicle) =>
-  vehicle.kind === 'tracked' || (vehicle.kind === 'ghost' && vehicle.departure.fix !== undefined)
+  vehicle.kind === 'tracked' || (vehicle.kind === 'ghost' && 'fix' in vehicle.departure)
     ? keyOf(vehicle.departure)
     : undefined
 
@@ -168,7 +168,7 @@ export function shownVehicles(live: LiveResponse, time: number, data?: RouteData
     const { lat, lng, listedAt, at } = vehicle
     const expectedFor = live.departures.find(
       (departure): departure is LiveUnstartedDeparture =>
-        departure.state !== 'tracked' && departure.expected?.includes(plate) === true,
+        'expected' in departure && departure.expected?.includes(plate) === true,
     )
     if (expectedFor && at !== undefined) {
       const line = lineOf(expectedFor.line)
