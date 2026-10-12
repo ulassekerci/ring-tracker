@@ -1,0 +1,12 @@
+# Both images are built from the repo root, and each Dockerfile copies only what its own app needs. `.env`
+# is kept out of what is sent to the build at all, and so is what neither image needs.
+.env
+.git
+.scratch
+.claude
+**/node_modules
+**/dist
+**/*.test.ts
+**/*.test.tsx
+apps/backend/src/test
+apps/backend/src/projection/test-traces

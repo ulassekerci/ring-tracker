@@ -50,3 +50,13 @@ To test once live:
 - [ ] The map on a phone shows buses, rows and estimates, and the user's phone gets the ntfy message for each line that started showing estimates in step 6.
 - [ ] A push that touches only docs deploys nothing. A push that touches `data/` redeploys only the backend.
 - [ ] The first 06:05 run after the switch finishes by itself, and the 06:30 dump is in R2.
+
+## Comments
+
+From [63](63-images.md):
+
+- **Each application builds from its own Dockerfile, with the repo root as its build context**: `apps/logger/Dockerfile` and `apps/backend/Dockerfile`, build type Dockerfile. The backend listens on port 3000.
+- **The backend's health check is in its image**: `/health` every 5 s, with a start period of 1 min. My reading, not tried on Dokploy: with Dokploy's own health check field left empty, the image's applies, and only the update config needs setting.
+- **The import in step 4 and the nightly run in step 6 were tried in the backend's image** on a local copy: `pnpm legacy-import` took 6 min 49 s and `pnpm nightly-run` over all history 113 s, and the running backend loaded history from the run without a restart.
+- **The backend's terminal in Dokploy is opened with `sh`**: the image is Alpine, with no `bash`.
+- **A push that changes only the root `package.json` redeploys neither image.** Both read `packageManager` from it, and the backend's commands their script lines. Adding `package.json` to the backend's Watch Paths would redeploy it on such a push, and on every other change to the root `package.json` too.

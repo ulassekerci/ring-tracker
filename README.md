@@ -61,6 +61,27 @@ The logger and the backend run as TypeScript with `node file.ts`, with no build 
 - **A file that has been applied is never edited.** A change is a new file.
 - **Nothing applies them when a process starts.**
 
+## The images
+
+The logger and the backend each build into an image of their own, from the repo root, as Dokploy builds them:
+
+```
+docker build -f apps/logger/Dockerfile -t ring-logger .
+docker build -f apps/backend/Dockerfile -t ring-backend .
+```
+
+- **Each installs only its own app's dependencies**, from the one lockfile, with the pnpm that `packageManager` names. Both run on Node 26, the version the tests have run on, as the user `node`.
+- **Nothing that differs between machines is built in.** Each reads its addresses from the container's environment: `DATABASE_URL` for both, `UPSTREAM_URL` for the logger when it is set, and for the backend `NTFY_URL`, `LEGACY_DATABASE_URL` and `RESTORED_DATABASE_URL`, with `PAGE_ORIGIN` and `PORT` when they are set. `.dockerignore` keeps `.env` out of every build.
+- **The logger's image holds the logger alone.** Node is the container's first process, so Docker's stop signal reaches the logger, which exits at once: `docker stop` returns in about 0.2 s.
+- **The backend's image holds the backend, `data/` and the commands.** A command is typed in the container's terminal as on the laptop, such as `pnpm nightly-run 2025-09-25 2026-09-13`. With no `.env` there, each first prints ".env not found. Continuing without it."
+- **The backend's health check asks `/health` every 5 s**, which is healthy once today is rebuilt. A backend that can't read a table it needs turns unhealthy after a minute and three more checks, and one that can't load `data/` exits as it starts. Neither is ever healthy.
+
+A container reaches a Postgres on your own machine at `host.docker.internal`:
+
+```
+docker run --add-host=host.docker.internal:host-gateway -e DATABASE_URL=postgres://postgres@host.docker.internal:5432/ring_dev ring-logger
+```
+
 ## The legacy import
 
 `pnpm legacy-import` is run by hand. It writes the legacy logger's rows to the record as observations, one for each fix, and rebuilds the listings, which the legacy logger never stored. It writes no blind spots.
