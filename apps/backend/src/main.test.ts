@@ -1,13 +1,12 @@
 import { spawn } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
-import { pathToFileURL } from 'node:url'
 import { createTestDatabase } from '@ring/db/testing'
 import type { TestDatabase } from '@ring/db/testing'
 import type { LiveResponse } from '@ring/types'
 import { afterAll, beforeAll, beforeEach, expect, onTestFinished, test, vi } from 'vitest'
+import { clockAt } from './test/clock.ts'
+import { ntfyStandIn } from './test/ntfy.ts'
 
 let db: TestDatabase
 
@@ -32,8 +31,8 @@ beforeEach(async () => {
 async function startBackend(changes: NodeJS.ProcessEnv = {}, printed: string[] = []): Promise<string> {
   const backend = spawn(process.execPath, ['src/main.ts'], {
     cwd: join(import.meta.dirname, '..'),
-    // Any free port.
-    env: { ...process.env, DATABASE_URL: db.url, PORT: '0', ...changes },
+    // Any free port. `NTFY_URL` set to nothing, so that `.env` doesn't give it: no test reaches ntfy itself.
+    env: { ...process.env, DATABASE_URL: db.url, PORT: '0', NTFY_URL: '', ...changes },
     stdio: ['ignore', 'pipe', 'pipe'],
   })
   onTestFinished(() => void backend.kill('SIGKILL'))
@@ -126,29 +125,8 @@ test('started as a process, it sends an unchanged answer with no body and with i
  * Starts the backend as a process whose clock shows this time on campus when it starts, as does the clock of
  * a process it starts.
  */
-function startBackendAt(clock: string, printed: string[]): Promise<string> {
-  const dir = mkdtempSync(join(tmpdir(), 'ring-clock-'))
-  onTestFinished(() => rmSync(dir, { recursive: true }))
-  const setsTheClock = join(dir, 'clock.mjs')
-  writeFileSync(
-    setsTheClock,
-    `const Real = Date
-     const ahead = Real.parse(process.env.RING_TEST_CLOCK) - Real.now()
-     globalThis.Date = class extends Real {
-       constructor(...given) {
-         if (given.length === 0) super(Real.now() + ahead)
-         else super(...given)
-       }
-       static now() {
-         return Real.now() + ahead
-       }
-     }`,
-  )
-  const env = {
-    NODE_OPTIONS: `--import=${pathToFileURL(setsTheClock)}`,
-    RING_TEST_CLOCK: `${clock.replace(' ', 'T')}+03:00`,
-  }
-  return startBackend(env, printed)
+function startBackendAt(clock: string, printed: string[], changes: NodeJS.ProcessEnv = {}): Promise<string> {
+  return startBackend({ ...clockAt(clock), ...changes }, printed)
 }
 
 test('at 06:05 it starts the nightly run as its own process, and keeps answering', async () => {
@@ -206,4 +184,48 @@ test('a backend that starts after 06:05 starts no nightly run', async () => {
 
   expect(printed.filter((line) => line.includes('the nightly run'))).toEqual([])
   expect(await db.sql`select from nightly_runs`).toHaveLength(0)
+}, 15_000)
+
+const noRun = "The nightly run didn't finish this morning. No run has finished yet, so the map shows no estimates."
+
+test('at 09:00 it starts the 09:00 check as its own process, which sends what it finds through ntfy, and keeps answering', async () => {
+  const ntfy = await ntfyStandIn()
+  const printed: string[] = []
+  const backend = await startBackendAt('2026-03-11 08:59:56', printed, { NTFY_URL: ntfy.url })
+
+  await vi.waitFor(() => expect(printed).toContain('backend: the 09:00 check finished'), {
+    timeout: 25_000,
+    interval: 100,
+  })
+
+  expect(printed).toContain('backend: starting the 09:00 check')
+  // 11 March 2026 is in semester, and no nightly run has finished.
+  expect(ntfy.messages).toEqual([noRun])
+  expect(printed).toContain(`Sent to ntfy: ${noRun}`)
+  expect((await fetch(`${backend}/health`)).status).toBe(200)
+}, 30_000)
+
+test('a 09:00 check that crashes doesn’t take the backend down', async () => {
+  const ntfy = await ntfyStandIn({ status: 500 })
+  const printed: string[] = []
+  const backend = await startBackendAt('2026-03-11 08:59:56', printed, { NTFY_URL: ntfy.url })
+
+  await vi.waitFor(
+    () => expect(printed).toContain('backend: the 09:00 check failed: it exited with code 1'),
+    { timeout: 25_000, interval: 100 },
+  )
+
+  expect(printed.join('\n')).toContain('ntfy answered with 500')
+  expect((await fetch(`${backend}/health`)).status).toBe(200)
+}, 30_000)
+
+test('a backend that starts after 09:00 starts no 09:00 check', async () => {
+  const ntfy = await ntfyStandIn()
+  const printed: string[] = []
+  const backend = await startBackendAt('2026-03-11 09:00:01', printed, { NTFY_URL: ntfy.url })
+
+  await vi.waitFor(async () => expect((await fetch(`${backend}/health`)).status).toBe(200), { timeout: 8000 })
+
+  expect(printed.filter((line) => line.includes('the 09:00 check'))).toEqual([])
+  expect(ntfy.messages).toEqual([])
 }, 15_000)

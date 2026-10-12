@@ -6,13 +6,13 @@ import type { Polygon } from './geojson.ts'
 import { readLines } from './lines.ts'
 import type { Line } from './lines.ts'
 import { readSchedule } from './schedule.ts'
-import type { ServiceDay } from './schedule.ts'
+import type { Schedule } from './schedule.ts'
 
 export { DataError } from './files.ts'
 export type { Path, Polygon, Position } from './geojson.ts'
 export type { LinePath, Pass } from './line-path.ts'
 export type { Line, Section } from './lines.ts'
-export type { Departure, NoTimetable, ServiceDay } from './schedule.ts'
+export type { Departure, NoTimetable, Schedule, ServiceDay, UncoveredStretch } from './schedule.ts'
 export { dayAfter, dayBefore, daysBefore, serviceDayOf, ServiceTime } from './service-time.ts'
 
 /** `data/` at the repo root. */
@@ -34,15 +34,13 @@ export interface Vehicle {
 }
 
 /** Everything `data/` holds, loaded and checked. */
-export interface Data {
+export interface Data extends Schedule {
   lines: Line[]
   /** Stop id to stop. */
   stops: Record<string, Stop>
   vehicles: Vehicle[]
   campus: Polygon
   garage: Polygon
-  /** Which timetable a service day has, given as the date it starts on, YYYY-MM-DD. */
-  serviceDay(date: string): ServiceDay
 }
 
 /**
@@ -54,13 +52,19 @@ export function loadData(dir = dataDir): Data {
   const lines = readLines(readJson(dir, 'lines.json'), stops, (geojson) =>
     readPath(readJson(dir, `geojson/${geojson}`)),
   )
+  const { serviceDay, uncoveredStretch } = readSchedule(
+    readJson(dir, 'schedule.json'),
+    readJson(dir, 'semesters.json'),
+    lines,
+  )
   return {
     lines,
     stops,
     vehicles: readVehicles(readJson(dir, 'vehicles.json')),
     campus: readPolygon(readJson(dir, 'geojson/polygons/campus.geojson')),
     garage: readPolygon(readJson(dir, 'geojson/polygons/garage.geojson')),
-    serviceDay: readSchedule(readJson(dir, 'schedule.json'), readJson(dir, 'semesters.json'), lines),
+    serviceDay,
+    uncoveredStretch,
   }
 }
 

@@ -11,6 +11,8 @@ export interface ReplayResult {
   scoredTrips: number
   /** Whether its estimates show. */
   estimatesShow: boolean
+  /** Whether they showed before this run. */
+  showedBefore: boolean
   /**
    * The 90th percentile of its scored trips' arrival errors as ghost buses, early or late, in minutes. Null
    * with no scored trip.
@@ -20,6 +22,19 @@ export interface ReplayResult {
   trackedP90: ByHorizon<number | null>
   /** What it found of their estimates' ranges. */
   ranges: ByBus<ByHorizon<RangeFit>>
+}
+
+/**
+ * The ntfy messages of a replay: one for each line and semester status whose estimates start or stop showing,
+ * with its scored trips.
+ */
+export function estimatesMessages(report: ReplayReport): string[] {
+  return report.results.flatMap(({ name, inSemester, scoredTrips, estimatesShow, showedBefore }) => {
+    if (estimatesShow === showedBefore) return []
+    const status = inSemester ? 'in semester' : 'out of semester'
+    const trips = `${figure(scoredTrips)} scored ${scoredTrips === 1 ? 'trip' : 'trips'}`
+    return [`${name} ${estimatesShow ? 'starts' : 'stops'} showing estimates ${status}, with ${trips}.`]
+  })
 }
 
 /** What the replay found of the ranges of some scored estimates. */

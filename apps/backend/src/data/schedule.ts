@@ -1,7 +1,7 @@
 import { DataError } from './files.ts'
 import type { Value } from './files.ts'
 import type { Line } from './lines.ts'
-import { isServiceDay, isWeekend, ServiceTime } from './service-time.ts'
+import { dayAfter, dayBefore, isServiceDay, isWeekend, ServiceTime } from './service-time.ts'
 
 /** A departure of a timetable, which runs on every service day the timetable has. */
 export interface Departure {
@@ -51,10 +51,31 @@ interface Range {
 
 type Temporary = Range & { runs: Timetable | 'default' | 'unknown' }
 
+/**
+ * Service days out of semester that no temporary entry covers, one after the other: from `from` to `to`, both
+ * counted, each YYYY-MM-DD. A holiday inside it doesn't end it, and one at either end isn't in it. `to` is null
+ * when no semester or temporary entry starts after it. With none before it, `from` is the day it was asked for.
+ */
+export interface UncoveredStretch {
+  from: string
+  to: string | null
+}
+
+/** What `schedule.json` and `semesters.json` say. */
+export interface Schedule {
+  /** Which timetable a service day has, given as the date it starts on, YYYY-MM-DD. */
+  serviceDay(date: string): ServiceDay
+  /**
+   * The stretch with no timetable entered that a service day is in, when it is out of semester and no holiday or
+   * temporary entry covers it, or null.
+   */
+  uncoveredStretch(date: string): UncoveredStretch | null
+}
+
 const covers = (range: Range, date: string) => range.start <= date && date <= range.end
 
-/** Reads `schedule.json` and `semesters.json`, and answers which timetable a service day has. */
-export function readSchedule(schedule: Value, semesters: Value, lines: Line[]): (date: string) => ServiceDay {
+/** Reads `schedule.json` and `semesters.json`. */
+export function readSchedule(schedule: Value, semesters: Value, lines: Line[]): Schedule {
   const fail = (problem: string): never => {
     throw new DataError(schedule.file, problem)
   }
@@ -159,7 +180,7 @@ export function readSchedule(schedule: Value, semesters: Value, lines: Line[]): 
     return inSemester(date) ? defaultSchedule : { kind: 'unavailable' }
   }
 
-  return (date) => {
+  const serviceDay = (date: string): ServiceDay => {
     const dayType = isWeekend(date) ? 'weekend' : 'weekday'
     const day = { date, dayType, inSemester: inSemester(date) } as const
     const timetable = timetableOf(date)
@@ -168,7 +189,28 @@ export function readSchedule(schedule: Value, semesters: Value, lines: Line[]): 
     const departures = dayType === 'weekend' ? timetable.weekends : timetable.weekdays
     return { ...day, noTimetable: null, departures: [...departures] }
   }
+
+  // A stretch runs from the day after a semester or temporary entry ends to the day before the next one starts,
+  // less the holidays at either end.
+  const entered = [...semesterDates, ...temporary]
+  const isHoliday = (date: string) => holidays.some((range) => covers(range, date))
+  const uncoveredStretch = (date: string): UncoveredStretch | null => {
+    if (inSemester(date) || isHoliday(date) || temporary.some((range) => covers(range, date))) return null
+    // Every semester and temporary entry is wholly before the day or wholly after it.
+    const ended = entered.filter((range) => range.end < date).map((range) => range.end)
+    const starts = entered.filter((range) => range.start > date).map((range) => range.start)
+    let from = ended.length > 0 ? dayAfter(ended.reduce(later)) : date
+    while (isHoliday(from)) from = dayAfter(from)
+    let to = starts.length > 0 ? dayBefore(starts.reduce(earlier)) : null
+    while (to !== null && isHoliday(to)) to = dayBefore(to)
+    return { from, to }
+  }
+
+  return { serviceDay, uncoveredStretch }
 }
+
+const later = (a: string, b: string) => (a > b ? a : b)
+const earlier = (a: string, b: string) => (a < b ? a : b)
 
 /** `kind` is what the range is called when it is named: "temporary entry", "holiday" or "semester". */
 function readRange(entry: Value, kind: string, startField = 'start', endField = 'end'): Range {

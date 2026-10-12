@@ -2,7 +2,7 @@
 // Postgres `DATABASE_URL` names, rebuilds today from the record there, then keeps reading the record and
 // answers the page. It refuses to start on a `data/` file it can't load.
 //
-// At 06:05 it starts the nightly run, as its own process.
+// At 06:05 it starts the nightly run, and at 09:00 the 09:00 check, each as its own process.
 import { join } from 'node:path'
 import { serve } from '@hono/node-server'
 import { createBackend } from './backend.ts'
@@ -103,6 +103,14 @@ everyDayAt({ hour: 6, minute: 5 }, async () => {
   const failure = await inOwnProcess(process.execPath, [join(import.meta.dirname, 'nightly-run/main.ts')])
   if (failure) console.error(`backend: the nightly run failed: ${failure}`)
   else console.log('backend: the nightly run finished')
+})
+
+// The check is its own process too. A backend that starts after 09:00 starts none that day.
+everyDayAt({ hour: 9, minute: 0 }, async () => {
+  console.log('backend: starting the 09:00 check')
+  const failure = await inOwnProcess(process.execPath, [join(import.meta.dirname, 'morning-check/main.ts')])
+  if (failure) console.error(`backend: the 09:00 check failed: ${failure}`)
+  else console.log('backend: the 09:00 check finished')
 })
 
 /** What an error says, with what caused it. */

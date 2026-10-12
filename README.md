@@ -42,6 +42,7 @@ Then set `DATABASE_URL` in `.env` to your Postgres. Every command below reads `.
 | `pnpm check-data` | loads `data/` the way the backend does, and says what is wrong with a file it can't load |
 | `pnpm legacy-import` | brings the legacy logs into the record, and prints what it read and wrote |
 | `pnpm nightly-run [<first service day> [<last service day>]]` | the nightly run: derives service days' trips from the record with their stop passages and fixes, replays the last 365 days, and prints how each line's departures came out and what the replay found |
+| `pnpm morning-check` | the 09:00 check: sends the user's phone an ntfy message for a timetable that isn't entered and for a nightly run that didn't finish |
 
 The logger and the backend run as TypeScript with `node file.ts`, with no build step. So a relative import carries its extension (`./apply.ts`), and a type is imported with `import type`.
 
@@ -50,7 +51,7 @@ The logger and the backend run as TypeScript with `node file.ts`, with no build 
 - **The page asks the backend at `http://localhost:3000` when started with `dev`**, and at `https://api.ringnerede.com` when built. `VITE_BACKEND_URL`, set in the shell, names another one for either.
 - **The backend lets one origin read its answers**, `https://ringnerede.com`. For a page on your own machine, set `PAGE_ORIGIN=http://localhost:5173` in `.env`.
 - **The backend reads the record from the Postgres `DATABASE_URL` names, and never writes to it.** It first loads history and the replay's results from the last finished nightly run there, then rebuilds today from the record. Until it has done both, every answer is "not ready", with status 503. It loads them again when a newer run finishes.
-- **At 06:05 the backend starts the nightly run**, as its own process. See The nightly run.
+- **At 06:05 the backend starts the nightly run, and at 09:00 the 09:00 check**, each as its own process. See The nightly run and The 09:00 check.
 - **The map's tiles, fonts and icons come from OpenFreeMap's public servers**, as `apps/web/src/basemap-style.json` names them.
 
 ## Tables
@@ -96,6 +97,21 @@ The nightly run derives service days' trips from the record: one row per departu
 - **The replay fits the factors `f_low` and `f_high`** on the arrivals of the trips it scored, so that each end of the range misses one arrival in ten: for a ghost bus's estimates and for a tracked bus's, per line and semester status, and apart for estimates up to 10 min ahead and for those beyond. A ghost bus's are counted from its departure time, so a stop its profile puts 15 min into the trip is beyond. A line and semester status with under 30 trips in a horizon gets the pooled factors, fitted on every line and status as one. A factor is never under 0, and is 1 where it has nothing to be fitted on.
 - **The replay's results are the table `replay_results`**: one row per line and semester status, with how many trips it scored, whether the line's estimates show there, and the factors that apply to it. A line starts showing estimates at 30 scored trips, and stops only under 20. Each run replaces every row.
 - **It prints the replay's days, and a line for each line in semester and out of it**: its scored trips, the 90th percentile of their arrival errors as ghost buses, the same as tracked buses for estimates up to 10 min ahead and for those beyond, and whether its estimates show. A second table has the factors of each, marked where they are the pooled ones, and the share of arrivals inside the range. Then how long the replay and the whole run took.
+- **Once the run has finished, it sends an ntfy message for each line and semester status that starts or stops showing estimates**, and prints it: "Kahverengi Ring starts showing estimates in semester, with 30 scored trips." A run that changes nothing sends nothing. A message ntfy doesn't take is printed as not sent, and the run has still finished. The messages go where the 09:00 check's do.
+
+## The 09:00 check
+
+The 09:00 check sends the user's phone a message through ntfy for what needs doing by hand, and prints each message it sent. The backend starts it at 09:00 each day, as its own process, and `pnpm morning-check` runs it by hand.
+
+- **The messages go to the address with its topic that `NTFY_URL` names**, as do the nightly run's. Neither is in the repo. With `NTFY_URL` left out, each message is printed as not sent, so leave it out of a `.env` you run by hand with. A message ntfy doesn't take is printed as not sent, the other is still sent, and the check exits with 1, which the backend prints as a failure.
+- **No timetable.** It looks at today and tomorrow. When either is out of semester with no holiday and no temporary entry, it sends one message naming the stretch of such days the first of them is in: "No timetable for Sat 20 Jun – Sun 12 Jul. Check your email for the break's timetable, then enter it or mark the stretch unknown. Until then the map shows live buses only."
+  - The stretch runs from the day after the last semester or temporary entry before it ends, to the day before the next one starts. A holiday inside it doesn't end it, and one at either end isn't named in it.
+  - With no semester or temporary entry after it, it has no end, and the message begins "No timetable from Sun 20 Jun on." So the message also comes when next year's semester dates are missing.
+  - It comes the morning before the stretch, then every morning inside it, until an entry covers it.
+- **The nightly run didn't finish.** When no nightly run has finished since 06:00 that day, by the timer or by hand, it sends "The nightly run didn't finish this morning. The map is still using history up to Sun 4 Oct.", with the last service day the history holds. With no finished run at all, the second sentence is "No run has finished yet, so the map shows no estimates."
+- **The timetable message is sent before Postgres is read**, from the files alone, so a Postgres that can't be read doesn't hold it back.
+- **It runs in about 0.4 s and peaks at about 110 MB**, measured on the imported record.
+- **The backend's timer fires at 09:00 on campus, and then only**, as the nightly run's does at 06:05. A backend that starts after 09:00 starts no check that day. A check that crashes doesn't take the backend down. What the check prints goes where the backend's own output goes.
 
 ## Tests
 
@@ -123,4 +139,5 @@ afterAll(async () => {
 - `db.sql` is a postgres.js client on it, and `db.url` is its address for code that opens its own connection.
 - The database is named `ring_test_` and a random id, and is made on the server `DATABASE_URL` points at, so that role must be allowed to create databases. The database `DATABASE_URL` names is itself left alone.
 - `createEmptyDatabase` from the same place makes one with no SQL file applied, for a test that makes up another Postgres than ours, such as a legacy one.
+- A test that runs a command or the backend sets `NTFY_URL` to nothing, so that `.env` doesn't give it. One that sends gets a stand-in for ntfy from `apps/backend/src/test/ntfy.ts`, and one that sets the clock of a process gets it from `apps/backend/src/test/clock.ts`.
 - `@ring/db/testing` is for tests only. `apps/logger` and `apps/backend` have `@ring/db` as a dev dependency, and nothing they run imports it.

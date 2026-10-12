@@ -123,6 +123,7 @@ export async function replay(
       inSemester,
       scoredTrips,
       estimatesShow: scoredTrips >= (showed ? stopsShowingUnder : startsShowingAt),
+      showedBefore: showed,
       ...p90s([kept]),
       ranges: byBusAndHorizon((bus, horizon): RangeFit => {
         const scored = arrivals[bus][horizon]

@@ -5,7 +5,7 @@ import { afterAll, beforeAll, beforeEach, expect, onTestFinished, test } from 'v
 import { loadData } from '../data/load.ts'
 import { nightlyRun } from '../nightly-run/nightly-run.ts'
 import { rangeOf } from './range.ts'
-import { replayText } from './report.ts'
+import { estimatesMessages, replayText } from './report.ts'
 
 // The files as committed.
 const data = loadData()
@@ -442,6 +442,20 @@ test('a line and semester status starts showing estimates at 30 scored trips, an
   expect(await afterARun()).toEqual([29, false])
   await track(days.slice(30))
   expect(await afterARun()).toEqual([30, true])
+})
+
+test('a run sends a message for each line and semester status that starts or stops showing estimates, with its trip count, and a run that changes nothing sends none', async () => {
+  // Kahverengi's 18:20 on 31 days of Spring 2026, the first of which has no trip before it to be scored by.
+  const days = daysFrom('2026-02-16', 31)
+  for (const day of days) await tracked(day, 'brown', '18:20', [1, 4, 7, 10])
+  const messagesOfARun = async () => estimatesMessages((await runAt('2026-03-20 06:05:00')).replay)
+
+  expect(await messagesOfARun()).toEqual(['Kahverengi Ring starts showing estimates in semester, with 30 scored trips.'])
+  expect(await messagesOfARun()).toEqual([])
+
+  await db.sql`delete from trips where service_day in ${db.sql(days.slice(20))}`
+  expect(await messagesOfARun()).toEqual(['Kahverengi Ring stops showing estimates in semester, with 19 scored trips.'])
+  expect(await messagesOfARun()).toEqual([])
 })
 
 test('the results are written with everything else a run writes: a run that crashes leaves them as they were', async () => {

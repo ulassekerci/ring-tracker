@@ -129,7 +129,7 @@ Entries of `{ name, start, end }`. A holiday has no timetable.
 - **Out of semester**: its holiday first, then a temporary entry. With neither, the day has no timetable, as if an `unknown` entry covered it.
 - **A day with no timetable has no departures.** The map shows live buses only, without their line or arrival times.
 
-So out of semester the default never runs by itself. Every break needs an entry that says what runs: a timetable, `default: true` or `unknown: true`.
+So out of semester the default never runs by itself. Every break needs an entry that says what runs: a timetable, `default: true` or `unknown: true`. From the morning before a break with none, the 09:00 check sends the user's phone a reminder each morning, until an entry covers it.
 
 ### Entering a timetable
 

@@ -9,6 +9,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, onTestFinished, tes
 import { loadData, ServiceTime } from '../data/load.ts'
 import type { Data, ServiceDay } from '../data/load.ts'
 import { reportText } from '../derivation/report.ts'
+import { ntfyStandIn } from '../test/ntfy.ts'
 import { nightlyRun } from './nightly-run.ts'
 import type { NightlyRunOptions } from './nightly-run.ts'
 
@@ -456,13 +457,13 @@ const commandTimeout = 30_000
 
 /**
  * Runs `pnpm nightly-run` at the repo root with these service days, as the user does by hand, with the test
- * database in the environment.
+ * database in the environment. `NTFY_URL` is set to nothing unless `changes` gives it, so that `.env` doesn't.
  */
 function runCommand(
   days: string[],
   changes: NodeJS.ProcessEnv = {},
 ): Promise<{ code: number; stdout: string; stderr: string }> {
-  const env = { ...process.env, DATABASE_URL: db.url, ...changes }
+  const env = { ...process.env, DATABASE_URL: db.url, NTFY_URL: '', ...changes }
   return new Promise((resolve) => {
     execFile('pnpm', ['--silent', 'nightly-run', ...days], { cwd: repoRoot, env }, (error, stdout, stderr) => {
       resolve({ code: error ? Number(error.code) : 0, stdout, stderr })
@@ -537,6 +538,43 @@ test('pnpm nightly-run with one day derives that day', async () => {
     'No departures.',
   ])
   expect(await fingerprints()).toEqual({ '2026-03-19': 'holiday' })
+}, commandTimeout)
+
+/** Kahverengi in semester showed estimates before the run, with 25 scored trips. */
+const brownShowedEstimates = () => db.sql`
+  insert into replay_results (line, in_semester, scored_trips, estimates_show) values ('brown', true, 25, true)`
+
+const brownStops = 'Kahverengi Ring stops showing estimates in semester, with 0 scored trips.'
+
+test('pnpm nightly-run sends a message through ntfy for each line and semester status that starts or stops showing estimates, and prints it', async () => {
+  await brownShowedEstimates()
+  await db.sql`
+    insert into replay_results (line, in_semester, scored_trips, estimates_show) values ('purple', false, 1, true)`
+  const ntfy = await ntfyStandIn()
+
+  // Nothing is in the record, so the replay scores no trip.
+  const { code, stdout, stderr } = await runCommand(['2026-03-10'], { NTFY_URL: ntfy.url })
+
+  const purpleStops = 'Mor Ring stops showing estimates out of semester, with 0 scored trips.'
+  expect(ntfy.messages).toEqual([brownStops, purpleStops])
+  expect(stdout).toMatch(
+    new RegExp(`\\nThe run took \\d+ s\\.\\nSent to ntfy: ${brownStops}\\nSent to ntfy: ${purpleStops}\\n$`),
+  )
+  expect(stderr).toBe('')
+  expect(code).toBe(0)
+}, commandTimeout)
+
+test('a message ntfy doesn’t take leaves the run finished, and it says why', async () => {
+  await brownShowedEstimates()
+  const ntfy = await ntfyStandIn({ status: 500 })
+
+  const { code, stderr } = await runCommand(['2026-03-10'], { NTFY_URL: ntfy.url })
+
+  expect(stderr).toBe(
+    `nightly run: not sent to ntfy: ${brownStops} ntfy answered with 500: the stand-in refuses it\n`,
+  )
+  expect(code).toBe(0)
+  expect(await finishedRuns()).toHaveLength(1)
 }, commandTimeout)
 
 test('pnpm nightly-run with more than two days, or with something that isn’t one, says what is wrong and exits with 1', async () => {
