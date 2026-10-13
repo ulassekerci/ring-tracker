@@ -40,6 +40,7 @@ const pinOf = (vehicle: ShownVehicle) => {
  * a tracked or ghost bus that is selected, the map draws what is left of its section, and of a waiting bus the
  * first section of its departure. Pins are grey while `stale`, and stay where they are. `ahead` is how far
  * the backend's clock is ahead of the phone's, in ms: a pin that moves between answers reads the time from it.
+ * `coveredLeft` is how much of the map, from its left edge, a card over it covers, in px.
  */
 export function CampusMap({
   stops = {},
@@ -50,6 +51,7 @@ export function CampusMap({
   onVehicle,
   stale = false,
   ahead = 0,
+  coveredLeft = 0,
 }: {
   stops?: Record<string, RouteStop>
   selected?: string
@@ -59,6 +61,7 @@ export function CampusMap({
   onVehicle: (id: string) => void
   stale?: boolean
   ahead?: number
+  coveredLeft?: number
 }) {
   const followed = vehicles.find(({ id }) => id === selectedVehicle)
   // A waiting bus is at the start of its departure's line, wherever it is on the map.
@@ -87,7 +90,7 @@ export function CampusMap({
       attributionControl={{ compact: true }}
     >
       <Behaviour />
-      <Centred on={selected === undefined ? undefined : stops[selected]} />
+      <Centred on={selected === undefined ? undefined : stops[selected]} coveredLeft={coveredLeft} />
       <NavigationControl position="top-right" showCompass={false} />
       <GeolocateControl position="top-right" positionOptions={{ enableHighAccuracy: true }} trackUserLocation />
       {route && (
@@ -159,16 +162,17 @@ function Behaviour() {
 }
 
 /**
- * Brings the selected stop to the middle of the map. A sheet takes the lower part of the screen from the map,
- * and a stop picked in the stop finder can be anywhere.
+ * Brings the selected stop to the middle of what the map shows clear of a card over it. A phone's sheet takes
+ * the lower part of the screen from the map, and a stop picked in the stop finder can be anywhere.
  */
-function Centred({ on }: { on?: RouteStop }) {
+function Centred({ on, coveredLeft }: { on?: RouteStop; coveredLeft: number }) {
   const map = useMap().current
   const [lng, lat] = [on?.lng, on?.lat]
 
   useEffect(() => {
-    if (lng !== undefined && lat !== undefined) map?.easeTo({ center: [lng, lat] })
-  }, [map, lng, lat])
+    if (lng !== undefined && lat !== undefined)
+      map?.easeTo({ center: [lng, lat], padding: { top: 0, right: 0, bottom: 0, left: coveredLeft } })
+  }, [map, lng, lat, coveredLeft])
 
   return null
 }

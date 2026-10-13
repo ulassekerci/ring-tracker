@@ -488,7 +488,7 @@ A full-screen map that stays quiet until touched: stop dots and vehicle pins, no
   - A ghost pin drives the same way from its line's first stop at its departure time. The first stop's time is when it is departed (part 5), so the pin is 40 m past that stop then.
 - **On a line whose estimates don't show**, a tracked pin sits on its latest fix and a ghost bus has no pin.
 - **Two pins for one bus stay**: a ghost bus and the "?" of the vehicle that lost its departure, with no rule to hide either.
-- **The stop finder**: a pill at the bottom of the map while no sheet is open. Typed search, Turkish-insensitive.
+- **The stop finder**: a pill at the bottom of the map while no sheet is open, and on a wide screen a search box at the top left. Typed search, Turkish-insensitive.
 - **No route lines**, except what a vehicle sheet draws.
 
 ### The stop sheet
@@ -582,6 +582,8 @@ Opened by a pin. The pin gets a ring, and the map draws what is left of the sect
   - Tiles, map fonts and map icons come from OpenFreeMap's public servers. When they can't be reached the basemap is blank, and stop dots, pins and sheets still work.
   - The map credit shows, as MapLibre's ⓘ button.
   - The rider's own location: MapLibre's location button, under the zoom buttons. The position never leaves the phone.
+- **On a phone, a sheet is under the map**, at most 58% of the page. Its title and × stay at the top as its rows scroll, and × is the one way to close it: it has no handle and isn't pulled. The stop finder's search covers the page.
+- **On a wide screen**, 768 px wide and up, the map takes the whole screen. A column 380 px wide at its left holds the banners and under them the search box, the stop finder's search or a sheet, as a card. The map stays there to tap while the search is open. A selected stop is centred in what the column leaves of the map. The look is variant A on branch `prototype/desktop-sheets`.
 - **Look and copy**: Inter, bundled with the page, with fixed-width digits for plates and times. Light only. English only, with all rider copy in one file. Times show in 24-hour Europe/Istanbul time, whatever the phone is set to.
 - **Back does what × does.** Opening a sheet from the bare map adds one history entry, and going from one stop to another replaces it. × goes back in history too. Back goes: vehicle sheet, the stop sheet it was opened from, the bare map, out of the site.
 - **Nothing about the open sheet is in the URL.**

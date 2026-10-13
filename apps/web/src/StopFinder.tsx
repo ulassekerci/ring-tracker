@@ -1,7 +1,9 @@
 import type { RouteStop } from '@ring/types'
 import { useMemo, useState } from 'react'
 import { CloseButton } from './CloseButton.tsx'
+import { cn } from './cn.ts'
 import { copy } from './copy.ts'
+import { useWideScreen } from './wide-screen.ts'
 
 /**
  * A text as the search compares it, so that a rider can type a name on any keyboard: lower case as Turkish has
@@ -14,7 +16,10 @@ const fold = (text: string) =>
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
 
-/** The stop finder's search: a field and every stop whose name holds what is typed in it. It covers the page. */
+/**
+ * The stop finder's search: a field and every stop whose name holds what is typed in it. It covers a phone's
+ * page, and is a card over a wide screen's map.
+ */
 export function StopFinder({
   stops,
   onPick,
@@ -24,6 +29,7 @@ export function StopFinder({
   onPick: (stop: string) => void
   onClose: () => void
 }) {
+  const wideScreen = useWideScreen()
   const [typed, setTyped] = useState('')
   const byName = useMemo(
     () =>
@@ -36,7 +42,12 @@ export function StopFinder({
   const results = byName.filter(({ folded }) => folded.includes(wanted))
 
   return (
-    <div className="absolute inset-0 z-10 flex flex-col bg-surface">
+    <div
+      className={cn(
+        'flex flex-col bg-surface',
+        wideScreen ? 'min-h-0 rounded-[18px] shadow-sheet' : 'absolute inset-0 z-10',
+      )}
+    >
       <div className="flex items-center gap-2.5 px-4 pt-4 pb-1.5">
         <input
           type="search"
