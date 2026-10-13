@@ -90,7 +90,7 @@ const timetable = (...departures: [line: string, time: string][]): MadeUpDay => 
     return {
       line: data.lines.find((line) => line.id === id)!,
       time,
-      window: { from: time.minus({ minutes: 3 }), to: time.plus({ minutes: 10 }) },
+      window: { from: time.minus({ minutes: 5 }), to: time.plus({ minutes: 10 }) },
     }
   }),
 })

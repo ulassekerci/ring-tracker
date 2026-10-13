@@ -13,7 +13,7 @@ export interface Departure {
 }
 
 /** How long before its departure time a window opens, in seconds. */
-const opensBefore = 3 * 60
+const opensBefore = 5 * 60
 
 /** The longest a window stays open after its departure time, in seconds. */
 const longestAfter = 20 * 60

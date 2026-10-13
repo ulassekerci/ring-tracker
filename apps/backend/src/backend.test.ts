@@ -1315,7 +1315,7 @@ async function drivesToDoguYurtlar(plate: string, clock: string) {
 }
 
 test('a vehicle on a trip that leaves another line’s first stop inside a window there starts nothing: it is its trip passing through', async () => {
-  // The 18:00 Lacivert's window opens at 17:57.
+  // The 18:00 Lacivert's window opens at 17:55.
   await drivesToDoguYurtlar('06 BK 1001', '17:59:40')
   await record.fix('06 BK 1001', '18:00:00', sariKirmizi(8300))
   const backend = backendByHand()
@@ -3060,8 +3060,8 @@ test('each fix of a vehicle that is back says what it is expected for, until its
   expect(expecting(await backend.live('17:28:01'))).toEqual(['yellow-red 17:35: 06 BK 1001'])
 
   // At `doguYurtlar`, Lacivert's first stop. No window is open at `a2Metro` as it leaves.
-  await record.fix('06 BK 1001', '17:30:00', sariKirmizi(7900))
-  const moved = await backend.live('17:30:01')
+  await record.fix('06 BK 1001', '17:29:00', sariKirmizi(7900))
+  const moved = await backend.live('17:29:01')
   expect(expecting(moved)).toEqual(['blue 18:00: 06 BK 1001'])
   expect(moved.vehicles).toEqual([expect.objectContaining({ plate: '06 BK 1001', at: 'firstStop' })])
   expect(moved.vehicles[0]).not.toHaveProperty('lost')

@@ -81,7 +81,7 @@ const byGarajlar: LatLng[] = [[39.904, 32.77005], [39.9043, 32.7698], [39.90495,
 
 /**
  * The files as committed, with a timetable made up for every day: these departures, each a line's id and an
- * HH:MM, with windows from 3 min before to `late` min after. Nothing checks it as the loader would.
+ * HH:MM, with windows from 5 min before to `late` min after. Nothing checks it as the loader would.
  */
 const withTimetable = (departures: [line: string, time: string][], late = 10): Data => ({
   ...data,
@@ -95,7 +95,7 @@ const withTimetable = (departures: [line: string, time: string][], late = 10): D
       return {
         line: data.lines.find((line) => line.id === id)!,
         time,
-        window: { from: time.minus({ minutes: 3 }), to: time.plus({ minutes: late }) },
+        window: { from: time.minus({ minutes: 5 }), to: time.plus({ minutes: late }) },
       }
     }),
   }),
@@ -206,7 +206,7 @@ async function leavesA2Metro(plate: string, clock: string) {
 }
 
 test('a leave-event outside every window is no start, with no fallback', async () => {
-  // The 09:00's window closes at 09:10, and the 09:20's opens at 09:17.
+  // The 09:00's window closes at 09:10, and the 09:20's opens at 09:15.
   await leavesA2Metro('06 BK 1001', '09:13:00')
 
   await derive()
@@ -216,16 +216,16 @@ test('a leave-event outside every window is no start, with no fallback', async (
 })
 
 test('a window holds its first second and its last', async () => {
-  // The 09:00's window closes at 09:10, the 09:20's runs from 09:17 to 09:30, and the 09:40's opens at 09:37.
+  // The 09:00's window closes at 09:10, the 09:20's runs from 09:15 to 09:30, and the 09:40's opens at 09:35.
   await leavesA2Metro('06 BK 1001', '09:10:00')
   await leavesA2Metro('06 BK 1002', '09:30:01')
-  await leavesA2Metro('06 BK 1003', '09:37:00')
+  await leavesA2Metro('06 BK 1003', '09:35:00')
 
   await derive()
 
   expect(await trip('yellow-red', '09:00')).toMatchObject([{ plate: '06 BK 1001', startedAt: '09:10:00' }])
   expect(await trip('yellow-red', '09:20')).toEqual([ghostBus])
-  expect(await trip('yellow-red', '09:40')).toMatchObject([{ plate: '06 BK 1003', startedAt: '09:37:00' }])
+  expect(await trip('yellow-red', '09:40')).toMatchObject([{ plate: '06 BK 1003', startedAt: '09:35:00' }])
 })
 
 test('a vehicle that is first seen away from the first stop starts nothing', async () => {
@@ -251,7 +251,7 @@ test('a departure that has a start isn’t started again', async () => {
 })
 
 test('of two departures of one line whose windows hold a leave-event, the nearer is started', async () => {
-  // Both windows hold 10:02 to 10:10.
+  // Both windows hold 10:00 to 10:10.
   const files = withTimetable([['yellow-red', '10:00'], ['yellow-red', '10:05']]) // prettier-ignore
   await leavesA2Metro('06 BK 1001', '10:03:00')
 
@@ -364,7 +364,7 @@ async function drivesToDoguYurtlar(plate: string, clock: string) {
 }
 
 test('a vehicle on a trip that leaves another line’s first stop starts nothing there', async () => {
-  // Lacivert starts at `doguYurtlar`, and its 18:00's window opens at 17:57.
+  // Lacivert starts at `doguYurtlar`, and its 18:00's window opens at 17:55.
   await drivesToDoguYurtlar('06 BK 1001', '17:59:40')
   await record.fixes('06 BK 1001', [['18:00:00', sariKirmizi(8300)]])
 

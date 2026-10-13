@@ -58,29 +58,29 @@ const window = (date: string, line: string, hhmm: string) => {
   return [departure.window.from.toHuman(), departure.window.to.toHuman()]
 }
 
-test("a window opens 3 min before its departure time, and closes after half its line's shortest gap", () => {
+test("a window opens 5 min before its departure time, and closes after half its line's shortest gap", () => {
   // Kahverengi departs every 20 min, Lacivert every 30 and Mor every 40.
-  expect(window('2026-10-07', 'brown', '20:00')).toEqual(['19:57', '20:10'])
-  expect(window('2026-10-07', 'blue', '20:00')).toEqual(['19:57', '20:15'])
-  expect(window('2026-10-07', 'purple', '00:30')).toEqual(['00:27', '00:50'])
+  expect(window('2026-10-07', 'brown', '20:00')).toEqual(['19:55', '20:10'])
+  expect(window('2026-10-07', 'blue', '20:00')).toEqual(['19:55', '20:15'])
+  expect(window('2026-10-07', 'purple', '00:30')).toEqual(['00:25', '00:50'])
   const [first] = data.serviceDay('2026-10-07').departures
-  expect(first.window).toMatchObject({ from: { seconds: 10620 }, to: { seconds: 11400 } })
+  expect(first.window).toMatchObject({ from: { seconds: 10500 }, to: { seconds: 11400 } })
 })
 
 test("the shortest gap sets every window of the line: Sarı-Kırmızı's 17:35 is 30 min after its 17:05", () => {
-  expect(window('2026-10-07', 'yellow-red', '09:00')).toEqual(['08:57', '09:10'])
-  expect(window('2026-10-07', 'yellow-red', '17:35')).toEqual(['17:32', '17:45'])
+  expect(window('2026-10-07', 'yellow-red', '09:00')).toEqual(['08:55', '09:10'])
+  expect(window('2026-10-07', 'yellow-red', '17:35')).toEqual(['17:30', '17:45'])
 })
 
 test('a window closes after 20 min at most: Gri departs every hour, and every 2 h in summer school', () => {
-  expect(window('2026-10-10', 'gray-day', '08:30')).toEqual(['08:27', '08:50'])
-  expect(window('2026-10-10', 'gray-night', '23:30')).toEqual(['23:27', '23:50'])
-  expect(window('2026-07-18', 'gray-day', '10:30')).toEqual(['10:27', '10:50'])
+  expect(window('2026-10-10', 'gray-day', '08:30')).toEqual(['08:25', '08:50'])
+  expect(window('2026-10-10', 'gray-night', '23:30')).toEqual(['23:25', '23:50'])
+  expect(window('2026-07-18', 'gray-day', '10:30')).toEqual(['10:25', '10:50'])
 })
 
 test("the gap is each timetable's own: Sarı-Kırmızı departs every 30 min in Summer School 2026", () => {
-  expect(window('2026-07-14', 'yellow-red', '09:00')).toEqual(['08:57', '09:15'])
-  expect(window('2026-07-14', 'purple', '17:30')).toEqual(['17:27', '17:50'])
+  expect(window('2026-07-14', 'yellow-red', '09:00')).toEqual(['08:55', '09:15'])
+  expect(window('2026-07-14', 'purple', '17:30')).toEqual(['17:25', '17:50'])
 })
 
 test("2026-07-14 has Summer School 2026's weekday departures, and a line it doesn't list doesn't run", () => {

@@ -163,18 +163,18 @@ test('the overlap is named by its temporary entry and block', () => {
   )
 })
 
-test('windows that only touch overlap: Kahverengi 20:00 ends at 20:10, where Mor 20:13 begins', () => {
+test('windows that only touch overlap: Kahverengi 20:00 ends at 20:10, where Mor 20:15 begins', () => {
   edit('schedule.json', (json) => {
-    json.default.weekdays.purple.push('20:13')
+    json.default.weekdays.purple.push('20:15')
   })
   expect(failure()).toBe(
-    'schedule.json: default schedule, weekdays: "brown" 20:00 and "purple" 20:13 both start at "a1Kapisi", and their windows overlap',
+    'schedule.json: default schedule, weekdays: "brown" 20:00 and "purple" 20:15 both start at "a1Kapisi", and their windows overlap',
   )
 })
 
-test('a minute apart they pass: Kahverengi 20:00 against Mor 20:14', () => {
+test('a minute apart they pass: Kahverengi 20:00 against Mor 20:16', () => {
   edit('schedule.json', (json) => {
-    json.default.weekdays.purple.push('20:14')
+    json.default.weekdays.purple.push('20:16')
   })
   expect(loadData(dir).serviceDay('2026-10-07').departures).toHaveLength(45)
 })
@@ -191,22 +191,22 @@ test('half of a gap of 25 min is 12 min 30 s', () => {
     json.default.weekdays.blue = ['18:00', '18:25']
   })
   // 18:00 is 43200 s from 06:00.
-  expect(window('blue', '18:00')).toEqual([43200 - 180, 43200 + 750])
-  expect(window('blue', '18:25')).toEqual([44700 - 180, 44700 + 750])
+  expect(window('blue', '18:00')).toEqual([43200 - 300, 43200 + 750])
+  expect(window('blue', '18:25')).toEqual([44700 - 300, 44700 + 750])
 })
 
 test('a line with one departure in a block has no gap, and its window closes after 20 min', () => {
   edit('schedule.json', (json) => {
     json.default.weekdays.blue = ['18:00']
   })
-  expect(window('blue', '18:00')).toEqual([43200 - 180, 43200 + 1200])
+  expect(window('blue', '18:00')).toEqual([43200 - 300, 43200 + 1200])
 })
 
 test('a departure added close to another narrows every window of its line', () => {
   edit('schedule.json', (json) => {
     json.default.weekdays.blue.push('18:10')
   })
-  expect(window('blue', '20:00')).toEqual([50400 - 180, 50400 + 300])
+  expect(window('blue', '20:00')).toEqual([50400 - 300, 50400 + 300])
 })
 
 test('a new line needs nothing in the code: its windows come from its departures', () => {
@@ -216,7 +216,7 @@ test('a new line needs nothing in the code: its windows come from its departures
   edit('schedule.json', (json) => {
     json.default.weekdays.pink = ['12:00', '12:24']
   })
-  expect(window('pink', '12:00')).toEqual([21600 - 180, 21600 + 720])
+  expect(window('pink', '12:00')).toEqual([21600 - 300, 21600 + 720])
 })
 
 test("one line's own departures may have windows that overlap", () => {
