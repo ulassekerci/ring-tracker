@@ -43,6 +43,7 @@ Then set `DATABASE_URL` in `.env` to your Postgres. Every command below reads `.
 | `pnpm legacy-import` | brings the legacy logs into the record, and prints what it read and wrote |
 | `pnpm nightly-run [<first service day> [<last service day>]]` | the nightly run: derives service days' trips from the record with their stop passages and fixes, replays the last 365 days, and prints how each line's departures came out and what the replay found |
 | `pnpm morning-check` | the 09:00 check: sends the user's phone an ntfy message for a timetable that isn't entered and for a nightly run that didn't finish |
+| `pnpm dummy [<HH:mm>] [<service day>]` | starts a dummy backend on `PORT`, or on 3000, for the page at any hour: the route data from `data/`, and made-up buses on a service day's timetable from that time on, 12:15 of the latest weekday with a timetable when none is given. It reads no database |
 
 The logger and the backend run as TypeScript with `node file.ts`, with no build step. So a relative import carries its extension (`./apply.ts`), and a type is imported with `import type`.
 

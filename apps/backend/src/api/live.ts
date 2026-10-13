@@ -88,7 +88,7 @@ function liveDay({ day, nextDay }: NoTimetableDays): LiveDay | undefined {
 const zone = 'Europe/Istanbul'
 
 /** A time as the response writes it. */
-const liveTime = (time: DateTime): LiveTime =>
+export const liveTime = (time: DateTime): LiveTime =>
   time.setZone(zone).startOf('second').toISO({ suppressMilliseconds: true })!
 
 /** A time as the response writes it where stop times count from it: to the nearest second, as they are. */
