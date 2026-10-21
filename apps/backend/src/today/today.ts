@@ -24,7 +24,7 @@ import type {
  * Upstream can't be reached once the last successful poll is this old, in seconds. It is when the logger's
  * blind spot starts.
  */
-const unreachableAfter = 10
+const unreachableAfter = 30
 
 /** A tracked trip loses its tracking once its vehicle's latest fix is over this old, in seconds. */
 const trackedFor = 60

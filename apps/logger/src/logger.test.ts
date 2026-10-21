@@ -31,7 +31,8 @@ afterEach(async () => {
 const at = (clock: string) => new Date(`2026-10-08T${clock}+03:00`)
 
 /** The time `seconds` after 09:00:00, as HH:MM:SS. */
-const after = (seconds: number) => `09:00:${String(seconds).padStart(2, '0')}`
+const after = (seconds: number) =>
+  `09:${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
 
 /** A vehicle as upstream serves it: the example of `docs/upstream.md`, with some of its fields changed. */
 const served = (changes: object = {}) => ({
@@ -466,26 +467,27 @@ test('a poll with nothing new in it is lost too while Postgres can not be writte
   expect(await lastSuccessfulPoll()).toBe('09:00:00')
 })
 
-test('Postgres unreachable for 12 s while upstream answers is a blind spot', async () => {
+test('Postgres unreachable for 32 s while upstream answers is a blind spot', async () => {
   const postgres = await cuttableWayToPostgres()
   const logger = loggerPolledByHand(postgres.url)
   await logger.poll(after(0), [served({ id: '06 DF 8064' })])
 
   await postgres.cut()
-  for (let lost = 1; lost <= 12; lost++) await logger.poll(after(lost), [served({ id: '06 DF 8064' })])
+  // Every 4th second's poll stands for the polls lost in between.
+  for (let lost = 4; lost <= 32; lost += 4) await logger.poll(after(lost), [served({ id: '06 DF 8064' })])
   await postgres.mend()
-  await logger.poll(after(13), [served({ id: '06 DF 8064' }), served({ id: '06 GE 5351' })])
+  await logger.poll(after(33), [served({ id: '06 DF 8064' }), served({ id: '06 GE 5351' })])
 
-  expect(await blindSpots()).toEqual([['09:00:00', '09:00:13', 'postgres']])
+  expect(await blindSpots()).toEqual([['09:00:00', '09:00:33', 'postgres']])
   expect(await listings()).toEqual([
     ['06 DF 8064', '09:00:00', '09:00:00'],
-    ['06 DF 8064', '09:00:13', null],
-    ['06 GE 5351', '09:00:13', null],
+    ['06 DF 8064', '09:00:33', null],
+    ['06 GE 5351', '09:00:33', null],
   ])
   expect(await observed('plate')).toEqual([
     ['09:00:00', '06 DF 8064'],
-    ['09:00:13', '06 DF 8064'],
-    ['09:00:13', '06 GE 5351'],
+    ['09:00:33', '06 DF 8064'],
+    ['09:00:33', '06 GE 5351'],
   ])
 })
 
@@ -520,44 +522,44 @@ test('the time of the last successful poll is kept in Postgres as the logger goe
   expect(await lastSuccessfulPoll()).toBe('09:00:02')
 })
 
-test('upstream failing for 12 s is a blind spot, written once by the first successful poll after it', async () => {
+test('upstream failing for 32 s is a blind spot, written once by the first successful poll after it', async () => {
   const logger = loggerPolledByHand()
   await logger.poll(after(0), [served({ id: '06 DF 8064' }), served({ id: '06 GE 5351' })])
   await logger.poll(after(1), [served({ id: '06 DF 8064' }), served({ id: '06 GE 5351' })])
 
-  for (let failed = 1; failed <= 12; failed++) await logger.pollAnswered(after(1 + failed), 503, '')
+  for (let failed = 1; failed <= 32; failed++) await logger.pollAnswered(after(1 + failed), 503, '')
   expect(await blindSpots()).toEqual([])
   expect(await listings()).toEqual([
     ['06 DF 8064', '09:00:00', null],
     ['06 GE 5351', '09:00:00', null],
   ])
 
-  await logger.poll(after(14), [served({ id: '06 DF 8064' })])
-  await logger.poll(after(15), [served({ id: '06 DF 8064' })])
+  await logger.poll(after(34), [served({ id: '06 DF 8064' })])
+  await logger.poll(after(35), [served({ id: '06 DF 8064' })])
 
-  expect(await blindSpots()).toEqual([['09:00:01', '09:00:14', 'upstream']])
+  expect(await blindSpots()).toEqual([['09:00:01', '09:00:34', 'upstream']])
   // The open listings are completed at the last successful poll before it, and the vehicle still listed gets a new one.
   expect(await listings()).toEqual([
     ['06 DF 8064', '09:00:00', '09:00:01'],
     ['06 GE 5351', '09:00:00', '09:00:01'],
-    ['06 DF 8064', '09:00:14', null],
+    ['06 DF 8064', '09:00:34', null],
   ])
   // Its new listing's first poll writes an observation, though it is served unchanged.
   expect(await observed('plate')).toEqual([
     ['09:00:00', '06 DF 8064'],
     ['09:00:00', '06 GE 5351'],
-    ['09:00:14', '06 DF 8064'],
+    ['09:00:34', '06 DF 8064'],
   ])
 })
 
-test('upstream failing for 8 s leaves nothing in the record, and listings carry on', async () => {
+test('upstream failing for 28 s leaves nothing in the record, and listings carry on', async () => {
   const notifications = await listenForNotifications()
   const logger = loggerPolledByHand()
   await logger.poll(after(0), [served({ ago: 0.2 })])
   await notifications()
 
-  for (let failed = 1; failed <= 8; failed++) await logger.pollUnanswered(after(failed))
-  await logger.poll(after(9), [served({ ago: 0.3 })])
+  for (let failed = 1; failed <= 28; failed++) await logger.pollUnanswered(after(failed))
+  await logger.poll(after(29), [served({ ago: 0.3 })])
 
   expect(await blindSpots()).toEqual([])
   expect(await listings()).toEqual([['06 DF 8064', '09:00:00', null]])
@@ -570,13 +572,13 @@ test('a blind spot with no listing open, and no vehicle after it, writes its row
   const logger = loggerPolledByHand()
   await logger.pollAnswered(after(0), 200, '')
 
-  for (let failed = 1; failed <= 12; failed++) await logger.pollUnanswered(after(failed))
+  for (let failed = 1; failed <= 32; failed++) await logger.pollUnanswered(after(failed))
   expect(await notifications()).toEqual([])
-  expect(await logger.pollAnswered(after(13), 200, '')).toEqual({ successful: true })
+  expect(await logger.pollAnswered(after(33), 200, '')).toEqual({ successful: true })
 
-  expect(await blindSpots()).toEqual([['09:00:00', '09:00:13', 'upstream']])
+  expect(await blindSpots()).toEqual([['09:00:00', '09:00:33', 'upstream']])
   expect(await notifications()).toEqual([''])
-  expect(await lastSuccessfulPoll()).toBe('09:00:13')
+  expect(await lastSuccessfulPoll()).toBe('09:00:33')
 })
 
 test.each([
@@ -600,12 +602,12 @@ test.each([
   for (let second = 1; second <= 3; second++) {
     expect(await stopped[first](second)).toMatchObject({ successful: false, stoppedBy: first })
   }
-  for (let second = 4; second <= 12; second++) {
+  for (let second = 4; second <= 32; second += 4) {
     expect(await stopped[then](second)).toMatchObject({ successful: false, stoppedBy: then })
   }
-  await logger.poll(after(13), [])
+  await logger.poll(after(33), [])
 
-  expect(await blindSpots()).toEqual([['09:00:00', '09:00:13', first]])
+  expect(await blindSpots()).toEqual([['09:00:00', '09:00:33', first]])
 })
 
 test('a logger killed and started 4 s later leaves no trace: the listings Postgres holds open carry on', async () => {
@@ -630,25 +632,25 @@ test('a logger killed and started 4 s later leaves no trace: the listings Postgr
   ])
 })
 
-test('a logger killed and started 15 s later leaves a blind spot from the last successful poll, with why `logger`', async () => {
+test('a logger killed and started 35 s later leaves a blind spot from the last successful poll, with why `logger`', async () => {
   const killed = loggerPolledByHand()
   await killed.poll(after(0), [served({ id: '06 DF 8064' }), served({ id: '06 GE 5351' })])
   await killed.poll(after(1), [served({ id: '06 DF 8064' }), served({ id: '06 GE 5351' })])
 
   const started = loggerPolledByHand()
-  await started.poll(after(16), [served({ id: '06 DF 8064' })])
-  await started.poll(after(17), [served({ id: '06 DF 8064' })])
+  await started.poll(after(36), [served({ id: '06 DF 8064' })])
+  await started.poll(after(37), [served({ id: '06 DF 8064' })])
 
-  expect(await blindSpots()).toEqual([['09:00:01', '09:00:16', 'logger']])
+  expect(await blindSpots()).toEqual([['09:00:01', '09:00:36', 'logger']])
   expect(await listings()).toEqual([
     ['06 DF 8064', '09:00:00', '09:00:01'],
     ['06 GE 5351', '09:00:00', '09:00:01'],
-    ['06 DF 8064', '09:00:16', null],
+    ['06 DF 8064', '09:00:36', null],
   ])
   expect(await observed('plate')).toEqual([
     ['09:00:00', '06 DF 8064'],
     ['09:00:00', '06 GE 5351'],
-    ['09:00:16', '06 DF 8064'],
+    ['09:00:36', '06 DF 8064'],
   ])
 })
 
@@ -657,11 +659,11 @@ test('why is `logger` when the blind spot had already started when the logger di
   await killed.poll(after(0), [served()])
 
   const started = loggerPolledByHand()
-  await started.pollUnanswered(after(15))
-  await started.pollUnanswered(after(16))
-  await started.poll(after(17), [served()])
+  await started.pollUnanswered(after(35))
+  await started.pollUnanswered(after(36))
+  await started.poll(after(37), [served()])
 
-  expect(await blindSpots()).toEqual([['09:00:00', '09:00:17', 'logger']])
+  expect(await blindSpots()).toEqual([['09:00:00', '09:00:37', 'logger']])
 })
 
 test('why is what stopped the first poll when the logger started before the blind spot did', async () => {
@@ -669,13 +671,13 @@ test('why is what stopped the first poll when the logger started before the blin
   await killed.poll(after(0), [served()])
 
   const started = loggerPolledByHand()
-  for (let second = 4; second <= 12; second++) await started.pollUnanswered(after(second))
-  await started.poll(after(13), [served()])
+  for (let second = 4; second <= 32; second++) await started.pollUnanswered(after(second))
+  await started.poll(after(33), [served()])
 
-  expect(await blindSpots()).toEqual([['09:00:00', '09:00:13', 'upstream']])
+  expect(await blindSpots()).toEqual([['09:00:00', '09:00:33', 'upstream']])
   expect(await listings()).toEqual([
     ['06 DF 8064', '09:00:00', '09:00:00'],
-    ['06 DF 8064', '09:00:13', null],
+    ['06 DF 8064', '09:00:33', null],
   ])
 })
 
@@ -718,45 +720,45 @@ test('a logger that starts while Postgres is unreachable carries on once it can 
   expect(await lastSuccessfulPoll()).toBe('09:00:07')
 })
 
-test('a blind spot starts after 10 s without a successful poll', async () => {
+test('a blind spot starts after 30 s without a successful poll', async () => {
   const logger = loggerPolledByHand()
   await logger.poll(after(0), [served()])
-  for (let failed = 1; failed <= 9; failed++) await logger.pollUnanswered(after(failed))
+  for (let failed = 1; failed <= 29; failed++) await logger.pollUnanswered(after(failed))
 
-  await logger.poll(after(10), [served()])
+  await logger.poll(after(30), [served()])
 
-  expect(await blindSpots()).toEqual([['09:00:00', '09:00:10', 'upstream']])
+  expect(await blindSpots()).toEqual([['09:00:00', '09:00:30', 'upstream']])
 })
 
-test('10 s in which a running logger made no poll is a blind spot with why `logger`', async () => {
+test('30 s in which a running logger made no poll is a blind spot with why `logger`', async () => {
   const logger = loggerPolledByHand()
   await logger.poll(after(0), [served()])
 
-  await logger.poll(after(12), [served()])
+  await logger.poll(after(32), [served()])
 
-  expect(await blindSpots()).toEqual([['09:00:00', '09:00:12', 'logger']])
+  expect(await blindSpots()).toEqual([['09:00:00', '09:00:32', 'logger']])
 })
 
 test('each blind spot says why by itself, and starts at the last successful poll before it', async () => {
   const postgres = await cuttableWayToPostgres()
   const logger = loggerPolledByHand(postgres.url)
   await logger.poll(after(0), [served()])
-  for (let failed = 1; failed <= 12; failed++) await logger.pollUnanswered(after(failed))
-  await logger.poll(after(13), [served()])
-  await logger.poll(after(14), [served()])
+  for (let failed = 1; failed <= 32; failed++) await logger.pollUnanswered(after(failed))
+  await logger.poll(after(33), [served()])
+  await logger.poll(after(34), [served()])
 
   await postgres.cut()
-  for (let lost = 1; lost <= 12; lost++) await logger.poll(after(14 + lost), [served()])
+  for (let lost = 4; lost <= 32; lost += 4) await logger.poll(after(34 + lost), [served()])
   await postgres.mend()
-  await logger.poll(after(27), [served()])
+  await logger.poll(after(67), [served()])
 
   expect(await blindSpots()).toEqual([
-    ['09:00:00', '09:00:13', 'upstream'],
-    ['09:00:14', '09:00:27', 'postgres'],
+    ['09:00:00', '09:00:33', 'upstream'],
+    ['09:00:34', '09:01:07', 'postgres'],
   ])
   expect(await listings()).toEqual([
     ['06 DF 8064', '09:00:00', '09:00:00'],
-    ['06 DF 8064', '09:00:13', '09:00:14'],
-    ['06 DF 8064', '09:00:27', null],
+    ['06 DF 8064', '09:00:33', '09:00:34'],
+    ['06 DF 8064', '09:01:07', null],
   ])
 })

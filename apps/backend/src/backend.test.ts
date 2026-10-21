@@ -309,17 +309,17 @@ test("a vehicle `vehicles.json` doesn't have is shown as any other", async () =>
   ])
 })
 
-test("once the last successful poll is 10 s old no vehicle is shown, and the response says that upstream can't be reached", async () => {
+test("once the last successful poll is 30 s old no vehicle is shown, and the response says that upstream can't be reached", async () => {
   await record.listed('06 DF 8064', '08:50:00')
   await record.fix('06 DF 8064', '09:00:00', a1Gate)
   await record.polled('09:00:05')
   const backend = backendByHand()
 
-  expect(withoutDepartures(await backend.liveWhileQuiet('09:00:14'))).toEqual({
+  expect(withoutDepartures(await backend.liveWhileQuiet('09:00:34'))).toEqual({
     vehicles: [{ plate: '06 DF 8064', lat: 39.907168, lng: 32.784343, listedAt: written('08:50:00') }],
   })
   // The logger has written nothing: the listing's row is still open.
-  expect(withoutDepartures(await backend.liveWhileQuiet('09:00:15'))).toEqual({
+  expect(withoutDepartures(await backend.liveWhileQuiet('09:00:35'))).toEqual({
     vehicles: [],
     upstreamUnreachable: true,
   })
@@ -341,7 +341,7 @@ test('after a blind spot, the vehicles upstream still lists are shown again, lis
   await record.fix('06 DF 8063', '09:00:00', a1Gate)
   await record.polled('09:00:05')
   const backend = backendByHand()
-  expect(withoutDepartures(await backend.liveWhileQuiet('09:00:20'))).toEqual({
+  expect(withoutDepartures(await backend.liveWhileQuiet('09:00:35'))).toEqual({
     vehicles: [],
     upstreamUnreachable: true,
   })
@@ -668,7 +668,7 @@ async function stopPostgres() {
   return { back }
 }
 
-test("while Postgres is stopped the backend answers from memory, and says that upstream can't be reached once the last poll it knows of is 10 s old", async () => {
+test("while Postgres is stopped the backend answers from memory, and says that upstream can't be reached once the last poll it knows of is 30 s old", async () => {
   const backend = await backendWithOneVehicle()
   const oneVehicle = {
     vehicles: [{ plate: '06 DF 8064', lat: 39.907168, lng: 32.784343, listedAt: written('08:50:00') }],
@@ -681,15 +681,15 @@ test("while Postgres is stopped the backend answers from memory, and says that u
 
   expect(await backend.read('09:00:04')).toMatchObject({ successful: false })
   expect(await live('09:00:04')).toEqual(oneVehicle)
-  expect(await backend.read('09:00:11')).toMatchObject({ successful: false })
-  expect(await live('09:00:11')).toEqual({ vehicles: [], upstreamUnreachable: true })
-  expect((await backend.ask('09:00:11', '/health')).status).toBe(200)
+  expect(await backend.read('09:00:31')).toMatchObject({ successful: false })
+  expect(await live('09:00:31')).toEqual({ vehicles: [], upstreamUnreachable: true })
+  expect((await backend.ask('09:00:31', '/health')).status).toBe(200)
 
   // It connects again by itself, a second after it was refused.
   await postgres.back()
-  const readAgain = async () => expect(await backend.read('09:00:20')).toMatchObject({ successful: true })
+  const readAgain = async () => expect(await backend.read('09:00:40')).toMatchObject({ successful: true })
   await vi.waitFor(readAgain, 3000)
-  expect(withoutDepartures(await backend.live('09:00:21'))).toEqual(oneVehicle)
+  expect(withoutDepartures(await backend.live('09:00:41'))).toEqual(oneVehicle)
 })
 
 test('the response holds each departure of the service day, in the order they depart: its line, departure time and state', async () => {
@@ -1410,17 +1410,17 @@ test('a listing that closes before its start confirms takes nothing back: the de
   })
 })
 
-test("once the last successful poll is 10 s old, before the logger has written the blind spot's row, every tracked bus is a ghost bus carried on from its last fix. A second short of that, nothing changes", async () => {
+test("once the last successful poll is 30 s old, before the logger has written the blind spot's row, every tracked bus is a ghost bus carried on from its last fix. A second short of that, nothing changes", async () => {
   await drivesThe0900('06 BK 1001')
   const backend = backendByHand()
   await backend.live('08:59:41')
 
-  const short = await backend.liveWhileQuiet('08:59:50')
+  const short = await backend.liveWhileQuiet('09:00:10')
   expect(short.upstreamUnreachable).toBeUndefined()
   expect(short.vehicles).toEqual([{ plate: '06 BK 1001' }])
   expect(departureIn(short, 'yellow-red', '09:00')).toMatchObject({ state: 'tracked', vehicle: '06 BK 1001' })
 
-  const quiet = await backend.liveWhileQuiet('08:59:51')
+  const quiet = await backend.liveWhileQuiet('09:00:11')
 
   expect(quiet.upstreamUnreachable).toBe(true)
   expect(quiet.vehicles).toEqual([])
@@ -1794,7 +1794,7 @@ test("while upstream can't be reached a due departure stays due, and names no ex
   const backend = backendByHand()
   expect(the2030(await backend.live('20:30:30'))).toMatchObject({ state: 'due', expected: ['06 BK 1001'] })
 
-  const quiet = await backend.liveWhileQuiet('20:30:40')
+  const quiet = await backend.liveWhileQuiet('20:31:00')
 
   expect(quiet.upstreamUnreachable).toBe(true)
   expect(quiet.vehicles).toEqual([])
@@ -1806,7 +1806,7 @@ test("a vehicle listed before and after a blind spot keeps the departure it was 
   const backend = backendByHand()
   await backend.live('20:24:00')
 
-  const during = await backend.liveWhileQuiet('20:24:10')
+  const during = await backend.liveWhileQuiet('20:24:30')
   expect(during.vehicles).toEqual([])
   expect(the2030(during)).toEqual({ line: 'purple', time: written('20:30:00'), state: 'notDeparted' })
 
@@ -1894,7 +1894,7 @@ test('a backend restarted during or after a blind spot shows what one that ran t
   }
 
   const during = backendByHand()
-  const quiet = await sameAsAllDay(during, '18:33:20')
+  const quiet = await sameAsAllDay(during, '18:33:40')
   expect(quiet.vehicles).toEqual([])
   expect(departureIn(quiet, 'brown', '18:20')).toMatchObject({ state: 'ghostBus', fix: { place: 2000 } })
 

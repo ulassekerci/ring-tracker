@@ -1,4 +1,4 @@
--- One row per blind spot: a stretch of 10 s or more that no successful poll covers. It runs from the last
+-- One row per blind spot: a stretch of 30 s or more that no successful poll covers. It runs from the last
 -- successful poll before it to the first one after, which writes the row. `why` is for debugging:
 -- `logger` when the logger wasn't running, and otherwise what stopped the first poll in the blind spot.
 create table blind_spots (
