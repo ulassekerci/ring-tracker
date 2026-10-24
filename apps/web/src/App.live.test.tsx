@@ -250,7 +250,7 @@ test('once the newest answer is 10 s old the pins turn grey, at 60 s they go, an
   expect(pins().map(grey)).toEqual([true])
   await after(100)
   expect(pins()).toEqual([])
-  // The stop dots stay.
+  // The stop signs stay.
   expect(screen.getByRole('button', { name: 'İsa Demiray' })).toBeDefined()
 
   // The page asked at 60 s, and asks next at 63 s.

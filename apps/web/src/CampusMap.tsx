@@ -1,12 +1,12 @@
 import type { RouteStop } from '@ring/types'
-import type { LngLatBoundsLike, StyleSpecification } from 'maplibre-gl'
+import type { ExpressionSpecification, LngLatBoundsLike, StyleSpecification } from 'maplibre-gl'
 // MapLibre looks for its worker next to its own file, which is nowhere once the page is bundled.
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { useEffect, useMemo } from 'react'
-import { GeolocateControl, Layer, Map, Marker, NavigationControl, Source, useMap } from 'react-map-gl/maplibre'
+import { GeolocateControl, Layer, Map, NavigationControl, Source, useMap } from 'react-map-gl/maplibre'
 import basemap from './basemap-style.json'
-import { cn } from './cn.ts'
 import { routeLeft } from './path.ts'
+import { StopSigns } from './StopSigns.tsx'
 import { VehicleMarker } from './VehicleMarker.tsx'
 import { tripOf } from './vehicles.ts'
 import type { ShownVehicle } from './vehicles.ts'
@@ -16,6 +16,29 @@ const campus: LngLatBoundsLike = [
   [32.7655, 39.8845],
   [32.791, 39.9075],
 ]
+
+/** The map's own most. */
+const maxZoom = 18
+
+/** How far apart, in px, a selected stop is put from the stop closest to it, where they are closer. */
+const apart = 48
+
+/**
+ * The basemap with its own bus stops left out, so every bus stop on the map is one of ours. Its other transit,
+ * such as the metro, stays.
+ */
+const style: StyleSpecification = (() => {
+  const { layers, ...rest } = basemap as StyleSpecification
+  const notBus: ExpressionSpecification = ['!=', ['get', 'class'], 'bus']
+  return {
+    ...rest,
+    layers: layers.map((layer) =>
+      layer.type === 'symbol' && layer['source-layer'] === 'poi'
+        ? { ...layer, filter: ['all', (layer.filter ?? true) as ExpressionSpecification, notBus] }
+        : layer,
+    ),
+  }
+})()
 
 /** The theme's ink, which a layer of the map can't read from the page's styles. */
 const ink = '#172026'
@@ -34,8 +57,8 @@ const pinOf = (vehicle: ShownVehicle) => {
 }
 
 /**
- * The map, filling what it is given, with a dot for each stop there is and a pin for each vehicle. `selected`
- * is the stop whose dot stands out, and `onStop` is told the stop whose dot is tapped. `selectedVehicle` is the
+ * The map, filling what it is given, with a sign for each stop there is and a pin for each vehicle. `selected`
+ * is the stop whose sign stands out, and `onStop` is told the stop whose sign is tapped. `selectedVehicle` is the
  * id of the vehicle whose pin has a ring, and `onVehicle` is told the id of the vehicle whose pin is tapped. Of
  * a tracked or ghost bus that is selected, the map draws what is left of its section, and of a waiting bus the
  * first section of its departure. Pins are grey while `stale`, and stay where they are. `ahead` is how far
@@ -77,20 +100,30 @@ export function CampusMap({
    * the vehicle's place along its line changes.
    */
   const route = useMemo(() => (line && place !== undefined ? routeLeft(line, place) : undefined), [line, place])
+  const stop = selected === undefined ? undefined : stops[selected]
+  /** How far the selected stop is from the stop closest to it, in metres. */
+  const closest = useMemo(() => {
+    if (!stop) return undefined
+    return Math.min(
+      ...Object.entries(stops)
+        .filter(([id]) => id !== selected)
+        .map(([, other]) => metres(stop, other)),
+    )
+  }, [stop, selected, stops])
 
   return (
     <Map
-      mapStyle={basemap as StyleSpecification}
+      mapStyle={style}
       workerUrl={workerUrl}
       initialViewState={{ bounds: campus, fitBoundsOptions: { padding: 24 } }}
       minZoom={11}
-      maxZoom={18}
+      maxZoom={maxZoom}
       maxPitch={0}
       dragRotate={false}
       attributionControl={{ compact: true }}
     >
       <Behaviour />
-      <Centred on={selected === undefined ? undefined : stops[selected]} coveredLeft={coveredLeft} />
+      <Centred on={stop} closest={closest} coveredLeft={coveredLeft} />
       <NavigationControl position="top-right" showCompass={false} />
       <GeolocateControl position="top-right" positionOptions={{ enableHighAccuracy: true }} trackUserLocation />
       {route && (
@@ -100,25 +133,7 @@ export function CampusMap({
           <Layer type="line" layout={rounded} paint={{ 'line-color': ['get', 'color'], 'line-width': 4 }} />
         </Source>
       )}
-      {Object.entries(stops).map(([id, stop]) => (
-        <Marker key={id} longitude={stop.lng} latitude={stop.lat} style={{ zIndex: id === selected ? 1 : 0 }}>
-          {/* The button is the finger-sized target, around a dot that is smaller. */}
-          <button
-            type="button"
-            aria-label={stop.name}
-            aria-current={id === selected || undefined}
-            onClick={() => onStop(id)}
-            className="grid size-7 place-items-center"
-          >
-            <span
-              className={cn(
-                'block size-2.5 rounded-full border-2 border-ink-2 bg-surface',
-                id === selected && 'size-[18px] border-4 border-accent shadow-[0_0_0_3px_rgb(14_111_122/0.25)]',
-              )}
-            />
-          </button>
-        </Marker>
-      ))}
+      <StopSigns stops={stops} selected={selected} onStop={onStop} />
       {vehicles.map((vehicle) => (
         <VehicleMarker
           key={pinOf(vehicle)}
@@ -163,16 +178,35 @@ function Behaviour() {
 
 /**
  * Brings the selected stop to the middle of what the map shows clear of a card over it. A phone's sheet takes
- * the lower part of the screen from the map, and a stop picked in the stop finder can be anywhere.
+ * the lower part of the screen from the map, and a stop picked in the stop finder can be anywhere. Where the
+ * stop closest to it, `closest` m away, is under `apart` px away, the map also zooms in until it is `apart` px
+ * away, up to the map's own most. The map never zooms out here.
  */
-function Centred({ on, coveredLeft }: { on?: RouteStop; coveredLeft: number }) {
+function Centred({ on, closest = Infinity, coveredLeft }: { on?: RouteStop; closest?: number; coveredLeft: number }) {
   const map = useMap().current
   const [lng, lat] = [on?.lng, on?.lat]
 
   useEffect(() => {
-    if (lng !== undefined && lat !== undefined)
-      map?.easeTo({ center: [lng, lat], padding: { top: 0, right: 0, bottom: 0, left: coveredLeft } })
-  }, [map, lng, lat, coveredLeft])
+    if (lng === undefined || lat === undefined || !map) return
+    // The sheet that opens with the stop has just made a phone's map shorter, and MapLibre learns of that a
+    // frame later. A move that starts before then keeps the old height to its end, which puts the stop as far
+    // down as the middle of the whole screen, under the sheet.
+    map.resize()
+    // MapLibre's tiles are 512 px: at zoom z a px is 78271.517 · cos(lat) / 2^z m.
+    const zoom = Math.min(Math.log2((apart * 78271.517 * Math.cos((lat * Math.PI) / 180)) / closest), maxZoom)
+    map.easeTo({
+      center: [lng, lat],
+      ...(zoom > map.getZoom() && { zoom }),
+      padding: { top: 0, right: 0, bottom: 0, left: coveredLeft },
+    })
+  }, [map, lng, lat, closest, coveredLeft])
 
   return null
+}
+
+/** How far apart two stops are, in metres, near enough for a campus. */
+function metres(a: RouteStop, b: RouteStop) {
+  const east = (a.lng - b.lng) * 111_320 * Math.cos((a.lat * Math.PI) / 180)
+  const north = (a.lat - b.lat) * 110_574
+  return Math.hypot(east, north)
 }

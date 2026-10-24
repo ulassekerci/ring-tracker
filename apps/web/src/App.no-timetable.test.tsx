@@ -157,7 +157,7 @@ test.each([
   expect(terms()).toEqual(['Plate', 'Listed at'])
 })
 
-/** Opens the sheet of the stop with this name from its dot on the map. */
+/** Opens the sheet of the stop with this name from its sign on the map. */
 async function openStop(user: ReturnType<typeof userEvent.setup>, stop: string) {
   await user.click(await within(screen.getByTestId('map')).findByRole('button', { name: stop }))
   await screen.findByRole('heading', { name: stop })

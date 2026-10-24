@@ -98,7 +98,7 @@ test("a tracked bus is a pin on its latest fix along its line's path, in its sec
   expect(Math.abs(headingOf(onKirmizi)[0])).toBeCloseTo(180, 1)
 })
 
-/** Opens the sheet of the stop with this name from its dot on the map. */
+/** Opens the sheet of the stop with this name from its sign on the map. */
 async function openStop(stop: string) {
   fireEvent.click(within(screen.getByTestId('map')).getByRole('button', { name: stop }))
   await after(0)

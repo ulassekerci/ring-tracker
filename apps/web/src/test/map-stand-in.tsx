@@ -36,4 +36,34 @@ export const NavigationControl = () => null
 
 export const GeolocateControl = () => null
 
-export const useMap = () => ({})
+/** What the page asks of the map: to learn its size again, or to move. */
+export type Asked = 'resize' | { center: [lng: number, lat: number]; zoom?: number; padding: object }
+
+/**
+ * The map the page reaches through `useMap`. It keeps what it was asked in `asked`, and is at `zoom`, which a
+ * move with a zoom changes, and `zoomTo` does as a rider's fingers would.
+ */
+export const shown = { zoom: 14, asked: [] as Asked[] }
+
+const onZoom = new Set<() => void>()
+
+/** Zooms the map to `zoom`, telling whoever listens for it. */
+export function zoomTo(zoom: number) {
+  shown.zoom = zoom
+  for (const listener of onZoom) listener()
+}
+
+const map = {
+  getZoom: () => shown.zoom,
+  resize: () => void shown.asked.push('resize'),
+  easeTo: (move: Exclude<Asked, 'resize'>) => {
+    shown.asked.push(move)
+    if (move.zoom !== undefined) zoomTo(move.zoom)
+  },
+  on: (_: 'zoom', listener: () => void) => void onZoom.add(listener),
+  off: (_: 'zoom', listener: () => void) => void onZoom.delete(listener),
+  getMap: () => ({ touchZoomRotate: { disableRotation() {} }, keyboard: { disableRotation() {} } }),
+  getContainer: () => document.createElement('div'),
+}
+
+export const useMap = () => ({ current: map })

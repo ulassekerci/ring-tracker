@@ -53,7 +53,7 @@ const departure = (
 /** What the response says of a line while no line shows estimates. */
 const noEstimates = { noEstimates: true } as const
 
-/** Opens the page, and the sheet of the stop with this name from its dot on the map. */
+/** Opens the page, and the sheet of the stop with this name from its sign on the map. */
 async function openSheet(stop: string) {
   const user = userEvent.setup()
   render(<App />)
@@ -107,7 +107,7 @@ test('a ghost bus\'s row reads "running · position unknown" above the heading, 
     'Not departed yet',
     ['Lacivert Ring', 'Departs Doğu Yurtlar at 18:30', "Estimates for Lacivert Ring aren't reliable enough to show."],
   ])
-  // The map has a dot for each of the 36 stops and nothing else.
+  // The map has a sign for each of the 36 stops and nothing else.
   expect(within(screen.getByTestId('map')).getAllByRole('button')).toHaveLength(36)
 })
 

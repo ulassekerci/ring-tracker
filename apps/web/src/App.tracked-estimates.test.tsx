@@ -82,7 +82,7 @@ const placeOf = (pin: HTMLElement) => {
 /** A point of the map, to half a metre: a pin moves a frame at a time. */
 const near = ([lng, lat]: Position) => [expect.closeTo(lng, 5), expect.closeTo(lat, 5)]
 
-/** Opens the sheet of the stop with this name from its dot on the map. */
+/** Opens the sheet of the stop with this name from its sign on the map. */
 async function openStop(stop: string) {
   fireEvent.click(within(screen.getByTestId('map')).getByRole('button', { name: stop }))
   await after(0)

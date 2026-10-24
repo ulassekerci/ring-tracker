@@ -148,7 +148,7 @@ test('a waiting bus is a stopwatch pin on its latest fix, at the garage or anywh
   expect(pins().map((pin) => waitingMarks(pin).length)).toEqual([1, 1])
 })
 
-/** Opens the sheet of the stop with this name from its dot on the map. */
+/** Opens the sheet of the stop with this name from its sign on the map. */
 async function openStop(stop: string) {
   fireEvent.click(within(screen.getByTestId('map')).getByRole('button', { name: stop }))
   await after(0)
