@@ -2,11 +2,12 @@ import type { RouteStop } from '@ring/types'
 import type { LngLatBoundsLike, StyleSpecification } from 'maplibre-gl'
 // MapLibre looks for its worker next to its own file, which is nowhere once the page is bundled.
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
-import { useEffect, useMemo } from 'react'
-import { GeolocateControl, Layer, Map, Marker, NavigationControl, Source, useMap } from 'react-map-gl/maplibre'
+import { useEffect, useMemo, useState } from 'react'
+import { GeolocateControl, Layer, Map, NavigationControl, Source, useMap } from 'react-map-gl/maplibre'
 import basemap from './basemap-style.json'
-import { cn } from './cn.ts'
 import { routeLeft } from './path.ts'
+import { StopMarkers, withoutOsmBusStops } from './StopMarkers.prototype.tsx'
+import type { Tap } from './StopMarkers.prototype.tsx'
 import { VehicleMarker } from './VehicleMarker.tsx'
 import { tripOf } from './vehicles.ts'
 import type { ShownVehicle } from './vehicles.ts'
@@ -16,6 +17,9 @@ const campus: LngLatBoundsLike = [
   [32.7655, 39.8845],
   [32.791, 39.9075],
 ]
+
+/** PROTOTYPE: the basemap without OSM's bus stops. */
+const prototypeStyle = withoutOsmBusStops(basemap as StyleSpecification)
 
 /** The theme's ink, which a layer of the map can't read from the page's styles. */
 const ink = '#172026'
@@ -77,10 +81,12 @@ export function CampusMap({
    * the vehicle's place along its line changes.
    */
   const route = useMemo(() => (line && place !== undefined ? routeLeft(line, place) : undefined), [line, place])
+  /** PROTOTYPE: the latest tap on a stop's sign, which zooms in on the stop it selects. */
+  const [tap, setTap] = useState<Tap>()
 
   return (
     <Map
-      mapStyle={basemap as StyleSpecification}
+      mapStyle={prototypeStyle}
       workerUrl={workerUrl}
       initialViewState={{ bounds: campus, fitBoundsOptions: { padding: 24 } }}
       minZoom={11}
@@ -90,7 +96,11 @@ export function CampusMap({
       attributionControl={{ compact: true }}
     >
       <Behaviour />
-      <Centred on={selected === undefined ? undefined : stops[selected]} coveredLeft={coveredLeft} />
+      <Centred
+        on={selected === undefined ? undefined : stops[selected]}
+        tap={tap?.stop === selected ? tap : undefined}
+        coveredLeft={coveredLeft}
+      />
       <NavigationControl position="top-right" showCompass={false} />
       <GeolocateControl position="top-right" positionOptions={{ enableHighAccuracy: true }} trackUserLocation />
       {route && (
@@ -100,25 +110,8 @@ export function CampusMap({
           <Layer type="line" layout={rounded} paint={{ 'line-color': ['get', 'color'], 'line-width': 4 }} />
         </Source>
       )}
-      {Object.entries(stops).map(([id, stop]) => (
-        <Marker key={id} longitude={stop.lng} latitude={stop.lat} style={{ zIndex: id === selected ? 1 : 0 }}>
-          {/* The button is the finger-sized target, around a dot that is smaller. */}
-          <button
-            type="button"
-            aria-label={stop.name}
-            aria-current={id === selected || undefined}
-            onClick={() => onStop(id)}
-            className="grid size-7 place-items-center"
-          >
-            <span
-              className={cn(
-                'block size-2.5 rounded-full border-2 border-ink-2 bg-surface',
-                id === selected && 'size-[18px] border-4 border-accent shadow-[0_0_0_3px_rgb(14_111_122/0.25)]',
-              )}
-            />
-          </button>
-        </Marker>
-      ))}
+      {/* PROTOTYPE: the stop marker variants, switched by ?variant= */}
+      <StopMarkers stops={stops} selected={selected} onStop={onStop} onTap={setTap} />
       {vehicles.map((vehicle) => (
         <VehicleMarker
           key={pinOf(vehicle)}
@@ -165,14 +158,23 @@ function Behaviour() {
  * Brings the selected stop to the middle of what the map shows clear of a card over it. A phone's sheet takes
  * the lower part of the screen from the map, and a stop picked in the stop finder can be anywhere.
  */
-function Centred({ on, coveredLeft }: { on?: RouteStop; coveredLeft: number }) {
+function Centred({ on, tap, coveredLeft }: { on?: RouteStop; tap?: Tap; coveredLeft: number }) {
   const map = useMap().current
   const [lng, lat] = [on?.lng, on?.lat]
 
   useEffect(() => {
-    if (lng !== undefined && lat !== undefined)
-      map?.easeTo({ center: [lng, lat], padding: { top: 0, right: 0, bottom: 0, left: coveredLeft } })
-  }, [map, lng, lat, coveredLeft])
+    if (lng === undefined || lat === undefined || !map) return
+    // The sheet that opens with the stop has just made a phone's map shorter, and MapLibre learns of that a
+    // frame later. A move that starts before then keeps the old height to its end, which puts the stop as far
+    // down as the middle of the whole screen, under the sheet.
+    map.resize()
+    map.easeTo({
+      center: [lng, lat],
+      // PROTOTYPE: a tapped stop that another is close to is zoomed in on, until the two are apart.
+      ...(tap?.zoom !== undefined && { zoom: tap.zoom }),
+      padding: { top: 0, right: 0, bottom: 0, left: coveredLeft },
+    })
+  }, [map, lng, lat, coveredLeft, tap])
 
   return null
 }
