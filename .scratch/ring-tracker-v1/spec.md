@@ -475,9 +475,11 @@ What it holds:
 
 ### The map
 
-A full-screen map that stays quiet until touched: stop dots and vehicle pins, nothing else.
+A full-screen map that stays quiet until touched: stop signs and vehicle pins, nothing else.
 
-- **Stop dots** for every stop, with finger-sized targets. The selected stop stands out.
+- **A stop sign** for every stop: a teal square with a white D, as on Turkey's bus stop signs ("Durak"), centred on the stop. Below zoom 15.5 it is a small teal square with no D. Its finger-sized target grows and shrinks with it. The selected stop's sign is a size up, always has its D, and has a teal ring outside its white edge. Pins are over signs, and a sign a pin covers stays where it is. The look is on branch `prototype/stop-pins`.
+- **The basemap's own bus stops are left out**, so every bus stop on the map is one of ours. Its other transit, such as the metro, stays.
+- **A selected stop is centred** in what the sheet or the column leaves of the map, however it was selected: from its sign, from the stop finder, or as the sheet the page reopens. Where the stop closest to it is under 48 px away on screen, the map also zooms in until it is 48 px away, up to the map's own most, zoom 18. The map never zooms out by itself, and stays where it is when the sheet closes. Gıda's two stops, 8 m apart, are still about 41 px apart at 18.
 - **Pins carry no labels.**
   - **Tracked bus**: a pin in its section's colour with a heading notch.
   - **Ghost bus**: a pin in its section's colour at its most likely spot, with the ghost icon.
@@ -493,7 +495,7 @@ A full-screen map that stays quiet until touched: stop dots and vehicle pins, no
 
 ### The stop sheet
 
-Opened by a stop dot or the stop finder. One row per arrival, in time order. A row with no arrival time is placed by its departure time.
+Opened by a stop sign or the stop finder. One row per arrival, in time order. A row with no arrival time is placed by its departure time.
 
 - **Which stop passages get a row**: every stop passage a rider can board, for tracked buses, ghost buses and unstarted departures alike.
   - A trip's end gets no row. A line's first stop shows only its departures.
@@ -567,10 +569,10 @@ Opened by a pin. The pin gets a ring, and the map draws what is left of the sect
 
 ### Losing contact
 
-- **With the backend.** Once the newest answer is 10 s old, everything stops and turns grey: pins and rows. At 60 s old, pins and rows are removed. The stop dots stay. The next answer brings everything back.
+- **With the backend.** Once the newest answer is 10 s old, everything stops and turns grey: pins and rows. At 60 s old, pins and rows are removed. The stop signs stay. The next answer brings everything back.
   - A banner reads "No connection · last updated 16:52:10" once the newest answer is 10 s old and the page has been visible for the last 10 s. Time while the page was hidden doesn't count, so a page that comes back and gets an answer shows no banner.
   - "Not ready", a Cloudflare error page and a request abandoned after 3 s count as no answer.
-  - A page opened while the backend is down shows a basemap and "No connection", with no time and no stop dots.
+  - A page opened while the backend is down shows a basemap and "No connection", with no time and no stop signs.
 - **With upstream, while the backend is fine.** A banner reads "Live positions unavailable right now. Showing estimates." On a day with no timetable it reads only "Live positions unavailable right now.", under the day's banner. It appears 10–13 s after the last successful poll, when the blind spot starts, and a stopped logger or a stopped Postgres shows it too.
 
 ### The page
@@ -579,7 +581,7 @@ Opened by a pin. The pin gets a ring, and the map draws what is left of the sect
 - **The map**: MapLibre GL 6 through react-map-gl (`react-map-gl/maplibre`).
   - A gliding pin is moved through the marker the component hands out by ref, not through React props.
   - The user's style, `basemap-style.json`, ships with the page. It is on the prototype branches today.
-  - Tiles, map fonts and map icons come from OpenFreeMap's public servers. When they can't be reached the basemap is blank, and stop dots, pins and sheets still work.
+  - Tiles, map fonts and map icons come from OpenFreeMap's public servers. When they can't be reached the basemap is blank, and stop signs, pins and sheets still work.
   - The map credit shows, as MapLibre's ⓘ button.
   - The rider's own location: MapLibre's location button, under the zoom buttons. The position never leaves the phone.
 - **On a phone, a sheet is under the map**, at most 58% of the page. Its title and × stay at the top as its rows scroll, and × is the one way to close it: it has no handle and isn't pulled. The stop finder's search covers the page.
