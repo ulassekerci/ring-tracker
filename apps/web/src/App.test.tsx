@@ -44,8 +44,8 @@ const pill = () => screen.queryByRole('button', { name: 'Which stop are you at?'
 /** The pill, once the page offers it. */
 const offered = () => screen.findByRole('button', { name: 'Which stop are you at?' })
 
-/** The stop dots on the map. */
-const dots = () => within(screen.getByTestId('map')).queryAllByRole('button')
+/** The stop signs on the map. */
+const signs = () => within(screen.getByTestId('map')).queryAllByRole('button')
 
 test('the page asks the backend for the route data once, and then offers the stop finder', async () => {
   render(<App />)
@@ -115,12 +115,12 @@ async function page() {
   return { user }
 }
 
-const dot = (name: string) => within(screen.getByTestId('map')).getByRole('button', { name })
+const sign = (name: string) => within(screen.getByTestId('map')).getByRole('button', { name })
 
-test('the map has a dot for every stop', async () => {
+test('the map has a sign for every stop', async () => {
   await page()
 
-  const names = dots().map((each) => each.getAttribute('aria-label'))
+  const names = signs().map((each) => each.getAttribute('aria-label'))
   expect(names.sort()).toEqual([
     'A2 Metro Çıkışı',
     'Doğu Yurtlar',
@@ -129,15 +129,15 @@ test('the map has a dot for every stop', async () => {
   ])
 })
 
-test("a stop's dot opens that stop's sheet, and marks the stop as the selected one", async () => {
+test("a stop's sign opens that stop's sheet, and marks the stop as the selected one", async () => {
   const { user } = await page()
 
-  await user.click(dot('İsa Demiray'))
+  await user.click(sign('İsa Demiray'))
 
   expect(screen.getByRole('heading', { name: 'İsa Demiray' })).toBeDefined()
   expect(pill()).toBeNull()
-  expect(dot('İsa Demiray').getAttribute('aria-current')).toBe('true')
-  expect(dot('İsa Demiray Karşısı').getAttribute('aria-current')).toBeNull()
+  expect(sign('İsa Demiray').getAttribute('aria-current')).toBe('true')
+  expect(sign('İsa Demiray Karşısı').getAttribute('aria-current')).toBeNull()
 })
 
 const heading = (name: string) => screen.queryByRole('heading', { name })
@@ -147,13 +147,13 @@ const closed = () => waitFor(() => expect(pill()).not.toBeNull())
 test('× closes a stop sheet, and so does Back', async () => {
   const { user } = await page()
 
-  await user.click(dot('İsa Demiray'))
+  await user.click(sign('İsa Demiray'))
   await user.click(screen.getByRole('button', { name: 'Close' }))
   await closed()
   expect(heading('İsa Demiray')).toBeNull()
-  expect(dot('İsa Demiray').getAttribute('aria-current')).toBeNull()
+  expect(sign('İsa Demiray').getAttribute('aria-current')).toBeNull()
 
-  await user.click(dot('Doğu Yurtlar'))
+  await user.click(sign('Doğu Yurtlar'))
   history.back()
   await closed()
   expect(heading('Doğu Yurtlar')).toBeNull()
@@ -177,10 +177,10 @@ test('a sheet opened from the bare map adds one history entry, and going on to a
   const { user } = await page()
   const bare = history.length
 
-  await user.click(dot('İsa Demiray'))
+  await user.click(sign('İsa Demiray'))
   expect(history.length).toBe(bare + 1)
 
-  await user.click(dot('Doğu Yurtlar'))
+  await user.click(sign('Doğu Yurtlar'))
   expect(heading('Doğu Yurtlar')).not.toBeNull()
   expect(heading('İsa Demiray')).toBeNull()
   expect(history.length).toBe(bare + 1)
@@ -210,7 +210,7 @@ test('× goes back in history, so Forward opens the sheet again', async () => {
   const { user } = await page()
   const bare = history.length
 
-  await user.click(dot('İsa Demiray'))
+  await user.click(sign('İsa Demiray'))
   await user.click(screen.getByRole('button', { name: 'Close' }))
   await closed()
   expect(history.length).toBe(bare + 1)
@@ -231,7 +231,7 @@ test('nothing about the open sheet is in the URL', async () => {
   const { user } = await page()
   const url = location.href
 
-  await user.click(dot('İsa Demiray'))
+  await user.click(sign('İsa Demiray'))
   expect(location.href).toBe(url)
 
   await user.click(screen.getByRole('button', { name: 'Close' }))
@@ -249,13 +249,13 @@ function openAgain() {
 
 test('the page comes back with the stop sheet it was left with, which closes on Back', async () => {
   const { user } = await page()
-  await user.click(dot('İsa Demiray'))
+  await user.click(sign('İsa Demiray'))
 
   openAgain()
   const bare = history.length
 
   expect(await screen.findByRole('heading', { name: 'İsa Demiray' })).toBeDefined()
-  expect(dot('İsa Demiray').getAttribute('aria-current')).toBe('true')
+  expect(sign('İsa Demiray').getAttribute('aria-current')).toBe('true')
   expect(history.length).toBe(bare + 1)
 
   history.back()
@@ -265,7 +265,7 @@ test('the page comes back with the stop sheet it was left with, which closes on 
 
 test('a closed stop sheet is forgotten', async () => {
   const { user } = await page()
-  await user.click(dot('İsa Demiray'))
+  await user.click(sign('İsa Demiray'))
   await user.click(screen.getByRole('button', { name: 'Close' }))
   await closed()
 
@@ -274,7 +274,7 @@ test('a closed stop sheet is forgotten', async () => {
   await closed()
   expect(heading('İsa Demiray')).toBeNull()
   // A stop sheet closed with Back too, here one that came back.
-  await user.click(dot('Doğu Yurtlar'))
+  await user.click(sign('Doğu Yurtlar'))
   openAgain()
   await screen.findByRole('heading', { name: 'Doğu Yurtlar' })
   history.back()
@@ -298,7 +298,7 @@ test("the stop finder's search doesn't come back", async () => {
 
 test('a stop sheet whose stop is gone from the route data stays closed, and adds no history entry', async () => {
   const { user } = await page()
-  await user.click(dot('İsa Demiray'))
+  await user.click(sign('İsa Demiray'))
   const { isaOutbound: _, ...stops } = routeData.stops
   answer = up({ ...routeData, stops })
 
@@ -312,7 +312,7 @@ test('a stop sheet whose stop is gone from the route data stays closed, and adds
 
 test('reloaded with a stop sheet open, the page still has it open and adds no history entry', async () => {
   const { user } = await page()
-  await user.click(dot('İsa Demiray'))
+  await user.click(sign('İsa Demiray'))
   const entries = history.length
 
   // A reload keeps the tab's history, and what its entries hold.
@@ -325,14 +325,14 @@ test('reloaded with a stop sheet open, the page still has it open and adds no hi
   await closed()
 })
 
-test('opened while the backend is down, the page says "No connection" on a map with no stop dots', async () => {
+test('opened while the backend is down, the page says "No connection" on a map with no stop signs', async () => {
   answer = down
 
   render(<App />)
 
   // No time comes with it: there is no last answer to give the time of.
   expect(await screen.findByText('No connection')).toBeDefined()
-  expect(dots()).toEqual([])
+  expect(signs()).toEqual([])
   expect(pill()).toBeNull()
 })
 
@@ -342,7 +342,7 @@ test("an error page in the backend's place is no connection too", async () => {
   render(<App />)
 
   expect(await screen.findByText('No connection')).toBeDefined()
-  expect(dots()).toEqual([])
+  expect(signs()).toEqual([])
 })
 
 test('the page asks again every 3 s until the backend answers, and then has its stops and no banner', async () => {
@@ -365,7 +365,7 @@ test('the page asks again every 3 s until the backend answers, and then has its 
   await after(3_000)
   expect(asked()).toHaveLength(3)
   expect(screen.queryByText('No connection')).toBeNull()
-  expect(dots()).toHaveLength(4)
+  expect(signs()).toHaveLength(4)
   expect(pill()).not.toBeNull()
 
   // The route data is fetched once per load.
@@ -375,7 +375,7 @@ test('the page asks again every 3 s until the backend answers, and then has its 
 
 test('a stop sheet the page was left with comes back once the backend answers', async () => {
   const { user } = await page()
-  await user.click(dot('İsa Demiray'))
+  await user.click(sign('İsa Demiray'))
   vi.useFakeTimers()
   answer = down
 

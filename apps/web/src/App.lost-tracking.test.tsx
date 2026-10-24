@@ -108,7 +108,7 @@ const near = ([lng, lat]: Position) => [expect.closeTo(lng, 5), expect.closeTo(l
 /** Whether a pin has a heading notch. */
 const hasNotch = (pin: HTMLElement) => [...pin.querySelectorAll<HTMLElement>('*')].some(({ style }) => style.transform)
 
-/** Opens the sheet of the stop with this name from its dot on the map. */
+/** Opens the sheet of the stop with this name from its sign on the map. */
 async function openStop(stop: string) {
   fireEvent.click(within(screen.getByTestId('map')).getByRole('button', { name: stop }))
   await after(0)
@@ -226,7 +226,7 @@ test('on a line whose estimates don\'t show, a tracked bus that loses its tracki
   live = { ...lost(unplaced), lines: noEstimates }
   await nextAnswer()
 
-  // The map has a dot for each of the 4 stops and nothing else.
+  // The map has a sign for each of the 4 stops and nothing else.
   expect(within(screen.getByTestId('map')).getAllByRole('button')).toHaveLength(4)
   await openStop('Kolej')
   expect(said()).toEqual([])

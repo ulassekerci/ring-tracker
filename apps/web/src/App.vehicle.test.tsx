@@ -84,7 +84,7 @@ const pill = () => screen.queryByRole('button', { name: 'Which stop are you at?'
 /** The bare map, once the page is back at it. */
 const bareMap = () => waitFor(() => expect(pill()).not.toBeNull())
 
-const dot = (name: string) => within(screen.getByTestId('map')).getByRole('button', { name })
+const sign = (name: string) => within(screen.getByTestId('map')).getByRole('button', { name })
 
 const close = () => screen.getByRole('button', { name: 'Close' })
 
@@ -111,14 +111,14 @@ test('a vehicle sheet opened from the bare map adds one history entry, and × re
 test('a pin tapped from a stop sheet opens the vehicle sheet over it: × returns to the stop sheet, and Back goes on to the bare map', async () => {
   const { user } = await page()
   const bare = history.length
-  await user.click(dot('İsa Demiray'))
+  await user.click(sign('İsa Demiray'))
 
   await user.click(pin('06 DF 8063'))
   expect(history.length).toBe(bare + 2)
   expect(heading('Unknown Ring')).not.toBeNull()
   expect(heading('İsa Demiray')).toBeNull()
   // The stop is still the selected one: its sheet is what × returns to.
-  expect(dot('İsa Demiray').getAttribute('aria-current')).toBe('true')
+  expect(sign('İsa Demiray').getAttribute('aria-current')).toBe('true')
 
   await user.click(close())
   await waitFor(() => expect(heading('İsa Demiray')).not.toBeNull())
@@ -131,7 +131,7 @@ test('a pin tapped from a stop sheet opens the vehicle sheet over it: × returns
 
 test('going from one pin to another adds no history entry, and × still returns to the stop sheet', async () => {
   const { user } = await page()
-  await user.click(dot('İsa Demiray'))
+  await user.click(sign('İsa Demiray'))
   await user.click(pin('06 DF 8063'))
   const entries = history.length
 
@@ -144,12 +144,12 @@ test('going from one pin to another adds no history entry, and × still returns 
   await waitFor(() => expect(heading('İsa Demiray')).not.toBeNull())
 })
 
-test("a stop dot tapped from a vehicle sheet opens that stop's sheet in its place, and Back from it is the bare map", async () => {
+test("a stop sign tapped from a vehicle sheet opens that stop's sheet in its place, and Back from it is the bare map", async () => {
   const { user } = await page()
   const bare = history.length
   await user.click(pin('06 DF 8063'))
 
-  await user.click(dot('Doğu Yurtlar'))
+  await user.click(sign('Doğu Yurtlar'))
   expect(heading('Doğu Yurtlar')).not.toBeNull()
   expect(heading('Unknown Ring')).toBeNull()
   expect(history.length).toBe(bare + 1)
@@ -158,15 +158,15 @@ test("a stop dot tapped from a vehicle sheet opens that stop's sheet in its plac
   await bareMap()
 })
 
-test('a stop dot tapped from a vehicle sheet over a stop sheet takes that stop sheet over, and Back from it is the bare map', async () => {
+test('a stop sign tapped from a vehicle sheet over a stop sheet takes that stop sheet over, and Back from it is the bare map', async () => {
   const { user } = await page()
-  await user.click(dot('İsa Demiray'))
+  await user.click(sign('İsa Demiray'))
   await user.click(pin('06 DF 8063'))
 
-  await user.click(dot('Doğu Yurtlar'))
+  await user.click(sign('Doğu Yurtlar'))
   await waitFor(() => expect(heading('Doğu Yurtlar')).not.toBeNull())
   expect(heading('Unknown Ring')).toBeNull()
-  expect(dot('Doğu Yurtlar').getAttribute('aria-current')).toBe('true')
+  expect(sign('Doğu Yurtlar').getAttribute('aria-current')).toBe('true')
 
   history.back()
   await bareMap()
@@ -194,7 +194,7 @@ test('reloaded with a vehicle sheet open, the page comes back at the bare map', 
 
 test('reloaded with a vehicle sheet open over a stop sheet, the page comes back with the stop sheet', async () => {
   const { user } = await page()
-  await user.click(dot('İsa Demiray'))
+  await user.click(sign('İsa Demiray'))
   await user.click(pin('06 DF 8063'))
 
   await reload()
@@ -221,7 +221,7 @@ test('opened again, the page has no vehicle sheet: only the stop sheet a pin was
   await bareMap()
   expect(heading('Unknown Ring')).toBeNull()
 
-  await user.click(dot('İsa Demiray'))
+  await user.click(sign('İsa Demiray'))
   await user.click(pin('06 DF 8063'))
 
   await openAgain()

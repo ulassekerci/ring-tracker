@@ -33,15 +33,15 @@ async function finder() {
   return { user }
 }
 
-/** The dot of the stop with this name, as long as the map is there to tap. */
-const dot = (name: string) => within(screen.getByTestId('map')).queryByRole('button', { name })
+/** The sign of the stop with this name, as long as the map is there to tap. */
+const sign = (name: string) => within(screen.getByTestId('map')).queryByRole('button', { name })
 
-test("on a wide screen the stop finder's search leaves the map there to tap, and a dot opens its stop's sheet", async () => {
+test("on a wide screen the stop finder's search leaves the map there to tap, and a sign opens its stop's sheet", async () => {
   screenWidth(1440)
   const { user } = await finder()
   expect(screen.getByRole('searchbox', { name: 'Stop name' })).toBeDefined()
 
-  const dogu = dot('Doğu Yurtlar')
+  const dogu = sign('Doğu Yurtlar')
   expect(dogu).not.toBeNull()
   await user.click(dogu!)
 
@@ -52,5 +52,5 @@ test("on a wide screen the stop finder's search leaves the map there to tap, and
 test("on a phone the stop finder's search covers the map", async () => {
   await finder()
 
-  expect(dot('Doğu Yurtlar')).toBeNull()
+  expect(sign('Doğu Yurtlar')).toBeNull()
 })

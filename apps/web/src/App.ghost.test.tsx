@@ -74,7 +74,7 @@ const withRange = (at: number, range: [from: number, to: number] | null): LiveUn
   ranges: the1640.ranges!.map((given, position) => (position === at ? range : given)),
 })
 
-/** Opens the sheet of the stop with this name from its dot on the map. */
+/** Opens the sheet of the stop with this name from its sign on the map. */
 async function openStop(stop: string) {
   fireEvent.click(within(screen.getByTestId('map')).getByRole('button', { name: stop }))
   await after(0)
@@ -161,7 +161,7 @@ test('on a line whose estimates don\'t show, a ghost bus has no stop times: its 
   await openStop('Kolej')
   expect(said()).toEqual([rows[0]])
 
-  // The map has a dot for each of the 4 stops and nothing else.
+  // The map has a sign for each of the 4 stops and nothing else.
   expect(within(screen.getByTestId('map')).getAllByRole('button')).toHaveLength(4)
 })
 
