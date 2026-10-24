@@ -37,7 +37,7 @@ What follows:
 - [x] The user keeps the 5 min, or changes it by what the early departures and the starts taken back say. After a change the nightly run is run by hand over all history: a day's fingerprint holds its departure times, not its windows.
 - [x] If the records agree, the Express app is deleted, and its daily cleaner goes with it.
 - [ ] If they don't, the new record is started again: the logger is fixed, the rows it wrote are deleted and it starts again. The import is rerun and fills that stretch from the legacy rows, the nightly run is rerun by hand, and the backend is restarted.
-- [x] On the day of release, Postgres is closed from outside. From then on the laptop reaches it through SSH, `pnpm db:setup` and the comparison included.
+- [x] Postgres is closed from outside but for the user's home address. The laptop reaches it directly from home and through SSH from anywhere else, `pnpm db:setup` and the comparison included.
 
 ## Comments
 
@@ -67,7 +67,7 @@ The comparison, 21 Oct 2026. Campus time. Scripts and outputs: [after-the-switch
 - **The window's 5 min misses no early departure since 13 Oct.** None of the 40 ghost buses had a vehicle leave its first stop 5 to 15 min early and reach the 3rd stop.
 - **The 17:05 Sarı-Kırmızı departed 3.8 to 4.3 min early on 4 of the 6 weekdays from 13 to 20 Oct**: 13, 15, 16 and 19 Oct, from 17:00:39 to 17:01:13. Each started the 17:05. 17:00:39 was 39 s inside the 5 min, against 36 s before.
 - **The 5 min added 1 start that was taken back in 8 days**, of 296 departures: 06 GE 5352 left `a2Metro` at 20 Oct 08:55:21, 4.6 min before the 09:00 Sarı-Kırmızı, and never reached the 3rd stop. 06 DF 8064 drove the 09:00 and is its trip. About 5 a year were expected.
-- **The Express app was deleted on 21 Oct**, and its daily cleaner with it. Postgres was closed from outside on 13 Oct.
+- **The Express app was deleted on 21 Oct**, and its daily cleaner with it. Postgres has been closed from outside but for the user's home address since 13 Oct.
 
 Decided, 21 Oct 2026:
 

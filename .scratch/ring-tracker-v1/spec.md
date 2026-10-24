@@ -652,7 +652,7 @@ data/             at the repo root, copied into the backend's image
 
 - **Numbered SQL files in `packages/db`, applied by hand with `pnpm db:setup`.** A table remembers which files were applied, and the command applies the rest. Nothing is applied at start-up. The same command sets up a local database.
 - **Run the command, then push.** The version still running has to work with the changed tables meanwhile, so a change may only add a table or a column. Removing one takes two pushes: first the code stops using it, later the command drops it.
-- **It runs from the user's laptop**: directly while Postgres is reachable from outside, through SSH after release.
+- **It runs from the user's laptop**: directly from the user's home address, through SSH from anywhere else.
 - **What the tables hold**:
   - the record: observations, listings, blind spots and the time of the last successful poll (part 3);
   - derived: trips, stop passages, each service day's fingerprint, the replay's results and the finished-run rows (parts 4 and 5).
@@ -685,7 +685,7 @@ A push to `main` redeploys a piece only when it touches that piece's folders: Do
 
 - **Two applications**, the logger and the backend, each deploying from the GitHub repo on a push to `main` that matches its Watch Paths.
 - **Postgres**: a new database run by Dokploy on the same server, apart from the legacy ones.
-  - Reachable from outside until release, then closed (part 11).
+  - Reachable from outside only from the user's home address, since 13 Oct 2026 (part 11).
   - Dumped to Cloudflare R2 every night at 06:30, keeping the last 14. If Dokploy's backup form has no keep-count, an R2 lifecycle rule deletes dumps older than 14 days.
 - **Environment variables, set in Dokploy**: the Postgres address for both applications. For the backend also the ntfy address with its topic, and the two legacy databases' addresses.
 
@@ -775,6 +775,6 @@ Trips aren't compared.
 - **If the records agree**, the Express app is deleted, and its daily cleaner goes with it. From then on a fault in the new logger is a blind spot for good.
 - **If they don't**, the new record is started again, as above.
 - **The comparison of 21 Oct 2026 raised the 10 s before a blind spot starts to 30 s, and kept the window's 5 min.** Both are looked at again a month later ([Revisit the 30 s and the 5 min after a month](issues/67-revisit-after-a-month.md)).
-- **Release is the day the user first tells people about the map.** Nothing technical waits on it. Postgres is closed from outside that day, and from then on the laptop reaches it through SSH, `pnpm db:setup` and the comparison included.
+- **Release is the day the user first tells people about the map.** Nothing technical waits on it. Postgres was closed from outside but for the user's home address on 13 Oct 2026, which cut the legacy logger off. The laptop reaches it directly from home and through SSH from anywhere else, `pnpm db:setup` and the comparison included.
 
 Detail: [How long do the new and legacy loggers overlap, and what must hold before the legacy one stops?](issues/34-cutover.md), [How is v1 split into processes and packages, and deployed on Dokploy?](issues/33-processes-and-packages.md).
