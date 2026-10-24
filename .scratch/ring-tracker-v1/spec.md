@@ -121,7 +121,7 @@ What the logger writes as it happens. It is kept forever. Observations and blind
 - **Blind spots**: the stretches no successful poll covers, each with why, for debugging. Nothing reads it.
   - It is `logger` when the logger wasn't running: the blind spot had already started when the logger did.
   - Otherwise it is what stopped the first poll in the blind spot: `upstream` when the poll failed, `postgres` when it couldn't be written.
-  - One starts after 10 s without a successful poll. The 10 s may be raised after the switch (part 11).
+  - One starts after 30 s without a successful poll. It was 10 s at the switch, and the comparison raised it (part 11).
   - Its row is written once, by the first successful poll after it, with its start and its end. The same write completes the listings that were open, at the last successful poll before it.
   - The time of the last successful poll is kept in Postgres as the logger goes. After a crash, the blind spot starts there.
 - **Notifications**: the logger sends a Postgres notification after each write the map can show: a new fix, a listing opening or closing, a blind spot's row. It carries nothing.
@@ -406,7 +406,7 @@ A vehicle is expected for at most one departure at a time. A departure can have 
 
 ### Across a blind spot
 
-A blind spot closes every listing, so every tracked bus becomes a ghost bus carried on from its last fix. The backend acts on it once the last successful poll is 10 s old, before the logger has written its row (part 3).
+A blind spot closes every listing, so every tracked bus becomes a ghost bus carried on from its last fix. The backend acts on it once the last successful poll is 30 s old, before the logger has written its row (part 3).
 
 - **A vehicle listed before and after** keeps the departure it was expected for. Its trip goes on by the rule for a resume: listed again within 15 min, on the route ahead and before arriving. Its new listing assigns nothing by itself.
 - **A vehicle first seen after** is expected for nothing.
@@ -636,14 +636,14 @@ data/             at the repo root, copied into the backend's image
 - **Only through Postgres.** Neither calls the other, and the logger doesn't need the backend to be up.
 - **The backend has one read**: everything after the last row it read, from observations, listings and blind spots, along with which of its open listings have closed, the time of the last successful poll and the newest finished nightly run. A row from before today's 06:00, such as an imported one, is skipped. It runs on each Postgres notification and every 3 s regardless (part 6).
 - **A notification carries nothing. It means "read now".** One sent while the backend's listening connection is down is lost, and the 3 s read picks the row up.
-- **Upstream going quiet writes nothing, so nothing notifies.** The backend sees it on the 3 s read, once the last successful poll's time is 10 s old.
+- **Upstream going quiet writes nothing, so nothing notifies.** The backend sees it on the 3 s read, once the last successful poll's time is 30 s old.
 
 ### When something stops
 
 - **The backend.** The record is untouched. Phones show "No connection" (part 7). Docker restarts a crashed container by itself.
 - **The logger, or upstream.** The two look the same to the backend: the time of the last successful poll stops moving. The upstream banner shows, and every tracked bus becomes a ghost bus carried on from its last fix. The first poll back writes, notifies, and the map recovers at once.
-  - Under 10 s without a successful poll, nothing is recorded and listings carry on.
-  - From 10 s it is a blind spot. The first poll back writes its row (part 3).
+  - Under 30 s without a successful poll, nothing is recorded and listings carry on.
+  - From 30 s it is a blind spot. The first poll back writes its row (part 3).
 - **Postgres.** Polls can't be written and are lost, so the stretch is a blind spot. The backend keeps answering phones from memory and shows the upstream banner. Both processes reconnect by themselves.
 - **Nothing tells the user that the logger has stopped.**
 - **What can cut the record**: the logger's own restarts, Postgres stopping and the server rebooting. A backend restart, a nightly run, a page deploy and a timetable push can't.
@@ -652,7 +652,7 @@ data/             at the repo root, copied into the backend's image
 
 - **Numbered SQL files in `packages/db`, applied by hand with `pnpm db:setup`.** A table remembers which files were applied, and the command applies the rest. Nothing is applied at start-up. The same command sets up a local database.
 - **Run the command, then push.** The version still running has to work with the changed tables meanwhile, so a change may only add a table or a column. Removing one takes two pushes: first the code stops using it, later the command drops it.
-- **It runs from the user's laptop**: directly while Postgres is reachable from outside, through SSH after release.
+- **It runs from the user's laptop**: directly from the user's home address, through SSH from anywhere else.
 - **What the tables hold**:
   - the record: observations, listings, blind spots and the time of the last successful poll (part 3);
   - derived: trips, stop passages, each service day's fingerprint, the replay's results and the finished-run rows (parts 4 and 5).
@@ -676,7 +676,7 @@ A push to `main` redeploys a piece only when it touches that piece's folders: Do
 - **Logger: the old one stops, then the new one starts.**
   - The logger handles Docker's stop signal and exits at once.
   - A starting logger reads the open listings and the last successful poll's time from Postgres, and carries on from there.
-  - Under 10 s without polls leaves no trace in the record.
+  - Under 30 s without polls leaves no trace in the record.
   - A new logger that crashes at start leaves no logger running until the user notices.
 - **Builds.** Dokploy builds each image on the server, from that app's own Dockerfile, while the old version keeps running. Pages builds `apps/web` with pnpm through its git integration.
 - **Nothing orders the page's deploy and the backend's.** Both start from one push and finish minutes apart.
@@ -685,7 +685,7 @@ A push to `main` redeploys a piece only when it touches that piece's folders: Do
 
 - **Two applications**, the logger and the backend, each deploying from the GitHub repo on a push to `main` that matches its Watch Paths.
 - **Postgres**: a new database run by Dokploy on the same server, apart from the legacy ones.
-  - Reachable from outside until release, then closed (part 11).
+  - Reachable from outside only from the user's home address, since 13 Oct 2026 (part 11).
   - Dumped to Cloudflare R2 every night at 06:30, keeping the last 14. If Dokploy's backup form has no keep-count, an R2 lifecycle rule deletes dumps older than 14 days.
 - **Environment variables, set in Dokploy**: the Postgres address for both applications. For the backend also the ntfy address with its topic, and the two legacy databases' addresses.
 
@@ -774,6 +774,7 @@ Trips aren't compared.
 
 - **If the records agree**, the Express app is deleted, and its daily cleaner goes with it. From then on a fault in the new logger is a blind spot for good.
 - **If they don't**, the new record is started again, as above.
-- **Release is the day the user first tells people about the map.** Nothing technical waits on it. Postgres is closed from outside that day, and from then on the laptop reaches it through SSH, `pnpm db:setup` and the comparison included.
+- **The comparison of 21 Oct 2026 raised the 10 s before a blind spot starts to 30 s, and kept the window's 5 min.** Both are looked at again a month later ([Revisit the 30 s and the 5 min after a month](issues/67-revisit-after-a-month.md)).
+- **Release is the day the user first tells people about the map.** Nothing technical waits on it. Postgres was closed from outside but for the user's home address on 13 Oct 2026, which cut the legacy logger off. The laptop reaches it directly from home and through SSH from anywhere else, `pnpm db:setup` and the comparison included.
 
 Detail: [How long do the new and legacy loggers overlap, and what must hold before the legacy one stops?](issues/34-cutover.md), [How is v1 split into processes and packages, and deployed on Dokploy?](issues/33-processes-and-packages.md).

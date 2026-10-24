@@ -1,0 +1,4 @@
+legacy rows: 4676, 13 Oct 08:52:03 to 13 Oct 21:13:58
+legacy fixes: 3908
+legacy fixes missing from the new record: 0
+new fixes up to the legacy end: 3948, at a position legacy never had: 1

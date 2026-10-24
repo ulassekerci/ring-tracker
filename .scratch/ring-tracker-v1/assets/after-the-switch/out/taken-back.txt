@@ -1,0 +1,3 @@
+departures since 13 Oct looked at: 296
+  yellow-red 20 Oct 09:00:00: 06 GE 5352 left at 20 Oct 08:55:21, 4.6 min early, never reached the 3rd stop; the departure is tracked by 06 DF 8064
+found: 1
