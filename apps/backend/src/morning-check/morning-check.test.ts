@@ -93,7 +93,14 @@ test('a stretch ends the day before the next semester or temporary entry starts,
   )
 
   const nothingLater = editedFiles({
-    'schedule.json': without('June 2026', 'July 2026', 'Summer School 2026', 'September 2026'),
+    'schedule.json': without(
+      'June 2026',
+      'July 2026',
+      'Summer School 2026',
+      'September 2026',
+      'Cumhuriyet Bayramı Arifesi 2026',
+      'Cumhuriyet Bayramı 2026',
+    ),
     'semesters.json': (semesters) => {
       semesters.dates = semesters.dates.filter((semester: any) => semester.end_date <= '2026-06-19')
     },
@@ -120,11 +127,12 @@ test('it comes when next year’s semester dates are missing, as their days are 
     'No timetable from Sun 20 Jun on',
   )
 
-  // Summer School and September have their entries, and Fall 2026-2027 isn't listed yet.
+  // Summer School and September have their entries, and Fall 2026-2027 isn't listed or entered yet.
   const withoutFall = editedFiles({
     'semesters.json': (semesters) => {
       semesters.dates = semesters.dates.filter((semester: any) => semester.end_date <= '2026-06-19')
     },
+    'schedule.json': without('Cumhuriyet Bayramı Arifesi 2026', 'Cumhuriyet Bayramı 2026'),
   })
   expect(timetableReminder(withoutFall, at('2026-09-26 09:00:00'))).toBeNull()
   expect(timetableReminder(withoutFall, at('2026-09-27 09:00:00'))?.split('.')[0]).toBe(

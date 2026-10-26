@@ -111,15 +111,29 @@ test('a weekend day reads the weekends block, on the default and in Semester Bre
   expect(inBreak.departures).toHaveLength(10)
 })
 
-test('a holiday comes first: 2026-07-15 inside Summer School 2026, and 2026-10-28 in semester', () => {
+test('a holiday comes first: 2026-07-15 inside Summer School 2026, and 2027-03-08 in semester', () => {
   expect(data.serviceDay('2026-07-15')).toMatchObject({
     noTimetable: { kind: 'holiday', name: 'Demokrasi ve Millî Birlik Günü' },
     departures: [],
   })
-  expect(data.serviceDay('2026-10-28')).toMatchObject({
-    noTimetable: { kind: 'holiday', name: 'Cumhuriyet Bayramı' },
+  expect(data.serviceDay('2027-03-08')).toMatchObject({
+    noTimetable: { kind: 'holiday', name: 'Ramazan Bayramı' },
     departures: [],
   })
+})
+
+test('Cumhuriyet Bayramı 2026 runs Sarı-Kırmızı until 14:00 on the 28th, then Gri every hour until 23:30 on the 29th', () => {
+  const arife = data.serviceDay('2026-10-28')
+  expect(times(arife, 'yellow-red').at(-1)).toBe('14:00')
+  expect(times(arife, 'gray-day')).toEqual(['14:30', '15:30', '16:30', '17:30', '18:30'])
+  expect(times(arife, 'gray-night')).toEqual(['19:30', '20:30', '21:30', '22:30', '23:30'])
+  expect(arife.departures).toHaveLength(26)
+
+  const bayram = data.serviceDay('2026-10-29')
+  expect(bayram.departures.map((departure) => departure.line.id)).not.toContain('yellow-red')
+  expect(times(bayram, 'gray-day')[0]).toBe('08:30')
+  expect(times(bayram, 'gray-night').at(-1)).toBe('23:30')
+  expect(bayram.departures).toHaveLength(16)
 })
 
 test('2026-07-05, which an unknown entry covers, has no departures and its timetable is unavailable', () => {
@@ -152,8 +166,8 @@ test('a service day is in semester or out of it by semesters.json, whichever tim
 
   // Spring 2025-2026 runs from 2026-02-16 to 2026-06-19, and both of those days count.
   expect(['2026-02-15', '2026-02-16', '2026-06-19', '2026-06-20'].map(inSemester)).toEqual([false, true, true, false])
-  // A holiday is in semester where it falls in one: Cumhuriyet Bayramı does, and the one in Summer School 2026 doesn't.
-  expect(['2026-10-28', '2026-07-15'].map(inSemester)).toEqual([true, false])
+  // A holiday is in semester where it falls in one: Ramazan Bayramı 2027 does, and the one in Summer School 2026 doesn't.
+  expect(['2027-03-08', '2026-07-15'].map(inSemester)).toEqual([true, false])
   // Out of semester with a temporary schedule, with an unknown one, and with no entry.
   expect(['2026-01-24', '2026-07-05', '2026-01-18'].map(inSemester)).toEqual([false, false, false])
 })

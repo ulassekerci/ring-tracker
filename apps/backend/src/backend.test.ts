@@ -839,9 +839,19 @@ test("a line's next first departure is on the next service day it runs: Monday f
   })
 })
 
+/** The files as committed, with Cumhuriyet Bayramı a holiday with no timetable on Wednesday 28 and Thursday 29 October. */
+const withCumhuriyetBayrami: Data = {
+  ...data,
+  serviceDay(date) {
+    const day = data.serviceDay(date)
+    if (date !== '2026-10-28' && date !== '2026-10-29') return day
+    return { ...day, noTimetable: { kind: 'holiday', name: 'Cumhuriyet Bayramı' }, departures: [] }
+  },
+}
+
 test("a day with no timetable is passed over for a line's next first departure, and with no later timetable entered there is none", async () => {
-  // Cumhuriyet Bayramı is on Wednesday 28 and Thursday 29 October. Gri's next Saturday is after it.
-  const sunday = backendByHand()
+  // Gri's next Saturday is after Cumhuriyet Bayramı.
+  const sunday = backendByHand(db.url, withCumhuriyetBayrami)
   expect((await sunday.live('2026-10-25 18:50:00')).lines['gray-day']).toEqual({
     noEstimates: true,
     finished: true,
@@ -891,14 +901,13 @@ test("the departures stay in the response while upstream can't be reached", asyn
 })
 
 test('a holiday has no departures: every listed vehicle outside the garage and inside the campus polygon is shown, and the response names the holiday', async () => {
-  // Cumhuriyet Bayramı is on Wednesday 28 and Thursday 29 October.
   await record.listed('06 DF 8064', '2026-10-28 09:00:00')
   await record.fix('06 DF 8064', '2026-10-28 09:00:00', a1Gate)
   await record.listed('06 DF 8063', '2026-10-28 09:00:00')
   await record.fix('06 DF 8063', '2026-10-28 09:00:00', inGarage)
   await record.listed('06 GE 5351', '2026-10-28 09:00:00')
   await record.fix('06 GE 5351', '2026-10-28 09:00:00', outsideCampus)
-  const backend = backendByHand()
+  const backend = backendByHand(db.url, withCumhuriyetBayrami)
 
   const { vehicles, departures, day } = await backend.live('2026-10-28 09:05:00')
 
@@ -908,7 +917,7 @@ test('a holiday has no departures: every listed vehicle outside the garage and i
 })
 
 test("on a day with no timetable the response gives the date the timetable is back, and each line's first departure that day", async () => {
-  const holiday = backendByHand()
+  const holiday = backendByHand(db.url, withCumhuriyetBayrami)
 
   // The holiday's second day is passed over: the timetable is back on Friday.
   expect((await holiday.live('2026-10-28 09:05:00')).day?.today).toEqual({
@@ -955,7 +964,7 @@ test('a day whose timetable is unavailable says so, with the date the timetable 
 
 test("on the eve of a day with no timetable the response says why tomorrow has none, and a finished line's next first departure is left out", async () => {
   // Tuesday 27 October, the day before Cumhuriyet Bayramı.
-  const backend = backendByHand()
+  const backend = backendByHand(db.url, withCumhuriyetBayrami)
   const tomorrow = { kind: 'holiday', name: 'Cumhuriyet Bayramı' }
 
   const morning = await backend.live('2026-10-27 08:00:00')
@@ -969,7 +978,7 @@ test("on the eve of a day with no timetable the response says why tomorrow has n
 })
 
 test('the response carries the day only when today or tomorrow has no timetable', async () => {
-  const backend = backendByHand()
+  const backend = backendByHand(db.url, withCumhuriyetBayrami)
 
   // An ordinary Thursday, and the Monday before the holiday.
   expect(await backend.live('09:00:00')).not.toHaveProperty('day')
@@ -1006,7 +1015,7 @@ test('with no later day with a timetable entered, the date the timetable is back
 })
 
 test('the clock alone changes the response at 06:00, from the eve to the day with no timetable: "today" and "tomorrow" are service days', async () => {
-  const backend = backendByHand()
+  const backend = backendByHand(db.url, withCumhuriyetBayrami)
   await backend.live('2026-10-27 23:00:00')
   const { served } = backend
 
@@ -1033,7 +1042,7 @@ test('the live side never changes a timetable by what the vehicles do: a vehicle
   await record.fix('06 DF 8064', '2026-10-28 08:52:00', inGarage)
   await record.fix('06 DF 8064', '2026-10-28 09:00:00', a1Gate)
   await record.fix('06 DF 8064', '2026-10-28 09:03:00', [39.9051, 32.7829])
-  const holiday = backendByHand()
+  const holiday = backendByHand(db.url, withCumhuriyetBayrami)
 
   const driven = await holiday.live('2026-10-28 09:03:01')
   expect(driven.departures).toEqual([])

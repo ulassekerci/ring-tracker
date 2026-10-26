@@ -244,14 +244,16 @@ test.each<{ edit: string; file: string; change: (json: any) => void; changes: st
   {
     edit: 'a temporary schedule entered',
     file: 'schedule.json',
-    change: (schedule) =>
+    change: (schedule) => {
       schedule.temporary.push({
         name: 'Midterm week',
         start: '2026-10-05',
         end: '2026-10-09',
         weekdays: { 'yellow-red': ['09:00'] },
         weekends: {},
-      }),
+      })
+      schedule.temporary.sort((a: any, b: any) => a.start.localeCompare(b.start))
+    },
     changes: ['2026-10-05', '2026-10-06', '2026-10-07', '2026-10-08', '2026-10-09'],
     to: /^yellow-red 09:00$/,
   },

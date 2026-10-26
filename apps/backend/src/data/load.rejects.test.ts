@@ -133,7 +133,7 @@ test("temporary entries that aren't sorted by start fail, naming the one out of 
     json.temporary.push(june)
   })
   expect(failure()).toBe(
-    `schedule.json: temporary entries aren't sorted by start: "June 2026" (2026-06-20) comes after "September 2026" (2026-09-14)`,
+    `schedule.json: temporary entries aren't sorted by start: "June 2026" (2026-06-20) comes after "Cumhuriyet Bayramı 2026" (2026-10-29)`,
   )
 })
 
