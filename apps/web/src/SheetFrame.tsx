@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { cn } from './cn.ts'
 import { CloseButton } from './CloseButton.tsx'
+import { sheetsMove } from './SheetMotion.prototype.tsx'
 import { useWideScreen } from './wide-screen.ts'
 
 /**
@@ -19,11 +20,13 @@ export function SheetFrame({
   children?: ReactNode
 }) {
   const wideScreen = useWideScreen()
+  // PROTOTYPE: when sheets move, a phone's sheet is in a box over the map that holds its most height.
+  const overMap = sheetsMove
   return (
     <section
       className={cn(
         'overflow-y-auto bg-surface px-4 pb-4 shadow-sheet',
-        wideScreen ? 'min-h-0 rounded-[18px]' : 'max-h-[58%] flex-none rounded-t-[18px]',
+        wideScreen ? 'min-h-0 rounded-[18px]' : overMap ? 'min-h-0 rounded-t-[18px]' : 'max-h-[58%] flex-none rounded-t-[18px]',
       )}
     >
       {/* The title and × stay at the top of the sheet as what is under them scrolls, over a line as wide as the

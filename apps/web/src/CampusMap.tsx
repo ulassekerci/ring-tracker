@@ -3,6 +3,7 @@ import type { ExpressionSpecification, LngLatBoundsLike, StyleSpecification } fr
 // MapLibre looks for its worker next to its own file, which is nowhere once the page is bundled.
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { useEffect, useMemo } from 'react'
+import type { RefObject } from 'react'
 import { GeolocateControl, Layer, Map, NavigationControl, Source, useMap } from 'react-map-gl/maplibre'
 import basemap from './basemap-style.json'
 import { routeLeft } from './path.ts'
@@ -75,6 +76,8 @@ export function CampusMap({
   stale = false,
   ahead = 0,
   coveredLeft = 0,
+  coveredBottom,
+  pickedOnMap,
 }: {
   stops?: Record<string, RouteStop>
   selected?: string
@@ -85,6 +88,13 @@ export function CampusMap({
   stale?: boolean
   ahead?: number
   coveredLeft?: number
+  /** PROTOTYPE: a sheet over the bottom of the map, whose height the map keeps its stop clear of. */
+  coveredBottom?: RefObject<HTMLElement | null>
+  /**
+   * PROTOTYPE: whether the selected stop was tapped on the map, as opposed to picked in the stop finder. Given, a
+   * tapped stop moves the map only as far as it takes to be seen, and a picked one is centred without zooming.
+   */
+  pickedOnMap?: RefObject<boolean>
 }) {
   const followed = vehicles.find(({ id }) => id === selectedVehicle)
   // A waiting bus is at the start of its departure's line, wherever it is on the map.
@@ -123,7 +133,13 @@ export function CampusMap({
       attributionControl={{ compact: true }}
     >
       <Behaviour />
-      <Centred on={stop} closest={closest} coveredLeft={coveredLeft} />
+      <Centred
+        on={stop}
+        closest={closest}
+        coveredLeft={coveredLeft}
+        coveredBottom={coveredBottom}
+        pickedOnMap={pickedOnMap}
+      />
       <NavigationControl position="top-right" showCompass={false} />
       <GeolocateControl position="top-right" positionOptions={{ enableHighAccuracy: true }} trackUserLocation />
       {route && (
@@ -182,7 +198,19 @@ function Behaviour() {
  * stop closest to it, `closest` m away, is under `apart` px away, the map also zooms in until it is `apart` px
  * away, up to the map's own most. The map never zooms out here.
  */
-function Centred({ on, closest = Infinity, coveredLeft }: { on?: RouteStop; closest?: number; coveredLeft: number }) {
+function Centred({
+  on,
+  closest = Infinity,
+  coveredLeft,
+  coveredBottom,
+  pickedOnMap,
+}: {
+  on?: RouteStop
+  closest?: number
+  coveredLeft: number
+  coveredBottom?: RefObject<HTMLElement | null>
+  pickedOnMap?: RefObject<boolean>
+}) {
   const map = useMap().current
   const [lng, lat] = [on?.lng, on?.lat]
 
@@ -194,12 +222,30 @@ function Centred({ on, closest = Infinity, coveredLeft }: { on?: RouteStop; clos
     map.resize()
     // MapLibre's tiles are 512 px: at zoom z a px is 78271.517 · cos(lat) / 2^z m.
     const zoom = Math.min(Math.log2((apart * 78271.517 * Math.cos((lat * Math.PI) / 180)) / closest), maxZoom)
+    const bottom = coveredBottom?.current?.offsetHeight ?? 0
+    const zoomsIn = zoom > map.getZoom()
+    if (pickedOnMap && !(pickedOnMap.current && zoomsIn)) {
+      if (!pickedOnMap.current) {
+        // PROTOTYPE: a stop picked in the stop finder can be anywhere. It is centred, at the zoom the map is at.
+        map.easeTo({ center: [lng, lat], padding: { top: 0, right: 0, bottom, left: coveredLeft } })
+        return
+      }
+      // PROTOTYPE: a stop tapped on the map was seen already. The map moves only if the sheet or the card would
+      // cover it, and then only until it is `apart` px clear of their edge and of the map's.
+      const { clientWidth: width, clientHeight: height } = map.getContainer()
+      const { x, y } = map.project([lng, lat])
+      const [left, right, top, low] = [coveredLeft + apart, width - apart, apart, height - bottom - apart]
+      const dx = x < left ? x - left : x > right ? x - right : 0
+      const dy = y < top ? y - top : y > low ? y - low : 0
+      if (dx !== 0 || dy !== 0) map.panBy([dx, dy])
+      return
+    }
     map.easeTo({
       center: [lng, lat],
-      ...(zoom > map.getZoom() && { zoom }),
-      padding: { top: 0, right: 0, bottom: 0, left: coveredLeft },
+      ...(zoomsIn && { zoom }),
+      padding: { top: 0, right: 0, bottom, left: coveredLeft },
     })
-  }, [map, lng, lat, closest, coveredLeft])
+  }, [map, lng, lat, closest, coveredLeft, coveredBottom, pickedOnMap])
 
   return null
 }

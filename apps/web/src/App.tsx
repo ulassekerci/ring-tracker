@@ -1,9 +1,11 @@
 import { Search } from 'lucide-react'
-import { useEffect, useMemo } from 'react'
+import { AnimatePresence } from 'motion/react'
+import { useEffect, useMemo, useRef } from 'react'
 import { CampusMap } from './CampusMap.tsx'
 import { copy } from './copy.ts'
 import { useLive } from './live.ts'
 import { useRouteData } from './route-data.ts'
+import { PhoneFinder, PhoneSheet, sheetsMove, WideCard } from './SheetMotion.prototype.tsx'
 import { stopOf, useSheet } from './sheet.ts'
 import { StopFinder } from './StopFinder.tsx'
 import { StopSheet } from './StopSheet.tsx'
@@ -29,6 +31,16 @@ export function App() {
   const stop = sheet?.kind === 'stop' && data?.stops[sheet.stop] ? sheet.stop : undefined
   const finding = sheet?.kind === 'finder' && data !== undefined
   const openStop = (stop: string) => open({ kind: 'stop', stop })
+  /** PROTOTYPE: whether the stop selected last was tapped on the map, rather than picked in the stop finder. */
+  const pickedOnMap = useRef(false)
+  const tapStop = (stop: string) => {
+    pickedOnMap.current = true
+    openStop(stop)
+  }
+  const pickStop = (stop: string) => {
+    pickedOnMap.current = false
+    openStop(stop)
+  }
   const updated = live.updated?.toMillis()
   const vehicles = useMemo(
     () => (live.response && updated !== undefined ? shownVehicles(live.response, updated, data) : undefined),
@@ -65,6 +77,9 @@ export function App() {
         : undefined
 
   const wideScreen = useWideScreen()
+  const moving = sheetsMove
+  /** A phone's sheet, over the map when sheets move: the map keeps its stop clear of it. */
+  const phoneSheet = useRef<HTMLDivElement>(null)
   // The stop finder's search covers a phone's map. A wide screen's is still there to tap.
   const covering = finding && !wideScreen
   const nothingOpen = data && stop === undefined && sheet?.kind !== 'vehicle' && !finding
@@ -99,7 +114,7 @@ export function App() {
         onClose={close}
       />
     ) : finding ? (
-      <StopFinder stops={data.stops} onPick={openStop} onClose={close} />
+      <StopFinder stops={data.stops} onPick={pickStop} onClose={close} />
     ) : undefined
 
   return (
@@ -109,13 +124,15 @@ export function App() {
         <CampusMap
           stops={data?.stops}
           selected={selected}
-          onStop={openStop}
+          onStop={tapStop}
           vehicles={vehicles}
           selectedVehicle={vehicle?.id}
           onVehicle={openVehicle}
           stale={live.stale}
           ahead={live.ahead}
           coveredLeft={wideScreen ? coveredLeft : 0}
+          coveredBottom={moving && !wideScreen ? phoneSheet : undefined}
+          pickedOnMap={moving ? pickedOnMap : undefined}
         />
         {!wideScreen && banners}
         {!wideScreen && nothingOpen && (
@@ -128,7 +145,19 @@ export function App() {
           </button>
         )}
       </div>
-      {!wideScreen && opened}
+      {!wideScreen && !moving && opened}
+      {!wideScreen && moving && (
+        <AnimatePresence>
+          {opened &&
+            (finding ? (
+              <PhoneFinder key="finder">{opened}</PhoneFinder>
+            ) : (
+              <PhoneSheet key="sheet" ref={phoneSheet}>
+                {opened}
+              </PhoneSheet>
+            ))}
+        </AnimatePresence>
+      )}
       {/* A wide screen's column, over the map: the banners, and under them the search or the card of the sheet. */}
       {wideScreen && (
         <div className="pointer-events-none absolute top-2.5 bottom-2.5 left-2.5 z-10 flex w-[380px] flex-col gap-2">
@@ -143,7 +172,11 @@ export function App() {
               {copy.finder.open}
             </button>
           )}
-          {opened && <div className="pointer-events-auto flex min-h-0 flex-col">{opened}</div>}
+          {moving ? (
+            <AnimatePresence mode="popLayout">{opened && <WideCard key="card">{opened}</WideCard>}</AnimatePresence>
+          ) : (
+            opened && <div className="pointer-events-auto flex min-h-0 flex-col">{opened}</div>
+          )}
         </div>
       )}
     </div>
