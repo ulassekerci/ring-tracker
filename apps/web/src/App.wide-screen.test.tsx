@@ -22,7 +22,6 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
-  localStorage.clear()
 })
 
 /** The page, loaded, with its stop finder's search opened. */

@@ -81,7 +81,6 @@ afterEach(() => {
   cleanup()
   vi.useRealTimers()
   vi.unstubAllGlobals()
-  localStorage.clear()
 })
 
 const after = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))

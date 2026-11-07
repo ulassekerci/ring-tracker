@@ -1,6 +1,6 @@
 # 70: No remembered sheet on a new tab
 
-Status: ready-for-agent
+Status: resolved
 
 ## What to build
 
@@ -15,6 +15,6 @@ Rules: [part 7](../spec.md#7-the-two-responses-and-the-page), The page.
 
 ## Acceptance criteria
 
-- [ ] Nothing about the open sheet is stored on the phone, and a new tab opens on the bare map.
-- [ ] A reload of a tab with a stop sheet open shows that stop sheet, and Back closes it.
-- [ ] A reload of a tab with a vehicle sheet open shows the stop sheet under it, or the bare map.
+- [x] Nothing about the open sheet is stored on the phone, and a new tab opens on the bare map.
+- [x] A reload of a tab with a stop sheet open shows that stop sheet, and Back closes it.
+- [x] A reload of a tab with a vehicle sheet open shows the stop sheet under it, or the bare map.

@@ -25,7 +25,6 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
-  localStorage.clear()
 })
 
 const pin = (plate: string) => screen.getByRole('button', { name: `Unknown Ring ${plate}` })
@@ -213,18 +212,14 @@ async function openAgain() {
   await screen.findByRole('button', { name: 'Unknown Ring 06 DF 8063' })
 }
 
-test('opened again, the page has no vehicle sheet: only the stop sheet a pin was tapped from comes back', async () => {
+test('opened again, the page has no sheet, though a vehicle sheet was left open over a stop sheet', async () => {
   const { user } = await page()
-  await user.click(pin('06 DF 8063'))
-
-  await openAgain()
-  await bareMap()
-  expect(heading('Unknown Ring')).toBeNull()
-
   await user.click(sign('İsa Demiray'))
   await user.click(pin('06 DF 8063'))
 
   await openAgain()
-  await waitFor(() => expect(heading('İsa Demiray')).not.toBeNull())
+
+  await bareMap()
+  expect(heading('İsa Demiray')).toBeNull()
   expect(heading('Unknown Ring')).toBeNull()
 })

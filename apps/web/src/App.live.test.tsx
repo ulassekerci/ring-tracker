@@ -99,7 +99,6 @@ afterEach(() => {
   vi.unstubAllGlobals()
   vi.unstubAllEnvs()
   Settings.defaultLocale = ownLocale
-  localStorage.clear()
 })
 
 /** The pins on the map. Until a vehicle is matched to a departure, every one is an unmatched vehicle's. */

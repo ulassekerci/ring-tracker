@@ -24,7 +24,7 @@ const coveredLeft = 390
 export function App() {
   const { data, noAnswer } = useRouteData()
   const live = useLive()
-  const { sheet, open, close } = useSheet(data?.stops)
+  const { sheet, open, close } = useSheet()
   // The stop sheet under a vehicle's is the one × returns to, and its stop stays the selected one.
   const selected = stopOf(sheet)
   // A stop sheet waits for the route data, which has the stop's name.

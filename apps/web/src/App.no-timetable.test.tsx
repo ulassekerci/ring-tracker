@@ -27,7 +27,6 @@ afterEach(() => {
   cleanup()
   vi.useRealTimers()
   vi.unstubAllGlobals()
-  localStorage.clear()
 })
 
 /** What the response says of Wednesday 28 October 2026, Cumhuriyet Bayramı. The timetable is back on Friday. */

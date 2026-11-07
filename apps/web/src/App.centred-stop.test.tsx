@@ -33,7 +33,6 @@ afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
-  localStorage.clear()
 })
 
 /** The page, loaded. */

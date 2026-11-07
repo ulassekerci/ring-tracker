@@ -36,7 +36,6 @@ afterEach(() => {
   cleanup()
   vi.useRealTimers()
   vi.unstubAllGlobals()
-  localStorage.clear()
 })
 
 /** A departure of 8 October, from its line's id and its departure time as HH:MM. */

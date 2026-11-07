@@ -23,38 +23,12 @@ function entrySheet(): Sheet | null {
   return state?.sheet ?? null
 }
 
-/** Where the phone keeps the id of the stop whose sheet is open. */
-const remembered = 'stop-sheet'
-
-/**
- * Stores which stop sheet is open, on the phone only, and forgets it when none is. A vehicle sheet is never
- * stored, and the stop sheet under one still is. A browser can refuse to store anything, and the page then
- * doesn't come back as it was left.
- */
-function remember(sheet: Sheet | null) {
-  const stop = stopOf(sheet)
-  try {
-    if (stop !== undefined) localStorage.setItem(remembered, stop)
-    else localStorage.removeItem(remembered)
-  } catch {}
-}
-
-function recall(): string | null {
-  try {
-    return localStorage.getItem(remembered)
-  } catch {
-    return null
-  }
-}
-
 /**
  * The open sheet, if any, with how to open one and how to close it. The sheet lives in the tab's history, so
- * that Back closes it: an entry is added without a URL, which leaves the address as it is.
- *
- * `stops` is the route data's, once it has arrived. A page opened anew then comes back with the stop sheet it
- * was left with, if that stop is still one of them.
+ * that Back closes it: an entry is added without a URL, which leaves the address as it is. Nothing about it is
+ * stored on the phone, so a new tab opens on the bare map, and a reload brings it back from the entry.
  */
-export function useSheet(stops: Record<string, unknown> | undefined) {
+export function useSheet() {
   const [sheet, setSheet] = useState(entrySheet)
   /** Whether the page has gone back in history and the tab hasn't got there yet. */
   const leaving = useRef(false)
@@ -66,7 +40,6 @@ export function useSheet(stops: Record<string, unknown> | undefined) {
       leaving.current = false
       if (takeover.current) history.replaceState({ sheet: takeover.current }, '')
       takeover.current = undefined
-      remember(entrySheet())
       setSheet(entrySheet())
     }
     addEventListener('popstate', moved)
@@ -90,7 +63,6 @@ export function useSheet(stops: Record<string, unknown> | undefined) {
       const show = (sheet: Sheet, entry: 'new' | 'same') => {
         if (entry === 'new') history.pushState({ sheet }, '')
         else history.replaceState({ sheet }, '')
-        remember(sheet)
         setSheet(sheet)
       }
       if (next.kind === 'vehicle') {
@@ -106,19 +78,9 @@ export function useSheet(stops: Record<string, unknown> | undefined) {
   )
 
   useEffect(() => {
-    // A vehicle sheet is never remembered: a reloaded page whose entry holds one goes back to what was under it.
+    // A reloaded page whose entry holds a vehicle sheet goes back to what was under it.
     if (entrySheet()?.kind === 'vehicle') close()
   }, [close])
-
-  useEffect(() => {
-    // An entry that holds a sheet is a reloaded page's, which is as it was left already.
-    if (!stops || entrySheet()) return
-    const stop = recall()
-    if (stop === null) return
-    // The sheet gets its own entry, so that it closes on Back.
-    if (stop in stops) open({ kind: 'stop', stop })
-    else remember(null)
-  }, [stops, open])
 
   return { sheet, open, close }
 }

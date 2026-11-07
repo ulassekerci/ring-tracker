@@ -11,8 +11,8 @@ vi.mock('react-map-gl/maplibre', () => import('./test/map-stand-in.tsx'))
 let answer: (path: string) => Response
 
 /** A backend with the route data, and no vehicle to show. */
-const up = (data = routeData) => (path: string) =>
-  path === '/live' ? liveAnswer(liveWith(), new Date()) : Response.json(data)
+const up = () => (path: string) =>
+  path === '/live' ? liveAnswer(liveWith(), new Date()) : Response.json(routeData)
 
 const down = () => {
   throw new TypeError('Failed to fetch')
@@ -32,7 +32,6 @@ afterEach(() => {
   cleanup()
   vi.useRealTimers()
   vi.unstubAllGlobals()
-  localStorage.clear()
 })
 
 /** The asks for the route data so far. */
@@ -248,66 +247,18 @@ function openAgain() {
   render(<App />)
 }
 
-test('the page comes back with the stop sheet it was left with, which closes on Back', async () => {
+test('a new tab opens on the bare map, though a stop sheet was left open, and nothing about the open sheet is stored', async () => {
   const { user } = await page()
   await user.click(sign('İsa Demiray'))
-
-  openAgain()
-  const bare = history.length
-
-  expect(await screen.findByRole('heading', { name: 'İsa Demiray' })).toBeDefined()
-  expect(sign('İsa Demiray').getAttribute('aria-current')).toBe('true')
-  expect(history.length).toBe(bare + 1)
-
-  history.back()
-  await closed()
-  expect(heading('İsa Demiray')).toBeNull()
-})
-
-test('a closed stop sheet is forgotten', async () => {
-  const { user } = await page()
-  await user.click(sign('İsa Demiray'))
-  await user.click(screen.getByRole('button', { name: 'Close' }))
-  await closed()
-
-  openAgain()
-
-  await closed()
-  expect(heading('İsa Demiray')).toBeNull()
-  // A stop sheet closed with Back too, here one that came back.
-  await user.click(sign('Doğu Yurtlar'))
-  openAgain()
-  await screen.findByRole('heading', { name: 'Doğu Yurtlar' })
-  history.back()
-  await closed()
-
-  openAgain()
-
-  await closed()
-  expect(heading('Doğu Yurtlar')).toBeNull()
-})
-
-test("the stop finder's search doesn't come back", async () => {
-  const { user } = await page()
-  await user.click(pill()!)
-
-  openAgain()
-
-  await closed()
-  expect(screen.queryByRole('searchbox')).toBeNull()
-})
-
-test('a stop sheet whose stop is gone from the route data stays closed, and adds no history entry', async () => {
-  const { user } = await page()
-  await user.click(sign('İsa Demiray'))
-  const { isaOutbound: _, ...stops } = routeData.stops
-  answer = up({ ...routeData, stops })
+  expect(localStorage.length).toBe(0)
+  expect(sessionStorage.length).toBe(0)
 
   openAgain()
   const bare = history.length
 
   await closed()
   expect(heading('İsa Demiray')).toBeNull()
+  expect(sign('İsa Demiray').getAttribute('aria-current')).not.toBe('true')
   expect(history.length).toBe(bare)
 })
 
@@ -372,19 +323,4 @@ test('the page asks again every 3 s until the backend answers, and then has its 
   // The route data is fetched once per load.
   await after(60_000)
   expect(asked()).toHaveLength(3)
-})
-
-test('a stop sheet the page was left with comes back once the backend answers', async () => {
-  const { user } = await page()
-  await user.click(sign('İsa Demiray'))
-  vi.useFakeTimers()
-  answer = down
-
-  openAgain()
-  await act(() => vi.advanceTimersByTimeAsync(0))
-  expect(heading('İsa Demiray')).toBeNull()
-
-  answer = up()
-  await act(() => vi.advanceTimersByTimeAsync(3_000))
-  expect(heading('İsa Demiray')).not.toBeNull()
 })
