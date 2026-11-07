@@ -15,7 +15,7 @@ import { Wide } from './Wide.tsx'
 import { WaitingMark } from './WaitingMark.tsx'
 
 /**
- * A stop's sheet, under the map: the departures of the service day that serve the stop, and the lines that
+ * A stop's sheet, over the map: the departures of the service day that serve the stop, and the lines that
  * are finished for today. On a day with no timetable it lists no departures, and says when the timetable is back.
  * `stop` is the stop's id. What the sheet says of the live response is grey while the response is stale, and
  * gone once the page holds none.

@@ -479,7 +479,10 @@ A full-screen map that stays quiet until touched: stop signs and vehicle pins, n
 
 - **A stop sign** for every stop: a teal square with a white D, as on Turkey's bus stop signs ("Durak"), centred on the stop. Below zoom 15.5 it is a small teal square with no D. Its finger-sized target grows and shrinks with it. The selected stop's sign is a size up, always has its D, and has a teal ring outside its white edge. Pins are over signs, and a sign a pin covers stays where it is. The look is on branch `prototype/stop-pins`.
 - **The basemap's own bus stops are left out**, so every bus stop on the map is one of ours. Its other transit, such as the metro, stays.
-- **A selected stop is centred** in what the sheet or the column leaves of the map, however it was selected: from its sign, from the stop finder, or as the sheet the page reopens. Where the stop closest to it is under 48 px away on screen, the map also zooms in until it is 48 px away, up to the map's own most, zoom 18. The map never zooms out by itself, and stays where it is when the sheet closes. Gıda's two stops, 8 m apart, are still about 41 px apart at 18.
+- **A selected stop is brought clear of the sheet or the column**, in one of two ways.
+  - **Tapped on its sign**: where the stop closest to it is under 48 px away on screen, the map centres it and zooms in until that stop is 48 px away, up to the map's own most, zoom 18. Gıda's two stops, 8 m apart, are still about 41 px apart at 18. Otherwise the map moves only if the stop is under 48 px from the sheet, the column or the map's edge, and only until it is 48 px clear. A wide screen's whole column counts, however short its card. Banners, the map's buttons and the find pill don't count.
+  - **Chosen from the stop finder, or brought back by a reload**: centred, at the zoom the map is at. A list leaves no stop to mistake for its neighbour, and the selected stop's sign is over its neighbour's.
+  - The map never zooms out by itself, and stays where it is when the sheet closes. It doesn't follow the sheet's height after it opened, as when a vehicle sheet takes the stop sheet's place.
 - **Pins carry no labels.**
   - **Tracked bus**: a pin in its section's colour with a heading notch.
   - **Ghost bus**: a pin in its section's colour at its most likely spot, with the ghost icon.
@@ -584,12 +587,17 @@ Opened by a pin. The pin gets a ring, and the map draws what is left of the sect
   - Tiles, map fonts and map icons come from OpenFreeMap's public servers. When they can't be reached the basemap is blank, and stop signs, pins and sheets still work.
   - The map credit shows, as MapLibre's ⓘ button.
   - The rider's own location: MapLibre's location button, under the zoom buttons. The position never leaves the phone.
-- **On a phone, a sheet is under the map**, at most 58% of the page. Its title and × stay at the top as its rows scroll, and × is the one way to close it: it has no handle and isn't pulled. The stop finder's search covers the page.
-- **On a wide screen**, 768 px wide and up, the map takes the whole screen. A column 380 px wide at its left holds the banners and under them the search box, the stop finder's search or a sheet, as a card. The map stays there to tap while the search is open. A selected stop is centred in what the column leaves of the map. The look is variant A on branch `prototype/desktop-sheets`.
+- **On a phone, a sheet lies over the bottom of the map**, at most 58% of the page, and the map keeps its height. Its title and × stay at the top as its rows scroll, and × is the one way to close it: it has no handle and isn't pulled. It covers the map's ⓘ while it is open. The stop finder's search covers the page.
+- **On a wide screen**, 768 px wide and up, the map takes the whole screen. A column 380 px wide at its left holds the banners and under them the search box, the stop finder's search or a sheet, as a card. The map stays there to tap while the search is open. A selected stop is brought clear of the column (The map). The look is variant A on branch `prototype/desktop-sheets`.
+- **Sheets spring as they open, close and change height**, on Material 3's springs: the default spatial spring (stiffness 700, damping ratio 0.9) for what moves or grows, and the effects spring (stiffness 1600, damping ratio 1) for every fade. The look is on branch `prototype/sheet-motion`.
+  - On a phone, a stop or vehicle sheet comes up from the bottom edge and goes back down there. From one sheet to the next it stays up, and its top edge springs to its new height.
+  - A phone's stop finder only fades: a search box that moves as it takes focus has the phone scroll after it.
+  - On a wide screen, a card, the search included, grows a little from its top as it fades in, and shrinks back as it fades out, over the search box, which is back at once. Its foot springs when it changes height.
+  - With reduced motion asked for, sheets and cards only fade, height changes jump, and so do the map's moves.
 - **Look and copy**: Inter, bundled with the page, with fixed-width digits for plates and times. Light only. English only, with all rider copy in one file. Times show in 24-hour Europe/Istanbul time, whatever the phone is set to.
 - **Back does what × does.** Opening a sheet from the bare map adds one history entry, and going from one stop to another replaces it. × goes back in history too. Back goes: vehicle sheet, the stop sheet it was opened from, the bare map, out of the site.
 - **Nothing about the open sheet is in the URL.**
-- **The page comes back as the rider left it.** It stores, on the phone only, which stop sheet is open, and forgets it when the sheet is closed. A sheet reopened this way closes on back. A vehicle sheet is never remembered.
+- **A reload brings back the open sheet**, from the tab's history entry, as when a phone throws a tab in the background away. A vehicle sheet reloaded this way goes back to what was under it. A new tab opens on the bare map: nothing about the open sheet is stored on the phone, since a rider opens the page wherever they are.
 - **No manifest and no service worker.**
 - **Old phones**: the build targets iOS 15, which nobody has run it on. A map that fails to start doesn't take the page down: the stop finder and the stop sheets need no map. No check and no message for a phone that can't run the page.
 - **Old tabs**: nothing detects a tab older than the backend. It shows wrong or empty rows until the rider reloads it.

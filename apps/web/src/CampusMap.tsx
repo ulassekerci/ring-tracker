@@ -2,7 +2,8 @@ import type { RouteStop } from '@ring/types'
 import type { ExpressionSpecification, LngLatBoundsLike, StyleSpecification } from 'maplibre-gl'
 // MapLibre looks for its worker next to its own file, which is nowhere once the page is bundled.
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
+import type { RefObject } from 'react'
 import { GeolocateControl, Layer, Map, NavigationControl, Source, useMap } from 'react-map-gl/maplibre'
 import basemap from './basemap-style.json'
 import { routeLeft } from './path.ts'
@@ -20,7 +21,10 @@ const campus: LngLatBoundsLike = [
 /** The map's own most. */
 const maxZoom = 18
 
-/** How far apart, in px, a selected stop is put from the stop closest to it, where they are closer. */
+/**
+ * How far apart, in px, a selected stop is put from the stop closest to it, where they are closer. A tapped stop
+ * is kept as far from the sheet, the column and the map's edge.
+ */
 const apart = 48
 
 /**
@@ -63,7 +67,8 @@ const pinOf = (vehicle: ShownVehicle) => {
  * a tracked or ghost bus that is selected, the map draws what is left of its section, and of a waiting bus the
  * first section of its departure. Pins are grey while `stale`, and stay where they are. `ahead` is how far
  * the backend's clock is ahead of the phone's, in ms: a pin that moves between answers reads the time from it.
- * `coveredLeft` is how much of the map, from its left edge, a card over it covers, in px.
+ * `coveredLeft` is how much of the map, from its left edge, a wide screen's column covers, in px, and
+ * `coveredBottom` the phone's sheet over the bottom of the map, when one is open.
  */
 export function CampusMap({
   stops = {},
@@ -75,6 +80,7 @@ export function CampusMap({
   stale = false,
   ahead = 0,
   coveredLeft = 0,
+  coveredBottom,
 }: {
   stops?: Record<string, RouteStop>
   selected?: string
@@ -85,6 +91,7 @@ export function CampusMap({
   stale?: boolean
   ahead?: number
   coveredLeft?: number
+  coveredBottom?: RefObject<HTMLElement | null>
 }) {
   const followed = vehicles.find(({ id }) => id === selectedVehicle)
   // A waiting bus is at the start of its departure's line, wherever it is on the map.
@@ -110,6 +117,13 @@ export function CampusMap({
         .map(([, other]) => metres(stop, other)),
     )
   }, [stop, selected, stops])
+  /** The stop whose sign was tapped last, until the map has brought it clear. */
+  const tapped = useRef<string>(undefined)
+  const tap = (stop: string) => {
+    // The selected stop's own sign selects nothing new, and the map stays where it is.
+    tapped.current = stop === selected ? undefined : stop
+    onStop(stop)
+  }
 
   return (
     <Map
@@ -123,7 +137,14 @@ export function CampusMap({
       attributionControl={{ compact: true }}
     >
       <Behaviour />
-      <Centred on={stop} closest={closest} coveredLeft={coveredLeft} />
+      <ClearOfSheet
+        id={selected}
+        stop={stop}
+        tapped={tapped}
+        closest={closest}
+        coveredLeft={coveredLeft}
+        coveredBottom={coveredBottom}
+      />
       <NavigationControl position="top-right" showCompass={false} />
       <GeolocateControl position="top-right" positionOptions={{ enableHighAccuracy: true }} trackUserLocation />
       {route && (
@@ -133,7 +154,7 @@ export function CampusMap({
           <Layer type="line" layout={rounded} paint={{ 'line-color': ['get', 'color'], 'line-width': 4 }} />
         </Source>
       )}
-      <StopSigns stops={stops} selected={selected} onStop={onStop} />
+      <StopSigns stops={stops} selected={selected} onStop={tap} />
       {vehicles.map((vehicle) => (
         <VehicleMarker
           key={pinOf(vehicle)}
@@ -177,29 +198,61 @@ function Behaviour() {
 }
 
 /**
- * Brings the selected stop to the middle of what the map shows clear of a card over it. A phone's sheet takes
- * the lower part of the screen from the map, and a stop picked in the stop finder can be anywhere. Where the
- * stop closest to it, `closest` m away, is under `apart` px away, the map also zooms in until it is `apart` px
- * away, up to the map's own most. The map never zooms out here.
+ * Brings the selected stop, `stop`, whose id is `id`, clear of the sheet or the column over the map.
+ *
+ * A stop tapped on its sign, which `tapped` holds, was seen already. Where the stop closest to it, `closest` m
+ * away, is under `apart` px away, the map centres it and zooms in until that stop is `apart` px away, up to the
+ * map's own most. Otherwise the map moves only if the stop is under `apart` px from the sheet, the column or the
+ * map's edge, and then only until it is `apart` px clear.
+ *
+ * A stop chosen otherwise, from the stop finder or by a reload, can be anywhere, and is centred at the zoom the
+ * map is at. A list leaves no stop to mistake for its neighbour.
+ *
+ * The map never zooms out here, and doesn't follow the sheet's height after it opened.
  */
-function Centred({ on, closest = Infinity, coveredLeft }: { on?: RouteStop; closest?: number; coveredLeft: number }) {
+function ClearOfSheet({
+  id,
+  stop,
+  tapped,
+  closest = Infinity,
+  coveredLeft,
+  coveredBottom,
+}: {
+  id?: string
+  stop?: RouteStop
+  tapped: RefObject<string | undefined>
+  closest?: number
+  coveredLeft: number
+  coveredBottom?: RefObject<HTMLElement | null>
+}) {
   const map = useMap().current
-  const [lng, lat] = [on?.lng, on?.lat]
+  const [lng, lat] = [stop?.lng, stop?.lat]
 
   useEffect(() => {
+    // A tap is used up by the stop it selected, and forgotten when the sheet closes.
+    const wasTapped = id !== undefined && tapped.current === id
+    tapped.current = undefined
     if (lng === undefined || lat === undefined || !map) return
-    // The sheet that opens with the stop has just made a phone's map shorter, and MapLibre learns of that a
-    // frame later. A move that starts before then keeps the old height to its end, which puts the stop as far
-    // down as the middle of the whole screen, under the sheet.
-    map.resize()
+    // The sheet's height as it is laid out, which it has already as it starts to come up.
+    const bottom = coveredBottom?.current?.offsetHeight ?? 0
+    const padding = { top: 0, right: 0, bottom, left: coveredLeft }
+    if (!wasTapped) {
+      map.easeTo({ center: [lng, lat], padding })
+      return
+    }
     // MapLibre's tiles are 512 px: at zoom z a px is 78271.517 · cos(lat) / 2^z m.
     const zoom = Math.min(Math.log2((apart * 78271.517 * Math.cos((lat * Math.PI) / 180)) / closest), maxZoom)
-    map.easeTo({
-      center: [lng, lat],
-      ...(zoom > map.getZoom() && { zoom }),
-      padding: { top: 0, right: 0, bottom: 0, left: coveredLeft },
-    })
-  }, [map, lng, lat, closest, coveredLeft])
+    if (zoom > map.getZoom()) {
+      map.easeTo({ center: [lng, lat], zoom, padding })
+      return
+    }
+    const { clientWidth: width, clientHeight: height } = map.getContainer()
+    const { x, y } = map.project([lng, lat])
+    const [left, right, top, low] = [coveredLeft + apart, width - apart, apart, height - bottom - apart]
+    const dx = x < left ? x - left : x > right ? x - right : 0
+    const dy = y < top ? y - top : y > low ? y - low : 0
+    if (dx !== 0 || dy !== 0) map.panBy([dx, dy])
+  }, [map, id, lng, lat, tapped, closest, coveredLeft, coveredBottom])
 
   return null
 }

@@ -165,12 +165,13 @@ test("× closes the stop finder's search, and so does Back", async () => {
   await user.click(pill()!)
   await user.click(screen.getByRole('button', { name: 'Close' }))
   await closed()
-  expect(screen.queryByRole('searchbox')).toBeNull()
+  // The search fades out over the pill.
+  await waitFor(() => expect(screen.queryByRole('searchbox')).toBeNull())
 
   await user.click(pill()!)
   history.back()
   await closed()
-  expect(screen.queryByRole('searchbox')).toBeNull()
+  await waitFor(() => expect(screen.queryByRole('searchbox')).toBeNull())
 })
 
 test('a sheet opened from the bare map adds one history entry, and going on to another stop adds none', async () => {

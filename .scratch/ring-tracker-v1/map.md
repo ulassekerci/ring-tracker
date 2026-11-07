@@ -124,7 +124,7 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
   - 500 to 1,000 phones at the busiest minute, the user's guess. Cloudflare sits in front as a firewall; its caching is tested once the map is live.
 - [Which frontend framework and map library does the map use?](issues/32-frontend-stack.md): React, Vite and Tailwind 4, with MapLibre GL 6 through react-map-gl, served from Cloudflare Pages on a different host from the server.
   - The user's style ships with the page, and tiles come from OpenFreeMap's public servers. Inter is bundled.
-  - English and light only. Back does what × does, a stop has no address, and the page reopens the stop sheet the rider left open.
+  - English and light only. Back does what × does, a stop has no address, and a reload brings back the open sheet but a new tab opens on the bare map ([No remembered sheet on a new tab](issues/70-no-remembered-sheet-on-a-new-tab.md)).
   - No home-screen install, nothing offline, and nothing detects a tab older than the server.
   - The build targets iOS 15, which nobody has tried. A map that fails to start leaves the stop finder and stop sheets working.
 - [How does the user change a timetable without disrupting service?](issues/35-timetable-editing.md): timetables stay files in git, built into the image, and a change is a push to `main`, which deploys at once. v1 has no editing screen.

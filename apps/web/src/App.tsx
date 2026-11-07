@@ -1,10 +1,12 @@
 import { Search } from 'lucide-react'
-import { useEffect, useMemo } from 'react'
+import { AnimatePresence } from 'motion/react'
+import { useEffect, useMemo, useRef } from 'react'
 import { CampusMap } from './CampusMap.tsx'
 import { copy } from './copy.ts'
 import { useLive } from './live.ts'
 import { useRouteData } from './route-data.ts'
 import { stopOf, useSheet } from './sheet.ts'
+import { PhoneFinder, PhoneSheet, WideCard } from './SheetMotion.tsx'
 import { StopFinder } from './StopFinder.tsx'
 import { StopSheet } from './StopSheet.tsx'
 import { formatTime } from './time.ts'
@@ -12,12 +14,12 @@ import { shownVehicles, tripOf } from './vehicles.ts'
 import { VehicleSheet } from './VehicleSheet.tsx'
 import { useWideScreen } from './wide-screen.ts'
 
-/** How much of a wide screen's map the card at its left covers, from the left edge, in px. */
+/** How much of a wide screen's map the column at its left covers, from the left edge, in px, however short its card. */
 const coveredLeft = 390
 
 /**
- * The page: the map, and under or over it the one sheet that is open. On a wide screen the map takes all of it,
- * and the banners and the sheet are in a column at its left.
+ * The page: the map, and over it the one sheet that is open. On a phone the sheet lies over the bottom of the map,
+ * and on a wide screen the banners and the sheet are in a column at its left.
  */
 export function App() {
   const { data, noAnswer } = useRouteData()
@@ -65,6 +67,8 @@ export function App() {
         : undefined
 
   const wideScreen = useWideScreen()
+  /** A phone's stop or vehicle sheet, whose height the map keeps a tapped stop clear of. */
+  const phoneSheet = useRef<HTMLDivElement>(null)
   // The stop finder's search covers a phone's map. A wide screen's is still there to tap.
   const covering = finding && !wideScreen
   const nothingOpen = data && stop === undefined && sheet?.kind !== 'vehicle' && !finding
@@ -116,6 +120,7 @@ export function App() {
           stale={live.stale}
           ahead={live.ahead}
           coveredLeft={wideScreen ? coveredLeft : 0}
+          coveredBottom={wideScreen ? undefined : phoneSheet}
         />
         {!wideScreen && banners}
         {!wideScreen && nothingOpen && (
@@ -128,7 +133,19 @@ export function App() {
           </button>
         )}
       </div>
-      {!wideScreen && opened}
+      {/* A stop or vehicle sheet stays up from one to the next, and only what it says changes. */}
+      {!wideScreen && (
+        <AnimatePresence>
+          {opened &&
+            (finding ? (
+              <PhoneFinder key="finder">{opened}</PhoneFinder>
+            ) : (
+              <PhoneSheet key="sheet" ref={phoneSheet}>
+                {opened}
+              </PhoneSheet>
+            ))}
+        </AnimatePresence>
+      )}
       {/* A wide screen's column, over the map: the banners, and under them the search or the card of the sheet. */}
       {wideScreen && (
         <div className="pointer-events-none absolute top-2.5 bottom-2.5 left-2.5 z-10 flex w-[380px] flex-col gap-2">
@@ -143,7 +160,8 @@ export function App() {
               {copy.finder.open}
             </button>
           )}
-          {opened && <div className="pointer-events-auto flex min-h-0 flex-col">{opened}</div>}
+          {/* A card going out leaves the column's flow, so the search box is back under it at once. */}
+          <AnimatePresence mode="popLayout">{opened && <WideCard key="card">{opened}</WideCard>}</AnimatePresence>
         </div>
       )}
     </div>
