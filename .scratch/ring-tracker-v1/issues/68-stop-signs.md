@@ -1,6 +1,6 @@
 # 68: Stop signs, and zooming in on a stop with a close neighbour
 
-Status: ready-for-agent
+Status: resolved
 
 ## What to build
 
@@ -18,10 +18,10 @@ Rules and numbers: [part 7](../spec.md#7-the-two-responses-and-the-page), The ma
 
 ## Acceptance criteria
 
-- [ ] Every stop has a teal square sign on the map, with a D from zoom 15.5, and is a button named after the stop.
-- [ ] The selected stop's sign is a size up, has its D at any zoom, and has a teal ring.
-- [ ] The basemap shows no bus stops of its own, and still shows the metro.
-- [ ] A stop whose closest stop is under 48 px away is zoomed in on until that stop is 48 px away, up to zoom 18, whether it was selected from its sign, the stop finder or a reopened sheet.
-- [ ] A stop whose closest stop is 48 px or more away is only centred, and the map never zooms out, also not when the sheet closes.
-- [ ] On a phone, a selected stop is centred in what the sheet leaves of the map, not under the sheet.
-- [ ] Nothing of the prototype's switcher is left, and the tests speak of signs, not dots.
+- [x] Every stop has a teal square sign on the map, with a D from zoom 15.5, and is a button named after the stop.
+- [x] The selected stop's sign is a size up, has its D at any zoom, and has a teal ring.
+- [x] The basemap shows no bus stops of its own, and still shows the metro.
+- [x] A stop whose closest stop is under 48 px away is zoomed in on until that stop is 48 px away, up to zoom 18, whether it was selected from its sign, the stop finder or a reopened sheet.
+- [x] A stop whose closest stop is 48 px or more away is only centred, and the map never zooms out, also not when the sheet closes.
+- [x] On a phone, a selected stop is centred in what the sheet leaves of the map, not under the sheet.
+- [x] Nothing of the prototype's switcher is left, and the tests speak of signs, not dots.
