@@ -36,14 +36,21 @@ export const NavigationControl = () => null
 
 export const GeolocateControl = () => null
 
-/** What the page asks of the map: to learn its size again, or to move. */
-export type Asked = 'resize' | { center: [lng: number, lat: number]; zoom?: number; padding: object }
+/** What the page asks of the map: to move to a centre, or to pan by so many px. */
+export type Asked = { center: [lng: number, lat: number]; zoom?: number; padding: object } | { by: [x: number, y: number] }
 
 /**
  * The map the page reaches through `useMap`. It keeps what it was asked in `asked`, and is at `zoom`, which a
- * move with a zoom changes, and `zoomTo` does as a rider's fingers would.
+ * move with a zoom changes, and `zoomTo` does as a rider's fingers would. It is `width` by `height` px, and draws
+ * whatever it is asked about at `drawn`, in px from its top left: in its middle until a test says otherwise.
  */
-export const shown = { zoom: 14, asked: [] as Asked[] }
+export const shown = {
+  zoom: 14,
+  asked: [] as Asked[],
+  width: 375,
+  height: 812,
+  drawn: undefined as { x: number; y: number } | undefined,
+}
 
 const onZoom = new Set<() => void>()
 
@@ -53,17 +60,25 @@ export function zoomTo(zoom: number) {
   for (const listener of onZoom) listener()
 }
 
+/** The map's own element, as big as the map is. */
+const container = document.createElement('div')
+Object.defineProperties(container, {
+  clientWidth: { get: () => shown.width },
+  clientHeight: { get: () => shown.height },
+})
+
 const map = {
   getZoom: () => shown.zoom,
-  resize: () => void shown.asked.push('resize'),
-  easeTo: (move: Exclude<Asked, 'resize'>) => {
+  easeTo: (move: Extract<Asked, { center: unknown }>) => {
     shown.asked.push(move)
     if (move.zoom !== undefined) zoomTo(move.zoom)
   },
+  panBy: (by: [x: number, y: number]) => void shown.asked.push({ by }),
+  project: () => shown.drawn ?? { x: shown.width / 2, y: shown.height / 2 },
   on: (_: 'zoom', listener: () => void) => void onZoom.add(listener),
   off: (_: 'zoom', listener: () => void) => void onZoom.delete(listener),
   getMap: () => ({ touchZoomRotate: { disableRotation() {} }, keyboard: { disableRotation() {} } }),
-  getContainer: () => document.createElement('div'),
+  getContainer: () => container,
 }
 
 export const useMap = () => ({ current: map })

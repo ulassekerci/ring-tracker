@@ -13,7 +13,7 @@ import { WaitingMark } from './WaitingMark.tsx'
 import { Wide } from './Wide.tsx'
 
 /**
- * A vehicle's sheet, under the map: a tracked bus's, a ghost bus's, a waiting bus's, or an unmatched vehicle's.
+ * A vehicle's sheet, over the map: a tracked bus's, a ghost bus's, a waiting bus's, or an unmatched vehicle's.
  * `known` is what the route data has of the vehicle: nothing, for one `vehicles.json` doesn't have, and for a
  * ghost bus. `noTimetable` is why today has no timetable, on a day that has none: an unmatched vehicle's sheet
  * then says that in the place of a departure, as the day has none to be unknown.

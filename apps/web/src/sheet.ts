@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 /**
- * What is open over or under the map: the stop finder's search, a stop's sheet, or a vehicle's. `id` is what
+ * What is open over the map: the stop finder's search, a stop's sheet, or a vehicle's. `id` is what
  * the page knows the vehicle by, and `from` is the stop whose sheet its pin was tapped from. That sheet is under
  * the vehicle's, in the entry before it. `trip` is the trip a tracked bus, or a ghost bus that lost its
  * tracking, was on as its pin was tapped, as the page knows it: the sheet is of the bus on that trip while the
