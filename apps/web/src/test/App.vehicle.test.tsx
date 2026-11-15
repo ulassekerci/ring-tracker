@@ -80,8 +80,15 @@ const heading = (name: string) => screen.queryByRole('heading', { name })
 
 const pill = () => screen.queryByRole('button', { name: 'Which stop are you at?' })
 
-/** The bare map, once the page is back at it. */
-const bareMap = () => waitFor(() => expect(pill()).not.toBeNull())
+/**
+ * The bare map, once the page is back at it. The pill is back at once, and the sheet that closed is gone a
+ * frame later: this waits for both.
+ */
+const bareMap = () =>
+  waitFor(() => {
+    expect(pill()).not.toBeNull()
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull()
+  })
 
 const sign = (name: string) => within(screen.getByTestId('map')).getByRole('button', { name })
 
