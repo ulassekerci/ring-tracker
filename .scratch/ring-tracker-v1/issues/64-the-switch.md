@@ -1,6 +1,6 @@
 # 64: The switch
 
-Status: ready-for-human
+Status: resolved
 Blocked by: 46, 60, 61, 62, 63
 
 ## What to do
@@ -48,7 +48,7 @@ To test once live:
 - [x] In Safari and Chrome, an unchanged answer still gives the page a fresh `Date`.
 - [x] Whether Cloudflare Free honours a cache time of a few seconds set by the backend's own headers. The answer is written in this ticket's comments.
 - [x] The map on a phone shows buses, rows and estimates, and the user's phone gets the ntfy message for each line that started showing estimates in step 6.
-- [ ] A push that touches only docs deploys nothing. A push that touches `data/` redeploys only the backend.
+- [x] A push that touches only docs deploys nothing. A push that touches `data/` redeploys only the backend.
 - [x] The first 06:05 run after the switch finishes by itself, and the 06:30 dump is in R2.
 
 ## Comments
@@ -123,4 +123,4 @@ To test once live:
   - So caching `/live` one day takes a Cache Rule as above, and `CDN-Cache-Control: max-age=…` beside its `no-cache`.
 - **The map on a phone**: the 20:30 Mor Ring on 13 Oct, tracked, its pin gliding along the route. The stop sheets showed estimates, ranges and the next departures. The vehicle sheet was as the spec has it. The ntfy messages: the nine above.
 - **The first 06:05 run** finished at 06:05:50 and derived 12 Oct: 44 trips, a weekday's departures. The 06:30 dump is in R2, above. On 13 Oct the logger wrote 3,843 observations of 7 plates and 25 listings, with no blind spot.
-- **Still to do: the push tests.**
+- **The push tests hold**, as the user saw on pushes after the switch: a push that touches only docs deploys nothing, and one that touches `data/` redeploys only the backend.
