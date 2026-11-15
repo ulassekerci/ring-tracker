@@ -11,14 +11,8 @@ import { Garage } from '../trips/garage.ts'
 import { atFirstStop, Trips } from '../trips/trips.ts'
 import type { TrackedTrip } from '../trips/trips.ts'
 import { Departures } from './departures.ts'
-import type {
-  ExpectedVehicles,
-  FinishedLine,
-  NoTimetableDays,
-  OnTheMap,
-  Starts,
-  UnfinishedDeparture,
-} from './departures.ts'
+import type { ExpectedVehicles, FinishedLine, NoTimetableDays, UnfinishedDeparture } from './departures.ts'
+import type { OnTheMap, Starts } from './starts.ts'
 
 /**
  * Upstream can't be reached once the last successful poll is this old, in seconds. It is when the logger's
@@ -235,7 +229,7 @@ export class Today {
       if (as === 'tracked') shown.push({ ...vehicle, kind: 'tracked' })
       else if (waitingFor) shown.push({ ...vehicle, kind: 'waiting', at: this.whereBy(waitingFor, fix) })
       else if (!this.garage.holds(plate, time) && booleanPointInPolygon([fix.lng, fix.lat], this.campus)) {
-        const lost = this.lostBy(plate, time)
+        const lost = this.lostBy(plate, fix, time)
         shown.push({ ...vehicle, kind: 'unmatched', ...(lost && { lost }) })
       }
     }
@@ -281,11 +275,11 @@ export class Today {
     )
   }
 
-  /** The departure a vehicle lost, while that departure's window is open at `time`. */
-  private lostBy(plate: string, time: DateTime): LostDeparture | undefined {
+  /** The departure a vehicle lost, while that departure's window is open at `time`. `fix` is its latest. */
+  private lostBy(plate: string, fix: Observation, time: DateTime): LostDeparture | undefined {
     const lost = this.expected.lostBy(plate, time)
     if (!lost || time >= lost.window.to.toLuxon(this.day)) return undefined
-    return { line: lost.line, time: lost.time.toLuxon(this.day), at: this.whereBy(lost, this.latest.get(plate)!) }
+    return { line: lost.line, time: lost.time.toLuxon(this.day), at: this.whereBy(lost, fix) }
   }
 
   /** Where a fix is, by a departure. */
@@ -310,8 +304,9 @@ export class Today {
     const standing = this.trips.standing(time)
     const onTheMap = (trip: TrackedTrip): OnTheMap | undefined => {
       if (this.trips.isOver(trip)) return undefined
-      const fix = this.latest.get(trip.plate)!
-      const fresh = time.diff(fix.time).as('seconds') <= trackedFor
+      // A trip whose vehicle has no fix today has none to be tracked by.
+      const fix = this.latest.get(trip.plate)
+      const fresh = !!fix && time.diff(fix.time).as('seconds') <= trackedFor
       return !trip.ended && !this.upstreamUnreachable && fresh ? 'tracked' : 'ghostBus'
     }
     return new Map([...standing].map(([departure, trip]) => [departure, { trip, onTheMap: onTheMap(trip) }]))

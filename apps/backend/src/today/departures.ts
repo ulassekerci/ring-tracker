@@ -7,6 +7,7 @@ import type { Range } from '../predictor/range.ts'
 import type { KeptFix, TrackedTrip } from '../trips/trips.ts'
 import { Estimates, latestFix } from './estimates.ts'
 import type { LatestEstimates } from './estimates.ts'
+import type { OnTheMap, Starts } from './starts.ts'
 
 /** A departure that hasn't finished. */
 export type UnfinishedDeparture = UnstartedDeparture | StartedDeparture
@@ -53,21 +54,6 @@ export interface StartedDeparture {
    */
   estimates?: LatestEstimates
 }
-
-/**
- * How a started trip is on the map: tracked, or a ghost bus carried on from its last fix once it has lost its
- * tracking.
- */
-export type OnTheMap = 'tracked' | 'ghostBus'
-
-/** A start that stands: its trip, and how that is on the map. None once the trip is over. */
-export interface Start {
-  trip: TrackedTrip
-  onTheMap?: OnTheMap
-}
-
-/** The starts that stand, by their departures. */
-export type Starts = ReadonlyMap<Departure, Start>
 
 /**
  * The plates of the listed vehicles expected for each departure that has an expected vehicle, in the order

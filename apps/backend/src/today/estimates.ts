@@ -7,7 +7,7 @@ import { horizonOf, rangeOf } from '../predictor/range.ts'
 import type { Range } from '../predictor/range.ts'
 import { trackedEstimates } from '../predictor/tracked.ts'
 import type { KeptFix, TrackedTrip } from '../trips/trips.ts'
-import type { Starts } from './departures.ts'
+import type { Starts } from './starts.ts'
 
 /** A tracked trip's arrival estimates as the backend serves them: those counted from its latest fix. */
 export interface LatestEstimates {
