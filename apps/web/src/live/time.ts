@@ -1,5 +1,5 @@
 import { DateTime } from 'luxon'
-import { copy } from './copy.ts'
+import { copy } from '../lib/copy.ts'
 
 /** Turkey's zone, which every time and day on the page is read in. */
 const zone = 'Europe/Istanbul'

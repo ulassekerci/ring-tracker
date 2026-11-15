@@ -2,11 +2,11 @@ import type { LiveResponse } from '@ring/types'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { Settings } from 'luxon'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { App } from './App.tsx'
-import { liveAnswer, liveWith, pathOf, vehicle } from './test/backend.ts'
-import { routeData } from './test/route-data.ts'
+import { App } from '../App.tsx'
+import { liveAnswer, liveWith, pathOf, vehicle } from './support/backend.ts'
+import { routeData } from './support/route-data.ts'
 
-vi.mock('react-map-gl/maplibre', () => import('./test/map-stand-in.tsx'))
+vi.mock('react-map-gl/maplibre', () => import('./support/map-stand-in.tsx'))
 
 /** The backend's clock when a test starts: 16:52:00 on campus. */
 const backendStartsAt = Date.parse('2026-10-09T13:52:00Z')

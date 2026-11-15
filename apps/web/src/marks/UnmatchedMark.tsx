@@ -1,4 +1,4 @@
-import { cn } from './cn.ts'
+import { cn } from '../lib/cn.ts'
 
 /**
  * What says "unmatched vehicle", as a pin and as an icon: a dark fill, a dotted ring and a pale "?". It is

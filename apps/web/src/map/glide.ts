@@ -1,6 +1,6 @@
 import type { RouteLine } from '@ring/types'
-import { placeAt, wayOf } from './place.ts'
-import type { PlacedDeparture } from './place.ts'
+import { placeAt, wayOf } from '../live/place.ts'
+import type { PlacedDeparture } from '../live/place.ts'
 
 /** How long a pin takes to get to where its bus's estimates put the bus, in ms: a new answer corrects it in this. */
 const correctIn = 1_000

@@ -1,5 +1,5 @@
 import { Timer } from 'lucide-react'
-import { cn } from './cn.ts'
+import { cn } from '../lib/cn.ts'
 
 /**
  * What says "waiting", as a pin and as an icon: a stopwatch in a pale circle with a grey ring, which is no

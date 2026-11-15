@@ -1,11 +1,11 @@
 import type { LiveResponse, LiveUnstartedDeparture, Position } from '@ring/types'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { App } from './App.tsx'
-import { liveAnswer, liveWith, pathOf, vehicle } from './test/backend.ts'
-import { north, outAndBack } from './test/out-and-back.ts'
+import { App } from '../App.tsx'
+import { liveAnswer, liveWith, pathOf, vehicle } from './support/backend.ts'
+import { north, outAndBack } from './support/out-and-back.ts'
 
-vi.mock('react-map-gl/maplibre', () => import('./test/map-stand-in.tsx'))
+vi.mock('react-map-gl/maplibre', () => import('./support/map-stand-in.tsx'))
 
 /** What the backend holds as the live response. */
 let live: LiveResponse

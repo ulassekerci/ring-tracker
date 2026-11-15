@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import { copy } from './copy.ts'
+import { copy } from '../lib/copy.ts'
 
 /** The × of a sheet. */
 export function CloseButton({ onClick }: { onClick: () => void }) {

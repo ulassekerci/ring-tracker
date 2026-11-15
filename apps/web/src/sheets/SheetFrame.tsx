@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
-import { cn } from './cn.ts'
+import { cn } from '../lib/cn.ts'
 import { CloseButton } from './CloseButton.tsx'
-import { useWideScreen } from './wide-screen.ts'
+import { useWideScreen } from '../lib/wide-screen.ts'
 
 /**
  * What a sheet has around what it says: its title, a line of status under that when the sheet has one, and the

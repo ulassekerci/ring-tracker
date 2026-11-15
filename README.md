@@ -53,7 +53,7 @@ The logger and the backend run as TypeScript with `node file.ts`, with no build 
 - **The backend lets one origin read its answers**, `https://ringnerede.com`. For a page on your own machine, set `PAGE_ORIGIN=http://localhost:5173` in `.env`.
 - **The backend reads the record from the Postgres `DATABASE_URL` names, and never writes to it.** It first loads history and the replay's results from the last finished nightly run there, then rebuilds today from the record. Until it has done both, every answer is "not ready", with status 503. It loads them again when a newer run finishes.
 - **At 06:05 the backend starts the nightly run, and at 09:00 the 09:00 check**, each as its own process. See The nightly run and The 09:00 check.
-- **The map's tiles, fonts and icons come from OpenFreeMap's public servers**, as `apps/web/src/basemap-style.json` names them.
+- **The map's tiles, fonts and icons come from OpenFreeMap's public servers**, as `apps/web/src/map/basemap-style.json` names them.
 
 ## Tables
 
@@ -137,9 +137,9 @@ The 09:00 check sends the user's phone a message through ntfy for what needs doi
 
 ## Tests
 
-Tests run on Vitest and sit next to the code as `*.test.ts`, or `*.test.tsx` in the page. `pnpm test apps/logger` runs one folder's.
+Tests run on Vitest and sit next to the code as `*.test.ts`. The page's sit apart, as `*.test.tsx` in `apps/web/src/test/`. `pnpm test apps/logger` runs one folder's.
 
-The page's tests render the whole page in jsdom, with `fetch` answering as the backend and a stand-in for the map library, which needs WebGL. Animation frames run on `setTimeout` there (`apps/web/src/test/frames.ts`, a setup file), so a gliding pin moves by a test's fake timers. Sheets don't animate there (`apps/web/src/test/motion.ts`): one opens or closes a frame later.
+The page's tests render the whole page in jsdom, with `fetch` answering as the backend and a stand-in for the map library, which needs WebGL. Animation frames run on `setTimeout` there (`apps/web/src/test/support/frames.ts`, a setup file), so a gliding pin moves by a test's fake timers. Sheets don't animate there (`apps/web/src/test/support/motion.ts`): one opens or closes a frame later.
 
 A test that needs Postgres gets a database of its own, with every numbered SQL file applied:
 

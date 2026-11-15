@@ -1,14 +1,14 @@
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { App } from './App.tsx'
-import { liveAnswer, liveWith, pathOf } from './test/backend.ts'
-import { shown, zoomTo } from './test/map-stand-in.tsx'
-import type { Asked } from './test/map-stand-in.tsx'
-import { routeData } from './test/route-data.ts'
-import { screenWidth } from './test/screen.ts'
+import { App } from '../App.tsx'
+import { liveAnswer, liveWith, pathOf } from './support/backend.ts'
+import { shown, zoomTo } from './support/map-stand-in.tsx'
+import type { Asked } from './support/map-stand-in.tsx'
+import { routeData } from './support/route-data.ts'
+import { screenWidth } from './support/screen.ts'
 
-vi.mock('react-map-gl/maplibre', () => import('./test/map-stand-in.tsx'))
+vi.mock('react-map-gl/maplibre', () => import('./support/map-stand-in.tsx'))
 
 /** The route data the backend answers with. */
 let data = routeData

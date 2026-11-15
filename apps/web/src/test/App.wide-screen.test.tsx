@@ -1,12 +1,12 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { App } from './App.tsx'
-import { liveAnswer, liveWith, pathOf } from './test/backend.ts'
-import { routeData } from './test/route-data.ts'
-import { screenWidth } from './test/screen.ts'
+import { App } from '../App.tsx'
+import { liveAnswer, liveWith, pathOf } from './support/backend.ts'
+import { routeData } from './support/route-data.ts'
+import { screenWidth } from './support/screen.ts'
 
-vi.mock('react-map-gl/maplibre', () => import('./test/map-stand-in.tsx'))
+vi.mock('react-map-gl/maplibre', () => import('./support/map-stand-in.tsx'))
 
 beforeEach(() => {
   // A new entry at the end of the tab's history, so that a test can count the entries the page adds.

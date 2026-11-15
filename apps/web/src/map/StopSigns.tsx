@@ -1,7 +1,7 @@
 import type { RouteStop } from '@ring/types'
 import { useEffect, useState } from 'react'
 import { Marker, useMap } from 'react-map-gl/maplibre'
-import { cn } from './cn.ts'
+import { cn } from '../lib/cn.ts'
 
 /** From this zoom on, a stop's sign shows its D. */
 const near = 15.5

@@ -8,10 +8,10 @@ import type {
 } from '@ring/types'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { App } from './App.tsx'
-import { liveAnswer, liveWith, pathOf, vehicle } from './test/backend.ts'
+import { App } from '../App.tsx'
+import { liveAnswer, liveWith, pathOf, vehicle } from './support/backend.ts'
 
-vi.mock('react-map-gl/maplibre', () => import('./test/map-stand-in.tsx'))
+vi.mock('react-map-gl/maplibre', () => import('./support/map-stand-in.tsx'))
 
 /** Metres to a degree of latitude, on the sphere a path is measured on. */
 const metresPerDegree = (6371008.8 * Math.PI) / 180

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { cn } from './cn.ts'
+import { cn } from '../lib/cn.ts'
 
 /**
  * A mark on a section's colour, as a pin and as an icon: what it holds shows dark on a light colour and white

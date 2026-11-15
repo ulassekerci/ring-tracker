@@ -5,7 +5,7 @@ import { distance } from '@turf/distance'
 import { length } from '@turf/length'
 import { expect, test } from 'vitest'
 // The page's tests of which stop passages get a row read the six lines from this copy made by hand.
-import { sixLines } from '../../../web/src/test/six-lines.ts'
+import { sixLines } from '../../../web/src/test/support/six-lines.ts'
 import { loadData } from '../data/load.ts'
 import { createApp } from './app.ts'
 import { liveCopy } from './live.ts'

@@ -6,11 +6,11 @@ import { useEffect, useMemo, useRef } from 'react'
 import type { RefObject } from 'react'
 import { GeolocateControl, Layer, Map, NavigationControl, Source, useMap } from 'react-map-gl/maplibre'
 import basemap from './basemap-style.json'
-import { routeLeft } from './path.ts'
+import { routeLeft } from '../live/path.ts'
 import { StopSigns } from './StopSigns.tsx'
 import { VehicleMarker } from './VehicleMarker.tsx'
-import { tripOf } from './vehicles.ts'
-import type { ShownVehicle } from './vehicles.ts'
+import { tripOf } from '../live/vehicles.ts'
+import type { ShownVehicle } from '../live/vehicles.ts'
 
 /** The campus, corner to corner: what the map shows when it opens, before it knows of any stop. */
 const campus: LngLatBoundsLike = [

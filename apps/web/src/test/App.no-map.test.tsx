@@ -1,9 +1,9 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
-import { App } from './App.tsx'
-import { liveAnswer, liveWith, pathOf } from './test/backend.ts'
-import { routeData } from './test/route-data.ts'
+import { App } from '../App.tsx'
+import { liveAnswer, liveWith, pathOf } from './support/backend.ts'
+import { routeData } from './support/route-data.ts'
 
 // The map library is the real one here. jsdom has no WebGL, so the map fails to start, as it does on a phone
 // that can't run it.

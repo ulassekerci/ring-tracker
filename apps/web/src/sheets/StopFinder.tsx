@@ -1,9 +1,9 @@
 import type { RouteStop } from '@ring/types'
 import { useMemo, useState } from 'react'
 import { CloseButton } from './CloseButton.tsx'
-import { cn } from './cn.ts'
-import { copy } from './copy.ts'
-import { useWideScreen } from './wide-screen.ts'
+import { cn } from '../lib/cn.ts'
+import { copy } from '../lib/copy.ts'
+import { useWideScreen } from '../lib/wide-screen.ts'
 
 /**
  * A text as the search compares it, so that a rider can type a name on any keyboard: lower case as Turkish has

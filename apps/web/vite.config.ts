@@ -9,5 +9,5 @@ export default defineConfig({
   // ships syntax newer than iOS 15 has, in its worker too, so both are rewritten.
   build: { target: ['ios15', 'chrome119'] },
   worker: { format: 'es' },
-  test: { environment: 'jsdom', setupFiles: ['src/test/frames.ts', 'src/test/screen.ts', 'src/test/motion.ts'] },
+  test: { environment: 'jsdom', setupFiles: ['src/test/support/frames.ts', 'src/test/support/screen.ts', 'src/test/support/motion.ts'] },
 })
