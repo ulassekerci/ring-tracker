@@ -5,6 +5,7 @@
   "packageManager": "pnpm@11.28.2",
   "scripts": {
     "test": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run",
+    "test:local": "DATABASE_URL=postgres://localhost:5432/postgres pnpm test",
     "typecheck": "pnpm -r typecheck",
     "db:setup": "node --env-file-if-exists=.env packages/db/src/setup.ts",
     "check-data": "node apps/backend/src/data/check-data.ts",
