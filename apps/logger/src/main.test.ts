@@ -92,7 +92,7 @@ test('started as a process, it polls upstream once a second, writes what a poll 
   expect(performance.now() - signalled).toBeLessThan(500)
 }, 15_000)
 
-test('killed and started again within 30 s, it carries on from what Postgres holds, and no row says it stopped', async () => {
+test('killed and started again within 35 s, it carries on from what Postgres holds, and no row says it stopped', async () => {
   const upstream = await startUpstream()
   const killed = startLogger(upstream.url)
   await vi.waitFor(async () => expect(await lastSuccessfulPollMs()).toBeGreaterThan(0), { timeout: 8000 })

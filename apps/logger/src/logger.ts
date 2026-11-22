@@ -6,7 +6,7 @@ import type { AskUpstream, Vehicle } from './upstream.ts'
 const pollsToUnlist = 10
 
 /** A blind spot starts after this long without a successful poll, in ms. */
-const blindSpotAfter = 30_000
+const blindSpotAfter = 35_000
 
 /** What stopped a poll: upstream, or Postgres, which every poll writes to. */
 type StoppedBy = 'upstream' | 'postgres'
