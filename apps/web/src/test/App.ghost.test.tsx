@@ -89,38 +89,48 @@ function said() {
     )
 }
 
-test('a ghost bus\'s row leads with the minutes to its stop time, with "usually 1–3 min" under it from its range, and reads "Departure 16:40, no signal." and not where the bus probably is: a Kırmızı row names the departure by Sarı Ring', async () => {
+test('a ghost bus\'s row leads with the minutes to its range\'s two ends, with "no signal" under it, and reads "Departure 16:40." and not where the bus probably is: a Kırmızı row names the departure by Sarı Ring', async () => {
   live = ghost()
   await page()
 
   await openStop('Makine Mühendisliği')
 
   expect(said()).toEqual([
-    ['Sarı Ring', '1 min · usually 1–3 min', 'Departure 16:40, no signal.'],
-    ['Kırmızı Ring', '6 min · usually 5–10 min', 'Departure 16:40 as Sarı Ring, no signal.'],
+    ['Sarı Ring', '1–3 min · no signal', 'Departure 16:40.'],
+    ['Kırmızı Ring', '5–10 min · no signal', 'Departure 16:40 as Sarı Ring.'],
   ])
 })
 
-test("a ghost bus's row counts down with no new answer's help, it reads \"now\" once its stop time is under half a minute away with its range still under it, an end of the range that has passed reads 0, \"now\" has nothing under it once the late end is under half a minute away, and the row drops once that end has passed", async () => {
+test("a ghost bus's row counts down with no new answer's help, an end of its range that has passed reads 0, the row reads \"now\" once both ends read 0, and it drops once the late end has passed", async () => {
   live = ghost()
   await page()
   await openStop('Makine Mühendisliği')
   const sariRow = () => said().find(([name]) => name === 'Sarı Ring')
 
-  // 16:47:00: its range on Sarı Ring began 80 s ago and ends in 88 s, and its stop time has passed.
+  // 16:47:00: its range on Sarı Ring began 80 s ago and ends in 88 s.
   await seconds(120)
-  expect(sariRow()).toEqual(['Sarı Ring', 'now · usually 0–1 min', 'Departure 16:40, no signal.'])
+  expect(sariRow()).toEqual(['Sarı Ring', '0–1 min · no signal', 'Departure 16:40.'])
 
-  // 16:48:27, a second before its late end.
+  // 16:48:27, a second before its late end: both ends read 0 now.
   await seconds(87)
-  expect(sariRow()).toEqual(['Sarı Ring', 'now', 'Departure 16:40, no signal.'])
+  expect(sariRow()).toEqual(['Sarı Ring', 'now · no signal', 'Departure 16:40.'])
 
   // The next answer is of 16:48:30.
   await seconds(3)
-  expect(said()).toEqual([['Kırmızı Ring', '3 min · usually 1–6 min', 'Departure 16:40 as Sarı Ring, no signal.']])
+  expect(said()).toEqual([['Kırmızı Ring', '1–6 min · no signal', 'Departure 16:40 as Sarı Ring.']])
 })
 
-test('a ghost bus\'s range more than 6 min wide, by the minutes its row reads, gets a "!" next to it', async () => {
+test("a ghost bus's range whose two ends read the same minute reads it once", async () => {
+  // At Makine Mühendisliği on Sarı Ring its range is from 16:45:40 to 16:46:00, which both read 1 min on.
+  live = ghost(withRange(2, [340, 360]))
+  await page()
+
+  await openStop('Makine Mühendisliği')
+
+  expect(said()[0]).toEqual(['Sarı Ring', '1 min · no signal', 'Departure 16:40.'])
+})
+
+test('a ghost bus\'s range more than 6 min wide, by the minutes its row reads, gets a "!" next to the range it leads with', async () => {
   // At Makine Mühendisliği on Kırmızı Ring its range is from 16:49:20 to 16:56:40, which reads 4 and 12 min on.
   // On Sarı Ring it reads 1 and 3.
   live = ghost(withRange(4, [560, 1000]))
@@ -128,28 +138,28 @@ test('a ghost bus\'s range more than 6 min wide, by the minutes its row reads, g
 
   await openStop('Makine Mühendisliği')
 
-  expect(said().map(([, leads]) => leads)).toEqual(['1 min · usually 1–3 min', '6 min · usually 4–12 min !'])
+  expect(said().map(([, leads]) => leads)).toEqual(['1–3 min · no signal', '4–12 min ! · no signal'])
 })
 
-test('a ghost bus\'s row at a stop passage it has no range at leads with its likely time alone, and drops once that has passed', async () => {
+test('a ghost bus\'s row at a stop passage it has no range at leads with its likely time alone, over "no signal", and drops once that time has passed', async () => {
   live = ghost(withRange(2, null))
   await page()
   await openStop('Makine Mühendisliği')
-  expect(said()[0]).toEqual(['Sarı Ring', '1 min', 'Departure 16:40, no signal.'])
+  expect(said()[0]).toEqual(['Sarı Ring', '1 min · no signal', 'Departure 16:40.'])
 
   // 16:46:12: its stop time was 16:46:10.
   await seconds(72)
   expect(said().map(([name]) => name)).toEqual(['Kırmızı Ring'])
 })
 
-test('on a line whose estimates don\'t show, a ghost bus has no stop times: its row reads "running · position unknown" at every stop for as long as the response holds it, and it has no pin', async () => {
+test('on a line whose estimates don\'t show, a ghost bus has no stop times: its row reads "running · position unknown" with no "no signal" in it, at every stop for as long as the response holds it, and it has no pin', async () => {
   const { stopTimes: _, ranges: __, ...unplaced } = the1640
   live = liveWith({ departures: [unplaced], lines: { 'yellow-red': { noEstimates: true } } })
   await page()
   const sentence = "Estimates for Sarı-Kırmızı Ring aren't reliable enough to show."
   const rows = [
-    ['Sarı Ring', 'running · position unknown', 'Departure 16:40, no signal.', sentence],
-    ['Kırmızı Ring', 'running · position unknown', 'Departure 16:40 as Sarı Ring, no signal.', sentence],
+    ['Sarı Ring', 'running · position unknown', 'Departure 16:40.', sentence],
+    ['Kırmızı Ring', 'running · position unknown', 'Departure 16:40 as Sarı Ring.', sentence],
   ]
 
   await openStop('Makine Mühendisliği')
@@ -278,7 +288,7 @@ test('the Confidence gets a "!" when its stop\'s row has one, and the sheet has 
   live = ghost(withRange(4, [560, 1000]))
   await page('16:49:00')
   await openStop('Makine Mühendisliği')
-  expect(said().map(([, leads]) => leads)).toEqual(['2 min · usually 0–8 min !'])
+  expect(said().map(([, leads]) => leads)).toEqual(['0–8 min ! · no signal'])
 
   await openGhost()
   expect(rows().at(-1)).toEqual(['Confidence', 'p10–p90 ±3.7 min !'])

@@ -154,17 +154,17 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
   const lead = atStop ? copy.stop.now : likelyTime && now && formatLikelyTime(now, likelyTime)
   /** The row's range, as the minutes to its two ends. */
   const minutes = range && now && minutesTo(now, range)
-  /**
-   * Whether the row's range still reads under what it leads with. A tracked row's "now" has none under it. A
-   * ghost bus's has, until the late end is under half a minute away: its range stands as it was at its
-   * departure time, so its likely time can pass long before the range ends.
-   */
-  const open = ghost ? minutes !== undefined && minutes.to > 0 : lead !== copy.stop.now
-  /** A tracked or ghost row's range, as it reads under what the row leads with. */
+  /** A tracked row's range, as it reads under what the row leads with: its "now" has none under it. */
   const usually =
-    (tracked || ghost) && minutes && lead !== undefined && open
+    tracked && minutes && lead !== undefined && lead !== copy.stop.now
       ? { reads: copy.stop.usually(minutes.from, minutes.to), wide: minutes.wide }
       : undefined
+  /**
+   * What a ghost bus's row leads with: the minutes to its range's two ends, since its likely time varies too
+   * much to plan by. At a stop passage it has no range at, that time leads alone. None on a line whose
+   * estimates don't show, which gives it no stop times either.
+   */
+  const ghostLead = ghost ? (minutes ? copy.stop.range(minutes.from, minutes.to) : lead) : undefined
   /** How many stops away a tracked bus is, until it is at the stop. */
   const away = place === undefined || atStop ? undefined : copy.stop.stopsAway(stopsAway(line, position, place))
   /**
@@ -174,7 +174,7 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
   const sentence = tracked
     ? copy.stop.departed(said(formatStart(departs, DateTime.fromISO(departure.startedAt))))
     : ghost
-      ? copy.stop.noSignal(time)
+      ? copy.stop.departure(time)
       : due
         ? waitingAt && copy.stop.dueBus(waitingAt, firstStop)
         : waitingAt
@@ -197,7 +197,7 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
           {headsign !== undefined && <span className="font-normal text-ink-2"> {copy.stop.to(headsign)}</span>}
         </span>
         {tracked && <TrackedMark color={section.color} className="size-[22px] border-2" />}
-        {ghost && lead !== undefined && <GhostMark color={section.color} className="size-[22px] border-2" />}
+        {ghost && ghostLead !== undefined && <GhostMark color={section.color} className="size-[22px] border-2" />}
         {(waiting || due) && <WaitingMark due={due} className="size-[22px] border-2" />}
       </p>
       {tracked && (
@@ -212,11 +212,13 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
         </Aside>
       )}
       {ghost &&
-        (lead === undefined ? (
+        (ghostLead === undefined ? (
           <Aside under={copy.stop.positionUnknown}>{copy.stop.running}</Aside>
         ) : (
-          <Aside under={usually?.reads} wide={usually?.wide}>
-            {lead}
+          // The "!" of a wide range stands next to the range, which leads a ghost bus's row.
+          <Aside under={copy.stop.noSignal}>
+            {ghostLead}
+            {minutes?.wide && <Wide />}
           </Aside>
         ))}
       {sentence !== undefined && <p className="col-span-full text-[12.5px] text-ink-2 tabular-nums">{sentence}</p>}

@@ -150,11 +150,13 @@ export const copy = {
     now: 'now',
     /** What a row leads with: the minutes to the stop. */
     minutes: (minutes: number) => `${minutes} min`,
+    /** Under what a tracked row leads with: its range, as `ends` reads one. */
+    usually: (from: number, to: number) => `usually ${ends(from, to)}`,
     /**
-     * Under what a tracked or ghost row leads with: its range, as the minutes to its two ends. Two ends that read
-     * the same minute are said once.
+     * What a ghost bus's row leads with: its range, as `ends` reads one, and "now" once its late end reads 0.
+     * Its early end reads 0 by then, an end that has passed reading 0, so a lone "0 min" reads nowhere.
      */
-    usually: (from: number, to: number) => (from === to ? `usually ${to} min` : `usually ${from}–${to} min`),
+    range: (from: number, to: number) => (to === 0 ? copy.stop.now : ends(from, to)),
     /** Next to a range that is wide. */
     wide: '!',
     /** What it leads with when the bus is more than an hour from the stop: the likely time. */
@@ -164,8 +166,10 @@ export const copy = {
     positionUnknown: 'position unknown',
     /** What a tracked row says under its name: when its bus departed, as `tracked.departed` says it. */
     departed: (start: string) => capitalised(copy.tracked.departed(start)),
-    /** What a ghost bus's row says under its name. */
-    noSignal: (time: string) => `Departure ${time}, no signal.`,
+    /** Under what a ghost bus's row leads with, where a tracked row reads its range. */
+    noSignal: 'no signal',
+    /** What a ghost bus's row says under its name. `time` is its departure time, as `departureTime` says it. */
+    departure: (time: string) => `Departure ${time}.`,
     noEstimates: (line: string) => `Estimates for ${line} aren't reliable enough to show.`,
     /**
      * A line with no departure left today. `next` is its next first departure: its time, and the service day
@@ -189,3 +193,6 @@ export const copy = {
 }
 
 const capitalised = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+
+/** A range, as the minutes to its two ends: two ends that read the same minute are read once, "2 min". */
+const ends = (from: number, to: number) => (from === to ? copy.stop.minutes(to) : `${from}–${to} min`)

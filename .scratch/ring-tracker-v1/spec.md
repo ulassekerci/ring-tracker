@@ -453,7 +453,7 @@ What it holds:
   - A departure that hasn't started gives its stop times as whole seconds after its departure time, one for each stop of its line's stop order.
   - A tracked departure gives its stop times the same way, counted from its latest fix. A stop the trip is past has the fix's time.
   - A range is its two ends, on the same clock, as it is at the fix. A stop has none when it isn't ahead of the trip's latest known stop passage, and when too few past trips have its times (part 5).
-  - A ghost bus that never started gives its ranges as they are at its departure time, so they are the same in every response. The page takes a range as ended once its late end has passed, and reads an early end that has passed as now.
+  - A ghost bus that never started gives its ranges as they are at its departure time, so they are the same in every response. The page takes a range as ended once its late end has passed, and reads an end that has passed as 0.
   - A due departure keeps its stop times as counted from its departure time. The page moves them so that the first stop's is now (part 5).
   - A tracked departure adds the point its estimates count from, a place along the path and a time: its latest fix. The place is in whole metres from the path's start, as a stop's is in the route data. The time is to the nearest second, as a stop time is. A ghost bus that lost its tracking keeps its last fix there and names no vehicle. A ghost bus that never started counts from its departure time.
   - A tracked departure adds when it started.
@@ -506,7 +506,7 @@ Opened by a stop sign or the stop finder. One row per arrival, in time order. A 
   - An out-and-back adds no row: `havacilik`'s row is timed to its stop passage on the way back.
   - A bus's rows end with its trip. Its vehicle's next trip shows as that departure's rows.
 - **A row is named by the section the bus departs the stop on**: "Kırmızı Ring", not "Sarı-Kırmızı Ring", with a status icon that matches the pin. At `doguYurtlar` that is "Kırmızı Ring".
-- **Kırmızı rows name the departure by its first section**: "departs 17:05 as Sarı Ring", "Departed 16:40 as Sarı Ring", "Departure 17:05 as Sarı Ring, no signal."
+- **Kırmızı rows name the departure by its first section**: "departs 17:05 as Sarı Ring", "Departed 16:40 as Sarı Ring", "Departure 17:05 as Sarı Ring."
 - **At a stop its section passes twice, a row says "to <headsign>"**: the first of the section's headsigns after that stop passage. "to Doğu Yurtlar", then "to A2 Metro Çıkışı". Rows at other stops carry no headsign.
 
 How each row reads:
@@ -521,12 +521,13 @@ How each row reads:
     - The estimate has the bus drive at a steady speed, so it puts a bus that stands at the stop past it too early, and the next fix would bring the row back. Dropped by the estimate, 55% of the record's rows came back ([58](issues/58-estimates-for-tracked-buses.md)).
   - "now" has no range under it: the row reads "now" and "Departed 16:40".
   - A range whose two ends read the same minute reads "usually 2 min". An end that has passed reads 0.
-- **Ghost bus**: on its right it reads as a tracked row does: one number from its likely time, "12 min", with its range under it, "usually 10–13 min". Under its name it reads "Departure 17:05, no signal." The row drops once the late end of its range has passed.
+- **Ghost bus**: its range leads, "10–13 min", with "no signal" under it, and under its name it reads "Departure 17:05." The row drops once the late end of its range has passed.
+  - **No row with a range shows its likely time**, and no sheet shows one at all. A guess that can be ten minutes out read as sharply as a tracked bus's number, and that time varies too much to plan by: the range is what a rider can act on.
   - The row doesn't say where the bus probably is, and neither does its vehicle sheet: its pin on the map shows that, more easily than two stop names do.
-  - The row reads "now" once its likely time is under half a minute away, and after it has passed. Its range stays under it, "usually 0–1 min": an end that has passed reads 0.
-    - A tracked row's "now" has no range under it. A ghost bus's range stands as it was at its departure time, so its likely time can pass minutes before the range ends.
-  - Once the late end is under half a minute away, "now" has nothing under it.
-  - At a stop with no range the likely time leads alone, "12 min", and the row drops once it has passed.
+  - The range reads as it does under a tracked row: two ends that read the same minute are read once, "3 min", and an end that has passed reads 0, "0–2 min". It is always minutes, never "~19:06".
+  - Once both ends read 0, in the last half-minute before the row drops, the row reads "now", with "no signal" still under it. A lone "0 min" reads nowhere on the page.
+  - At a stop with no range the likely time leads alone, "12 min", over "no signal", and the row drops once it has passed.
+  - A row is still placed by its likely time, so the number a ghost row leads with can read lower than the one of the tracked row above it.
 - **Waiting**: minutes to the stop with "departs 20:30", and where the bus is:
   - "Bus is at the garage, departs A1 Kapısı at 20:30.", only while its latest fix is inside the garage;
   - "Bus is waiting at A2 Metro Çıkışı, departs at 15:30.", within 150 m of the first stop;
@@ -535,9 +536,9 @@ How each row reads:
 - **Not departed yet**: every remaining departure of the service day, under a "Not departed yet" heading. Minutes when within an hour, "~22:05" when later, with "departs 21:10" under them.
   - A continuing bus reads like a waiting bus, by where it is. Another line's departure time is never shown.
 - **Which bus a waiting, due or not-departed row describes**: the first expected vehicle the response names, the one nearest the departure's first stop. Every expected vehicle that is waiting has its own ⏱ pin. When the response names none, because the only expected vehicle isn't listed, the row says nothing about a bus: a due row reads its minutes and "due 20:30".
-- **A range more than 6 min wide** gets a "!" next to it, on tracked and ghost rows.
+- **A range more than 6 min wide** gets a "!" next to it: under a tracked row's number, and next to the range a ghost row leads with.
 - **Minutes are to the nearest minute**, and a bus under half a minute from the stop reads "now". "~22:05" is to the nearest minute too.
-- **On a line whose estimates don't show**: a tracked row reads "N stops away", and "now" while the bus is at the stop, a ghost row "running · position unknown", both with "Estimates for Lacivert Ring aren't reliable enough to show." The ghost row stays at every stop until the ghost bus is finished (part 6), since the page holds no range to drop it by. A departure that is not departed or due has no stop times, so its row shows no minutes: "Departs Doğu Yurtlar at 19:00", naming the line's first stop, with the same sentence.
+- **On a line whose estimates don't show**: a tracked row reads "N stops away", and "now" while the bus is at the stop, a ghost row "running · position unknown", with nothing in it saying "no signal", both with "Estimates for Lacivert Ring aren't reliable enough to show." The ghost row stays at every stop until the ghost bus is finished (part 6), since the page holds no range to drop it by. A departure that is not departed or due has no stop times, so its row shows no minutes: "Departs Doğu Yurtlar at 19:00", naming the line's first stop, with the same sentence.
 - **A line finished for today**: "Mor Ring finished for today · first tomorrow 20:30", naming the service day its next first departure is on. Only a line that had a departure today reads this. A line that doesn't run today isn't mentioned in the sheet.
 - **At a first stop**, a departure's row drops at its start and comes back if the start is taken back.
 - **Unmatched vehicles** appear in no stop sheet.

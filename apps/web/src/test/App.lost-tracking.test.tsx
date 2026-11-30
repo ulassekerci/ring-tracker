@@ -144,7 +144,7 @@ test("a tracked bus that loses its tracking turns into a ghost pin with no headi
   expect(placeOf(ghostPin())).toEqual(near(north(364)))
 })
 
-test('its rows read as a ghost bus\'s, with no plate: the minutes to its stop time from its last fix, with its range under it, and "Departure 16:40, no signal."', async () => {
+test('its rows read as a ghost bus\'s, with no plate: the minutes to its range\'s two ends, counted from its last fix, with "no signal" under them, and "Departure 16:40."', async () => {
   live = tracking()
   await page()
   // 16:46:03. At Kolej its stop time is 16:46:40, and its range from 16:46:30 to 16:47:50.
@@ -153,7 +153,7 @@ test('its rows read as a ghost bus\'s, with no plate: the minutes to its stop ti
   await nextAnswer()
 
   await openStop('Kolej')
-  expect(said()).toEqual([['Sarı Ring', '1 min · usually 0–2 min', 'Departure 16:40, no signal.']])
+  expect(said()).toEqual([['Sarı Ring', '0–2 min · no signal', 'Departure 16:40.']])
   // It has departed its line's first stop.
   await openStop('A2 Metro Çıkışı')
   expect(said()).toEqual([])
@@ -231,7 +231,7 @@ test('on a line whose estimates don\'t show, a tracked bus that loses its tracki
   expect(said()).toEqual([])
   await openStop('Makine Mühendisliği')
   expect(said()).toEqual([
-    ['Sarı Ring', 'running · position unknown', 'Departure 16:40, no signal.', sentence],
-    ['Kırmızı Ring', 'running · position unknown', 'Departure 16:40 as Sarı Ring, no signal.', sentence],
+    ['Sarı Ring', 'running · position unknown', 'Departure 16:40.', sentence],
+    ['Kırmızı Ring', 'running · position unknown', 'Departure 16:40 as Sarı Ring.', sentence],
   ])
 })

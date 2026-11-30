@@ -100,7 +100,7 @@ test('a ghost bus\'s row reads "running · position unknown" above the heading, 
     [
       'Lacivert Ring',
       'running · position unknown',
-      'Departure 18:00, no signal.',
+      'Departure 18:00.',
       "Estimates for Lacivert Ring aren't reliable enough to show.",
     ],
     'Not departed yet',
@@ -120,7 +120,7 @@ test('with no departure left to depart, the sheet has no "Not departed yet" head
     [
       'Lacivert Ring',
       'running · position unknown',
-      'Departure 20:00, no signal.',
+      'Departure 20:00.',
       "Estimates for Lacivert Ring aren't reliable enough to show.",
     ],
   ])
@@ -206,8 +206,8 @@ test("a Kırmızı row names its departure by the line's first section, and a Sa
   await openSheet('Makine Mühendisliği')
 
   await says([
-    ['Sarı Ring', 'running · position unknown', 'Departure 16:40, no signal.', sentence],
-    ['Kırmızı Ring', 'running · position unknown', 'Departure 16:40 as Sarı Ring, no signal.', sentence],
+    ['Sarı Ring', 'running · position unknown', 'Departure 16:40.', sentence],
+    ['Kırmızı Ring', 'running · position unknown', 'Departure 16:40 as Sarı Ring.', sentence],
     'Not departed yet',
     ['Sarı Ring', 'Departs A2 Metro Çıkışı at 17:05', sentence],
     ['Kırmızı Ring', 'Departs A2 Metro Çıkışı at 17:05 as Sarı Ring', sentence],

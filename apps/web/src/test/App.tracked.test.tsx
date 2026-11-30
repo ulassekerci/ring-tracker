@@ -165,7 +165,7 @@ test("at its line's first stop, a departure's row drops at its start and comes b
     departures: [{ line: 'yellow-red', time: '2026-10-08T16:40:00+03:00', state: 'ghostBus' }],
     lines: { 'yellow-red': { noEstimates: true } },
   })
-  const row = ['Sarı Ring', 'running · position unknown', 'Departure 16:40, no signal.', noEstimates]
+  const row = ['Sarı Ring', 'running · position unknown', 'Departure 16:40.', noEstimates]
   live = unstarted
   await page()
   await openStop('A2 Metro Çıkışı')
