@@ -157,8 +157,6 @@ export const copy = {
      * Its early end reads 0 by then, an end that has passed reading 0, so a lone "0 min" reads nowhere.
      */
     range: (from: number, to: number) => (to === 0 ? copy.stop.now : ends(from, to)),
-    /** Next to a range that is wide. */
-    wide: '!',
     /** What it leads with when the bus is more than an hour from the stop: the likely time. */
     about: (time: string) => `~${time}`,
     /** What a ghost bus reads on a line whose estimates don't show: the first over the second. */

@@ -2,15 +2,10 @@ import type { LiveNoTimetable, RouteVehicle } from '@ring/types'
 import { DateTime } from 'luxon'
 import type { ReactNode } from 'react'
 import { copy } from '../lib/copy.ts'
-import { GhostMark } from '../marks/GhostMark.tsx'
 import { SheetFrame } from './SheetFrame.tsx'
 import { Swatch } from '../marks/Swatch.tsx'
 import { formatStart, formatTime } from '../live/time.ts'
-import { TrackedMark } from '../marks/TrackedMark.tsx'
-import { UnmatchedMark } from '../marks/UnmatchedMark.tsx'
 import type { GhostVehicle, ShownVehicle, TrackedVehicle, UnmatchedVehicle, WaitingVehicle } from '../live/vehicles.ts'
-import { WaitingMark } from '../marks/WaitingMark.tsx'
-import { Wide } from '../lib/Wide.tsx'
 
 /**
  * A vehicle's sheet, over the map: a tracked bus's, a ghost bus's, a waiting bus's, or an unmatched vehicle's.
@@ -59,7 +54,6 @@ function TrackedSheet({
         <>
           <Swatch color={section.color} />
           {section.name}
-          <TrackedMark color={section.color} className="size-[22px] border-2" />
         </>
       }
       status={copy.tracked.status(copy.tracked.departed(formatStart(due, started)))}
@@ -92,7 +86,6 @@ function GhostSheet({
         <>
           <Swatch color={section.color} />
           {section.name}
-          <GhostMark color={section.color} className="size-[22px] border-2" />
         </>
       }
       status={copy.ghost.status}
@@ -105,7 +98,6 @@ function GhostSheet({
         {confidence && (
           <Row term={copy.vehicle.confidence}>
             <span className="tabular-nums">{copy.ghost.confidence((confidence.seconds / 60).toFixed(1))}</span>
-            {confidence.wide && <Wide />}
           </Row>
         )}
       </Rows>
@@ -134,7 +126,6 @@ function WaitingSheet({
         <>
           <Swatch color={section.color} />
           {section.name}
-          <WaitingMark className="size-[22px] border-2" />
         </>
       }
       status={
@@ -174,12 +165,7 @@ function UnmatchedSheet({
 }) {
   return (
     <SheetFrame
-      title={
-        <>
-          <UnmatchedMark className="size-[22px] border-2 text-xs" />
-          {copy.unmatched.title}
-        </>
-      }
+      title={copy.unmatched.title}
       status={
         noTimetable
           ? copy.noTimetable.vehicle(noTimetable)

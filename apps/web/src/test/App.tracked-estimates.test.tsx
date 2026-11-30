@@ -160,20 +160,6 @@ test('a tracked row reads "now" from where its estimates put the bus 40 m before
   expect(said()).toEqual(['No more buses here today.'])
 })
 
-test('a range more than 6 min wide, by the minutes its row reads, gets a "!" next to it', async () => {
-  // At Makine Mühendisliği on Sarı Ring its range is from 16:47:51 to 16:54:29, over 6 min, and reads 3 and 9
-  // min on. On Kırmızı Ring it is from 16:51:40 to 16:59:10, which reads 7 and 14.
-  live = tracking({ ...the1640, ranges: [null, [390, 470], [471, 869], [640, 800], [700, 1150], [1000, 1500]] })
-  await page()
-
-  await openStop('Makine Mühendisliği')
-
-  expect(said()).toEqual([
-    ['Sarı Ring', '4 min · usually 3–9 min', 'Departed 16:40'],
-    ['Kırmızı Ring', '9 min · usually 7–14 min !', 'Departed 16:40 as Sarı Ring'],
-  ])
-})
-
 test('tracked rows are in the order of their stop times, not of their departure times, and one with no range at its stop has nothing under its minutes', async () => {
   // The 16:40 is past Makine Mühendisliği on Sarı Ring, and back there on Kırmızı Ring at 16:48:50.
   const ahead: LiveTrackedDeparture = {

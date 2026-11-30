@@ -2,8 +2,8 @@ import type { ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 
 /**
- * A mark on a section's colour, as a pin and as an icon: what it holds shows dark on a light colour and white
- * on any other. `color` is the section's, as `#RRGGBB`.
+ * A pin's mark on a section's colour: what it holds shows dark on a light colour and white on any other.
+ * `color` is the section's, as `#RRGGBB`.
  */
 export function SectionMark({ color, className, children }: { color: string; className?: string; children: ReactNode }) {
   return (

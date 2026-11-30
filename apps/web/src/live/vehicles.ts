@@ -10,13 +10,11 @@ import type {
   RouteLine,
   RouteSection,
 } from '@ring/types'
-import { DateTime } from 'luxon'
 import { isPlacedGhost, nextStopOf } from './ghost.ts'
 import type { GhostDeparture } from './ghost.ts'
 import { pointAt } from './path.ts'
 import { placeAt } from './place.ts'
 import { rangeAt } from './stop-rows.ts'
-import { minutesTo } from './time.ts'
 
 /** A vehicle the page shows. `id` is what the page knows it by: its plate, and a ghost bus's departure. */
 export type ShownVehicle = UnmatchedVehicle | WaitingVehicle | TrackedVehicle | GhostVehicle
@@ -99,10 +97,9 @@ export interface GhostVehicle {
   departure: GhostDeparture
   /**
    * Its Confidence: half the time between the two ends of its range at its next stop, in seconds, as the
-   * response holds them, and whether that range is wide as that stop's row reads it. None when it has no range
-   * there.
+   * response holds them. None when it has no range there.
    */
-  confidence?: { seconds: number; wide: boolean }
+  confidence?: { seconds: number }
 }
 
 /** What the page knows a departure by: its line's id and its departure time. */
@@ -145,10 +142,7 @@ export function shownVehicles(live: LiveResponse, time: number, data?: RouteData
         line,
         departure,
         ...(range && {
-          confidence: {
-            seconds: range.to.diff(range.from).as('seconds') / 2,
-            wide: minutesTo(DateTime.fromMillis(time), range).wide,
-          },
+          confidence: { seconds: range.to.diff(range.from).as('seconds') / 2 },
         }),
       },
     ]

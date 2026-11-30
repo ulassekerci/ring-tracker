@@ -130,17 +130,6 @@ test("a ghost bus's range whose two ends read the same minute reads it once", as
   expect(said()[0]).toEqual(['Sarı Ring', '1 min · no signal', 'Departure 16:40.'])
 })
 
-test('a ghost bus\'s range more than 6 min wide, by the minutes its row reads, gets a "!" next to the range it leads with', async () => {
-  // At Makine Mühendisliği on Kırmızı Ring its range is from 16:49:20 to 16:56:40, which reads 4 and 12 min on.
-  // On Sarı Ring it reads 1 and 3.
-  live = ghost(withRange(4, [560, 1000]))
-  await page()
-
-  await openStop('Makine Mühendisliği')
-
-  expect(said().map(([, leads]) => leads)).toEqual(['1–3 min · no signal', '4–12 min ! · no signal'])
-})
-
 test('a ghost bus\'s row at a stop passage it has no range at leads with its likely time alone, over "no signal", and drops once that time has passed', async () => {
   live = ghost(withRange(2, null))
   await page()
@@ -283,15 +272,12 @@ test("the Confidence is of the first stop a rider can board whose likely time ha
   // The pin moves through 15 min of frames here, which takes over 5 s when every test file runs at once.
 }, 15_000)
 
-test('the Confidence gets a "!" when its stop\'s row has one, and the sheet has no Confidence when the ghost bus has no range at that stop', async () => {
+test('the sheet has a Confidence while the ghost bus has a range at its next stop, and none once it has no range there', async () => {
   // 16:49:00: its next stop is Makine Mühendisliği on Kırmızı Ring, where its range is from 16:49:20 to 16:56:40.
   live = ghost(withRange(4, [560, 1000]))
   await page('16:49:00')
-  await openStop('Makine Mühendisliği')
-  expect(said().map(([, leads]) => leads)).toEqual(['0–8 min ! · no signal'])
-
   await openGhost()
-  expect(rows().at(-1)).toEqual(['Confidence', 'p10–p90 ±3.7 min !'])
+  expect(rows().at(-1)).toEqual(['Confidence', 'p10–p90 ±3.7 min'])
 
   live = ghost(withRange(4, null))
   await seconds(3)

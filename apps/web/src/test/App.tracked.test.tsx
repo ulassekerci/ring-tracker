@@ -185,15 +185,10 @@ test("at its line's first stop, a departure's row drops at its start and comes b
 const trackedMarks = (part: HTMLElement) =>
   [...part.querySelectorAll<HTMLElement>('.lucide-bus')].map((bus) => bus.parentElement!.style.backgroundColor)
 
-test("a tracked row's status icon is the pin's mark, in the colour of the section the row is named by", async () => {
+test("a tracked bus's pin is a bus on its section's colour", async () => {
   live = tracking(250)
   await page()
   expect(trackedMarks(pin('Sarı Ring 06 BK 1001'))).toEqual(['rgb(255, 255, 87)'])
-
-  await openStop('Makine Mühendisliği')
-
-  const rows = screen.getAllByRole('listitem')
-  expect(rows.map(trackedMarks)).toEqual([['rgb(255, 255, 87)'], ['rgb(255, 0, 0)']])
 })
 
 /** Opens a vehicle's sheet from its pin. */
@@ -211,16 +206,15 @@ const rows = () => {
 /** What the parts of a title are filled with, in turn. */
 const fillsOf = (title: HTMLElement) => partsOf(title).flatMap(({ style }) => style.backgroundColor || [])
 
-test("a tracked bus's pin opens its vehicle sheet: its section with the status icon, when it departed, and its departure, plate, make and doors", async () => {
+test("a tracked bus's pin opens its vehicle sheet: its section, when it departed, and its departure, plate, make and doors", async () => {
   live = tracking(250)
   await page()
 
   await openVehicle('Sarı Ring 06 BK 1001')
 
   const title = screen.getByRole('heading', { name: 'Sarı Ring' })
-  // The section's swatch, and the status icon.
-  expect(fillsOf(title)).toEqual(['rgb(255, 255, 87)', 'rgb(255, 255, 87)'])
-  expect(trackedMarks(title)).toEqual(['rgb(255, 255, 87)'])
+  // The section's swatch alone.
+  expect(fillsOf(title)).toEqual(['rgb(255, 255, 87)'])
   expect(screen.getByText('Tracked · departed 16:40')).toBeDefined()
   expect(rows()).toEqual([
     ['Departure', '16:40'],
@@ -234,7 +228,7 @@ test("a tracked bus's pin opens its vehicle sheet: its section with the status i
   live = tracking(1300)
   await nextAnswer()
 
-  expect(fillsOf(screen.getByRole('heading', { name: 'Kırmızı Ring' }))).toEqual(['rgb(255, 0, 0)', 'rgb(255, 0, 0)'])
+  expect(fillsOf(screen.getByRole('heading', { name: 'Kırmızı Ring' }))).toEqual(['rgb(255, 0, 0)'])
   expect(pin('Kırmızı Ring 06 BK 1001').getAttribute('aria-current')).toBe('true')
 })
 

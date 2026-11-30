@@ -163,7 +163,7 @@ function said() {
     )
 }
 
-test("a departure's rows read when it departs and where its waiting bus is, over the departures no bus waits for, with the pin's stopwatch as their status icon", async () => {
+test("a departure's rows read when it departs and where its waiting bus is, over the departures no bus waits for", async () => {
   live = liveWith({
     vehicles: [waiting('06 BK 1001', 'garage')],
     departures: [
@@ -179,7 +179,6 @@ test("a departure's rows read when it departs and where its waiting bus is, over
     'Not departed yet',
     ['Mor Ring', 'Departs A1 Kapısı at 21:10'],
   ])
-  expect(screen.getAllByRole('listitem').map((row) => waitingMarks(row).length)).toEqual([1, 0])
 })
 
 test('a row names the first stop once, by where its bus is: waiting at it or on its way to it, and "as Sarı Ring" on a Kırmızı row', async () => {
@@ -243,7 +242,6 @@ test('a due departure\'s rows read "due" with its time and that its bus is due t
 
   await openStop('Kolej')
   expect(said()).toEqual([['Mor Ring', 'due 20:30', 'Bus is waiting at A1 Kapısı, due to depart now.']])
-  expect(screen.getAllByRole('listitem').map((row) => waitingMarks(row).length)).toEqual([1])
 
   live = liveWith({ vehicles: [waiting('06 BK 1001', 'garage')], departures: [the2030('due', '06 BK 1001')] })
   await nextAnswer()
@@ -348,7 +346,7 @@ const status = () => screen.getByRole('heading', { level: 2 }).nextElementSiblin
 const fillsOf = (title: HTMLElement) =>
   [...title.querySelectorAll<HTMLElement>('*')].flatMap(({ style }) => style.backgroundColor || [])
 
-test("a waiting bus's pin opens its vehicle sheet: its departure's first section with the stopwatch, where it is and when it departs, and its departure, plate, make, doors and when it was listed", async () => {
+test("a waiting bus's pin opens its vehicle sheet: its departure's first section, where it is and when it departs, and its departure, plate, make, doors and when it was listed", async () => {
   /** The bus before its departure time, with its latest fix there. */
   const waitingAt = (at: LiveVehicleAt) =>
     liveWith({ vehicles: [waiting('06 BK 1001', at)], departures: [the2030('notDeparted', '06 BK 1001')] })
@@ -358,9 +356,9 @@ test("a waiting bus's pin opens its vehicle sheet: its departure's first section
   await openVehicle('Mor Ring 06 BK 1001, waiting')
 
   const title = screen.getByRole('heading', { name: 'Mor Ring' })
-  // The section's swatch: the stopwatch is in no section's colour.
+  // The section's swatch alone: no stopwatch either, which has no fill.
   expect(fillsOf(title)).toEqual(['rgb(128, 0, 128)'])
-  expect(waitingMarks(title)).toHaveLength(1)
+  expect(waitingMarks(title)).toHaveLength(0)
   expect(status()).toBe('At the garage · departs A1 Kapısı at 20:30')
   expect(rows()).toEqual([
     ['Departure', '20:30'],

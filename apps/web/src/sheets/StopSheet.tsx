@@ -9,10 +9,6 @@ import { Swatch } from '../marks/Swatch.tsx'
 import { finishedLines, firstDeparturesAt, isAtStop, isNotDepartedYet, stopRows, stopsAway } from '../live/stop-rows.ts'
 import type { StopRow } from '../live/stop-rows.ts'
 import { dayAfter, formatDay, formatLikelyTime, formatStart, formatTime, minutesTo, serviceDayOf } from '../live/time.ts'
-import { GhostMark } from '../marks/GhostMark.tsx'
-import { TrackedMark } from '../marks/TrackedMark.tsx'
-import { Wide } from '../lib/Wide.tsx'
-import { WaitingMark } from '../marks/WaitingMark.tsx'
 
 /**
  * A stop's sheet, over the map: the departures of the service day that serve the stop, and the lines that
@@ -141,8 +137,6 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
   const tracked = departure.state === 'tracked'
   const ghost = departure.state === 'ghostBus'
   const due = departure.state === 'due'
-  /** Whether the row is of a departure that hasn't departed and whose bus is waiting. */
-  const waiting = departure.state === 'notDeparted' && waitingAt !== undefined
   /** When the departure departs, as its row says it next to its name or under what it leads with. */
   const when = due ? copy.stop.due(time) : copy.stop.departsAt(time)
   /** Whether the row is of a tracked bus that is at the stop. */
@@ -157,7 +151,7 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
   /** A tracked row's range, as it reads under what the row leads with: its "now" has none under it. */
   const usually =
     tracked && minutes && lead !== undefined && lead !== copy.stop.now
-      ? { reads: copy.stop.usually(minutes.from, minutes.to), wide: minutes.wide }
+      ? copy.stop.usually(minutes.from, minutes.to)
       : undefined
   /**
    * What a ghost bus's row leads with: the minutes to its range's two ends, since its likely time varies too
@@ -196,15 +190,10 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
           {section.name}
           {headsign !== undefined && <span className="font-normal text-ink-2"> {copy.stop.to(headsign)}</span>}
         </span>
-        {tracked && <TrackedMark color={section.color} className="size-[22px] border-2" />}
-        {ghost && ghostLead !== undefined && <GhostMark color={section.color} className="size-[22px] border-2" />}
-        {(waiting || due) && <WaitingMark due={due} className="size-[22px] border-2" />}
       </p>
       {tracked && (
         // A row with no time to lead with leads with how many stops away the bus is.
-        <Aside under={usually?.reads} wide={usually?.wide}>
-          {lead ?? away}
-        </Aside>
+        <Aside under={usually}>{lead ?? away}</Aside>
       )}
       {(departure.state === 'notDeparted' || due) && (lead !== undefined || !notDeparted) && (
         <Aside under={lead === undefined ? undefined : when} className={notDeparted ? 'text-sm' : undefined}>
@@ -215,11 +204,7 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
         (ghostLead === undefined ? (
           <Aside under={copy.stop.positionUnknown}>{copy.stop.running}</Aside>
         ) : (
-          // The "!" of a wide range stands next to the range, which leads a ghost bus's row.
-          <Aside under={copy.stop.noSignal}>
-            {ghostLead}
-            {minutes?.wide && <Wide />}
-          </Aside>
+          <Aside under={copy.stop.noSignal}>{ghostLead}</Aside>
         ))}
       {sentence !== undefined && <p className="col-span-full text-[12.5px] text-ink-2 tabular-nums">{sentence}</p>}
       {noEstimates && <p className="col-span-full text-xs text-ink-3">{copy.stop.noEstimates(line.name)}</p>}
@@ -227,31 +212,15 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
   )
 }
 
-/**
- * What a row says on its right: one thing, or that over `under`, which a screen reader reads as one phrase.
- * `wide` is whether `under` is a wide range, which gets its "!".
- */
-function Aside({
-  children,
-  under,
-  wide = false,
-  className,
-}: {
-  children: ReactNode
-  under?: string
-  wide?: boolean
-  className?: string
-}) {
+/** What a row says on its right: one thing, or that over `under`, which a screen reader reads as one phrase. */
+function Aside({ children, under, className }: { children: ReactNode; under?: string; className?: string }) {
   return (
     <p className={cn('text-right text-[15px] leading-none font-semibold text-ink-3 tabular-nums', className)}>
       {children}
       {under !== undefined && (
         <>
           <span className="sr-only"> · </span>
-          <small className="mt-[3px] block text-[11px] font-medium">
-            {under}
-            {wide && <Wide />}
-          </small>
+          <small className="mt-[3px] block text-[11px] font-medium">{under}</small>
         </>
       )}
     </p>

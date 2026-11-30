@@ -1,8 +1,8 @@
 import { cn } from '../lib/cn.ts'
 
 /**
- * What says "unmatched vehicle", as a pin and as an icon: a dark fill, a dotted ring and a pale "?". It is
- * never Gri Ring's grey, so that it can't be taken for a vehicle on Gri Ring.
+ * What says "unmatched vehicle" as a pin: a dark fill, a dotted ring and a pale "?". It is never Gri Ring's
+ * grey, so that it can't be taken for a vehicle on Gri Ring.
  */
 export function UnmatchedMark({ className }: { className?: string }) {
   return (
