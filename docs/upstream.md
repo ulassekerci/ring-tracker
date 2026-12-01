@@ -52,7 +52,7 @@ Returns a JSON array of vehicle objects.
 | `addr`  | `string`  | Name of the last stop the vehicle passed or is at. |
 | `dir`   | `number`  | Heading index (not degrees), bucketed into 45° increments (0, 45, 90, ... 315). |
 | `sp`    | `string`  | Vehicle speed in km/h. |
-| `clr`   | `string`  | Hex color associated with the vehicle's current route section. There is no driver input, just upstream prediction. |
+| `clr`   | `string`  | Hex color associated with the vehicle's current route section. |
 | `ago`   | `number`  | Age of the position fix, in minutes, in steps of 0.1 (i.e. 6-second resolution). `0.2` means the fix is 12 seconds old. This does not climb indefinitely for a given vehicle — see notes below on how/when unreachable trackers actually get dropped. |
 | `key`   | `string`  | Composite string in the form `"previous stop - last stop - color"`. Color is lowercase english. |
 | `id`    | `string`  | Vehicle's license plate. Acts as a stable identifier for the vehicle across requests. |
@@ -69,7 +69,7 @@ Returns a JSON array of vehicle objects.
 
 - **Upstream lists vehicles on its own timetable.** A vehicle appears about 8 minutes before the departure upstream expects it to drive, usually while still in the garage, even if its tracker was already reporting. It disappears within about 30 seconds of arriving back at its line's first stop. At A2 Metro that's often 125–200 m before the stop, as it heads to the garage. A vehicle driving back-to-back trips stays in the array between them.
 - **That timetable isn't always right.** On default weekdays it expects Sarı-Kırmızı departures at both 17:00 and 17:05. Only 17:05 is real, so it lists an extra bus at about 16:52 that often never leaves the garage.
-- **Upstream colors also can be wrong.** From Nov 2025 to Jan 2026 a ring bus ran a temporary extra service with its own route, and `clr` showed it as Sarı-Kırmızı. Do not trust colors blindly, they are just upstream predictions.
+- **Upstream colors also can be wrong.** From Nov 2025 to Jan 2026 a ring bus ran a temporary extra service with its own route, and `clr` showed it as Sarı-Kırmızı. Do not trust colors blindly.
 - **`addr` and `key` come from upstream's own stop detection, which isn't trusted.** Work out stops from positions and route geometry instead.
 
 ### Error Responses

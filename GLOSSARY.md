@@ -83,7 +83,7 @@ The GPS unit on a vehicle that reports its position to upstream.
 _Avoid_: GPS, device
 
 **Upstream**:
-The university's live service that collects tracker positions and publishes the vehicles it currently lists. It decides from its own timetable when a vehicle is listed, and that timetable isn't always right. The colors and stops it reports are its own guesses.
+The university's live service that collects tracker positions and publishes the vehicles it currently lists. It decides from its own timetable when a vehicle is listed, and that timetable isn't always right. A vehicle's color is decided in upstream ahead of time: it appears with the listing, about 8 minutes before the departure, usually before the vehicle moves. The stops it reports come from its own stop detection, which isn't trusted.
 _Avoid_: feed, live feed, API
 
 **Listing**:
