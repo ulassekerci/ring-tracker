@@ -26,7 +26,7 @@ pnpm install
 cp .env.example .env
 ```
 
-Then set `DATABASE_URL` in `.env` to your Postgres. Every command below reads `.env` at the repo root, and a variable already set in the shell wins over the file. `.env` is not in git.
+Then set `DATABASE_URL` in `.env` to your Postgres. Every command below reads `.env` at the repo root, except `pnpm check-data`, `pnpm dummy`, `pnpm typecheck` and the page's two. A variable already set in the shell wins over the file, and `pnpm dummy` takes `PORT` from the shell only. `.env` is not in git.
 
 ## Commands
 
@@ -37,6 +37,7 @@ Then set `DATABASE_URL` in `.env` to your Postgres. Every command below reads `.
 | `pnpm --filter web dev` | starts the page at `http://localhost:5173` (`--port` changes it) |
 | `pnpm --filter web build` | builds the page into `apps/web/dist` |
 | `pnpm test` | runs every test |
+| `pnpm test:local` | runs every test against the Postgres at `localhost:5432`, whatever `DATABASE_URL` says |
 | `pnpm typecheck` | type-checks every folder |
 | `pnpm db:setup` | applies the SQL files the database doesn't have yet |
 | `pnpm check-data` | loads `data/` the way the backend does, and says what is wrong with a file it can't load |
