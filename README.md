@@ -41,7 +41,6 @@ Then set `DATABASE_URL` in `.env` to your Postgres. Every command below reads `.
 | `pnpm typecheck` | type-checks every folder |
 | `pnpm db:setup` | applies the SQL files the database doesn't have yet |
 | `pnpm check-data` | loads `data/` the way the backend does, and says what is wrong with a file it can't load |
-| `pnpm legacy-import` | brings the legacy logs into the record, and prints what it read and wrote |
 | `pnpm nightly-run [<first service day> [<last service day>]]` | the nightly run: derives service days' trips from the record with their stop passages and fixes, replays the last 365 days, and prints how each line's departures came out and what the replay found |
 | `pnpm morning-check` | the 09:00 check: sends the user's phone an ntfy message for a timetable that isn't entered and for a nightly run that didn't finish |
 | `pnpm dummy [<HH:mm>] [<service day>]` | starts a dummy backend on `PORT`, or on 3000, for the page at any hour: the route data from `data/`, and made-up buses on a service day's timetable from that time on, 12:15 of the latest weekday with a timetable when none is given. It reads no database |
@@ -73,7 +72,7 @@ docker build -f apps/backend/Dockerfile -t ring-backend .
 ```
 
 - **Each installs only its own app's dependencies**, from the one lockfile, with the pnpm that `packageManager` names. Both run on Node 26, as the user `node`.
-- **Nothing that differs between machines is built in.** Each reads its addresses from the container's environment: `DATABASE_URL` for both, `UPSTREAM_URL` for the logger when it is set, and for the backend `NTFY_URL`, `LEGACY_DATABASE_URL` and `RESTORED_DATABASE_URL`, with `PAGE_ORIGIN` and `PORT` when they are set. `.dockerignore` keeps `.env` out of every build.
+- **Nothing that differs between machines is built in.** Each reads its addresses from the container's environment: `DATABASE_URL` for both, `UPSTREAM_URL` for the logger when it is set, and for the backend `NTFY_URL`, with `PAGE_ORIGIN` and `PORT` when they are set. `.dockerignore` keeps `.env` out of every build.
 - **The logger's image holds the logger alone.** Node is the container's first process, so Docker's stop signal reaches the logger, which exits at once: `docker stop` returns in about 0.2 s.
 - **The backend's image holds the backend, `data/` and the commands.** A command is typed in the container's terminal as on the laptop, such as `pnpm nightly-run 2025-09-25 2026-09-13`. With no `.env` there, each first prints ".env not found. Continuing without it."
 - **The backend's health check asks `/health` every 5 s**, which is healthy once today is rebuilt. A backend that can't read a table it needs turns unhealthy after a minute and three more checks, and one that can't load `data/` exits as it starts. Neither is ever healthy.
@@ -83,15 +82,6 @@ A container reaches a Postgres on your own machine at `host.docker.internal`:
 ```
 docker run --add-host=host.docker.internal:host-gateway -e DATABASE_URL=postgres://postgres@host.docker.internal:5432/ring_dev ring-logger
 ```
-
-## The legacy import
-
-`pnpm legacy-import` is run by hand. It writes the legacy logger's rows to the record as observations, one for each fix, and rebuilds the listings, which the legacy logger never stored. It writes no blind spots.
-
-- **It reads three tables**: `ring_history` and `ring_archive` in the Postgres `LEGACY_DATABASE_URL` names, and the `ring_history` of the 2026-01-18 backup in the one `RESTORED_DATABASE_URL` names. A row that two of them hold is taken once.
-- **It opens both read-only** and writes to neither.
-- **It can be run again.** It reads on from the last legacy row it wrote an observation for, and writes what one run over all the rows would have written. With no new legacy rows it writes nothing.
-- **It stops where the logger's record begins**: at the logger's first observation, the start of its first blind spot or its last successful poll, whichever is first. No legacy row from then on is read.
 
 ## The nightly run
 
@@ -161,6 +151,5 @@ afterAll(async () => {
 
 - `db.sql` is a postgres.js client on it, and `db.url` is its address for code that opens its own connection.
 - The database is named `ring_test_` and a random id, and is made on the server `DATABASE_URL` points at, so that role must be allowed to create databases. The database `DATABASE_URL` names is itself left alone.
-- `createEmptyDatabase` from the same place makes one with no SQL file applied, for a test that makes up another Postgres than ours, such as a legacy one.
 - A test that runs a command or the backend sets `NTFY_URL` to nothing, so that `.env` doesn't give it. One that sends gets a stand-in for ntfy from `apps/backend/src/test/ntfy.ts`, and one that sets the clock of a process gets it from `apps/backend/src/test/clock.ts`.
 - `@ring/db/testing` is for tests only. `apps/logger` and `apps/backend` have `@ring/db` as a dev dependency, and nothing they run imports it.
