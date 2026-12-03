@@ -102,6 +102,11 @@ export class Profile {
   private readonly stopMarks: number[]
   /** The median time to each stop of the line's stop order, in seconds after the departure time. */
   private readonly toStops: number[]
+  /**
+   * The median time to where each stop but the line's first and last is departed, in seconds after the
+   * departure time, in the line's stop order.
+   */
+  private readonly toDepartedMarks: number[]
   /** The spreads counted from a mark, by where the mark is in the marks' order: each worked out when asked for. */
   private readonly spreadsFromMarks = new Map<number, (Spread | undefined)[]>()
 
@@ -112,6 +117,7 @@ export class Profile {
     this.times = times
     this.stopMarks = markOf.reached.map((reached, position) => (position === 0 ? markOf.departed[0] : reached))
     this.toStops = this.stopMarks.map((mark) => marks[mark].after)
+    this.toDepartedMarks = markOf.departed.slice(1, -1).map((mark) => marks[mark].after)
   }
 
   /** The profile of these past trips on a line. None when they have no time at a stop the line has. */
@@ -164,7 +170,16 @@ export class Profile {
    * no range.
    */
   estimates(departure: DateTime): DateTime[] {
-    return this.toStops.map((after) => departure.plus(Math.round(after * 1000)))
+    return countedFrom(departure, this.toStops)
+  }
+
+  /**
+   * When a departure no vehicle has started is likely to depart each stop of its line's stop order but the
+   * first and the last: its departure time and the median time to where the stop is departed. They have no
+   * range.
+   */
+  departedEstimates(departure: DateTime): DateTime[] {
+    return countedFrom(departure, this.toDepartedMarks)
   }
 
   /**
@@ -216,8 +231,25 @@ export class Profile {
    * times its vehicle's pace. A stop the trip is past gets the fix's time.
    */
   estimatesFrom(fix: PastFix, pace: number): number[] {
+    return this.countedFromFix(fix, pace, this.toStops)
+  }
+
+  /**
+   * When a tracked trip is likely to depart each stop of its line's stop order but the first and the last, in
+   * seconds after the departure time, counted from its latest fix as its stop times are. A stop the trip is
+   * past gets the fix's time.
+   */
+  departedFrom(fix: PastFix, pace: number): number[] {
+    return this.countedFromFix(fix, pace, this.toDepartedMarks)
+  }
+
+  /**
+   * Median times after the departure time, counted from a tracked trip's fix instead: the fix's time, and the
+   * median time from where the trip is to each times the pace. One the trip is past is the fix's time.
+   */
+  private countedFromFix(fix: PastFix, pace: number, medians: number[]): number[] {
     const here = this.at(fix.s)
-    return this.toStops.map((after) => fix.after + pace * Math.max(0, after - here))
+    return medians.map((after) => fix.after + pace * Math.max(0, after - here))
   }
 
   /**
@@ -248,6 +280,10 @@ export class Profile {
     return readAlong(this.marks, s)
   }
 }
+
+/** Times in seconds after a departure time, as times of day, to the millisecond. */
+const countedFrom = (departure: DateTime, times: number[]) =>
+  times.map((after) => departure.plus(Math.round(after * 1000)))
 
 /** How far some times are spread around their median. None of too few times. `times` is put in its order. */
 function spreadOf(times: Float64Array): Spread | undefined {

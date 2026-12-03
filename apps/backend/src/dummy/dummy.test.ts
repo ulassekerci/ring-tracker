@@ -59,3 +59,29 @@ test('over the day there are tracked departures, waiting and due ones, ghost bus
     'tracked',
   ])
 })
+
+test('a departure with stop times departs each stop but its first and last no sooner than it reaches it, and over the day its buses wait at some stops and drive through others', () => {
+  const stops = { waitedAt: 0, drivenThrough: 0 }
+  for (const { departures } of answers) {
+    for (const departure of departures) {
+      const { stopTimes, departedTimes } = departure
+      if (!stopTimes) continue
+      expect(departedTimes).toHaveLength(stopTimes.length - 2)
+      if (departure.state !== 'notDeparted') continue
+      const { places } = data.lines.find(({ id }) => id === departure.line)!
+      for (let position = 1; position < places.length - 1; position++) {
+        const [reached, departed] = [stopTimes[position], departedTimes![position - 1]]
+        expect(departed).toBeGreaterThanOrEqual(reached)
+        // The 80 m through the stop, at the speed of the stretch before it: from 40 m past the stop before to 40 m
+        // before this one.
+        const before = position === 1 ? stopTimes[0] : departedTimes![position - 2]
+        const speed = (places[position] - places[position - 1] - 80) / (reached - before)
+        const waited = departed - reached - 80 / speed
+        if (waited > 2) stops.waitedAt++
+        else if (Math.abs(waited) <= 2) stops.drivenThrough++
+      }
+    }
+  }
+  expect(stops.waitedAt).toBeGreaterThan(0)
+  expect(stops.drivenThrough).toBeGreaterThan(0)
+})

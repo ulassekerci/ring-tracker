@@ -67,8 +67,8 @@ const tracking = (departure: LiveTrackedDeparture = the1640): LiveResponse =>
  * The 16:40 once its bus has lost its tracking: a ghost bus that keeps the last fix and the estimates made at
  * it, and names no vehicle. Its vehicle isn't shown.
  */
-function lost({ line, time, fix, stopTimes, ranges }: LiveTrackedDeparture = the1640): LiveResponse {
-  const ghost: LiveLostDeparture = { line, time, state: 'ghostBus', fix, stopTimes, ranges }
+function lost({ line, time, fix, stopTimes, departedTimes, ranges }: LiveTrackedDeparture = the1640): LiveResponse {
+  const ghost: LiveLostDeparture = { line, time, state: 'ghostBus', fix, stopTimes, departedTimes, ranges }
   return liveWith({ departures: [ghost] })
 }
 
@@ -142,6 +142,20 @@ test("a tracked bus that loses its tracking turns into a ghost pin with no headi
   // 16:46:42: 4 m past where Kolej is reached, and on to Makine Mühendisliği.
   await seconds(37)
   expect(placeOf(ghostPin())).toEqual(near(north(364)))
+})
+
+test('a ghost bus that lost its tracking waits at a stop by the departed times made at its last fix', async () => {
+  // From its last fix it drives 2 m/s to where Kolej is reached, at 16:46:40, and departs Kolej at 16:47:30.
+  live = lost({ ...the1640, stopTimes: [300, 400, 560, 678, 868, 1218], departedTimes: [450, 568, 758, 908] })
+  await page()
+
+  // 16:47:00: at Kolej, where it waits until 16:47:10.
+  await seconds(120)
+  expect(placeOf(ghostPin())).toEqual(near(north(400)))
+  await seconds(8)
+  expect(placeOf(ghostPin())).toEqual(near(north(400)))
+  await seconds(7)
+  expect(placeOf(ghostPin())).toEqual(near(north(410)))
 })
 
 test('its rows read as a ghost bus\'s, with no plate: the minutes to its range\'s two ends, counted from its last fix, with "no signal" under them, and "Departure 16:40."', async () => {

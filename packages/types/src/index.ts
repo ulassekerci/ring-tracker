@@ -163,6 +163,12 @@ export interface LiveUnstartedDeparture {
    */
   stopTimes?: number[]
   /**
+   * The likely time it departs each stop of its line's stop order but the first and the last, on the same clock
+   * as its stop times: the profile's median time to where the stop is departed. They have no range. Sent with
+   * `stopTimes`.
+   */
+  departedTimes?: number[]
+  /**
    * A ghost bus's range at each of those stops, on the same clock: the stretch of time it will most likely
    * reach the stop in, as it is at its departure time. It doesn't change while the ghost bus runs: one whose
    * end has passed has ended, and one that starts before now starts now. None where too few past trips have a
@@ -189,6 +195,8 @@ export interface LiveLostDeparture {
    * estimates show, and only when the departure has a profile.
    */
   stopTimes?: number[]
+  /** The departed times its tracked departure had at the fix, on the same clock. Sent with `stopTimes`. */
+  departedTimes?: number[]
   /**
    * The ranges its tracked departure had at the fix, on the same clock. They don't change while the ghost bus
    * runs: one whose end has passed has ended, and one that starts before now starts now. Sent with
@@ -216,6 +224,12 @@ export interface LiveTrackedDeparture {
    * Sent only on a line whose estimates show, and only when the departure has a profile.
    */
   stopTimes?: number[]
+  /**
+   * The likely time it departs each stop of its line's stop order but the first and the last, on the same clock,
+   * counted from the fix at its vehicle's pace as its stop times are. A stop the trip is past has the fix's time.
+   * They have no range. Sent with `stopTimes`.
+   */
+  departedTimes?: number[]
   /**
    * The range at each of those stops, on the same clock: the stretch of time the vehicle will most likely reach
    * the stop in, as it is at the fix. None at a stop that isn't ahead of the trip's latest known stop passage,

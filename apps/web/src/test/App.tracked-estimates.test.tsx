@@ -213,6 +213,75 @@ test("a tracked pin sits where its estimates put the bus now along its line's pa
   // The pin moves through 15 min of frames here, which takes over 5 s when every test file runs at once.
 }, 15_000)
 
+/**
+ * The 16:40 with when it departs each stop between its first and last, 40 m past the stop. From its fix it
+ * drives 2 m/s to where Kolej is reached, at 16:46:40, and departs Kolej at 16:47:30. From there it drives 2 m/s
+ * to where Makine Mühendisliği is reached, at 16:49:20, and departs it only 8 s later. It reaches Doğu Yurtlar
+ * at 16:51:18 and departs it at 16:52:38.
+ */
+const waiting: LiveTrackedDeparture = {
+  ...the1640,
+  stopTimes: [300, 400, 560, 678, 868, 1218],
+  departedTimes: [450, 568, 758, 908],
+}
+
+test("a tracked pin waits at a stop: from where the stop is reached it drives on to the stop at the speed of the stretch before, waits there, and leaves at the speed of the stretch after to be 40 m past it when the stop is departed", async () => {
+  live = tracking(waiting)
+  await page()
+
+  // 16:46:50: 20 m past where Kolej is reached, at 2 m/s.
+  await seconds(110)
+  expect(placeOf(pin('06 BK 1001'))).toEqual(near(north(380)))
+  // 16:47:00: at Kolej, where it waits.
+  await seconds(10)
+  expect(placeOf(pin('06 BK 1001'))).toEqual(near(north(400)))
+  await seconds(8)
+  expect(placeOf(pin('06 BK 1001'))).toEqual(near(north(400)))
+  // It left at 16:47:10, to drive the 40 m on at 2 m/s.
+  await seconds(7)
+  expect(placeOf(pin('06 BK 1001'))).toEqual(near(north(410)))
+  await seconds(15)
+  expect(placeOf(pin('06 BK 1001'))).toEqual(near(north(440)))
+})
+
+test('where its times leave no time to wait at a stop, a tracked pin drives the 80 m through it at a steady speed, from where the stop is reached to where it is departed', async () => {
+  live = tracking(waiting)
+  await page()
+
+  // 16:49:20: where Makine Mühendisliği is reached. 20 s to the stop at 2 m/s and 20 s from it are more than
+  // the 8 s it has, so it drives the 80 m at 10 m/s.
+  await seconds(260)
+  expect(placeOf(pin('06 BK 1001'))).toEqual(near(north(660)))
+  await seconds(4)
+  expect(placeOf(pin('06 BK 1001'))).toEqual(near(north(700)))
+  await seconds(2)
+  expect(placeOf(pin('06 BK 1001'))).toEqual(near(north(720)))
+  // 16:49:30: 2 s past where it is departed, on at 2 m/s.
+  await seconds(4)
+  expect(placeOf(pin('06 BK 1001'))).toEqual(near(north(744)))
+  // The pin moves through 5 min of frames here, which takes a while when every test file runs at once.
+}, 15_000)
+
+test('a fix at a stop has the pin wait where the fix is, and leave in time to be 40 m past the stop when it is departed, at the speed of the stretch after', async () => {
+  // 16:47:00: 10 m past Kolej, which it departs at 16:47:30.
+  vi.setSystemTime(Date.parse('2026-10-08T16:47:00+03:00'))
+  live = tracking({
+    ...waiting,
+    fix: { place: 410, time: '2026-10-08T16:47:00+03:00' },
+    stopTimes: [420, 420, 560, 678, 868, 1218],
+  })
+  await page()
+
+  expect(placeOf(pin('06 BK 1001'))).toEqual(near(north(410)))
+  // It leaves at 16:47:15, to drive the 30 m on at 2 m/s.
+  await seconds(15)
+  expect(placeOf(pin('06 BK 1001'))).toEqual(near(north(410)))
+  await seconds(5)
+  expect(placeOf(pin('06 BK 1001'))).toEqual(near(north(420)))
+  await seconds(10)
+  expect(placeOf(pin('06 BK 1001'))).toEqual(near(north(440)))
+})
+
 test('a new fix that puts the bus elsewhere moves its pin there in a second, backwards too, and not at once', async () => {
   live = tracking(the1640)
   await page()

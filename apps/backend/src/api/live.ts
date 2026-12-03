@@ -48,18 +48,24 @@ function liveVehicle(vehicle: ShownVehicle): LiveVehicle {
 function liveDeparture(departure: UnfinishedDeparture): LiveDeparture {
   const said = { line: departure.line.id, time: liveTime(departure.time) }
   if (!('trip' in departure)) {
-    const { state, expected, stopTimes, ranges } = departure
+    const { state, expected, stopTimes, departedTimes, ranges } = departure
+    const after = (times: DateTime[]) => times.map((time) => secondsAfter(departure.time, time))
     return {
       ...said,
       state,
       ...(expected.length > 0 && { expected }),
-      ...(stopTimes && { stopTimes: stopTimes.map((time) => secondsAfter(departure.time, time)) }),
+      ...(stopTimes && { stopTimes: after(stopTimes) }),
+      ...(departedTimes && { departedTimes: after(departedTimes) }),
       ...(ranges && { ranges: ranges.map(liveRange) }),
     }
   }
   const { state, trip, fix: kept, estimates } = departure
   const fix = { place: Math.round(kept.s), time: nearestSecond(kept.time) }
-  const made = estimates && { stopTimes: estimates.stopTimes.map(Math.round), ranges: estimates.ranges.map(liveRange) }
+  const made = estimates && {
+    stopTimes: estimates.stopTimes.map(Math.round),
+    departedTimes: estimates.departedTimes.map(Math.round),
+    ranges: estimates.ranges.map(liveRange),
+  }
   if (state === 'ghostBus') return { ...said, state, fix, ...made }
   return { ...said, state, vehicle: trip.plate, startedAt: liveTime(trip.startedAt), fix, ...made }
 }

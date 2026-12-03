@@ -17,6 +17,11 @@ export interface LatestEstimates {
    */
   stopTimes: number[]
   /**
+   * When the trip is likely to depart each stop of its line's stop order but the first and the last, on the same
+   * clock, counted the same way. A stop it is past has the fix's time.
+   */
+  departedTimes: number[]
+  /**
    * The range at each of those stops, on the same clock, as it is at the fix. None at a stop that isn't ahead of
    * the trip's latest known stop passage, and none where too few past trips have a time.
    */
@@ -102,7 +107,8 @@ export class Estimates {
       const scaled = factors[horizonOf(estimate - after)]
       return rangeOf({ estimate, spread, factors: scaled, pace: counted.pace, now: after })
     })
-    return { stopTimes: counted.stopTimes, ranges }
+    const departedTimes = profile.departedFrom({ after, s: fix.s }, counted.pace)
+    return { stopTimes: counted.stopTimes, departedTimes, ranges }
   }
 
   /** What a trip's vehicle drove on its line over the service days before: what its pace's prior reads. */

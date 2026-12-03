@@ -1882,6 +1882,7 @@ test('a vehicle whose trip is over after a blind spot is expected for nothing, t
     time: written('18:40:00'),
     state: 'notDeparted',
     stopTimes: brownStopTimes,
+    departedTimes: brownDepartedTimes,
   })
   expect(live.vehicles).toEqual([])
 })
@@ -2116,9 +2117,17 @@ test('a new listing that assigns the departure its own vehicle has started loses
 /**
  * A past tracked trip as the derivation leaves it: of the line with this id, on this service day, departing at
  * this HH:MM. `minutes` is how long after its departure time it departed its line's first stop and reached each
- * of the stops after it. `plate` is the vehicle that drove it.
+ * of the stops after it. `plate` is the vehicle that drove it. With `waits`, it departed each stop but the first
+ * and the last that many seconds after it reached it, and with none it has no time there.
  */
-async function pastTrip(day: string, line: string, clock: string, minutes: number[], plate = '06 BK 1001') {
+async function pastTrip(
+  day: string,
+  line: string,
+  clock: string,
+  minutes: number[],
+  plate = '06 BK 1001',
+  waits?: number,
+) {
   const departure = at(`${day} ${clock}:00`)
   const after = (minutes: number) => new Date(departure.getTime() + minutes * 60_000)
   const trip = { service_day: day, line, departure, status: 'tracked', plate }
@@ -2131,7 +2140,12 @@ async function pastTrip(day: string, line: string, clock: string, minutes: numbe
     position,
     stop: stops[position],
     reached_at: position === 0 ? null : after(time),
-    departed_at: position === 0 ? after(time) : null,
+    departed_at:
+      position === 0
+        ? after(time)
+        : waits !== undefined && position < stops.length - 1
+          ? after(time + waits / 60)
+          : null,
   }))
   await db.sql`insert into stop_passages ${db.sql(passages)}`
 }
@@ -2145,19 +2159,30 @@ const brownMinutes = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23]
 /** The stop times those trips give a departure of Kahverengi, as the response writes them. */
 const brownStopTimes = [60, 180, 300, 420, 540, 660, 780, 900, 1020, 1140, 1260, 1380]
 
+/**
+ * The departed times those trips give it at each stop but the first and the last, as the response writes them.
+ * They have no time where a stop is departed, 40 m past it along the path, so it is read between where the stop
+ * is reached and where the next one is: the 2nd stop, 943 m along, is departed 80 m into the 332 m to the 3rd,
+ * reached 2 min later, so 180 + 120 × 80 / 332 s after the departure time.
+ */
+const brownDepartedTimes = [209, 336, 442, 566, 683, 818, 925, 1057, 1171, 1271]
+
 /** The stop times it has from trips that took a minute longer to every stop. */
 const slowerStopTimes = [120, 240, 360, 480, 600, 720, 840, 960, 1080, 1200, 1320, 1440]
+
+/** The departed times it has from those trips. */
+const slowerDepartedTimes = brownDepartedTimes.map((time) => time + 60)
 
 /**
  * Kahverengi's past trips, on two service days in semester: one on Monday 5 October, and this many on Tuesday
  * the 6th, a minute apart from 18:30. The replay scores Tuesday's, each against Monday's, and a line shows
  * estimates from 30 scored trips.
  */
-async function brownTrips(onTuesday: number, minutes = brownMinutes) {
+async function brownTrips(onTuesday: number, minutes = brownMinutes, waits?: number) {
   await db.sql`delete from trips where line = 'brown' and status = 'tracked'`
-  await pastTrip('2026-10-05', 'brown', '18:30', minutes)
+  await pastTrip('2026-10-05', 'brown', '18:30', minutes, undefined, waits)
   for (let minute = 30; minute < 30 + onTuesday; minute++) {
-    await pastTrip('2026-10-06', 'brown', `18:${minute}`, minutes)
+    await pastTrip('2026-10-06', 'brown', `18:${minute}`, minutes, undefined, waits)
   }
 }
 
@@ -2183,6 +2208,7 @@ test("on a line whose estimates show, a departure no vehicle has started gives t
     time: written('18:20:00'),
     state: 'notDeparted',
     stopTimes: brownStopTimes,
+    departedTimes: brownDepartedTimes,
   })
   // A line says that its estimates don't show only while that is so.
   expect(live.lines).toEqual({
@@ -2191,6 +2217,31 @@ test("on a line whose estimates show, a departure no vehicle has started gives t
     purple: { noEstimates: true },
     'gray-day': { noEstimates: true },
     'gray-night': { noEstimates: true },
+  })
+})
+
+/**
+ * The departed times Kahverengi's past trips give a departure, as the response writes them, when they waited
+ * 30 s at each stop but the first and the last: half a minute after each of those stops' stop times.
+ */
+const waitingDepartedTimes = brownStopTimes.slice(1, -1).map((time) => time + 30)
+
+test("on a line whose estimates show, a departure no vehicle has started gives the likely time it departs each stop but its line's first and last: the profile's median time to where the stop is departed, in seconds after its departure time, with no range, before its departure time and as a ghost bus", async () => {
+  await brownTrips(30, brownMinutes, 30)
+  await nightlyRunAt('06:05:00')
+  const backend = backendByHand()
+
+  expect(ofBrown(await backend.live('08:00:00'))[0]).toEqual({
+    line: 'brown',
+    time: written('18:20:00'),
+    state: 'notDeparted',
+    stopTimes: brownStopTimes,
+    departedTimes: waitingDepartedTimes,
+  })
+  expect(ofBrown(await backend.live('18:21:00'))[0]).toMatchObject({
+    state: 'ghostBus',
+    stopTimes: brownStopTimes,
+    departedTimes: waitingDepartedTimes,
   })
 })
 
@@ -2233,6 +2284,7 @@ test('a nightly run started by hand is picked up the same way: every stop time i
       line: 'brown',
       state: 'notDeparted',
       stopTimes: slowerStopTimes,
+      departedTimes: slowerDepartedTimes,
     })),
   )
   // The rows of the record aren't read again: the vehicle is the one a read before the run brought.
@@ -2372,6 +2424,7 @@ test('a departure keeps its stop times as counted from its departure time once t
     state: 'due',
     expected: ['06 BK 1001'],
     stopTimes: brownStopTimes,
+    departedTimes: brownDepartedTimes,
   })
   // Every past trip took the same time to each stop, so a ghost bus's range at each is no time wide.
   expect(await the1820('18:23:00')).toEqual({
@@ -2379,6 +2432,7 @@ test('a departure keeps its stop times as counted from its departure time once t
     time: written('18:20:00'),
     state: 'ghostBus',
     stopTimes: brownStopTimes,
+    departedTimes: brownDepartedTimes,
     ranges: brownStopTimes.map((time) => [time, time]),
   })
 })
@@ -2428,8 +2482,15 @@ test("a ghost bus gives the range at each stop of its line's stop order, the las
     time: written('18:20:00'),
     state: 'notDeparted',
     stopTimes: brownStopTimes,
+    departedTimes: brownDepartedTimes,
   })
-  const ghostBus = { line: 'brown', time: written('18:20:00'), state: 'ghostBus', stopTimes: brownStopTimes }
+  const ghostBus = {
+    line: 'brown',
+    time: written('18:20:00'),
+    state: 'ghostBus',
+    stopTimes: brownStopTimes,
+    departedTimes: brownDepartedTimes,
+  }
   expect(await the1820('18:20:00')).toEqual({ ...ghostBus, ranges: ghostRanges })
   // 18:32: the stop its profile puts 11 min into the trip is 1 min from now, and still beyond the 10 min.
   expect(await the1820('18:32:00')).toEqual({ ...ghostBus, ranges: ghostRanges })
@@ -2498,6 +2559,7 @@ test("at 06:00 the new service day's departures get their stop times from the hi
     time: written('+1 18:20:00'),
     state: 'notDeparted',
     stopTimes: brownStopTimes,
+    departedTimes: brownDepartedTimes,
   })
   expect(live.lines.brown).toBeUndefined()
 })
@@ -2524,6 +2586,23 @@ test("on a line whose estimates show, a tracked departure gives the likely time 
     // A minute before the profile's time at every stop ahead, and the fix's time at the one it is past.
     stopTimes: [30, 120, 240, 360, 480, 600, 720, 840, 960, 1080, 1200, 1320],
   })
+})
+
+test("a tracked departure gives the likely time it departs each stop but its line's first and last, counted from its latest fix as its stop times are, and a ghost bus that lost its tracking keeps those of its last fix", async () => {
+  await brownTrips(30, brownMinutes, 30)
+  await nightlyRunAt('06:05:00')
+  await record.listed('06 BK 1002', '18:12:00')
+  await fixes('06 BK 1002', [
+    ['18:20:00', brown(0)],
+    // As in the test before: where the profile has a trip 90 s after its departure time, 30 s after it.
+    ['18:20:30', brown(255.75)],
+  ])
+  const backend = backendByHand()
+
+  // A minute before the profile's time at every stop.
+  const departedTimes = waitingDepartedTimes.map((time) => time - 60)
+  expect(await departureAt(backend, '18:20:31', 'brown', '18:20')).toMatchObject({ state: 'tracked', departedTimes })
+  expect(await departureAt(backend, '18:21:31', 'brown', '18:20')).toMatchObject({ state: 'ghostBus', departedTimes })
 })
 
 /** A tracked departure of a line, as the response at `clock` has it after a read of the record then. */
@@ -2676,6 +2755,8 @@ test("a tracked departure gives the range at each stop ahead: the spread of the 
     startedAt: written('18:20:30'),
     fix: { place: 256, time: written('18:20:30') },
     stopTimes: [30, 120, 240, 360, 480, 600, 720, 840, 960, 1080, 1200, 1320],
+    // A minute before the profile's departed times, to the nearest second: the fix is a little past 90 s.
+    departedTimes: [149, 275, 382, 506, 623, 758, 865, 997, 1111, 1211],
     ranges: [
       // `a1Kapisi` isn't ahead.
       null,
@@ -2726,6 +2807,7 @@ test('a ghost bus that lost its tracking has the stop times its tracked departur
     state: 'ghostBus',
     fix: { place: 256, time: written('18:20:30') },
     stopTimes: tracked.stopTimes,
+    departedTimes: tracked.departedTimes,
     ranges: tracked.ranges,
   })
   // 2,112 s after 18:20.
@@ -2768,6 +2850,7 @@ test('a tracked departure is a ghost bus from when its listing closes. Listed ag
     state: 'ghostBus',
     fix: { place: 256, time: written('18:20:30') },
     stopTimes: tracked.stopTimes,
+    departedTimes: tracked.departedTimes,
     ranges: tracked.ranges,
   })
 

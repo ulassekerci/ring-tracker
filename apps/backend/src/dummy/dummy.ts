@@ -3,11 +3,12 @@ import { DateTime } from 'luxon'
 import { liveTime } from '../api/live.ts'
 import { dayAfter, dayBefore } from '../data/load.ts'
 import type { Data, Departure, Line } from '../data/load.ts'
+import { around } from '../trips/passages.ts'
 
 /** A dummy bus's speed between two stops, in metres a second. */
 const speed = 6
 
-/** How long a dummy bus stays at a stop, in seconds. */
+/** How long a dummy bus waits at a stop it waits at, in seconds: every other stop of its line, from the second. */
 const dwell = 20
 
 /** How often a dummy bus sends a fix, in ms. */
@@ -16,7 +17,11 @@ const fixEvery = 5_000
 /** How long a vehicle stays on the map after its last fix, in ms: a trip lost for longer is a ghost bus. */
 const lostAfter = 60_000
 
-/** When each stop of a line's stop order is reached and departed, in seconds after its first stop is departed. */
+/**
+ * When each stop of a line's stop order is reached and departed, 40 m before it and 40 m after it, in seconds
+ * after its first stop is departed. The first stop's reached time is when it is departed, and the last's
+ * departed time is when it is reached.
+ */
 interface Profile {
   reached: number[]
   departed: number[]
@@ -111,13 +116,14 @@ export function createDummy(data: Data, day: string): (time: DateTime) => LiveRe
   }
 }
 
-/** A line's profile, at `speed` between its stops and staying `dwell` at each. */
+/** A line's profile, at `speed` all the way and waiting `dwell` at every other stop, from the second. */
 function profileOf({ places }: Line): Profile {
   const reached = [0]
   const departed = [0]
-  for (let i = 1; i < places.length; i++) {
-    reached.push(departed[i - 1] + (places[i] - places[i - 1]) / speed)
-    departed.push(reached[i] + dwell)
+  const last = places.length - 1
+  for (let i = 1; i <= last; i++) {
+    reached.push(departed[i - 1] + Math.max(0, places[i] - places[i - 1] - 2 * around) / speed)
+    departed.push(i === last ? reached[i] : reached[i] + (2 * around) / speed + (i % 2 === 1 ? dwell : 0))
   }
   return { reached, departed }
 }
@@ -155,15 +161,16 @@ function sayOf(trip: Trip, now: number, data: Data, garage: [number, number]): S
   const { departure, profile, departs, opens, started } = trip
   const said = { line: departure.line.id, time: liveTime(DateTime.fromMillis(departs)) }
   const stopTimes = profile.reached.map(Math.round)
+  const departedTimes = profile.departed.slice(1, -1).map(Math.round)
   const ranges = profile.reached.map((reached): [number, number] => [
     Math.round(reached * 0.9),
     Math.round(reached * 1.3 + 150),
   ])
   const ghostEnds = departs + ranges.at(-1)![1] * 1000
   const unstarted = (): Said => {
-    if (now < departs) return { departure: { ...said, state: 'notDeparted', stopTimes } }
+    if (now < departs) return { departure: { ...said, state: 'notDeparted', stopTimes, departedTimes } }
     if (now >= ghostEnds) return {}
-    return { departure: { ...said, state: 'ghostBus', stopTimes, ranges } }
+    return { departure: { ...said, state: 'ghostBus', stopTimes, departedTimes, ranges } }
   }
   if (!started) return unstarted()
 
@@ -180,7 +187,7 @@ function sayOf(trip: Trip, now: number, data: Data, garage: [number, number]): S
       at: atFirstStop ? 'firstStop' : 'garage',
     }
     const state = now < departs ? 'notDeparted' : 'due'
-    return { departure: { ...said, state, expected: [plate], stopTimes }, vehicle }
+    return { departure: { ...said, state, expected: [plate], stopTimes, departedTimes }, vehicle }
   }
   if (now >= ends) return {}
 
@@ -197,37 +204,50 @@ function sayOf(trip: Trip, now: number, data: Data, garage: [number, number]): S
   return { departure: { ...said, state: 'tracked', vehicle: plate, startedAt, fix, ...estimates }, vehicle: { plate } }
 }
 
-/** Where a started trip's vehicle is along its line's path at `time`, in metres, as a stop's place is. */
+/**
+ * Where a started trip's vehicle is along its line's path at `time`, in metres, as a stop's place is: 40 m past
+ * its first stop as it starts, and waiting at a stop it waits at on the stop itself.
+ */
 function placeOf({ departure, profile, started }: Trip, time: number): number {
   const { places } = departure.line
   const { reached, departed } = profile
-  const along = (time - started!.at) / 1000 / started!.pace
-  for (let i = places.length - 1; i > 0; i--) {
-    if (along >= reached[i]) return places[i]
-    if (along >= departed[i - 1]) {
-      const share = (along - departed[i - 1]) / (reached[i] - departed[i - 1])
-      return places[i - 1] + share * (places[i] - places[i - 1])
-    }
+  const last = places.length - 1
+  const way = [{ along: 0, place: places[0] + around }]
+  for (let i = 1; i <= last; i++) {
+    way.push({ along: reached[i], place: places[i] - around })
+    if (i === last) break
+    const atStop = reached[i] + around / speed
+    way.push({ along: atStop, place: places[i] }, { along: departed[i] - around / speed, place: places[i] })
+    way.push({ along: departed[i], place: places[i] + around })
   }
-  return places[0]
+  const along = (time - started!.at) / 1000 / started!.pace
+  const next = way.findIndex((knot) => knot.along > along)
+  if (next === 0) return way[0].place
+  if (next < 0) return way.at(-1)!.place
+  const [from, to] = [way[next - 1], way[next]]
+  return from.place + ((along - from.along) / (to.along - from.along)) * (to.place - from.place)
 }
 
 /**
- * A started trip's stop times and ranges at a fix: a stop it is at or past has the fix's time and no range,
- * and one ahead is reached at the trip's own pace, in a range that widens with how far ahead it is.
+ * A started trip's stop times, departed times and ranges at a fix: a stop it has reached has the fix's time and
+ * no range, and one ahead is reached at the trip's own pace, in a range that widens with how far ahead it is. A
+ * stop it has departed has the fix's departed time, and one it hasn't is departed at its pace.
  */
 function estimatesOf({ departure, profile, departs, started }: Trip, fixedAt: number, place: number) {
   const { places } = departure.line
   const fixSeconds = Math.round((fixedAt - departs) / 1000)
-  const stopTimes = places.map((stop, i) =>
-    stop <= place ? fixSeconds : Math.round((started!.at - departs) / 1000 + started!.pace * profile.reached[i]),
-  )
+  const at = (seconds: number) => Math.round((started!.at - departs) / 1000 + started!.pace * seconds)
+  const reached = (i: number) => places[i] - around <= place
+  const stopTimes = places.map((_, i) => (reached(i) ? fixSeconds : at(profile.reached[i])))
+  const departedTimes = places
+    .slice(1, -1)
+    .map((stop, i) => (stop + around <= place ? fixSeconds : at(profile.departed[i + 1])))
   const ranges = stopTimes.map((stopTime, i): [number, number] | null => {
-    if (places[i] <= place) return null
+    if (reached(i)) return null
     const ahead = stopTime - fixSeconds
     return [stopTime - Math.round(ahead * 0.1 + 10), stopTime + Math.round(ahead * 0.3 + 30)]
   })
-  return { stopTimes, ranges }
+  return { stopTimes, departedTimes, ranges }
 }
 
 /** A line's first departure on the next service day that has one, within 30 days. */

@@ -212,6 +212,29 @@ test("a ghost bus has a pin in its section's colour with no heading notch, where
   // The pin moves through 17 min of frames here, which takes over 5 s when every test file runs at once.
 }, 15_000)
 
+test("a ghost pin waits at a stop as a tracked one does: on from where the stop is reached at the speed of the stretch before, and away at the speed of the stretch after to be 40 m past it when it is departed", async () => {
+  // From where A2 Metro Çıkışı is departed, at 16:41:00, it drives 2 m/s to where Kolej is reached, at
+  // 16:43:40, and departs Kolej at 16:44:40. It reaches Makine Mühendisliği at 16:46:30, 2 m/s on.
+  live = ghost({
+    ...the1640,
+    stopTimes: [60, 220, 390, 540, 690, 1040],
+    departedTimes: [280, 400, 580, 730],
+  })
+  await page('16:43:50')
+  expect(placeOf(pin())).toEqual(near(north(380)))
+
+  // 16:44:00: at Kolej, where it waits until 16:44:20.
+  await seconds(10)
+  expect(placeOf(pin())).toEqual(near(north(400)))
+  await seconds(18)
+  expect(placeOf(pin())).toEqual(near(north(400)))
+  // 16:44:25: 5 s on from Kolej at 2 m/s.
+  await seconds(7)
+  expect(placeOf(pin())).toEqual(near(north(410)))
+  await seconds(15)
+  expect(placeOf(pin())).toEqual(near(north(440)))
+})
+
 /** Opens the ghost bus's sheet from its pin. */
 async function openGhost() {
   fireEvent.click(pin())

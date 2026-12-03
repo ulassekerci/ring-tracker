@@ -280,3 +280,56 @@ test('a tracked trip is estimated from its latest fix: the fix’s time, and the
   // is estimated at the fix's time, never before it.
   expect(minutes(profile.estimatesFrom({ after: 8 * 60, s: 1460 }, 1))).toEqual([8, 8, 10.5, 15.5])
 })
+
+test('a departure no vehicle has started is likely to depart each stop but the first and last at its departure time plus the median time to where the stop is departed', () => {
+  const timed = (reached: number, departed: number) => ({ reached: reached * 60, departed: departed * 60 })
+  const trip = (serviceDay: string, second: [number, number], third: [number, number]) =>
+    past(serviceDay, '09:00', [], {
+      passages: [
+        { position: 0, departed: 60 },
+        { position: 1, ...timed(...second) },
+        { position: 2, ...timed(...third) },
+        { position: 3, reached: 12 * 60 },
+      ],
+    })
+  const profile = profileOf(
+    [
+      trip('2026-03-05', [4, 4.5], [7, 8]),
+      trip('2026-03-06', [5, 6], [9, 9.5]),
+      trip('2026-03-09', [5, 5], [8, 10]),
+    ],
+    tuesday,
+    departure('09:00'),
+  )!
+
+  const departed = profile.departedEstimates(DateTime.fromISO('2026-03-10T09:00:00+03:00'))
+
+  expect(departed.map((time) => time.setZone('Europe/Istanbul').toFormat('HH:mm:ss'))).toEqual([
+    '09:05:00',
+    '09:09:30',
+  ])
+})
+
+test('a tracked trip departs each stop but the first and last at the fix’s time and the median time from there to where the stop is departed times the pace', () => {
+  // The median departs the second stop's mark, 1,040 m along, 6 min after the departure time, and the third's,
+  // 2,040 m along, 12 min after it.
+  const trip = past('2026-03-09', '09:00', [], {
+    passages: [
+      { position: 0, departed: 0 },
+      { position: 1, reached: 5 * 60, departed: 6 * 60 },
+      { position: 2, reached: 10 * 60, departed: 12 * 60 },
+      { position: 3, reached: 15 * 60 },
+    ],
+  })
+  const profile = profileOf([trip], tuesday, departure('09:00'))!
+  const minutes = (estimates: number[]) => estimates.map((after) => after / 60)
+
+  // A fix where the second stop is reached, 7 min after the departure time: it departs that stop 1 min on, and
+  // the third 7 min on.
+  expect(minutes(profile.departedFrom({ after: 7 * 60, s: 960 }, 1))).toEqual([8, 14])
+  // At a pace of 1.5 it waits at a stop half as long again too.
+  expect(minutes(profile.departedFrom({ after: 7 * 60, s: 960 }, 1.5))).toEqual([8.5, 17.5])
+  // A fix half way between the second stop's departed mark and the third's reached one is read half way
+  // between their times, 8 min. A stop the trip is past it departed at the fix's time.
+  expect(minutes(profile.departedFrom({ after: 11 * 60, s: 1500 }, 1))).toEqual([11, 15])
+})

@@ -260,6 +260,7 @@ The profile is, for each stop passage, how long after the departure time those t
 - **A departure no vehicle has started** is counted from its departure time, before that time and once it is a ghost bus: the departure time plus the profile's median time to the stop.
 - **While it is due**, it is counted as if the bus departed now: the time now plus the profile's median time from the first stop to the stop. The page does this sum, from the stop times it holds (part 7).
 - **A tracked bus** is counted from its latest fix: `t_f + pace × (O[stop] − O(s_f))`, where `t_f` and `s_f` are the fix's time and progress along the route and `O` is the profile's median.
+- **Departed times**: every stop but the first and the last also gets when it is likely departed, 40 m past it, by the same formula with the profile's median time to that mark. A tracked bus's pace so stretches the time it waits at a stop as well as its driving. Departed times have no range: they only move the pin (part 7).
 - **A ghost bus's position** is where the profile's median puts it along the route at this moment.
 - No estimate is adjusted by other vehicles' trips that day.
 
@@ -452,6 +453,7 @@ What it holds:
   - A tracked or ghost-bus departure adds the range at each of those stop passages. One that hasn't departed doesn't.
   - A departure that hasn't started gives its stop times as whole seconds after its departure time, one for each stop of its line's stop order.
   - A tracked departure gives its stop times the same way, counted from its latest fix. A stop the trip is past has the fix's time.
+  - With its stop times, a departure gives its departed times the same way, one for each stop but the first and the last (part 5): a tracked departure, a ghost bus that lost its tracking (those of its last fix), and a departure no vehicle has started, whatever its state. They have no range, and rows don't read them.
   - A range is its two ends, on the same clock, as it is at the fix. A stop has none when it isn't ahead of the trip's latest known stop passage, and when too few past trips have its times (part 5).
   - A ghost bus that never started gives its ranges as they are at its departure time, so they are the same in every response. The page takes a range as ended once its late end has passed, and reads an end that has passed as 0.
   - A due departure keeps its stop times as counted from its departure time. The page moves them so that the first stop's is now (part 5).
@@ -489,8 +491,10 @@ A full-screen map that stays quiet until touched: stop signs and vehicle pins, n
   - **Waiting bus**: a ⏱ pin where the bus is, at the garage or anywhere else, until it starts its departure or loses it. It has no pin during a blind spot, while its listing is closed.
   - **Unmatched vehicle**: a dark fill, a dotted ring and a pale "?", never Gri Ring's grey.
 - **Pins glide, tracked and ghost alike.** A pin sits where its estimate puts the bus now, along the path, all the way to the trip's last stop. A new fix that corrects a pin moves it there in about a second, backwards included, so the pin always agrees with the rows.
-  - A tracked pin drives at a steady speed from its latest fix to where each stop ahead is reached, 40 m before the stop along the path, at that stop's time. It stays where the last stop is reached.
-  - A ghost pin drives the same way from its line's first stop at its departure time. The first stop's time is when it is departed (part 5), so the pin is 40 m past that stop then.
+  - A tracked pin drives at a steady speed from its latest fix to where each stop ahead is reached, 40 m before the stop along the path, at that stop's time, and through where each is departed, 40 m past it, at its departed time. It stays where the last stop is reached.
+  - **It waits at a stop for as long as buses usually do.** From where the stop is reached it drives on to the stop at the speed of the stretch before, waits there, and leaves in time to be where the stop is departed at its departed time, at the speed of the stretch after. Where the two times leave no time to wait, it drives the 80 m at a steady speed from one to the other: a stop reached at 10:00:00 and departed at 10:00:07, where each 40 m takes 5 s at those speeds, is driven through in 7 s. A latest fix at the stop has the pin wait where the fix is, and a fix before the stop drives on to it at the speed of the stretch after.
+  - A pin never holds on for a fix: it goes by its times alone. A bus that departs a stop sends its next fix a while later, so a pin that held on until that fix would wait too long and then jump ahead. A bus that waits longer than usual still pulls its pin back.
+  - A ghost pin drives and waits the same way, from its line's first stop at its departure time. The first stop's time is when it is departed (part 5), so the pin is 40 m past that stop then.
 - **On a line whose estimates don't show**, a tracked pin sits on its latest fix and a ghost bus has no pin.
 - **Two pins for one bus stay**: a ghost bus and the "?" of the vehicle that lost its departure, with no rule to hide either.
 - **The stop finder**: a search box while no sheet is open: at the bottom of a phone's map, 270 px wide, and at the top left of a wide screen. It reads "Search stops", as does the search's own field. Typed search, Turkish-insensitive.

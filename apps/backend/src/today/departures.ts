@@ -30,6 +30,11 @@ export interface UnstartedDeparture {
    */
   stopTimes?: DateTime[]
   /**
+   * When it is likely to depart each stop of its line's stop order but the first and the last, counted from its
+   * departure time. It has them with its stop times.
+   */
+  departedTimes?: DateTime[]
+  /**
    * A ghost bus's range at each of those stops, in seconds after its departure time, as it is at that time. None
    * at a stop too few past trips have a time at. A ghost bus with stop times has them.
    */
@@ -115,6 +120,7 @@ export class Departures {
     time: DateTime
     finishedAt: DateTime
     stopTimes?: DateTime[]
+    departedTimes?: DateTime[]
     ghostRanges?: (Range | undefined)[]
   }[]
   /** The lines that have a departure on the day. */
@@ -144,7 +150,12 @@ export class Departures {
         finishedAt: ranges
           ? time.plus({ seconds: lastStopBy(profile!.toStop(ranges.length - 1), ranges) })
           : departure.window.to.toLuxon(day),
-        ...(profile && shows && { stopTimes: profile.estimates(time), ghostRanges: ranges }),
+        ...(profile &&
+          shows && {
+            stopTimes: profile.estimates(time),
+            departedTimes: profile.departedEstimates(time),
+            ghostRanges: ranges,
+          }),
       }
     })
     this.lines = data.lines.flatMap((line) => {
@@ -162,7 +173,7 @@ export class Departures {
   unfinished(time: DateTime, starts: Starts, expected: ExpectedVehicles = new Map()): UnfinishedDeparture[] {
     const estimates = this.estimates.of(starts)
     return this.departures.flatMap((known): UnfinishedDeparture[] => {
-      const { departure, time: departs, finishedAt, stopTimes, ghostRanges: ranges } = known
+      const { departure, time: departs, finishedAt, stopTimes, departedTimes, ghostRanges: ranges } = known
       const { line } = departure
       const start = starts.get(departure)
       if (start?.onTheMap) {
@@ -179,6 +190,7 @@ export class Departures {
       const state = time < departs ? 'notDeparted' : expected.has(departure) ? 'due' : 'ghostBus'
       const unstarted: UnstartedDeparture = { line, time: departs, state, expected: expected.get(departure) ?? [] }
       if (stopTimes) unstarted.stopTimes = stopTimes
+      if (departedTimes) unstarted.departedTimes = departedTimes
       if (state === 'ghostBus' && ranges) unstarted.ranges = ranges
       return [unstarted]
     })
