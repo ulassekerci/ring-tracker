@@ -480,7 +480,7 @@ A full-screen map that stays quiet until touched: stop signs and vehicle pins, n
 - **A stop sign** for every stop: a teal square with a white D, as on Turkey's bus stop signs ("Durak"), centred on the stop. Below zoom 15.5 it is a small teal square with no D. Its finger-sized target grows and shrinks with it. The selected stop's sign is a size up, always has its D, and has a teal ring outside its white edge. Pins are over signs, and a sign a pin covers stays where it is. The look is on branch `prototype/stop-pins`.
 - **The basemap's own bus stops are left out**, so every bus stop on the map is one of ours. Its other transit, such as the metro, stays.
 - **A selected stop is brought clear of the sheet or the column**, in one of two ways.
-  - **Tapped on its sign**: where the stop closest to it is under 48 px away on screen, the map centres it and zooms in until that stop is 48 px away, up to the map's own most, zoom 18. Gıda's two stops, 8 m apart, are still about 41 px apart at 18. Otherwise the map moves only if the stop is under 48 px from the sheet, the column or the map's edge, and only until it is 48 px clear. A wide screen's whole column counts, however short its card. Banners, the map's buttons and the find pill don't count.
+  - **Tapped on its sign**: where the stop closest to it is under 48 px away on screen, the map centres it and zooms in until that stop is 48 px away, up to the map's own most, zoom 18. Gıda's two stops, 8 m apart, are still about 41 px apart at 18. Otherwise the map moves only if the stop is under 48 px from the sheet, the column or the map's edge, and only until it is 48 px clear. A wide screen's whole column counts, however short its card. Banners, the map's buttons and the search box don't count.
   - **Chosen from the stop finder, or brought back by a reload**: centred, at the zoom the map is at. A list leaves no stop to mistake for its neighbour, and the selected stop's sign is over its neighbour's.
   - The map never zooms out by itself, and stays where it is when the sheet closes. It doesn't follow the sheet's height after it opened, as when a vehicle sheet takes the stop sheet's place.
 - **Pins carry no labels.**
@@ -493,7 +493,7 @@ A full-screen map that stays quiet until touched: stop signs and vehicle pins, n
   - A ghost pin drives the same way from its line's first stop at its departure time. The first stop's time is when it is departed (part 5), so the pin is 40 m past that stop then.
 - **On a line whose estimates don't show**, a tracked pin sits on its latest fix and a ghost bus has no pin.
 - **Two pins for one bus stay**: a ghost bus and the "?" of the vehicle that lost its departure, with no rule to hide either.
-- **The stop finder**: a pill at the bottom of the map while no sheet is open, and on a wide screen a search box at the top left. Typed search, Turkish-insensitive.
+- **The stop finder**: a search box while no sheet is open: at the bottom of a phone's map, 270 px wide, and at the top left of a wide screen. It reads "Search stops", as does the search's own field. Typed search, Turkish-insensitive.
 - **No route lines**, except what a vehicle sheet draws.
 
 ### The stop sheet

@@ -180,7 +180,7 @@ function Behaviour() {
     map.getMap().keyboard.disableRotation()
 
     // The credit starts as its ⓘ button. On a phone MapLibre opens it until the map is first dragged, over the
-    // stop finder's pill, so it is closed here the way a drag closes it.
+    // stop finder's search box, so it is closed here the way a drag closes it.
     const credit = map.getContainer().querySelector('.maplibregl-ctrl-attrib')
     if (!credit) return
     const close = () => {

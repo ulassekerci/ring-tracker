@@ -39,7 +39,7 @@ afterEach(() => {
 async function page() {
   const user = userEvent.setup()
   render(<App />)
-  await screen.findByRole('button', { name: 'Which stop are you at?' })
+  await screen.findByRole('button', { name: 'Search stops' })
   return { user }
 }
 
@@ -127,7 +127,7 @@ test("a wide screen's tapped stop under 48 px from the column moves the map unti
 test("a stop chosen from the stop finder is centred at the map's zoom, also with a stop under 48 px away", async () => {
   const { user } = await page()
 
-  await user.click(screen.getByRole('button', { name: 'Which stop are you at?' }))
+  await user.click(screen.getByRole('button', { name: 'Search stops' }))
   await user.click(screen.getByRole('button', { name: 'İsa Demiray' }))
 
   expect(shown.asked).toEqual([centredOn([32.7777, 39.8875])])
@@ -137,7 +137,7 @@ test("a phone's stop chosen from the stop finder is centred in what the sheet le
   vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(400)
   const { user } = await page()
 
-  await user.click(screen.getByRole('button', { name: 'Which stop are you at?' }))
+  await user.click(screen.getByRole('button', { name: 'Search stops' }))
   await user.click(screen.getByRole('button', { name: 'Doğu Yurtlar' }))
 
   expect(moves()[0]!.padding).toEqual({ top: 0, right: 0, bottom: 400, left: 0 })
@@ -171,11 +171,11 @@ test('a stop tapped, closed and then chosen from the stop finder is centred, not
   const { user } = await page()
   await user.click(sign('İsa Demiray'))
   await user.click(screen.getByRole('button', { name: 'Close' }))
-  await screen.findByRole('button', { name: 'Which stop are you at?' })
+  await screen.findByRole('button', { name: 'Search stops' })
   zoomTo(14)
   shown.asked = []
 
-  await user.click(screen.getByRole('button', { name: 'Which stop are you at?' }))
+  await user.click(screen.getByRole('button', { name: 'Search stops' }))
   await user.click(screen.getByRole('button', { name: 'İsa Demiray' }))
 
   expect(shown.asked).toEqual([centredOn([32.7777, 39.8875])])

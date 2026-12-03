@@ -25,16 +25,16 @@ test('with a map that fails to start, the stop finder and the stop sheets still 
   const user = userEvent.setup()
 
   render(<App />)
-  await user.click(await screen.findByRole('button', { name: 'Which stop are you at?' }))
+  await user.click(await screen.findByRole('button', { name: 'Search stops' }))
   // The map has failed by now, for the reason it does on such a phone.
   await waitFor(() => expect(String(failures.mock.calls[0]?.[0])).toMatch(/WebGL2 is required/))
-  await user.type(screen.getByRole('searchbox', { name: 'Stop name' }), 'dogu')
+  await user.type(screen.getByRole('searchbox', { name: 'Search stops' }), 'dogu')
   await user.click(screen.getByRole('button', { name: 'Doğu Yurtlar' }))
 
   expect(screen.getByRole('heading', { name: 'Doğu Yurtlar' })).toBeDefined()
 
   await user.click(screen.getByRole('button', { name: 'Close' }))
 
-  expect(await screen.findByRole('button', { name: 'Which stop are you at?' })).toBeDefined()
+  expect(await screen.findByRole('button', { name: 'Search stops' })).toBeDefined()
   expect(screen.queryByRole('heading', { name: 'Doğu Yurtlar' })).toBeNull()
 })

@@ -58,7 +58,7 @@ export function StopFinder({
           autoComplete="off"
           autoFocus
           // The browser's own × in a search field would sit next to the one that closes the search.
-          className="min-w-0 flex-1 appearance-none rounded-[10px] border border-line bg-surface-2 px-3 py-2.5 text-[17px] text-ink [&::-webkit-search-cancel-button]:appearance-none"
+          className="min-w-0 flex-1 appearance-none rounded-[14px] border border-line bg-surface-2 px-3 py-2.5 text-[17px] text-ink [&::-webkit-search-cancel-button]:appearance-none"
         />
         <CloseButton onClick={onClose} />
       </div>

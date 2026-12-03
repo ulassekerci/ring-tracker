@@ -56,7 +56,7 @@ async function page(time: string) {
   backendTime = new Date(time)
   const user = userEvent.setup()
   render(<App />)
-  await screen.findByRole('button', { name: 'Which stop are you at?' })
+  await screen.findByRole('button', { name: 'Search stops' })
   return { user }
 }
 
@@ -71,7 +71,7 @@ test('on a holiday a banner on the map names it and says how the vehicles are sh
   await waitFor(() => expect(banners()).toEqual([holidayBanner]))
   // The holiday's name is what stands out.
   expect(screen.getByText('Cumhuriyet Bayramı').tagName).toBe('STRONG')
-  expect(screen.getByRole('button', { name: 'Which stop are you at?' })).toBeDefined()
+  expect(screen.getByRole('button', { name: 'Search stops' })).toBeDefined()
   expect(screen.getByRole('button', { name: 'Unknown Ring 06 DF 8063' })).toBeDefined()
 })
 

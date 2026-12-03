@@ -28,7 +28,7 @@ afterEach(() => {
 async function finder() {
   const user = userEvent.setup()
   render(<App />)
-  await user.click(await screen.findByRole('button', { name: 'Which stop are you at?' }))
+  await user.click(await screen.findByRole('button', { name: 'Search stops' }))
   return { user }
 }
 
@@ -38,7 +38,7 @@ const sign = (name: string) => within(screen.getByTestId('map')).queryByRole('bu
 test("on a wide screen the stop finder's search leaves the map there to tap, and a sign opens its stop's sheet", async () => {
   screenWidth(1440)
   const { user } = await finder()
-  expect(screen.getByRole('searchbox', { name: 'Stop name' })).toBeDefined()
+  expect(screen.getByRole('searchbox', { name: 'Search stops' })).toBeDefined()
 
   const dogu = sign('Doğu Yurtlar')
   expect(dogu).not.toBeNull()

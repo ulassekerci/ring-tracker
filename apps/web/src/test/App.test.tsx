@@ -37,11 +37,11 @@ afterEach(() => {
 /** The asks for the route data so far. */
 const asked = () => vi.mocked(fetch).mock.calls.filter(([url]) => pathOf(url) === '/network')
 
-/** The stop finder's pill, if it is on the map. */
-const pill = () => screen.queryByRole('button', { name: 'Which stop are you at?' })
+/** The stop finder's search box, if it is on the map. */
+const searchBox = () => screen.queryByRole('button', { name: 'Search stops' })
 
-/** The pill, once the page offers it. */
-const offered = () => screen.findByRole('button', { name: 'Which stop are you at?' })
+/** The search box, once the page offers it. */
+const offered = () => screen.findByRole('button', { name: 'Search stops' })
 
 /** The stop signs on the map. */
 const signs = () => within(screen.getByTestId('map')).queryAllByRole('button')
@@ -58,7 +58,7 @@ async function finder() {
   const user = userEvent.setup()
   render(<App />)
   await user.click(await offered())
-  return { user, search: screen.getByRole('searchbox', { name: 'Stop name' }) }
+  return { user, search: screen.getByRole('searchbox', { name: 'Search stops' }) }
 }
 
 const found = () => screen.queryAllByRole('listitem').map((result) => result.textContent)
@@ -103,7 +103,7 @@ test("a stop finder result opens that stop's sheet, which has the stop's name", 
   expect(screen.getByRole('heading', { name: 'Doğu Yurtlar' })).toBeDefined()
   expect(screen.queryByRole('searchbox')).toBeNull()
   // The stop finder is only offered while no sheet is open.
-  expect(pill()).toBeNull()
+  expect(searchBox()).toBeNull()
 })
 
 /** The page, loaded. */
@@ -134,14 +134,14 @@ test("a stop's sign opens that stop's sheet, and marks the stop as the selected 
   await user.click(sign('İsa Demiray'))
 
   expect(screen.getByRole('heading', { name: 'İsa Demiray' })).toBeDefined()
-  expect(pill()).toBeNull()
+  expect(searchBox()).toBeNull()
   expect(sign('İsa Demiray').getAttribute('aria-current')).toBe('true')
   expect(sign('İsa Demiray Karşısı').getAttribute('aria-current')).toBeNull()
 })
 
 const heading = (name: string) => screen.queryByRole('heading', { name })
 
-const closed = () => waitFor(() => expect(pill()).not.toBeNull())
+const closed = () => waitFor(() => expect(searchBox()).not.toBeNull())
 
 test('× closes a stop sheet, and so does Back', async () => {
   const { user } = await page()
@@ -161,13 +161,13 @@ test('× closes a stop sheet, and so does Back', async () => {
 test("× closes the stop finder's search, and so does Back", async () => {
   const { user } = await page()
 
-  await user.click(pill()!)
+  await user.click(searchBox()!)
   await user.click(screen.getByRole('button', { name: 'Close' }))
   await closed()
-  // The search fades out over the pill.
+  // The search fades out over the search box.
   await waitFor(() => expect(screen.queryByRole('searchbox')).toBeNull())
 
-  await user.click(pill()!)
+  await user.click(searchBox()!)
   history.back()
   await closed()
   await waitFor(() => expect(screen.queryByRole('searchbox')).toBeNull())
@@ -195,7 +195,7 @@ test("the stop finder's search adds the one history entry, and the stop picked i
   const { user } = await page()
   const bare = history.length
 
-  await user.click(pill()!)
+  await user.click(searchBox()!)
   expect(history.length).toBe(bare + 1)
 
   await user.click(screen.getByRole('button', { name: 'Doğu Yurtlar' }))
@@ -236,7 +236,7 @@ test('nothing about the open sheet is in the URL', async () => {
 
   await user.click(screen.getByRole('button', { name: 'Close' }))
   await closed()
-  await user.click(pill()!)
+  await user.click(searchBox()!)
   expect(location.href).toBe(url)
 })
 
@@ -285,7 +285,7 @@ test('opened while the backend is down, the page says "No connection" on a map w
   // No time comes with it: there is no last answer to give the time of.
   expect(await screen.findByText('No connection')).toBeDefined()
   expect(signs()).toEqual([])
-  expect(pill()).toBeNull()
+  expect(searchBox()).toBeNull()
 })
 
 test("an error page in the backend's place is no connection too", async () => {
@@ -318,7 +318,7 @@ test('the page asks again every 3 s until the backend answers, and then has its 
   expect(asked()).toHaveLength(3)
   expect(screen.queryByText('No connection')).toBeNull()
   expect(signs()).toHaveLength(4)
-  expect(pill()).not.toBeNull()
+  expect(searchBox()).not.toBeNull()
 
   // The route data is fetched once per load.
   await after(60_000)

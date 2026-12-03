@@ -33,7 +33,7 @@ const pin = (plate: string) => screen.getByRole('button', { name: `Unknown Ring 
 async function page() {
   const user = userEvent.setup()
   render(<App />)
-  await screen.findByRole('button', { name: 'Which stop are you at?' })
+  await screen.findByRole('button', { name: 'Search stops' })
   await screen.findByRole('button', { name: 'Unknown Ring 06 DF 8063' })
   return { user }
 }
@@ -61,7 +61,7 @@ test("a pin opens the vehicle sheet, which says what is known of an unmatched ve
   expect(pin('06 DF 8063').getAttribute('aria-current')).toBe('true')
   expect(pin('06 GE 5351').getAttribute('aria-current')).toBeNull()
   // The stop finder is only offered while no sheet is open.
-  expect(screen.queryByRole('button', { name: 'Which stop are you at?' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Search stops' })).toBeNull()
 })
 
 test("a vehicle `vehicles.json` doesn't have gets a pin, and a sheet without the Bus and Doors rows", async () => {
@@ -78,15 +78,15 @@ test("a vehicle `vehicles.json` doesn't have gets a pin, and a sheet without the
 
 const heading = (name: string) => screen.queryByRole('heading', { name })
 
-const pill = () => screen.queryByRole('button', { name: 'Which stop are you at?' })
+const searchBox = () => screen.queryByRole('button', { name: 'Search stops' })
 
 /**
- * The bare map, once the page is back at it. The pill is back at once, and the sheet that closed is gone a
+ * The bare map, once the page is back at it. The search box is back at once, and the sheet that closed is gone a
  * frame later: this waits for both.
  */
 const bareMap = () =>
   waitFor(() => {
-    expect(pill()).not.toBeNull()
+    expect(searchBox()).not.toBeNull()
     expect(screen.queryByRole('button', { name: 'Close' })).toBeNull()
   })
 

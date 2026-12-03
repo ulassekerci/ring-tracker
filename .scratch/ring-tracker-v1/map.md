@@ -154,7 +154,7 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
   - Live rules use listings as the logger records them, the 40-min cap stays, and nothing is measured before the switch. The 10 s before a blind spot starts may be raised after the comparison.
   - Release is the day the user first tells people, and Postgres is closed from outside that day.
 - [Assemble the v1 spec from the decisions](issues/36-spec-assembly.md): [`spec.md`](spec.md) is written, in eleven parts, each ending with the tickets that hold its detail. The destination is reached.
-  - The find pill sits at the bottom of the map, on a day with no timetable too.
+  - The search box sits at the bottom of the map, on a day with no timetable too.
   - On a line whose estimates don't show, a departure that hasn't started keeps its row without minutes: "departs Doğu Yurtlar at 19:00".
   - The import writes no blind spots, and `data/` holds facts about the ring service only.
 

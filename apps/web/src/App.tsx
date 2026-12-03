@@ -2,6 +2,7 @@ import { Search } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 import { useEffect, useMemo, useRef } from 'react'
 import { CampusMap } from './map/CampusMap.tsx'
+import { cn } from './lib/cn.ts'
 import { copy } from './lib/copy.ts'
 import { useLive } from './live/live.ts'
 import { useRouteData } from './live/route-data.ts'
@@ -124,13 +125,10 @@ export function App() {
         />
         {!wideScreen && banners}
         {!wideScreen && nothingOpen && (
-          <button
-            type="button"
+          <SearchBox
             onClick={() => open({ kind: 'finder' })}
-            className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-semibold whitespace-nowrap shadow-sheet"
-          >
-            {copy.finder.open}
-          </button>
+            className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 w-[240px] -translate-x-1/2"
+          />
         )}
       </div>
       {/* A stop or vehicle sheet stays up from one to the next, and only what it says changes. */}
@@ -150,21 +148,32 @@ export function App() {
       {wideScreen && (
         <div className="pointer-events-none absolute top-2.5 bottom-2.5 left-2.5 z-10 flex w-[380px] flex-col gap-2">
           {banners}
-          {nothingOpen && (
-            <button
-              type="button"
-              onClick={() => open({ kind: 'finder' })}
-              className="pointer-events-auto flex items-center gap-2.5 rounded-[14px] border border-line bg-surface px-3.5 py-3 text-left text-[15px] text-ink-2 shadow-sheet"
-            >
-              <Search size={17} aria-hidden className="text-ink-3" />
-              {copy.finder.open}
-            </button>
-          )}
+          {nothingOpen && <SearchBox onClick={() => open({ kind: 'finder' })} className="pointer-events-auto" />}
           {/* A card going out leaves the column's flow, so the search box is back under it at once. */}
           <AnimatePresence mode="popLayout">{opened && <WideCard key="card">{opened}</WideCard>}</AnimatePresence>
         </div>
       )}
     </div>
+  )
+}
+
+/**
+ * What opens the stop finder: a button that looks like the search's field, so that it reads as one. `className`
+ * places it. z-10 keeps it above bus and ghost pins.
+ */
+function SearchBox({ onClick, className }: { onClick: () => void; className: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        'flex items-center justify-between w-full gap-2.5 rounded-full border border-line bg-surface/95 px-3.5 py-3 text-left text-[15px] text-ink-2 shadow-sheet z-10',
+        className,
+      )}
+    >
+      {copy.finder.search}
+      <Search size={17} aria-hidden className="text-ink-3" />
+    </button>
   )
 }
 

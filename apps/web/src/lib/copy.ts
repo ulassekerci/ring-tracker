@@ -3,8 +3,8 @@ import type { LiveNoTimetable, LiveVehicleAt } from '@ring/types'
 /** Every word the page shows a rider or reads out to one. */
 export const copy = {
   finder: {
-    open: 'Which stop are you at?',
-    search: 'Stop name',
+    /** The box on the map that opens the search, and the search's own field. */
+    search: 'Search stops',
     none: 'No stop matches.',
   },
   close: 'Close',
