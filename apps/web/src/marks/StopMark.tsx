@@ -10,7 +10,15 @@ export function StopMark({ className }: { className?: string }) {
         className,
       )}
     >
-      <span className="text-[24px] leading-none font-extrabold text-white">D</span>
+      <StopLetter className="text-[24px]" />
     </span>
   )
+}
+
+/**
+ * The white D on a stop's sign, centred by the weight of its ink: its straight stem carries more than its round
+ * bowl, so centred by its outline it would look as though it leans left.
+ */
+export function StopLetter({ className }: { className?: string }) {
+  return <span className={cn('translate-x-[0.03em] leading-none font-extrabold text-white', className)}>D</span>
 }

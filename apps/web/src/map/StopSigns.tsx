@@ -2,6 +2,7 @@ import type { RouteStop } from '@ring/types'
 import { useEffect, useState } from 'react'
 import { Marker, useMap } from 'react-map-gl/maplibre'
 import { cn } from '../lib/cn.ts'
+import { StopLetter } from '../marks/StopMark.tsx'
 
 /** From this zoom on, a stop's sign shows its D. */
 const near = 15.5
@@ -77,11 +78,7 @@ function Sign({
               'size-8 rounded-md shadow-[0_0_0_2px_#fff,0_0_0_4.5px_var(--color-accent),0_2px_6px_rgb(0_0_0/0.4)]',
           )}
         >
-          {lettered && (
-            <span className={cn('leading-none font-extrabold text-white', selected ? 'text-[19px]' : 'text-[15px]')}>
-              D
-            </span>
-          )}
+          {lettered && <StopLetter className={selected ? 'text-[19px]' : 'text-[15px]'} />}
         </span>
       </button>
     </Marker>
