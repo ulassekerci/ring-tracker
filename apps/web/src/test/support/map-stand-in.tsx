@@ -1,6 +1,6 @@
 // What the page uses of react-map-gl, for tests: jsdom has no WebGL to draw a map with. The map shows what is
 // put on it and nothing else.
-import { useImperativeHandle, useLayoutEffect, useRef } from 'react'
+import { useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode, Ref } from 'react'
 
 export const Map = ({ children }: { children?: ReactNode }) => <div data-testid="map">{children}</div>
@@ -82,3 +82,22 @@ const map = {
 }
 
 export const useMap = () => ({ current: map })
+
+/**
+ * A control of the map's own: made once, and what it adds to the map is in the page, after the map, as
+ * MapLibre puts it in one of the map's corners.
+ */
+export function useControl<T extends { onAdd: (map: unknown) => HTMLElement; onRemove: (map: unknown) => void }>(
+  onCreate: () => T,
+) {
+  const [control] = useState(onCreate)
+  useLayoutEffect(() => {
+    const added = control.onAdd(map)
+    document.body.append(added)
+    return () => {
+      control.onRemove(map)
+      added.remove()
+    }
+  }, [control])
+  return control
+}

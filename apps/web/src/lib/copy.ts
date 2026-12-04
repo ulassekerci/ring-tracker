@@ -179,6 +179,63 @@ export const copy = {
       return `${line} finished for today · ${when}`
     },
   },
+  /**
+   * The welcome card a first visit opens, and the ? on the map opens again. An item has what stands out in it,
+   * `lead`, and what follows that, `rest`.
+   */
+  welcome: {
+    /** The ? on the map, as it is read out. */
+    help: 'Help and about',
+    reading: {
+      title: 'Reading the map',
+      tracked: {
+        lead: 'A bus icon is a bus with live positions.',
+        rest: 'Between location updates, the icon keeps moving along the route.',
+      },
+      ghost: {
+        lead: 'A ghost icon is a guess.',
+        rest: 'Shows where the bus probably is based on past trips.',
+      },
+      stop: {
+        lead: 'Teal signs are bus stops.',
+        rest: 'Tap one, or search for it, to see when the next buses arrive.',
+      },
+    },
+    missing: {
+      title: 'Not on the map',
+      untracked: {
+        lead: 'Turuncu and Turkuaz Ring.',
+        rest: "METU's live tracking never lists them, so we have no data to show.",
+      },
+      // 18:20 is Kahverengi Ring's first departure, written here and not read from the timetable.
+      ego: {
+        lead: 'Kahverengi Ring before 18:20.',
+        rest: "Until 18:20, EGO runs this route with its own buses, which we can't track. Starting from the 18:20 departure, it will appear on the map.",
+      },
+    },
+    about: {
+      title: 'About RingNerede',
+      unofficial: {
+        lead: 'An unofficial project.',
+        rest: "RingNerede isn't affiliated with or endorsed by METU or EGO.",
+      },
+      estimated: 'Arrival times and ghost buses are estimated and may not always be accurate.',
+      /** The map's credits, each a link, and the words around them. */
+      credits: {
+        map: 'Map:',
+        openFreeMap: 'OpenFreeMap',
+        openMapTiles: '© OpenMapTiles',
+        dataFrom: 'Data from',
+        openStreetMap: 'OpenStreetMap',
+        contributors: 'contributors.',
+      },
+    },
+    /** A dot under the pages, which goes to its page, counted from 1. */
+    dot: (page: number) => `Page ${page}`,
+    back: 'Back',
+    next: 'Next',
+    done: 'Got it',
+  },
   /** The rows of a vehicle sheet. */
   vehicle: {
     departure: 'Departure',

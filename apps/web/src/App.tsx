@@ -14,6 +14,8 @@ import { formatTime } from './live/time.ts'
 import { shownVehicles, tripOf } from './live/vehicles.ts'
 import { VehicleSheet } from './sheets/VehicleSheet.tsx'
 import { useWideScreen } from './lib/wide-screen.ts'
+import { useWelcome } from './welcome/welcome.ts'
+import { WelcomeCard } from './welcome/WelcomeCard.tsx'
 
 /** How much of a wide screen's map the column at its left covers, from the left edge, in px, however short its card. */
 const coveredLeft = 390
@@ -68,6 +70,9 @@ export function App() {
         : undefined
 
   const wideScreen = useWideScreen()
+  const welcome = useWelcome()
+  /** Mor Ring's colour, which the welcome card's pins are in. */
+  const morColor = data?.lines.find(({ id }) => id === 'purple')?.sections[0]?.color
   /** A phone's stop or vehicle sheet, whose height the map keeps a tapped stop clear of. */
   const phoneSheet = useRef<HTMLDivElement>(null)
   // The stop finder's search covers a phone's map. A wide screen's is still there to tap.
@@ -108,7 +113,8 @@ export function App() {
     ) : undefined
 
   return (
-    <div className="fixed inset-0 flex flex-col overflow-hidden">
+    // Under the welcome card, the page is there to see and not to use.
+    <div className="fixed inset-0 flex flex-col overflow-hidden" inert={welcome.page !== undefined}>
       {/* The stop finder's search covers a phone's map, which then isn't there to a keyboard or a screen reader. */}
       <div className="relative min-h-0 flex-1" inert={covering} aria-hidden={covering}>
         <CampusMap
@@ -122,6 +128,7 @@ export function App() {
           ahead={live.ahead}
           coveredLeft={wideScreen ? coveredLeft : 0}
           coveredBottom={wideScreen ? undefined : phoneSheet}
+          onHelp={welcome.open}
         />
         {!wideScreen && banners}
         {!wideScreen && nothingOpen && (
@@ -152,6 +159,9 @@ export function App() {
           {/* A card going out leaves the column's flow, so the search box is back under it at once. */}
           <AnimatePresence mode="popLayout">{opened && <WideCard key="card">{opened}</WideCard>}</AnimatePresence>
         </div>
+      )}
+      {welcome.page !== undefined && (
+        <WelcomeCard page={welcome.page} onPage={welcome.go} onDone={welcome.done} color={morColor} />
       )}
     </div>
   )

@@ -3,6 +3,7 @@ import type { ExpressionSpecification, LngLatBoundsLike, StyleSpecification } fr
 // MapLibre looks for its worker next to its own file, which is nowhere once the page is bundled.
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { useEffect, useMemo, useRef } from 'react'
+import { HelpButton } from './HelpButton.tsx'
 import type { RefObject } from 'react'
 import { GeolocateControl, Layer, Map, NavigationControl, Source, useMap } from 'react-map-gl/maplibre'
 import basemap from './basemap-style.json'
@@ -68,7 +69,8 @@ const pinOf = (vehicle: ShownVehicle) => {
  * first section of its departure. Pins are grey while `stale`, and stay where they are. `ahead` is how far
  * the backend's clock is ahead of the phone's, in ms: a pin that moves between answers reads the time from it.
  * `coveredLeft` is how much of the map, from its left edge, a wide screen's column covers, in px, and
- * `coveredBottom` the phone's sheet over the bottom of the map, when one is open.
+ * `coveredBottom` the phone's sheet over the bottom of the map, when one is open. `onHelp` is told when the ?
+ * under the location button is tapped.
  */
 export function CampusMap({
   stops = {},
@@ -81,6 +83,7 @@ export function CampusMap({
   ahead = 0,
   coveredLeft = 0,
   coveredBottom,
+  onHelp,
 }: {
   stops?: Record<string, RouteStop>
   selected?: string
@@ -92,6 +95,7 @@ export function CampusMap({
   ahead?: number
   coveredLeft?: number
   coveredBottom?: RefObject<HTMLElement | null>
+  onHelp: () => void
 }) {
   const followed = vehicles.find(({ id }) => id === selectedVehicle)
   // A waiting bus is at the start of its departure's line, wherever it is on the map.
@@ -134,7 +138,8 @@ export function CampusMap({
       maxZoom={maxZoom}
       maxPitch={0}
       dragRotate={false}
-      attributionControl={{ compact: true }}
+      // The map's credits are on the welcome card's last page.
+      attributionControl={false}
     >
       <Behaviour />
       <ClearOfSheet
@@ -147,6 +152,7 @@ export function CampusMap({
       />
       <NavigationControl position="top-right" showCompass={false} />
       <GeolocateControl position="top-right" positionOptions={{ enableHighAccuracy: true }} trackUserLocation />
+      <HelpButton onClick={onHelp} />
       {route && (
         <Source type="geojson" data={route}>
           {/* A dark edge under the line keeps a pale section, as Sarı Ring is, apart from the map. */}
@@ -178,20 +184,6 @@ function Behaviour() {
     // Two fingers zoom the map and don't turn it: it has no compass to turn it back with.
     map.getMap().touchZoomRotate.disableRotation()
     map.getMap().keyboard.disableRotation()
-
-    // The credit starts as its ⓘ button. On a phone MapLibre opens it until the map is first dragged, over the
-    // stop finder's search box, so it is closed here the way a drag closes it.
-    const credit = map.getContainer().querySelector('.maplibregl-ctrl-attrib')
-    if (!credit) return
-    const close = () => {
-      if (!credit.classList.contains('maplibregl-compact-show')) return
-      credit.classList.remove('maplibregl-compact-show')
-      opened.disconnect()
-    }
-    const opened = new MutationObserver(close)
-    opened.observe(credit, { attributeFilter: ['class'] })
-    close()
-    return () => opened.disconnect()
   }, [map])
 
   return null

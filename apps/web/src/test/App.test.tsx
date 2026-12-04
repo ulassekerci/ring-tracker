@@ -240,6 +240,13 @@ test('nothing about the open sheet is in the URL', async () => {
   expect(location.href).toBe(url)
 })
 
+/** Everything the phone stores for the page, for the tab and for good. */
+const stored = () =>
+  [localStorage, sessionStorage].map((storage) => {
+    const keys = Array.from({ length: storage.length }, (_, at) => storage.key(at)!)
+    return Object.fromEntries(keys.map((key) => [key, storage.getItem(key)]))
+  })
+
 /** The site opened again later, in a tab with nothing of the page in its history. */
 function openAgain() {
   cleanup()
@@ -249,9 +256,9 @@ function openAgain() {
 
 test('a new tab opens on the bare map, though a stop sheet was left open, and nothing about the open sheet is stored', async () => {
   const { user } = await page()
+  const before = stored()
   await user.click(sign('İsa Demiray'))
-  expect(localStorage.length).toBe(0)
-  expect(sessionStorage.length).toBe(0)
+  expect(stored()).toEqual(before)
 
   openAgain()
   const bare = history.length
