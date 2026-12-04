@@ -177,6 +177,29 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
             ? copy.stop.departs(firstStop, time)
             : undefined
 
+  /** What the row says on its right, if anything. */
+  const aside = tracked ? (
+    // A row with no time to lead with leads with how many stops away the bus is.
+    <Aside under={usually}>{lead ?? away}</Aside>
+  ) : (departure.state === 'notDeparted' || due) && (lead !== undefined || !notDeparted) ? (
+    <Aside under={lead === undefined ? undefined : when} className={notDeparted ? 'text-sm' : undefined}>
+      {lead ?? when}
+    </Aside>
+  ) : ghost ? (
+    ghostLead === undefined ? (
+      <Aside under={copy.stop.positionUnknown}>{copy.stop.running}</Aside>
+    ) : (
+      <Aside under={copy.stop.noSignal}>{ghostLead}</Aside>
+    )
+  ) : undefined
+  /**
+   * How the lines under the name sit. With something on the right, they stop short of it, and it is centred on the
+   * whole row; a line that wraps is balanced over its lines.
+   */
+  const belowName = cn('text-balance', aside === undefined ? 'col-span-full' : 'col-start-1')
+  /** How many grid rows the row's right side spans: its name's, and one for each line under the name. */
+  const span = 1 + Number(sentence !== undefined) + Number(noEstimates)
+
   return (
     <li
       className={cn(
@@ -191,31 +214,29 @@ function Row({ row, now }: { row: StopRow; now?: DateTime }) {
           {headsign !== undefined && <span className="font-normal text-ink-2"> {copy.stop.to(headsign)}</span>}
         </span>
       </p>
-      {tracked && (
-        // A row with no time to lead with leads with how many stops away the bus is.
-        <Aside under={usually}>{lead ?? away}</Aside>
+      {aside && (
+        <div className="col-start-2 row-start-1" style={{ gridRowEnd: `span ${span}` }}>
+          {aside}
+        </div>
       )}
-      {(departure.state === 'notDeparted' || due) && (lead !== undefined || !notDeparted) && (
-        <Aside under={lead === undefined ? undefined : when} className={notDeparted ? 'text-sm' : undefined}>
-          {lead ?? when}
-        </Aside>
-      )}
-      {ghost &&
-        (ghostLead === undefined ? (
-          <Aside under={copy.stop.positionUnknown}>{copy.stop.running}</Aside>
-        ) : (
-          <Aside under={copy.stop.noSignal}>{ghostLead}</Aside>
-        ))}
-      {sentence !== undefined && <p className="col-span-full text-[12.5px] text-ink-2 tabular-nums">{sentence}</p>}
-      {noEstimates && <p className="col-span-full text-xs text-ink-3">{copy.stop.noEstimates(line.name)}</p>}
+      {sentence !== undefined && <p className={cn(belowName, 'text-[12.5px] text-ink-2 tabular-nums')}>{sentence}</p>}
+      {noEstimates && <p className={cn(belowName, 'text-xs text-ink-3')}>{copy.stop.noEstimates(line.name)}</p>}
     </li>
   )
 }
 
-/** What a row says on its right: one thing, or that over `under`, which a screen reader reads as one phrase. */
+/**
+ * What a row says on its right: one thing, or that over `under`, which a screen reader reads as one phrase.
+ * Neither wraps.
+ */
 function Aside({ children, under, className }: { children: ReactNode; under?: string; className?: string }) {
   return (
-    <p className={cn('text-right text-[15px] leading-none font-semibold text-ink-3 tabular-nums', className)}>
+    <p
+      className={cn(
+        'text-right text-[15px] leading-none font-semibold whitespace-nowrap text-ink-3 tabular-nums',
+        className,
+      )}
+    >
       {children}
       {under !== undefined && (
         <>
