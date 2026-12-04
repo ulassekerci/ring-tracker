@@ -157,6 +157,9 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
   - The search box sits at the bottom of the map, on a day with no timetable too.
   - On a line whose estimates don't show, a departure that hasn't started keeps its row without minutes: "departs Doğu Yurtlar at 19:00".
   - The import writes no blind spots, and `data/` holds facts about the ring service only.
+- [Comparing ways to predict how long a bus waits at a stop](issues/73-comparing-ways-to-predict-waits-at-stops.md): ticket 72 alone is not enough. A fix at speed 0 inside a stop's 80 m, along the path, sets the departed time: the reached time plus the 70th percentile of the profile's trips that waited longer than this bus has so far, or 10 s past the fix with fewer than 5. The stops after move by the same amount, ranges with them.
+  - Pins fall from 42 to 32 m off on average, and go back from 33% to 21% of fixes. From a waiting fix 72's pin goes back 60% of the time, this one 27%.
+  - Speeds exist only from 2026-10-13, never missing, exactly 0 while waiting. The nightly replay, its range factors and `trip_fixes` stay as they are.
 
 ## Not yet specified
 

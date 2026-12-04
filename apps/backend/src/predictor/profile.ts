@@ -244,6 +244,22 @@ export class Profile {
   }
 
   /**
+   * How long each past trip took through the 80 m of the stop at a position, from where it is reached to where it
+   * is departed, in seconds. A trip that lacks either time has none, and a stop with no such mark has none.
+   */
+  waitsAt(position: number): number[] {
+    const reached = this.times[this.markOf.reached[position]]
+    const departed = this.times[this.markOf.departed[position]]
+    if (!reached || !departed) return []
+    const waits: number[] = []
+    for (let i = 0; i < reached.length; i++) {
+      const took = departed[i] - reached[i]
+      if (!Number.isNaN(took)) waits.push(took)
+    }
+    return waits
+  }
+
+  /**
    * Median times after the departure time, counted from a tracked trip's fix instead: the fix's time, and the
    * median time from where the trip is to each times the pace. One the trip is past is the fix's time.
    */

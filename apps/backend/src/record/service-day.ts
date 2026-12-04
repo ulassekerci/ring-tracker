@@ -30,7 +30,7 @@ export async function readServiceDay(sql: postgres.TransactionSql, day: string):
   const from = new ServiceTime(0).toLuxon(day)
   const [since, until] = [from.toJSDate(), from.plus({ days: 1 }).toJSDate()]
   const observations = await sql<ObservationRow[]>`
-    select id, timestamp, plate, lat, lng, ago from observations
+    select id, timestamp, plate, lat, lng, ago, sp from observations
     where timestamp >= ${since} and timestamp < ${until}`
   const listings = await sql<ListingRow[]>`
     select id, plate, listed_at, unlisted_at from listings

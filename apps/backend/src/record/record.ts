@@ -16,6 +16,8 @@ export interface Observation {
   time: DateTime
   lat: number
   lng: number
+  /** Its speed, as upstream gives it, in whole km/h. None where the row has none. */
+  speed?: number
 }
 
 export interface Listing {
@@ -81,6 +83,7 @@ export type ObservationRow = {
   lat: number
   lng: number
   ago: number | null
+  sp: number | null
 }
 export type ListingRow = { id: number; plate: string; listed_at: Date; unlisted_at: Date | null }
 export type BlindSpotRow = { id: number; started_at: Date; ended_at: Date }
@@ -119,7 +122,7 @@ export function openRecord(databaseUrl: string, { readWithin = 3_000 }: RecordOp
     // One snapshot of the record, so a listing and the observation written with it are read together.
     return sql.begin('isolation level repeatable read read only', (tx) => [
       tx<ObservationRow[]>`
-        select id, timestamp, plate, lat, lng, ago from observations
+        select id, timestamp, plate, lat, lng, ago, sp from observations
         where id > ${last.observation} and timestamp >= ${since} order by timestamp, id`,
       tx<ListingRow[]>`
         select id, plate, listed_at, unlisted_at from listings
@@ -183,6 +186,7 @@ export function observation(row: ObservationRow): Observation {
     time: polledAt.minus({ minutes: row.ago ?? 0 }),
     lat: row.lat,
     lng: row.lng,
+    ...(row.sp !== null && { speed: row.sp }),
   }
 }
 

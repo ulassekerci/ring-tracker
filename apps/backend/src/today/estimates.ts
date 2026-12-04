@@ -6,6 +6,7 @@ import type { PastPassage, PastTrip, Profile } from '../predictor/profile.ts'
 import { horizonOf, rangeOf } from '../predictor/range.ts'
 import type { Range } from '../predictor/range.ts'
 import { trackedEstimates } from '../predictor/tracked.ts'
+import { afterWaiting } from '../predictor/waiting.ts'
 import type { KeptFix, TrackedTrip } from '../trips/trips.ts'
 import type { Starts } from './starts.ts'
 
@@ -99,7 +100,8 @@ export class Estimates {
     const pace = new Pace(driven, [...others, ...this.drivenDaysBefore(trip)])
     const fix = latestFix(trip)
     const after = this.clockOf(trip.departure)(fix.time)
-    const counted = trackedEstimates(profile, pace, driven.trip.passages, { after, s: fix.s })
+    const from = { after, s: fix.s, speed: fix.speed }
+    const counted = trackedEstimates(profile, pace, driven.trip.passages, from)
     const ranges = counted.spreads.map((spread, position) => {
       const estimate = counted.stopTimes[position]
       if (!spread) return undefined
@@ -107,8 +109,11 @@ export class Estimates {
       const scaled = factors[horizonOf(estimate - after)]
       return rangeOf({ estimate, spread, factors: scaled, pace: counted.pace, now: after })
     })
-    const departedTimes = profile.departedFrom({ after, s: fix.s }, counted.pace)
-    return { stopTimes: counted.stopTimes, departedTimes, ranges }
+    const departedTimes = profile.departedFrom(from, counted.pace)
+    // A fix that shows the bus waiting at a stop moves them from there on: the replay never does.
+    const { places } = trip.departure.line
+    const { stopTimes } = counted
+    return afterWaiting(profile, places, driven.trip.passages, from, { stopTimes, departedTimes, ranges })
   }
 
   /** What a trip's vehicle drove on its line over the service days before: what its pace's prior reads. */

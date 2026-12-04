@@ -72,11 +72,14 @@ const record = {
     await db.sql`
       update listings set unlisted_at = ${at(clock)} where plate = ${plate} and unlisted_at is null`
   },
-  /** A vehicle's new fix, in the poll at `clock`. `ago` is in minutes, as upstream gives it. */
-  async fix(plate: string, clock: string, [lat, lng]: LatLng, ago = 0) {
+  /**
+   * A vehicle's new fix, in the poll at `clock`. `ago` is in minutes, as upstream gives it, and `sp` its speed,
+   * in whole km/h: none unless it is given.
+   */
+  async fix(plate: string, clock: string, [lat, lng]: LatLng, ago = 0, sp: number | null = null) {
     await db.sql`
-      insert into observations (timestamp, plate, lat, lng, ago)
-      values (${at(clock)}, ${plate}, ${lat}, ${lng}, ${ago})`
+      insert into observations (timestamp, plate, lat, lng, ago, sp)
+      values (${at(clock)}, ${plate}, ${lat}, ${lng}, ${ago}, ${sp})`
   },
   /**
    * The first successful poll after a blind spot, as the logger writes it: the blind spot's row, the open
@@ -1095,9 +1098,9 @@ const along = (id: string) => {
 /** Sarı-Kırmızı's path, from `a2Metro` round to it: 12.6 km, with `boteOutbound`, its 3rd stop, 990 m along. */
 const sariKirmizi = along('yellow-red')
 
-/** A vehicle's new fixes: each the clock of the poll that showed it first, and where it is. */
-async function fixes(plate: string, fixes: [clock: string, place: LatLng][]) {
-  for (const [clock, place] of fixes) await record.fix(plate, clock, place)
+/** A vehicle's new fixes: each the clock of the poll that showed it first, where it is, and its speed if any. */
+async function fixes(plate: string, fixes: [clock: string, place: LatLng, sp?: number][]) {
+  for (const [clock, place, sp] of fixes) await record.fix(plate, clock, place, 0, sp)
 }
 
 /** What the response at `clock` says of the departure of a line at an HH:MM, after a read of the record then. */
@@ -2605,6 +2608,138 @@ test("a tracked departure gives the likely time it departs each stop but its lin
   expect(await departureAt(backend, '18:21:31', 'brown', '18:20')).toMatchObject({ state: 'ghostBus', departedTimes })
 })
 
+/**
+ * Kahverengi's past trips as `brownTrips(30)` has them, each waiting at every stop but the first and the last:
+ * Monday's 40 s, and Tuesday's 4 s for each minute after 18:30. The 18:20's profile has Monday's and Tuesday's
+ * from 18:30 to 18:50, which wait 40 s and 0, 4, … 80 s: 40 s by their median.
+ */
+async function waitingBrownTrips() {
+  await db.sql`delete from trips where line = 'brown' and status = 'tracked'`
+  await pastTrip('2026-10-05', 'brown', '18:30', brownMinutes, undefined, 40)
+  for (let minute = 30; minute < 60; minute++) {
+    await pastTrip('2026-10-06', 'brown', `18:${minute}`, brownMinutes, undefined, 4 * (minute - 30))
+  }
+}
+
+/** Where Kahverengi's 2nd stop, `iibf`, is along its path, in metres. */
+const iibf = data.lines.find(({ id }) => id === 'brown')!.places[1]
+
+/**
+ * A vehicle that starts the 18:20 Kahverengi and drives to `iibf`: it reaches the stop, 40 m before it, at
+ * 18:21:40, 100 s after the departure time, between a fix 40 m before that and one on the stop. Its pace is 1:
+ * that is 2 min of the profile's time.
+ */
+async function drivesToIibf(plate: string) {
+  await record.listed(plate, '18:12:00')
+  await fixes(plate, [
+    ['18:20:00', brown(0)],
+    ['18:20:30', brown(255.75)],
+    ['18:21:00', brown(560)],
+    ['18:21:30', brown(iibf - 80)],
+    ['18:21:50', brown(iibf)],
+  ])
+}
+
+/**
+ * The 18:20's times from a fix on `iibf` at `after` s past its departure time, as the response writes them: the
+ * fix's time at the two stops it has reached, `departsIibf` at `iibf`, and the profile's times `by` s off at each
+ * stop after it. The profile reaches each stop at its `brownStopTimes` and departs it 40 s later.
+ */
+const fromIibf = (after: number, departsIibf: number, by: number) => ({
+  stopTimes: [after, after, ...brownStopTimes.slice(2).map((time) => time + by)],
+  departedTimes: [departsIibf, ...brownStopTimes.slice(2, -1).map((time) => time + 40 + by)],
+})
+
+test("a tracked bus whose latest fix is at 0 km/h on a stop departs it when the past trips that waited there longer than it has did: its reached time plus their 70th percentile, and every stop after it moves by as much, ranges included", async () => {
+  await waitingBrownTrips()
+  await nightlyRunAt('06:05:00')
+  await drivesToIibf('06 BK 1002')
+  // 42 s after it reached the stop. 10 past trips waited longer, 44 to 80 s: their 70th percentile is 69.2 s.
+  await fixes('06 BK 1002', [['18:22:22', brown(iibf), 0]])
+  const backend = backendByHand()
+
+  // It departs `iibf` 169.2 s after the departure time. By the profile alone, from half way through the 40 s the
+  // stop takes, it departs at 142 + 20 s and reaches the stops after 58 s before the profile: now 50.8 s before.
+  const times = fromIibf(142, 169, -51)
+  expect(await departureAt(backend, '18:22:23', 'brown', '18:20')).toMatchObject({
+    state: 'tracked',
+    fix: { place: Math.round(iibf), time: written('18:22:22') },
+    ...times,
+    // Every past trip took the same time from `iibf` to each stop after it, so each range is no time wide.
+    ranges: [null, null, ...times.stopTimes.slice(2).map((time) => [time, time])],
+  })
+  // A ghost bus that lost its tracking keeps them.
+  expect(await departureAt(backend, '18:23:23', 'brown', '18:20')).toMatchObject({ state: 'ghostBus', ...times })
+})
+
+test('with fewer than 5 past trips that waited longer, a bus at 0 km/h on a stop departs it when a pin that departs 10 s past the fix, from where it waits, is 40 m past the stop, at the speed of the stretch after', async () => {
+  await waitingBrownTrips()
+  await nightlyRunAt('06:05:00')
+  await drivesToIibf('06 BK 1002')
+  // 70 s after it reached the stop, 10 m past it: 3 past trips waited longer, 72 to 80 s.
+  await fixes('06 BK 1002', [['18:22:50', brown(iibf + 10), 0]])
+  const backend = backendByHand()
+
+  // Its pin waits where the fix is, and departs at 180 s. By the profile, from 50 m into the stop's 80 m, the bus
+  // departs it at 170 + 15 s and reaches `rektorluk` at 170 + 95 s: the 252 m between take 80 s, so the 30 m to
+  // where the stop is departed take 9.5 s. It departs at 189.5 s, 4.5 s after the profile has it, which reaches
+  // the stops after 35 s early.
+  expect(await departureAt(backend, '18:22:51', 'brown', '18:20')).toMatchObject(fromIibf(170, 190, -30))
+})
+
+test('a latest fix with no speed, one that moves, and one at 0 km/h outside a stop’s 80 m or past where it is departed keep the times the profile gives from the fix', async () => {
+  await waitingBrownTrips()
+  await nightlyRunAt('06:05:00')
+  await record.listed('06 BK 1002', '18:12:00')
+  await fixes('06 BK 1002', [
+    ['18:20:00', brown(0)],
+    ['18:20:30', brown(255.75)],
+    ['18:21:00', brown(560)],
+    // 40 m before where `iibf` is reached, in a queue.
+    ['18:21:30', brown(iibf - 80), 0],
+  ])
+  const backend = backendByHand()
+
+  // The profile has the bus there 174.4 s after the departure time: it departs `iibf` 45.6 s on, and reaches the
+  // stops 84.4 s before the profile's times.
+  expect(await departureAt(backend, '18:21:31', 'brown', '18:20')).toMatchObject({
+    stopTimes: [90, ...brownStopTimes.slice(1).map((time) => time - 84)],
+    departedTimes: brownStopTimes.slice(1, -1).map((time) => time + 40 - 84),
+  })
+
+  // On the stop, half way through the 40 s the profile takes there: it departs it 20 s on. With no speed, and
+  // then moving.
+  await fixes('06 BK 1002', [['18:21:50', brown(iibf)]])
+  expect(await departureAt(backend, '18:21:51', 'brown', '18:20')).toMatchObject(fromIibf(110, 130, -90))
+  await fixes('06 BK 1002', [['18:22:00', brown(iibf), 12]])
+  expect(await departureAt(backend, '18:22:01', 'brown', '18:20')).toMatchObject(fromIibf(120, 140, -80))
+
+  // 17 m past where the stop is departed: the profile has the bus there 225.4 s after the departure time.
+  await fixes('06 BK 1002', [['18:22:10', brown(iibf + 57), 0]])
+  expect(await departureAt(backend, '18:22:11', 'brown', '18:20')).toMatchObject(fromIibf(130, 130, -95))
+})
+
+test('a bus at 0 km/h on a stop that the profile has departing it later than a pin held 10 s past the fix keeps the profile’s times', async () => {
+  await waitingBrownTrips()
+  await nightlyRunAt('06:05:00')
+  await record.listed('06 BK 1002', '18:12:00')
+  // It stops 2 m into the stop's 80 m, which it reaches at about 18:21:39.5, and stands there for 90 s: longer
+  // than any past trip waited.
+  await fixes('06 BK 1002', [
+    ['18:20:00', brown(0)],
+    ['18:20:30', brown(255.75)],
+    ['18:21:00', brown(560)],
+    ['18:21:30', brown(iibf - 80)],
+    ['18:21:40', brown(iibf - 38)],
+    ['18:23:10', brown(iibf - 38), 0],
+  ])
+  const backend = backendByHand()
+
+  // By the profile, from 1 s into the stop, it departs at 190 + 39 s and reaches `rektorluk` 80 s later. A pin
+  // departing 10 s past the fix would be 40 m past the stop at 200 + 12.7 s.
+  expect(await departureAt(backend, '18:23:11', 'brown', '18:20')).toMatchObject(fromIibf(190, 229, 9))
+})
+
 /** A tracked departure of a line, as the response at `clock` has it after a read of the record then. */
 const trackedAt = async (backend: ReturnType<typeof backendByHand>, clock: string, line: string, time: string) => {
   const departure = await departureAt(backend, clock, line, time)
@@ -2707,9 +2842,9 @@ test("the pace is drawn towards its prior, the vehicle's pace on the line over t
  * to the stop 2k min on by the median, the trips' 10th percentile is 24k s under the median and their 90th
  * 24k s over it.
  */
-async function spreadBrownTrips() {
+async function spreadBrownTrips(waitsOf?: (minute: number) => number) {
   await db.sql`delete from trips where line = 'brown'`
-  await pastTrip('2026-10-05', 'brown', '18:30', brownMinutes)
+  await pastTrip('2026-10-05', 'brown', '18:30', brownMinutes, undefined, waitsOf?.(30))
   for (let minute = 0; minute < 30; minute++) {
     const times = 0.8 + 0.1 * (minute % 5)
     await pastTrip(
@@ -2717,6 +2852,8 @@ async function spreadBrownTrips() {
       'brown',
       `18:${String(minute).padStart(2, '0')}`,
       brownMinutes.map((_, position) => 1 + 2 * position * times),
+      undefined,
+      waitsOf?.(minute),
     )
   }
 }
@@ -2773,6 +2910,46 @@ test("a tracked departure gives the range at each stop ahead: the spread of the 
       [756, 1728],
       [840, 1920],
       [924, 2112],
+    ],
+  })
+})
+
+test("a bus at 0 km/h on a stop moves each range after it with its estimate, unchanged in width: its factors stay those of the horizon the profile's estimate is in", async () => {
+  // As in the test before, and waiting at every stop but the first and the last: Tuesday's trips 4 s for each
+  // minute after 18:00, and Monday's 120 s.
+  await spreadBrownTrips((minute) => 4 * minute)
+  await nightlyRunAt('06:05:00')
+  await trackedFactorsOfBrown()
+  await record.listed('06 BK 1002', '18:12:00')
+  // It reaches `iibf` at 18:21:40, and stands on it 10 s later. 28 past trips waited longer, 12 to 120 s, 87.6 s
+  // by their 70th percentile.
+  await fixes('06 BK 1002', [
+    ['18:20:00', brown(0)],
+    ['18:20:30', brown(255.75)],
+    ['18:21:00', brown(560)],
+    ['18:21:30', brown(iibf - 80)],
+    ['18:21:50', brown(iibf), 0],
+  ])
+  const backend = backendByHand()
+
+  // It departs `iibf` at 187.6 s, 47.6 s after the profile has it from half way through the stop. The profile's
+  // range at each stop after is counted from `iibf`'s passage and moved by as much. The 7th stop's estimate is
+  // 570 s past the fix by the profile, and 617.6 s once moved: its range keeps the factors of up to 10 min.
+  expect(await departureAt(backend, '18:21:51', 'brown', '18:20')).toMatchObject({
+    stopTimes: [110, 110, 248, 368, 488, 608, 728, 848, 968, 1088, 1208, 1328],
+    ranges: [
+      null,
+      null,
+      [236, 296],
+      [344, 464],
+      [452, 632],
+      [560, 800],
+      [668, 968],
+      [632, 1280],
+      [716, 1472],
+      [800, 1664],
+      [884, 1856],
+      [968, 2048],
     ],
   })
 })

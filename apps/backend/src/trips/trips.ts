@@ -57,11 +57,19 @@ export interface TrackedTrip {
   fixes: KeptFix[]
 }
 
-/** A fix a trip's projection kept: its time, and the trip's progress along its line's path there, in metres. */
+/**
+ * A fix a trip's projection kept: its time, and the trip's progress along its line's path there, in metres. It
+ * has its speed where its observation has one.
+ */
 export interface KeptFix {
   time: DateTime
   s: number
+  /** In whole km/h, as upstream gives it. */
+  speed?: number
 }
+
+/** A fix as a vehicle's observation gives it: with its speed, where it has one. */
+type ObservedFix = Fix & Pick<KeptFix, 'speed'>
 
 /** A departure no vehicle started: a ghost bus, or blind where the record can't speak for it. */
 export interface UntrackedTrip {
@@ -217,10 +225,10 @@ export class Trips {
   }
 
   /** A vehicle's new fix. */
-  observed({ plate, polledAt, time, lat, lng }: Observation): void {
+  observed({ plate, polledAt, time, lat, lng, speed }: Observation): void {
     this.advance(polledAt)
     const vehicle = this.vehicle(plate)
-    const fix = { time, lat, lng }
+    const fix: ObservedFix = { time, lat, lng, ...(speed !== undefined && { speed }) }
     // The first fix of a listing says whether the trip its vehicle lost goes on.
     if (vehicle.lost) {
       this.resume(vehicle, vehicle.lost, fix)
@@ -346,7 +354,7 @@ export class Trips {
    * The start rule at a leave-event: its first three steps, in order. The first one that rules a start out
    * ends it. The last two read the fixes that follow, from the leave-event's own on.
    */
-  private start(vehicle: Vehicle, wait: FirstStopWait, previous: Fix, fix: Fix): void {
+  private start(vehicle: Vehicle, wait: FirstStopWait, previous: Fix, fix: ObservedFix): void {
     const { plate } = vehicle
     const firstStop = wait.stop
     const time = fix.time.toMillis()
@@ -396,11 +404,12 @@ export class Trips {
    * A trip's progress along its line's path at its vehicle's next fix. A fix the projection kept times the
    * stops the trip has passed since the kept fix before, and the trip keeps it once it has started.
    */
-  private project({ trip, projection, passages }: Underway, fix: Fix): Projected {
+  private project({ trip, projection, passages }: Underway, fix: ObservedFix): Projected {
     const projected = projection.add(fix)
     if (projected.kept) {
       passages.add(fix.time, projected.s)
-      if (fix.time >= trip.startedAt) trip.fixes.push({ time: fix.time, s: projected.s })
+      const { time, speed } = fix
+      if (time >= trip.startedAt) trip.fixes.push({ time, s: projected.s, ...(speed !== undefined && { speed }) })
     }
     return projected
   }
@@ -409,7 +418,7 @@ export class Trips {
    * Takes the next fix of a trip that is underway. One that has its vehicle back by the first stop ends it:
    * the trip has arrived, or its start hadn't confirmed and is taken back.
    */
-  private follow(vehicle: Vehicle, underway: Underway, fix: Fix): void {
+  private follow(vehicle: Vehicle, underway: Underway, fix: ObservedFix): void {
     const { trip } = underway
     const { s } = this.project(underway, fix)
     if (!this.isBack(underway, fix)) this.drive(vehicle, underway, fix, s)
@@ -457,7 +466,7 @@ export class Trips {
    * the fix is ahead on its line's path and before arriving. Otherwise the trip stays lost. Step 4 reads a fix
    * that is off the line's path all the same: that is where another line's road shows.
    */
-  private resume(vehicle: Vehicle, { underway, at }: Lost, fix: Fix): void {
+  private resume(vehicle: Vehicle, { underway, at }: Lost, fix: ObservedFix): void {
     if (vehicle.listedAt!.diff(at).as('minutes') > resumeWithin) return
     if (this.isBack(underway, fix)) {
       // A vehicle back by the first stop has arrived, unseen. One whose start hadn't confirmed never drove it.

@@ -227,7 +227,8 @@ export interface LiveTrackedDeparture {
   /**
    * The likely time it departs each stop of its line's stop order but the first and the last, on the same clock,
    * counted from the fix at its vehicle's pace as its stop times are. A stop the trip is past has the fix's time.
-   * They have no range. Sent with `stopTimes`.
+   * A fix that shows the bus waiting at a stop sets that stop's from past trips instead, and moves the stop and
+   * departed times after it, their ranges too, by as much. They have no range. Sent with `stopTimes`.
    */
   departedTimes?: number[]
   /**

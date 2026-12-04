@@ -11,6 +11,15 @@ const speed = 6
 /** How long a dummy bus waits at a stop it waits at, in seconds: every other stop of its line, from the second. */
 const dwell = 20
 
+/** How much longer than its profile a dummy bus that overstays a stop waits there, in seconds. */
+const overstay = 60
+
+/**
+ * A bus that stands on a stop departs it no sooner than a pin that departs this long past the fix, in seconds,
+ * as the backend has it where too few past trips waited longer.
+ */
+const holdsFor = 10
+
 /** How often a dummy bus sends a fix, in ms. */
 const fixEvery = 5_000
 
@@ -44,6 +53,8 @@ interface Trip {
     pace: number
     /** Whether its vehicle waits for it at its first stop before it starts. */
     expected: boolean
+    /** The position of the stop its vehicle waits `overstay` longer at than its profile, when it does. */
+    overstays?: number
     /** Its last fix, in ms, when its tracking is lost. */
     lostAt?: number
     /** When its last stop is reached, in ms. */
@@ -136,7 +147,7 @@ function startTrips(departures: Departure[], profiles: Map<Line, Profile>, plate
   const idleFrom = new Map(plates.map((plate) => [plate, -Infinity]))
   return departures.map((departure) => {
     const random = seeded(`${departure.line.id} ${departure.time.seconds}`)
-    const [unstarted, lag, pace, expected, lost, lostShare] = Array.from({ length: 6 }, random)
+    const [unstarted, lag, pace, expected, lost, lostShare, overstaying] = Array.from({ length: 7 }, random)
     const profile = profiles.get(departure.line)!
     const departs = departure.time.toLuxon(day).toMillis()
     const opens = departure.window.from.toLuxon(day).toMillis()
@@ -149,10 +160,12 @@ function startTrips(departures: Departure[], profiles: Map<Line, Profile>, plate
     // A due departure starts within 3 min, or it is a ghost bus.
     const at = departs + Math.round(20 + lag * 150) * 1000
     const slower = 0.9 + pace * 0.35
-    const ends = at + Math.round(slower * profile.reached.at(-1)!) * 1000
+    // A bus that overstays does so at its line's 2nd stop, which its profile waits at.
+    const overstays = overstaying < 0.3 ? 1 : undefined
+    const ends = at + (Math.round(slower * profile.reached.at(-1)!) + (overstays ? overstay : 0)) * 1000
     idleFrom.set(plate, ends + 2 * 60_000)
     const lostAt = lost < 0.15 ? at + Math.round((0.3 + lostShare * 0.4) * (ends - at)) : undefined
-    return { ...trip, started: { plate, at, pace: slower, expected: expected < 0.6, lostAt, ends } }
+    return { ...trip, started: { plate, at, pace: slower, expected: expected < 0.6, overstays, lostAt, ends } }
   })
 }
 
@@ -208,7 +221,8 @@ function sayOf(trip: Trip, now: number, data: Data, garage: [number, number]): S
  * Where a started trip's vehicle is along its line's path at `time`, in metres, as a stop's place is: 40 m past
  * its first stop as it starts, and waiting at a stop it waits at on the stop itself.
  */
-function placeOf({ departure, profile, started }: Trip, time: number): number {
+function placeOf(trip: Trip, time: number): number {
+  const { departure, profile } = trip
   const { places } = departure.line
   const { reached, departed } = profile
   const last = places.length - 1
@@ -220,7 +234,7 @@ function placeOf({ departure, profile, started }: Trip, time: number): number {
     way.push({ along: atStop, place: places[i] }, { along: departed[i] - around / speed, place: places[i] })
     way.push({ along: departed[i], place: places[i] + around })
   }
-  const along = (time - started!.at) / 1000 / started!.pace
+  const along = alongAt(trip, time)
   const next = way.findIndex((knot) => knot.along > along)
   if (next === 0) return way[0].place
   if (next < 0) return way.at(-1)!.place
@@ -229,25 +243,65 @@ function placeOf({ departure, profile, started }: Trip, time: number): number {
 }
 
 /**
+ * How far into its profile a started trip's vehicle is at `time`, in the profile's seconds: at its pace, and held
+ * where it departs the stop it overstays for as long as it overstays.
+ */
+function alongAt(trip: Trip, time: number): number {
+  const { pace } = trip.started!
+  const along = (time - trip.started!.at) / 1000 / pace
+  const departs = departsOverstayed(trip)
+  return along <= departs ? along : Math.max(departs, along - overstay / pace)
+}
+
+/** When a trip's vehicle departs the stop it overstays by its profile, in the profile's seconds. */
+function departsOverstayed({ profile, started }: Trip): number {
+  const { overstays } = started!
+  return overstays === undefined ? Infinity : profile.departed[overstays] - around / speed
+}
+
+/** How long a trip's vehicle has overstayed its stop by `time`, in seconds. */
+function heldFor(trip: Trip, time: number): number {
+  const { at, pace } = trip.started!
+  return Math.min(overstay, Math.max(0, (time - at) / 1000 - pace * departsOverstayed(trip)))
+}
+
+/**
  * A started trip's stop times, departed times and ranges at a fix: a stop it has reached has the fix's time and
  * no range, and one ahead is reached at the trip's own pace, in a range that widens with how far ahead it is. A
- * stop it has departed has the fix's departed time, and one it hasn't is departed at its pace.
+ * stop it has departed has the fix's departed time, and one it hasn't is departed at its pace. The stops after
+ * the one it overstays are later by as long as it has overstayed so far.
+ *
+ * A fix on a stop is as one at 0 km/h there: the bus departs it no sooner than a pin that departs `holdsFor` past
+ * the fix is 40 m past it, and every stop after moves by as much.
  */
-function estimatesOf({ departure, profile, departs, started }: Trip, fixedAt: number, place: number) {
+function estimatesOf(trip: Trip, fixedAt: number, place: number) {
+  const { departure, profile, departs, started } = trip
   const { places } = departure.line
-  const fixSeconds = Math.round((fixedAt - departs) / 1000)
-  const at = (seconds: number) => Math.round((started!.at - departs) / 1000 + started!.pace * seconds)
+  const { pace, overstays = Infinity } = started!
+  const fixSeconds = (fixedAt - departs) / 1000
+  const held = heldFor(trip, fixedAt)
+  const at = (seconds: number, overstayed: boolean) =>
+    (started!.at - departs) / 1000 + pace * seconds + (overstayed ? held : 0)
   const reached = (i: number) => places[i] - around <= place
-  const stopTimes = places.map((_, i) => (reached(i) ? fixSeconds : at(profile.reached[i])))
-  const departedTimes = places
-    .slice(1, -1)
-    .map((stop, i) => (stop + around <= place ? fixSeconds : at(profile.departed[i + 1])))
+  const stopTimes = places.map((_, i) => (reached(i) ? fixSeconds : at(profile.reached[i], i > overstays)))
+  // Each stop's but the first's and the last's, by its position.
+  const departedTimes = places.map((stop, i) =>
+    stop + around <= place ? fixSeconds : at(profile.departed[i], i >= overstays),
+  )
+  const standsAt = places.findIndex((stop, i) => i > 0 && i < places.length - 1 && stop === place)
+  if (standsAt > 0) {
+    const by = Math.max(0, fixSeconds + holdsFor + (pace * around) / speed - departedTimes[standsAt])
+    for (let i = standsAt; i < places.length; i++) {
+      if (i > standsAt) stopTimes[i] += by
+      departedTimes[i] += by
+    }
+  }
   const ranges = stopTimes.map((stopTime, i): [number, number] | null => {
     if (reached(i)) return null
     const ahead = stopTime - fixSeconds
-    return [stopTime - Math.round(ahead * 0.1 + 10), stopTime + Math.round(ahead * 0.3 + 30)]
+    return [Math.round(stopTime - ahead * 0.1 - 10), Math.round(stopTime + ahead * 0.3 + 30)]
   })
-  return { stopTimes, departedTimes, ranges }
+  return { stopTimes: stopTimes.map(Math.round), departedTimes: departedTimes.slice(1, -1).map(Math.round), ranges }
 }
 
 /** A line's first departure on the next service day that has one, within 30 days. */
