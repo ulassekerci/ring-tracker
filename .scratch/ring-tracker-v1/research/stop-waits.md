@@ -92,8 +92,64 @@ At stops where this trip's 80 m took over 40 s (3,551 waiting fixes), the winner
 - **Speed matters less than the conditioning.** Most of the gain comes from asking how long buses that have already waited this long go on waiting. Ticket 72 instead reads the fix's place inside the 80 m as a share of the usual wait. Speed adds about 1.5 m mean and 1.5 points fewer forward jumps over the same rule (line's trips) applied to every fix at a stop.
 - **Waiting fixes are a third of all fixes**, because trackers report when a bus stops.
 
+## Follow-up: do 2-door buses wait longer?
+
+**Answer: not enough to add doors to the rule.** 2-door buses do take about 3 s longer at a stop, and the rule's own filter doesn't remove that. But pooling past trips by door count barely moves the pin. It also mostly trades going back for forward jumps on 2-door buses, which a later percentile already does.
+
+`data/vehicles.json` has six 2-door buses: four Mercedes-Benz Intouros and two Otokar Kent Us. It has six 3-door buses: four Otokar Kents, a Conecto and an O302T. Every tracked plate is listed there.
+
+### Raw: how long the 80 m takes
+
+These are in-semester tracked trips from 2026-06-03 to 2026-12-02: 627 trips on 2-door buses and 1,578 on 3-door buses. "Waited" means the passage took longer than that, which is the filter the rule applies. Full tables per line: [doors.txt](stop-waits/out/doors.txt).
+
+| already waited | 2 doors: p50 | p70 | p90 | 3 doors: p50 | p70 | p90 | p70 gap | p70 gap, stop by stop |
+|---|---|---|---|---|---|---|---|---|
+| 0 s | 22.8 | 29.0 | 44.1 | 20.7 | 26.4 | 38.1 | 2.6 s | 3.1 s (2-door slower at 54 of 60 stops) |
+| 5 s | 22.8 | 29.1 | 44.2 | 20.8 | 26.5 | 38.2 | 2.6 s | 3.1 s (54 of 60) |
+| 10 s | 24.7 | 31.0 | 46.6 | 23.0 | 28.5 | 40.2 | 2.5 s | 3.7 s (53 of 58) |
+| 20 s | 28.8 | 35.4 | 51.7 | 27.7 | 33.0 | 45.2 | 2.3 s | 4.2 s (47 of 52) |
+| 30 s | 39.3 | 47.1 | 63.1 | 37.5 | 43.0 | 55.0 | 4.0 s | 7.0 s (31 of 32) |
+
+- **"Stop by stop"** compares 2-door and 3-door buses at the same line and stop, for stops with at least 20 of each. It is weighted by the smaller count, so it takes out which stops each kind serves.
+- **The gap shows on every line both kinds drive.** At p70 overall, it is 2.5 s on Sarı-Kırmızı, 6.4 s on Kahverengi, 3.2 s on Lacivert and 3.9 s on Mor (only 46 Mor passages on 2-door buses). 2-door buses never drove Gri.
+- **The filter doesn't remove the gap.** Among buses that have already waited 30 s, it grows to 7 s stop by stop.
+
+### Replay, held-out even weeks
+
+Door variants were tuned on odd weeks, and the best by mean distance was "profile, same doors, then all". Every variant uses the 70th percentile and moves the stops after.
+
+| version | all: mean m | p90 m | back >10 m | fwd >50 m | waiting: mean m | p90 m | back | fwd | departs >10 s early | >10 s late | falls back to all profile trips | falls back to 10 s |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ticket 72 | 42.4 | 93.1 | 32.6% | 15.4% | 59.0 | 128.2 | 60.3% | 9.9% | 25.8% | 4.7% | – | – |
+| **winner (profile, all doors)** | **32.0** | **77.3** | **21.1%** | **15.9%** | **28.4** | **80.4** | **26.6%** | **11.5%** | **7.2%** | **13.0%** | – | **2.4%** |
+| a. profile, same doors, then all | 31.7 | 76.8 | 21.2% | 15.7% | 27.6 | 78.5 | 26.9% | 10.8% | 7.0% | 12.5% | 3.3% | 2.4% |
+| b. profile, same doors, then 10 s | 31.7 | 76.9 | 21.1% | 15.8% | 27.7 | 78.8 | 26.8% | 11.1% | 7.0% | 12.6% | – | 3.3% |
+| c. line, same doors, then all | 32.2 | 77.6 | 21.0% | 15.9% | 29.3 | 81.5 | 26.4% | 11.3% | 8.1% | 13.0% | 0.7% | 0.6% |
+| c'. line, same doors, then 10 s | 32.2 | 77.6 | 21.0% | 15.9% | 29.3 | 81.5 | 26.4% | 11.3% | 8.1% | 13.0% | – | 0.7% |
+| d. 80th percentile for 2-door buses, 70th for 3-door | 31.7 | 77.5 | 20.2% | 16.4% | 27.8 | 81.0 | 24.0% | 12.8% | 6.3% | 15.9% | – | 2.4% |
+
+Shares of 0.6, 0.65, 0.75 and 0.8 were tried for each door count on odd weeks. The lowest mean was at 0.8 for 2-door buses (33.2 m against 34.0 m at 0.7) and 0.7 for 3-door buses. That is variant d.
+
+On 2-door buses alone (even weeks):
+
+| version | all: mean m | back | fwd | waiting: mean m | back | fwd | departs >10 s late |
+|---|---|---|---|---|---|---|---|
+| winner | 35.9 | 20.8% | 17.8% | 36.6 | 32.9% | 11.2% | 11.0% |
+| a. profile, same doors, then all | 35.1 | 18.9% | 18.6% | 34.4 | 27.8% | 13.2% | 16.9% |
+| d. 80th percentile for 2-door | 35.2 | 17.6% | 19.4% | 34.6 | 24.3% | 15.5% | 20.8% |
+
+- **Overall, door pooling gains 0.3 m**, and going back and forward jumps stay within 0.2 points. The best door variant is a.
+- **On 2-door buses**, it takes the mean from 35.9 m to 35.1 m. It cuts going back by 1.9 points but adds 0.8 points of forward jumps and 6 points of late departures. That is the same trade as a later percentile, and variant d does it with no door pool.
+- **On 3-door buses**, the door pool goes back 0.9 points more and jumps forward 0.6 points less, with the same mean.
+- **The line's trips with the same doors (c) are worse than the winner** on waiting fixes: 29.3 m against 28.4 m. The wider pool loses more from mixing hours than it gains from more trips.
+- **Arrivals at later stops don't change with doors.** With variant a, the next stop is off by 6.6 s (p50) against the winner's 6.8 s. The bias is 3.5 s late against 3.8 s, all later stops' p90 stays 130 s, and ranges hold 75.0% against 74.9%.
+- **Fallbacks**: the profile split by doors has under 5 trips left on 3.3% of waiting fixes, against 2.4% for the winner. The line's pool by doors falls back on 0.7%.
+
+Output: [replay-doors.txt](stop-waits/out/replay-doors.txt), with odd weeks and each door count apart.
+
 ## Files
 
 - [extract.ts](stop-waits/extract.ts): reads the history (with the backend's `readHistory`), the replay's factors, and each kept fix joined to its observation. Read-only, cached in `stop-waits/cache/` (not committed). All 132,251 fixes matched an observation.
 - [lib.ts](stop-waits/lib.ts), [speeds.ts](stop-waits/speeds.ts), [departing.ts](stop-waits/departing.ts), [peek.ts](stop-waits/peek.ts): the speed facts.
+- [doors.ts](stop-waits/doors.ts): the 80 m by door count. Round 4 of `replay.ts` holds the door variants.
 - [replay.ts](stop-waits/replay.ts), [place-before-72.ts](stop-waits/place-before-72.ts): the replay. `node replay.ts '<regex>'` runs the versions whose names match, and `FIT=1` fits range factors instead.

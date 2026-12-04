@@ -1,0 +1,68 @@
+# The 80 m at middle stops by door count, in semester, 2026-06-03 to 2026-12-02
+
+tracked trips: 2 doors 627, 3 doors 1578, plate not in vehicles.json 0
+2 doors: 06 GE 5351 Intouro, 06 GE 5352 Intouro, 06 GE 5354 Intouro, 06 GE 5355 Intouro, 06 FZ 9974 Kent U, 06 FZ 6305 Kent U
+3 doors: 06 BR 2698 Conecto, 06 DN 6789 Kent, 06 DV 5326 Kent, 06 DF 8063 Kent, 06 DF 8064 Kent, 06 LKY 29 O302T
+
+## all: seconds the 80 m took, among passages that took longer than w
+  w   2 doors: p50    p70    p90       n   3 doors: p50    p70    p90       n   p70 gap (2 − 3)
+  0           22.8   29.0   44.1   17660              20.7   26.4   38.1   39716   2.6
+  5           22.8   29.1   44.2   17579              20.8   26.5   38.2   39499   2.6
+ 10           24.7   31.0   46.6   15132              23.0   28.5   40.2   32585   2.5
+ 20           28.8   35.4   51.7   10761              27.7   33.0   45.2   21031   2.3
+ 30           39.3   47.1   63.1    4884              37.5   43.0   55.0    8400   4.0
+
+## yellow-red: seconds the 80 m took, among passages that took longer than w
+  w   2 doors: p50    p70    p90       n   3 doors: p50    p70    p90       n   p70 gap (2 − 3)
+  0           22.5   28.7   44.3   16337              20.9   26.2   37.0   22054   2.5
+  5           22.6   28.8   44.4   16260              20.9   26.2   37.0   21984   2.6
+ 10           24.4   30.7   46.8   14001              22.5   27.5   38.5   19096   3.2
+ 20           28.7   35.4   52.4    9840              27.1   32.0   43.2   11991   3.4
+ 30           39.7   47.7   63.9    4419              36.9   42.2   52.7    4425   5.4
+
+## brown: seconds the 80 m took, among passages that took longer than w
+  w   2 doors: p50    p70    p90       n   3 doors: p50    p70    p90       n   p70 gap (2 − 3)
+  0           28.7   33.1   42.1     480              21.8   26.7   35.5    2241   6.4
+  5           28.8   33.2   42.3     476              21.8   26.8   35.5    2235   6.5
+ 10           30.0   34.1   43.3     429              22.9   27.6   36.2    2039   6.5
+ 20           31.2   35.5   44.9     369              26.7   31.0   39.2    1346   4.5
+ 30           35.8   40.5   49.4     214              35.5   39.2   51.4     451   1.3
+
+## blue: seconds the 80 m took, among passages that took longer than w
+  w   2 doors: p50    p70    p90       n   3 doors: p50    p70    p90       n   p70 gap (2 − 3)
+  0           23.6   29.7   41.7     797              21.7   26.5   35.7    3616   3.2
+  5           23.6   29.7   41.7     797              21.7   26.5   35.7    3611   3.2
+ 10           25.4   31.3   43.9     667              23.4   28.0   37.2    3041   3.3
+ 20           28.8   34.9   45.8     524              27.0   31.3   40.8    2050   3.6
+ 30           38.3   43.4   53.3     231              35.7   40.4   49.1     720   3.0
+
+## purple: seconds the 80 m took, among passages that took longer than w
+  w   2 doors: p50    p70    p90       n   3 doors: p50    p70    p90       n   p70 gap (2 − 3)
+  0           26.1   32.0   66.5      46              21.0   28.1   42.7    5453   3.9
+  5           26.1   32.0   66.5      46              21.1   28.1   42.7    5432   3.9
+ 10           31.1   36.6   73.2      35              24.6   31.4   46.4    4209   5.3
+ 20           32.0   46.4   75.0      28              29.6   36.4   52.0    2894   10.0
+ 30           40.8   54.8   80.4      20              39.4   46.4   60.8    1400   8.3
+
+## gray-day: seconds the 80 m took, among passages that took longer than w
+  w   2 doors: p50    p70    p90       n   3 doors: p50    p70    p90       n   p70 gap (2 − 3)
+  0               -      -      -       0              17.9   25.8   40.1    4434   -
+  5               -      -      -       0              18.3   26.1   40.4    4336   -
+ 10               -      -      -       0              24.2   31.1   45.1    2955   -
+ 20               -      -      -       0              29.7   36.2   50.5    1960   -
+ 30               -      -      -       0              39.2   45.7   58.9     950   -
+
+## gray-night: seconds the 80 m took, among passages that took longer than w
+  w   2 doors: p50    p70    p90       n   3 doors: p50    p70    p90       n   p70 gap (2 − 3)
+  0               -      -      -       0              16.6   26.3   42.7    1918   -
+  5               -      -      -       0              16.7   26.4   43.0    1901   -
+ 10               -      -      -       0              24.9   32.7   48.8    1245   -
+ 20               -      -      -       0              31.5   39.2   53.2     790   -
+ 30               -      -      -       0              39.8   47.5   60.1     454   -
+
+## Stop by stop: 2-door p70 − 3-door p70, weighted mean over lines and stops with ≥ 20 of each
+w  0: 3.1 s over 60 stops; 2-door slower at 54 of them
+w  5: 3.1 s over 60 stops; 2-door slower at 54 of them
+w 10: 3.7 s over 58 stops; 2-door slower at 53 of them
+w 20: 4.2 s over 52 stops; 2-door slower at 47 of them
+w 30: 7.0 s over 32 stops; 2-door slower at 31 of them

@@ -222,6 +222,59 @@ versions['cond/profile/n5/q0.7'] = conditionalMedian('profile', 5, 10, 0, 'along
 versions['cond/line/n5/q0.7'] = conditionalMedian('line', 5, 10, 0, 'along', false, 0.7)
 versions['departing8+cond/profile/n5/q0.7+shift'] = departingNow(8, 1, conditionalMedian('profile', 5, 10, 1, 'along', false, 0.7))
 
+// Round 4: past trips pooled by the bus's door count.
+const doorsOf = new Map(data.vehicles.map((v) => [v.plate, v.doors]))
+/** The version being run, for counting fallbacks by version. */
+let current = ''
+/** By version: waiting fixes it saw, and how often it fell back to all profile trips, and to 10 s past the fix. */
+const falls: Record<string, { waiting: number; toAll: number; to10: number }> = {}
+
+/**
+ * The winner, with past trips of the bus's door count only. With under 5 left it falls back to all the profile's
+ * trips when `thenAll`, then to 10 s past the fix. `shareOf` gives the percentile for a door count.
+ */
+function byDoors(pool: 'profile' | 'line', sameDoors: boolean, thenAll: boolean, shareOf: (doors?: number) => number): Version {
+  return (c) => {
+    const k = waitingAt(c, 'along')
+    if (k === undefined) return asIs(c)
+    const f = (falls[current] ??= { waiting: 0, toAll: 0, to10: 0 })
+    f.waiting++
+    const own = c.trip.passages.find((p) => p.position === k)
+    const reached = own?.reached !== undefined && own.reached <= c.fix.after ? own.reached : c.fix.after
+    const been = c.fix.after - reached
+    const doors = doorsOf.get(c.trip.plate)
+    const tookOf = (trips: StoredTrip[], filter: boolean) => {
+      const took: number[] = []
+      for (const t of trips) {
+        if (filter && doors !== undefined && doorsOf.get(t.plate) !== doors) continue
+        const p = t.passages.find((x) => x.position === k)
+        if (p?.reached !== undefined && p.departed !== undefined && p.departed - p.reached > been) took.push(p.departed - p.reached)
+      }
+      return took
+    }
+    let took = tookOf(pool === 'profile' ? c.profile.trips : c.past, sameDoors)
+    if (took.length < 5 && thenAll) {
+      f.toAll++
+      took = tookOf(c.profile.trips, false)
+    }
+    const departed =
+      took.length >= 5
+        ? reached + pct(took, shareOf(doors))
+        : Math.max(c.dep[k - 1], departedLeaving(c, k, c.fix.after + 10))
+    if (took.length < 5) f.to10++
+    return withDeparted(c, k, departed, 1)
+  }
+}
+versions['winner'] = byDoors('profile', false, false, () => 0.7)
+versions['doors/profile+thenAll'] = byDoors('profile', true, true, () => 0.7)
+versions['doors/profile+then10'] = byDoors('profile', true, false, () => 0.7)
+versions['doors/line+thenAll'] = byDoors('line', true, true, () => 0.7)
+versions['doors/line+then10'] = byDoors('line', true, false, () => 0.7)
+for (const q of [0.6, 0.65, 0.75, 0.8]) {
+  versions[`winner/2doors-q${q}`] = byDoors('profile', false, false, (d) => (d === 2 ? q : 0.7))
+  versions[`winner/3doors-q${q}`] = byDoors('profile', false, false, (d) => (d === 3 ? q : 0.7))
+}
+
 // Only the versions whose names match the first argument, as a regular expression, are run.
 if (process.argv[2]) {
   const only = new RegExp(process.argv[2])
@@ -299,7 +352,7 @@ interface Tally {
   delta: number[]
 }
 const tally = (): Tally => ({ err: [], back10: 0, fwd50: 0, depErr: [], nextErr: [], laterErr: [], inRange: 0, ranges: 0, delta: [] })
-const groups = ['all', 'aroundStop', 'waiting', 'waitingLong'] as const
+const groups = ['all', 'aroundStop', 'waiting', 'waitingLong', 'all/2doors', 'waiting/2doors', 'all/3doors', 'waiting/3doors'] as const
 const splits = ['odd', 'even'] as const
 const scores = new Map<string, Record<string, Tally>>()
 for (const name of Object.keys(versions)) {
@@ -365,6 +418,7 @@ for (const [day, trips] of Map.groupBy(walked, (trip) => trip.serviceDay)) {
       const spreads: (Spread | undefined)[] | undefined =
         waiting || fitting ? profile.spreadsFrom(trip.passages, fix.after) : undefined
       for (const [name, version] of Object.entries(versions)) {
+        current = name
         const made = version(c)
         if (fitting) {
           // As the nightly replay scores a tracked bus: every stop reached after the fix, against its range.
@@ -385,13 +439,16 @@ for (const [day, trips] of Map.groupBy(walked, (trip) => trip.serviceDay)) {
           ...(aroundStop ? ['aroundStop'] : []),
           ...(waiting ? ['waiting'] : []),
           ...(waitingLong ? ['waitingLong'] : []),
+          `all/${doorsOf.get(trip.plate)}doors`,
+          ...(waiting ? [`waiting/${doorsOf.get(trip.plate)}doors`] : []),
         ]
         for (const g of inGroups) {
           const x = t[`${split} ${g}`]
+          if (!x) continue
           x.err.push(Math.abs(err))
           if (err > 10) x.back10++
           if (err < -50) x.fwd50++
-          if (!waiting || g === 'all' || g === 'aroundStop') continue
+          if (!waiting || !g.startsWith('waiting')) continue
           const kk = c.k!
           if (made.dep.length) x.delta.push(made.dep[kk - 1] - c.dep[kk - 1])
           // When the pin passes the stop's departed mark, against when the bus did.
@@ -438,6 +495,9 @@ if (fitting) {
 }
 console.log(`# Stop-waits replay, ${speedsFrom} to ${history.at(-1)!.serviceDay}`)
 console.log(`fixes where a conditional median fell back for too few past trips: ${fellBack.size}`)
+for (const [name, f] of Object.entries(falls)) {
+  console.log(`fallbacks ${name}: of ${f.waiting} waiting fixes, to all profile trips ${share(f.toAll, f.waiting)}, to 10 s past the fix ${share(f.to10, f.waiting)}`)
+}
 console.log(`scored trips ${counted.trips}, fix pairs ${counted.pairs}, from a waiting fix ${counted.waiting}`)
 console.log('waiting = the fix is within a middle stop\'s 80 m along the path, before its departed mark, at speed 0')
 console.log('waitingLong = waiting, at a stop whose 80 m this trip took over 40 s')
