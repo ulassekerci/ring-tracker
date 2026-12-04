@@ -7,7 +7,7 @@ Tracks METU campus shuttles ("rings") from upstream's live positions, keeps thei
 ### Service
 
 **Line**:
-A named shuttle service with its own timetable, e.g. Sarı-Kırmızı Ring or Mor Ring. "Ring" is the word riders use for a line.
+A named shuttle service with its own timetable, e.g. Sarı-Kırmızı Ring or Mor Ring. "Ring" is the word riders use for a line. Only lines upstream lists are lines here: Turuncu and Turkuaz Ring run, but upstream never lists them. Before Kahverengi Ring's first departure at 18:20, EGO drives its route with its own buses; those trips are no departures of the line.
 _Avoid_: ring (in code and specs), route
 
 **Section**:
