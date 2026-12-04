@@ -1,6 +1,6 @@
 # 75: Round map buttons
 
-Status: ready-for-agent
+Status: resolved
 
 ## What to build
 
@@ -17,8 +17,8 @@ Rules: [part 7](../spec.md#7-the-two-responses-and-the-page), The page.
 
 ## Acceptance criteria
 
-- [ ] The zoom and location buttons are round 40 px pills in the search box's look, with Lucide's icons, as on `prototype/onboarding`.
-- [ ] The location button shows following, failing and waiting as above.
-- [ ] No grey stays on a tapped button, and keyboard focus shows.
-- [ ] Part 7's The page says how the buttons look and where the look is.
-- [ ] Checked in a phone-sized and a wide browser window: the buttons look as on the prototype branch, and zoom and locate work.
+- [x] The zoom and location buttons are round 40 px pills in the search box's look, with Lucide's icons, as on `prototype/onboarding`.
+- [x] The location button shows following, failing and waiting as above.
+- [x] No grey stays on a tapped button, and keyboard focus shows.
+- [x] Part 7's The page says how the buttons look and where the look is.
+- [x] Checked in a phone-sized and a wide browser window: the buttons look as on the prototype branch, and zoom and locate work.

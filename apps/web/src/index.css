@@ -50,6 +50,110 @@
   font-family: inherit;
 }
 
-.maplibregl-ctrl-group:not(:empty) {
+/* The map's buttons: round, 40 px, in the search box's look, with Lucide's icons drawn as masks in the
+   button's colour. Selectors start at .maplibregl-map to outrank MapLibre's own. */
+.maplibregl-map .maplibregl-ctrl-group {
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-surface) 95%, transparent);
+}
+
+.maplibregl-map .maplibregl-ctrl-group:not(:empty) {
   box-shadow: var(--shadow-sheet);
+}
+
+.maplibregl-map .maplibregl-ctrl-top-right .maplibregl-ctrl {
+  margin: 8px 10px 0 0;
+}
+
+.maplibregl-map .maplibregl-ctrl-top-right .maplibregl-ctrl:first-child {
+  margin-top: 10px;
+}
+
+.maplibregl-map .maplibregl-ctrl-group button {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  color: var(--color-ink-2);
+}
+
+/* A short line between zoom in and out, not across the pill's whole width. */
+.maplibregl-map .maplibregl-ctrl-group button + button {
+  border-top: 0;
+}
+
+.maplibregl-map .maplibregl-ctrl-group button + button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 10px;
+  right: 10px;
+  height: 1px;
+  background: var(--color-line);
+}
+
+/* MapLibre squares a focused zoom button's outer corners. */
+.maplibregl-map .maplibregl-ctrl-group button:focus {
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+/* No grey on hover or press: on a phone it stays on a button after a tap. */
+.maplibregl-map .maplibregl-ctrl-group button:not(:disabled):is(:hover, :active) {
+  background-color: transparent;
+}
+
+/* The page's own focus outline, again, since MapLibre's rules take it away. */
+.maplibregl-map .maplibregl-ctrl-group button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* [class] outranks MapLibre's per-state icon rules. */
+.maplibregl-map .maplibregl-ctrl-group button[class] .maplibregl-ctrl-icon {
+  background-image: none;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / 20px no-repeat;
+  mask: var(--icon) center / 20px no-repeat;
+}
+
+.maplibregl-map .maplibregl-ctrl-zoom-in {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 12h14M12 5v14'/%3E%3C/svg%3E");
+}
+
+.maplibregl-map .maplibregl-ctrl-zoom-out {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+}
+
+/* Locating: Lucide's locate-fixed, its centre filled in while the map follows. */
+.maplibregl-map .maplibregl-ctrl-geolocate {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M2 12h3M19 12h3M12 2v3M12 19v3'/%3E%3Ccircle cx='12' cy='12' r='7'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+}
+
+.maplibregl-map .maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-active,
+.maplibregl-map .maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-active-error {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M2 12h3M19 12h3M12 2v3M12 19v3'/%3E%3Ccircle cx='12' cy='12' r='7'/%3E%3Ccircle cx='12' cy='12' r='3' fill='black'/%3E%3C/svg%3E");
+}
+
+.maplibregl-map .maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-active,
+.maplibregl-map .maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-background {
+  color: var(--color-accent);
+}
+
+.maplibregl-map .maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-active-error,
+.maplibregl-map .maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-background-error {
+  color: var(--color-warn);
+}
+
+/* While it waits for a position the icon pulses, where MapLibre's spins. Its spin rule needs the
+   button and both classes to outrank. */
+.maplibregl-map .maplibregl-ctrl-group button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-waiting .maplibregl-ctrl-icon {
+  animation: map-locating 1.2s ease-in-out infinite;
+}
+
+@keyframes map-locating {
+  50% {
+    opacity: 0.35;
+  }
 }
