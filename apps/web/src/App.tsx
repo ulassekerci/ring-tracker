@@ -161,7 +161,13 @@ export function App() {
         </div>
       )}
       {welcome.page !== undefined && (
-        <WelcomeCard page={welcome.page} onPage={welcome.go} onDone={welcome.done} color={morColor} />
+        <WelcomeCard
+          page={welcome.page}
+          about={welcome.about}
+          onPage={welcome.go}
+          onDone={welcome.done}
+          color={morColor}
+        />
       )}
     </div>
   )

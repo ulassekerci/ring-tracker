@@ -25,16 +25,21 @@ function remember() {
 }
 
 /**
- * The welcome card: the page it is open at, counted from 0, or nothing while it is closed. A first visit opens
- * it at its first page, `open` opens it there again, `go` moves it to another page, and `done` closes it and
- * remembers that it was seen.
+ * The welcome card: the page it is open at, counted from 0, or nothing while it is closed, and whether it shows
+ * the about page. A first visit opens it at its first page without the about page, so the rider gets to the
+ * map sooner. `open` opens it there again with the about page, `go` moves it to another page, and `done` closes
+ * it and remembers that it was seen.
  */
 export function useWelcome() {
   const [page, setPage] = useState(() => (welcomed() ? undefined : 0))
-  const open = useCallback(() => setPage(0), [])
+  const [about, setAbout] = useState(false)
+  const open = useCallback(() => {
+    setAbout(true)
+    setPage(0)
+  }, [])
   const done = useCallback(() => {
     remember()
     setPage(undefined)
   }, [])
-  return { page, open, go: setPage, done }
+  return { page, about, open, go: setPage, done }
 }

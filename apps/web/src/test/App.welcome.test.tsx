@@ -47,7 +47,7 @@ test('a first visit opens the welcome card at Reading the map, over the map', as
 /** The card's button with this name. */
 const button = (name: string) => within(card()!).getByRole('button', { name })
 
-test('Next, Back and the dots move between the pages, and Got it is only on the last', async () => {
+test('a first visit has two pages, Next, Back and the dots move between them, and Got it is on the second', async () => {
   const user = userEvent.setup()
   render(<App />)
   expect(within(card()!).queryByRole('button', { name: 'Back' })).toBeNull()
@@ -56,19 +56,23 @@ test('Next, Back and the dots move between the pages, and Got it is only on the 
   expect(title()).toBe('Not on the map')
   expect(says()).toContain('Turuncu and Turkuaz Ring.')
   expect(says()).toContain('Kahverengi Ring before 18:20.')
-
-  await user.click(button('Next'))
-  expect(title()).toBe('About RingNerede')
   expect(within(card()!).queryByRole('button', { name: 'Next' })).toBeNull()
   expect(button('Got it')).toBeDefined()
 
   await user.click(button('Back'))
+  expect(title()).toBe('Reading the map')
+  await user.click(button('Page 2'))
   expect(title()).toBe('Not on the map')
-
   await user.click(button('Page 1'))
   expect(title()).toBe('Reading the map')
-  await user.click(button('Page 3'))
-  expect(title()).toBe('About RingNerede')
+})
+
+test('a first visit never shows the about page, not even unseen', async () => {
+  render(<App />)
+
+  expect(within(card()!).queryByRole('button', { name: 'Page 3' })).toBeNull()
+  expect(card()!.textContent).not.toContain('About RingNerede')
+  expect(card()!.textContent).not.toContain('An unofficial project.')
 })
 
 /** The page opened again: a reload, or a new tab. */
@@ -88,7 +92,7 @@ test('neither Escape nor a tap outside closes the card, and Got it closes it for
   openAgain()
   expect(title()).toBe('Reading the map')
 
-  await user.click(button('Page 3'))
+  await user.click(button('Page 2'))
   await user.click(button('Got it'))
   expect(card()).toBeNull()
 
@@ -103,7 +107,7 @@ test("a phone that can't store that the card was seen opens it on every visit", 
   })
   const user = userEvent.setup()
   render(<App />)
-  await user.click(button('Page 3'))
+  await user.click(button('Page 2'))
   await user.click(button('Got it'))
   expect(card()).toBeNull()
 
@@ -111,19 +115,33 @@ test("a phone that can't store that the card was seen opens it on every visit", 
   expect(title()).toBe('Reading the map')
 })
 
-test('the ? on the map opens the card again, at its first page', async () => {
-  const user = userEvent.setup()
+/** Gets past the first visit's card, then opens it again with the ? on the map. */
+async function reopen(user: ReturnType<typeof userEvent.setup>) {
   render(<App />)
-  await user.click(button('Page 3'))
+  await user.click(button('Page 2'))
   await user.click(button('Got it'))
-
   await user.click(screen.getByRole('button', { name: 'Help and about' }))
+}
+
+test('the ? on the map opens the card again at its first page, with the about page last', async () => {
+  const user = userEvent.setup()
+  await reopen(user)
   expect(title()).toBe('Reading the map')
+
+  await user.click(button('Next'))
+  expect(title()).toBe('Not on the map')
+  await user.click(button('Next'))
+  expect(title()).toBe('About RingNerede')
+  expect(says()).toContain('An unofficial project.')
+  expect(within(card()!).queryByRole('button', { name: 'Next' })).toBeNull()
+
+  await user.click(button('Got it'))
+  expect(card()).toBeNull()
 })
 
 test("the about page credits the map, linking to OpenStreetMap's copyright page", async () => {
   const user = userEvent.setup()
-  render(<App />)
+  await reopen(user)
   expect(within(card()!).queryByRole('link', { name: 'OpenStreetMap' })).toBeNull()
 
   await user.click(button('Page 3'))

@@ -19,16 +19,19 @@ const { welcome } = copy
 
 /**
  * The welcome card, over the dimmed map: a sheet at a phone's bottom, a card in a wide screen's middle. It is
- * open at `page`, counted from 0, and `onPage` is told the page to go to. Got it, which tells `onDone`, is the
- * only way out. `color` is Mor Ring's, which the two pins on its first page are in, once the page knows it.
+ * open at `page`, counted from 0, and `onPage` is told the page to go to. `about` adds the about page at its
+ * end. Got it, which tells `onDone`, is the only way out. `color` is Mor Ring's, which the two pins on its first
+ * page are in, once the page knows it.
  */
 export function WelcomeCard({
   page,
+  about,
   onPage,
   onDone,
   color = unknownColor,
 }: {
   page: number
+  about: boolean
   onPage: (page: number) => void
   onDone: () => void
   color?: string
@@ -76,7 +79,7 @@ export function WelcomeCard({
         </ul>
       ),
     },
-    { title: welcome.about.title, body: <About /> },
+    ...(about ? [{ title: welcome.about.title, body: <About /> }] : []),
   ]
   const last = page === pages.length - 1
 
@@ -98,8 +101,8 @@ export function WelcomeCard({
           wideScreen ? 'max-w-[420px] rounded-[18px]' : 'rounded-t-[18px]',
         )}
       >
-        {/* The pages lie on one another, the hidden ones too, so the card is as tall as its tallest page
-            whichever is shown, and its buttons don't move between them. */}
+        {/* The pages lie on one another, the hidden ones too, so the card is as tall as the tallest page it
+            shows, and its buttons don't move between them. */}
         <div className="grid">
           {pages.map(({ title, body }, at) => (
             <div
@@ -165,7 +168,7 @@ function Item({ icon, lead, rest, block }: { icon: ReactNode; lead: string; rest
   )
 }
 
-/** The last page: that the page is no one's but its maker's, and at its foot the map's credits. */
+/** The about page, last in the card the ? opens: that the page is no one's but its maker's, and at its foot the map's credits. */
 function About() {
   const { unofficial, estimated, credits } = welcome.about
   return (
