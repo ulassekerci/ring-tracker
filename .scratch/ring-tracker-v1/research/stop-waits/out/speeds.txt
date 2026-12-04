@@ -1,0 +1,23 @@
+# Speeds on kept fixes of tracked trips, 2026-10-13 to 2026-12-02
+
+fixes 132251, with no speed 0 (0.0%), at exactly 0 52357 (39.6%)
+zero fixes within a middle stop's 80 m along the path: 45473 (86.9%)
+zero fixes elsewhere within 150 m of the line's first or last stop: 9 (0.0%)
+zero fixes: along-path and straight-line(40 m) both 45421, along only 52, straight only 1275
+fixes within a middle stop's 80 m: 67386, of which at 0: 67.5%
+zero fix offset from the stop along the path, m: p10 -8.5 p50 3.9 p90 19.7
+zero fix -> next fix moved straight-line, m: p50 2.7 p75 107.7 p90 174.3; moved >10 m 31.0%
+speed of the fix after a zero fix: share 0 38.6%, p50 5.0
+
+gap to the next fix, s: all p50 17.0 p90 30.0
+  from a fix at a middle stop at 0: p50 15.0 p75 25.0 p90 31.0 (n 45468)
+  from a fix at a middle stop moving: p50 16.0 p90 30.0 (n 21910)
+
+stop passages (middle stops) by how long the 80 m took, s:
+took      n   with a fix inside   with a 0 fix inside   first 0 after reached p50   last 0 to departed p50 / p90
+  0-15     9566      47.3%               18.1%                 4.8                  6.8 / 10.4
+ 15-25    12969      99.9%               99.7%                 5.4                  9.7 / 17.4
+ 25-40     9857     100.0%               99.9%                 6.4                  9.4 / 27.3
+ 40-60     3078     100.0%              100.0%                 8.4                  8.6 / 42.7
+ 60-120     805     100.0%              100.0%                 9.7                  9.3 / 68.3
+120-9999     28     100.0%              100.0%                10.0                  7.4 / 116.9

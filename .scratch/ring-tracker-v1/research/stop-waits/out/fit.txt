@@ -1,0 +1,11 @@
+# Range factors fitted on the tracked estimates of each version, all lines pooled, 2026-10-13 on
+before72                                 upTo10Min  n 998348  own factors low 1.045 high 0.918 inside 80.0%  with v72's factors inside 80.0%
+before72                                 beyond     n 960122  own factors low 1.067 high 0.899 inside 80.0%  with v72's factors inside 80.0%
+v72                                      upTo10Min  n 998348  own factors low 1.045 high 0.918 inside 80.0%  with v72's factors inside 80.0%
+v72                                      beyond     n 960122  own factors low 1.067 high 0.899 inside 80.0%  with v72's factors inside 80.0%
+cond/line/n5/q0.7+shift                  upTo10Min  n 994903  own factors low 1.128 high 0.822 inside 80.0%  with v72's factors inside 79.9%
+cond/line/n5/q0.7+shift                  beyond     n 963567  own factors low 1.095 high 0.880 inside 80.0%  with v72's factors inside 79.9%
+departing8+cond/line/n5/q0.7+shift       upTo10Min  n 995366  own factors low 1.113 high 0.825 inside 80.0%  with v72's factors inside 80.2%
+departing8+cond/line/n5/q0.7+shift       beyond     n 963104  own factors low 1.091 high 0.882 inside 80.0%  with v72's factors inside 79.9%
+cond/profile/n5/q0.7+shift               upTo10Min  n 994841  own factors low 1.121 high 0.823 inside 80.0%  with v72's factors inside 80.0%
+cond/profile/n5/q0.7+shift               beyond     n 963629  own factors low 1.094 high 0.880 inside 80.0%  with v72's factors inside 79.9%

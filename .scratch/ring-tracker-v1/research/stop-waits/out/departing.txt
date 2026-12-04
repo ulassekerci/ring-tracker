@@ -1,0 +1,11 @@
+# A bus moving off a stop it waited at, middle stops, 2026-10-13 to 2026-12-02
+
+stop passages with both times 36303; with a fix at 0 inside the 80 m 28421 (78.3%)
+last 0 fix -> departed mark, s: p10 3.6 p50 8.8 p90 26.2 (n 28421)
+last 0 fix -> next fix, s: p10 7.0 p50 17.0 p90 31.0 (n 28421)
+the next fix is over 0 and still before the departed mark: 14545 (51.2%)
+  its speed, km/h: p10 4.0 p50 6.0 p90 8.0 (n 14545)
+  it -> departed mark, s: p10 1.9 p50 4.7 p90 7.2 (n 14545)
+first fix past the departed mark comes after the bus passed it by, s: p10 9.7 p50 17.6 p90 26.0 (n 28421)
+  of those with no moving fix inside: p10 9.6 p50 19.2 p90 26.0 (n 13876)
+  and is this far past the departed mark, m: p10 69.1 p50 132.1 p90 186.9 (n 28421)
