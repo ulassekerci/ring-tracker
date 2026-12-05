@@ -1,6 +1,8 @@
-# ring-tracker
+# RingNerede
 
-A map of METU's ring lines.
+A live map for METU’s campus shuttles. It tracks where every bus is and when it will reach each stop, including buses with broken GPS trackers, which the university’s official map leaves out.
+
+Under the hood, the app logs every bus location with a working tracker and uses that trip history to predict arrival times and fill in missing buses. Every night, those predictions are tested against the past year of real trips, and a route only displays arrival estimates if they’ve proven accurate.
 
 ## Folders
 
