@@ -71,8 +71,6 @@ export function App() {
 
   const wideScreen = useWideScreen()
   const welcome = useWelcome()
-  /** Mor Ring's colour, which the welcome card's pins are in. */
-  const morColor = data?.lines.find(({ id }) => id === 'purple')?.sections[0]?.color
   /** A phone's stop or vehicle sheet, whose height the map keeps a tapped stop clear of. */
   const phoneSheet = useRef<HTMLDivElement>(null)
   // The stop finder's search covers a phone's map. A wide screen's is still there to tap.
@@ -166,7 +164,6 @@ export function App() {
           about={welcome.about}
           onPage={welcome.go}
           onDone={welcome.done}
-          color={morColor}
         />
       )}
     </div>

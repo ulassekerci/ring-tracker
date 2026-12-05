@@ -197,8 +197,8 @@ export const copy = {
         rest: 'Shows where the bus probably is based on past trips.',
       },
       stop: {
-        lead: 'Teal signs are bus stops.',
-        rest: 'Tap one, or search for it, to see when the next buses arrive.',
+        lead: 'Teal pins are bus stops.',
+        rest: 'Tap one to see when the next buses arrive.',
       },
     },
     missing: {
@@ -210,7 +210,7 @@ export const copy = {
       // 18:20 is Kahverengi Ring's first departure, written here and not read from the timetable.
       ego: {
         lead: 'Kahverengi Ring before 18:20.',
-        rest: "Until 18:20, EGO runs this route with its own buses, which we can't track. Starting from the 18:20 departure, it will appear on the map.",
+        rest: "Until 18:20, EGO runs this route with its own buses, which we can't track.",
       },
     },
     about: {

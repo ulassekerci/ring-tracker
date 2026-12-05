@@ -9,32 +9,31 @@ import { StopMark } from '../marks/StopMark.tsx'
 import { TrackedMark } from '../marks/TrackedMark.tsx'
 import egoBus from './bus-ego.svg'
 
-/** The lines upstream never lists, so `data/` doesn't have them: their colours live here. */
+/**
+ * The colours of the card's pins, fixed here so they show before the route data comes: on the first page, Mor
+ * Ring's and Kırmızı Ring's, copied from `data/`; on the second, the lines upstream never lists, which `data/`
+ * doesn't have.
+ */
+const lines = { mor: '#6D28D9', kirmizi: '#E11D48' }
 const untracked = { turuncu: '#E06438', turkuaz: '#53B0BE' }
-
-/** What the card's pins are in until the route data brings Mor Ring's colour: the theme's `--color-ink-3`. */
-const unknownColor = '#8592a0'
 
 const { welcome } = copy
 
 /**
  * The welcome card, over the dimmed map: a sheet at a phone's bottom, a card in a wide screen's middle. It is
  * open at `page`, counted from 0, and `onPage` is told the page to go to. `about` adds the about page at its
- * end. Got it, which tells `onDone`, is the only way out. `color` is Mor Ring's, which the two pins on its first
- * page are in, once the page knows it.
+ * end. Got it, which tells `onDone`, is the only way out.
  */
 export function WelcomeCard({
   page,
   about,
   onPage,
   onDone,
-  color = unknownColor,
 }: {
   page: number
   about: boolean
   onPage: (page: number) => void
   onDone: () => void
-  color?: string
 }) {
   const wideScreen = useWideScreen()
   const id = useId()
@@ -47,8 +46,8 @@ export function WelcomeCard({
       title: welcome.reading.title,
       body: (
         <ul className="flex flex-col gap-4">
-          <Item icon={<TrackedMark color={color} className="size-12 border-[3px]" />} {...welcome.reading.tracked} />
-          <Item icon={<GhostMark color={color} className="size-12 border-[3px]" />} {...welcome.reading.ghost} />
+          <Item icon={<TrackedMark color={lines.mor} className="size-12 border-[3px]" />} {...welcome.reading.tracked} />
+          <Item icon={<GhostMark color={lines.kirmizi} className="size-12 border-[3px]" />} {...welcome.reading.ghost} />
           <Item icon={<StopMark className="size-10" />} {...welcome.reading.stop} />
         </ul>
       ),

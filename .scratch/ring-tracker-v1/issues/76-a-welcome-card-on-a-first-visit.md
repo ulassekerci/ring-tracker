@@ -11,11 +11,11 @@ A first-time rider doesn't know what a ghost pin is, and looks in vain for Turun
   1. **Reading the map**: the two pins, each beside its mark in Mor Ring's colour, and a stop's sign.
      - **A bus icon is a bus with live positions.** Between location updates, the icon keeps moving along the route.
      - **A ghost icon is a guess.** Shows where the bus probably is based on past trips.
-     - **Teal signs are bus stops.** Tap one, or search for it, to see when the next buses arrive. Beside it, a stop's sign as the map draws it up close.
+     - **Teal pins are bus stops.** Tap one to see when the next buses arrive. Beside it, a stop's sign as the map draws it up close.
      - An unmatched vehicle's pin isn't on it: a day with no timetable has its banner.
   2. **Not on the map**: the two things a rider looks for and won't find.
      - **Turuncu and Turkuaz Ring.** METU's live tracking never lists them, so we have no data to show. Beside it, a Turuncu pin (`#E06438`) and a Turkuaz pin (`#53B0BE`), overlapping, faded, with a ⊘. Neither line is in `data/`: their colours live with the card.
-     - **Kahverengi Ring before 18:20.** Until 18:20, EGO runs this route with its own buses, which we can't track. Starting from the 18:20 departure, it will appear on the map. Beside it, the EGO bus drawing. 18:20 is written into the copy, not read from the timetable.
+     - **Kahverengi Ring before 18:20.** Until 18:20, EGO runs this route with its own buses, which we can't track. Beside it, the EGO bus drawing. 18:20 is written into the copy, not read from the timetable.
   3. **About RingNerede**, only in the card the ? opens. A first visit never shows it, and nothing else on the page says what it says.
      - **An unofficial project.** RingNerede isn't affiliated with or endorsed by METU or EGO.
      - Arrival times and ghost buses are estimated and may not always be accurate.
