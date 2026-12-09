@@ -40,7 +40,7 @@ test('a first visit opens the welcome card at Reading the map, over the map', as
   expect(title()).toBe('Reading the map')
   expect(says()).toContain('A bus icon is a bus with live positions.')
   expect(says()).toContain('A ghost icon is a guess.')
-  expect(says()).toContain('Teal signs are bus stops.')
+  expect(says()).toContain('Teal pins are bus stops.')
   expect(screen.getByTestId('map')).toBeDefined()
 })
 

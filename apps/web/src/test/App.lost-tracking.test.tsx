@@ -187,7 +187,7 @@ test("an open tracked bus's sheet goes on as the ghost bus's when the bus loses 
   // Its next stop is Kolej, where its range is 80 s from end to end: half of that is 0.7 min.
   expect(rows()).toEqual([
     ['Departure', '16:40'],
-    ['Confidence', 'p10–p90 ±0.7 min'],
+    ['Confidence', '±0.7 min'],
   ])
   expect(ghostPin().getAttribute('aria-current')).toBe('true')
 

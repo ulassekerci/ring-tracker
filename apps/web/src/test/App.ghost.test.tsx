@@ -270,7 +270,7 @@ test("a ghost bus's pin opens its sheet, titled by the section it is on, with it
   // Its next stop is Makine Mühendisliği, where its range is 168 s from end to end: half of that is 1.4 min.
   expect(rows()).toEqual([
     ['Departure', '16:40'],
-    ['Confidence', 'p10–p90 ±1.4 min'],
+    ['Confidence', '±1.4 min'],
   ])
   expect(pin().getAttribute('aria-current')).toBe('true')
   expect(routeLines()).toEqual([{ color: '#FFFF57', path: [near(north(520)), near(north(1000))] }])
@@ -281,17 +281,17 @@ test("the Confidence is of the first stop a rider can board whose likely time ha
   // The bus has still to depart A2 Metro Çıkışı, where its range is 36 s wide.
   await page('16:40:30')
   await openGhost()
-  expect(rows().at(-1)).toEqual(['Confidence', 'p10–p90 ±0.3 min'])
+  expect(rows().at(-1)).toEqual(['Confidence', '±0.3 min'])
 
   // 16:46:30: its likely time at Makine Mühendisliği has passed, though its range there hasn't ended. The next
   // stop is Doğu Yurtlar, where its range is 216 s wide and hasn't begun.
   await seconds(360)
-  expect(rows().at(-1)).toEqual(['Confidence', 'p10–p90 ±1.8 min'])
+  expect(rows().at(-1)).toEqual(['Confidence', '±1.8 min'])
 
   // 16:56:00: the last stop is the only one left. A rider can't board there, so the Confidence stays that of
   // Makine Mühendisliği on Kırmızı Ring, where its range was 300 s wide.
   await seconds(570)
-  expect(rows().at(-1)).toEqual(['Confidence', 'p10–p90 ±2.5 min'])
+  expect(rows().at(-1)).toEqual(['Confidence', '±2.5 min'])
   // The pin moves through 15 min of frames here, which takes over 5 s when every test file runs at once.
 }, 15_000)
 
@@ -300,7 +300,7 @@ test('the sheet has a Confidence while the ghost bus has a range at its next sto
   live = ghost(withRange(4, [560, 1000]))
   await page('16:49:00')
   await openGhost()
-  expect(rows().at(-1)).toEqual(['Confidence', 'p10–p90 ±3.7 min'])
+  expect(rows().at(-1)).toEqual(['Confidence', '±3.7 min'])
 
   live = ghost(withRange(4, null))
   await seconds(3)

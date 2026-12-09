@@ -553,7 +553,7 @@ How each row reads:
 - **At a first stop**, a departure's row drops at its start and comes back if the start is taken back.
 - **Unmatched vehicles** appear in no stop sheet.
 
-Words, not percentiles, in every row: "usually", "no signal". No trip counts. The one percentile on the page is the Confidence in a ghost bus's vehicle sheet. "Departed" and "departs" everywhere.
+Words, not percentiles, in every row: "usually", "no signal". No trip counts. No percentiles on the page. "Departed" and "departs" everywhere.
 
 ### The vehicle sheet
 
@@ -563,7 +563,7 @@ Opened by a pin. The pin gets a ring, and the map draws what is left of the sect
 - **Tracked or waiting**: Departure, Plate, Bus (make and model), Doors. A waiting bus adds Listed at.
   - A waiting bus's status reads where it is and when it departs, naming the first stop once: "At the garage · departs A1 Kapısı at 20:30", "Waiting at A1 Kapısı · departs at 20:30" or "On its way to A1 Kapısı · departs at 20:30".
   - A due bus's status reads "Not departed · due 20:30, departs now · waiting at A1 Kapısı".
-- **Ghost bus**: Departure, and Confidence as "p10–p90 ±1.4 min". A bus that lost its tracking reads the same: no plate and no "last seen".
+- **Ghost bus**: Departure, and Confidence as "±1.4 min". A bus that lost its tracking reads the same: no plate and no "last seen".
   - A tracked bus's open sheet goes on as the ghost bus's when it loses its tracking, and as the tracked bus's again when it is back. Its pin is the same pin throughout.
   - The sheet is named by the section the pin is on, and its status reads "Ghost bus · no signal".
   - **Confidence** is half the time between the two ends of the range at the next stop, as the response holds them. The next stop is the first stop a rider can board whose likely time hasn't passed, or the last such stop once none is left.

@@ -93,7 +93,7 @@ export const copy = {
      * A ghost bus's Confidence: half the time between its range's two ends, which the replay fits to the 10th
      * and 90th percentiles of arrivals. `minutes` is that half, to a tenth of a minute.
      */
-    confidence: (minutes: string) => `p10–p90 ±${minutes} min`,
+    confidence: (minutes: string) => `±${minutes} min`,
   },
   unmatched: {
     title: 'Unknown Ring',
