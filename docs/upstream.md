@@ -56,12 +56,12 @@ Returns a JSON array of vehicle objects.
 | `ago`   | `number`  | Age of the position fix, in minutes, in steps of 0.1 (i.e. 6-second resolution). `0.2` means the fix is 12 seconds old. This does not climb indefinitely for a given vehicle — see notes below on how/when unreachable trackers actually get dropped. |
 | `key`   | `string`  | Composite string in the form `"previous stop - last stop - color"`. Color is lowercase english. |
 | `id`    | `string`  | Vehicle's license plate. Acts as a stable identifier for the vehicle across requests. |
-| `stops` | `Stop[]`  | Was intended to hold upcoming stop ETAs. Effectively dead: the ETA feature was removed from the official frontend too, so this isn't a "sometimes flaky" field waiting on a fix — treat it as permanently unsupported and don't build on it. |
+| `stops` | `Stop[]`  | Upcoming stop ETAs, often empty. See notes below. |
 
 ### Notes / Gotchas
 - **Empty response ≠ empty array.** When no rings are running, the body is empty rather than `[]`. Parse defensively (e.g. treat empty/whitespace body or a JSON parse failure as zero vehicles) instead of assuming valid JSON is always returned.
 - **`lat`/`lng`/`sp` are strings**, not numbers — cast before doing math or comparisons.
-- **`stops` is permanently abandoned.** The ETA feature was pulled from the official frontend as well, don't build against it at all.
+- **Don't build on `stops`.** It doesn't seem to work reliably, the official frontend's ETA feature uses `estimated_arrivals.json` instead.
 - **No documented rate limit.** In practice, polling at 1 request/second has been run continuously for a year without issue, so that's a reasonable ceiling to treat as "safe." That said, it's a shared university service, so don't poll faster than you actually need.
 - **Vehicles disappear from the array** when they stop running (end of shift/route), rather than being marked inactive — track vehicles by `id` and handle their disappearance as "no longer running," not as an error.
 - **There is an undocumented deadline for unreachable trackers.** Unreachable vehicles do get dropped from the array, its exact mechanism is unknown — possibly a heartbeat/keepalive from the tracker rather than pure fix age. Observed drop times so far: 126 s, and 216–282 s on the trips lost in Aug–Sep 2026. Treat this as noisy/variable rather than a fixed threshold, and don't hardcode any of these numbers as a cutoff.
