@@ -130,10 +130,10 @@ test('temporary entries that overlap fail, naming both', () => {
 test("temporary entries that aren't sorted by start fail, naming the one out of place", () => {
   edit('schedule.json', (json) => {
     const [june] = json.temporary.splice(1, 1)
-    json.temporary.push(june)
+    json.temporary.splice(2, 0, june)
   })
   expect(failure()).toBe(
-    `schedule.json: temporary entries aren't sorted by start: "June 2026" (2026-06-20) comes after "Cumhuriyet Bayramı 2026" (2026-10-29)`,
+    `schedule.json: temporary entries aren't sorted by start: "June 2026" (2026-06-20) comes after "July 2026" (2026-07-01)`,
   )
 })
 

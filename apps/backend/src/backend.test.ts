@@ -852,6 +852,16 @@ const withCumhuriyetBayrami: Data = {
   },
 }
 
+/** The files as committed, with no timetable entered after Saturday 10 October 2026. */
+const withNothingLater: Data = {
+  ...data,
+  serviceDay(date) {
+    const day = data.serviceDay(date)
+    if (date <= '2026-10-10') return day
+    return { ...day, noTimetable: { kind: 'unavailable' }, departures: [] }
+  },
+}
+
 test("a day with no timetable is passed over for a line's next first departure, and with no later timetable entered there is none", async () => {
   // Gri's next Saturday is after Cumhuriyet Bayramı.
   const sunday = backendByHand(db.url, withCumhuriyetBayrami)
@@ -861,9 +871,9 @@ test("a day with no timetable is passed over for a line's next first departure, 
     nextFirstDeparture: { serviceDay: '2026-10-31', time: '2026-10-31T08:30:00+03:00' },
   })
 
-  // The last day of the last semester entered.
-  const lastDay = backendByHand()
-  expect((await lastDay.live('2027-06-19 18:50:00')).lines['gray-day']).toEqual({
+  // The last day with a timetable.
+  const lastDay = backendByHand(db.url, withNothingLater)
+  expect((await lastDay.live('2026-10-10 18:50:00')).lines['gray-day']).toEqual({
     noEstimates: true,
     finished: true,
   })
@@ -1007,12 +1017,12 @@ test('the response carries the day only when today or tomorrow has no timetable'
 })
 
 test('with no later day with a timetable entered, the date the timetable is back and the first departures are left out', async () => {
-  // The last semester entered ends on Saturday 19 June 2027.
-  const lastDay = backendByHand()
-  expect((await lastDay.live('2027-06-19 09:00:00')).day).toEqual({ tomorrow: { kind: 'unavailable' } })
+  // The last day with a timetable is Saturday 10 October.
+  const lastDay = backendByHand(db.url, withNothingLater)
+  expect((await lastDay.live('2026-10-10 09:00:00')).day).toEqual({ tomorrow: { kind: 'unavailable' } })
 
-  const after = backendByHand()
-  const { departures, day } = await after.live('2027-06-20 09:00:00')
+  const after = backendByHand(db.url, withNothingLater)
+  const { departures, day } = await after.live('2026-10-11 09:00:00')
   expect(departures).toEqual([])
   expect(day).toEqual({ today: { kind: 'unavailable' }, tomorrow: { kind: 'unavailable' } })
 })

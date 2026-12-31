@@ -46,6 +46,17 @@ const without =
     schedule.temporary = schedule.temporary.filter((entry: any) => !names.includes(entry.name))
   }
 
+/** The files as they were with nothing listed or entered after this day: no later semester and no later temporary entry. */
+const filesUpTo = (day: string) =>
+  editedFiles({
+    'semesters.json': (semesters) => {
+      semesters.dates = semesters.dates.filter((semester: any) => semester.end_date <= day)
+    },
+    'schedule.json': (schedule) => {
+      schedule.temporary = schedule.temporary.filter((entry: any) => entry.start <= day)
+    },
+  })
+
 /** 2026 as it was before June's and July's entries: nothing entered from the end of Spring to Summer School. */
 const beforeJunesAndJulys = () => editedFiles({ 'schedule.json': without('June 2026', 'July 2026') })
 
@@ -92,19 +103,7 @@ test('a stretch ends the day before the next semester or temporary entry starts,
     'No timetable for Mon 14 Sep – Sun 27 Sep',
   )
 
-  const nothingLater = editedFiles({
-    'schedule.json': without(
-      'June 2026',
-      'July 2026',
-      'Summer School 2026',
-      'September 2026',
-      'Cumhuriyet Bayramı Arifesi 2026',
-      'Cumhuriyet Bayramı 2026',
-    ),
-    'semesters.json': (semesters) => {
-      semesters.dates = semesters.dates.filter((semester: any) => semester.end_date <= '2026-06-19')
-    },
-  })
+  const nothingLater = filesUpTo('2026-06-19')
   expect(timetableReminder(nothingLater, at('2026-06-19 09:00:00'))).toBe(
     "No timetable from Sat 20 Jun on. Check your email for the break's timetable, then enter it or mark the stretch unknown. Until then the map shows live buses only.",
   )
@@ -114,26 +113,8 @@ test('a stretch ends the day before the next semester or temporary entry starts,
 })
 
 test('it comes when next year’s semester dates are missing, as their days are out of semester', () => {
-  // Nothing listed or entered after Spring 2026-2027, which ends on Saturday 19 June 2027.
-  const upToSpring2027 = editedFiles({
-    'semesters.json': (semesters) => {
-      semesters.dates = semesters.dates.filter((semester: any) => semester.end_date <= '2027-06-19')
-    },
-    'schedule.json': (schedule) => {
-      schedule.temporary = schedule.temporary.filter((entry: any) => entry.start <= '2027-06-19')
-    },
-  })
-  expect(timetableReminder(upToSpring2027, at('2027-06-19 09:00:00'))?.split('.')[0]).toBe(
-    'No timetable from Sun 20 Jun on',
-  )
-
   // Summer School and September have their entries, and Fall 2026-2027 isn't listed or entered yet.
-  const withoutFall = editedFiles({
-    'semesters.json': (semesters) => {
-      semesters.dates = semesters.dates.filter((semester: any) => semester.end_date <= '2026-06-19')
-    },
-    'schedule.json': without('Cumhuriyet Bayramı Arifesi 2026', 'Cumhuriyet Bayramı 2026'),
-  })
+  const withoutFall = filesUpTo('2026-09-27')
   expect(timetableReminder(withoutFall, at('2026-09-26 09:00:00'))).toBeNull()
   expect(timetableReminder(withoutFall, at('2026-09-27 09:00:00'))?.split('.')[0]).toBe(
     'No timetable from Mon 28 Sep on',
