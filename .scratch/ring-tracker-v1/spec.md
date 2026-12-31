@@ -45,7 +45,10 @@ What the code reads about the ring service: lines, stops, paths, vehicles, semes
     - `{ name, start, end, weekdays, weekends }`: a timetable that fully replaces the default;
     - `{ name, start, end, unknown: true }`: service ran on a timetable nobody has;
     - `{ name, start, end, default: true }`: the default schedule runs over the range.
-  - **`holidays`**: `{ name, start, end }`. An arife is folded into its holiday's entry.
+  - **`holidays`**: entries sorted by start, never overlapping, each one of:
+    - `{ name, start, end }`: a holiday whose timetable isn't entered;
+    - `{ name, start, end, departures }`: a timetable that fully replaces any other, one block mapping a line id to its departures on every day of the holiday.
+    - An arife is folded into its holiday's entry until the two have different timetables. Then each gets its own entry.
 - **`geojson/`**: one path per section, and `polygons/campus.geojson` and `polygons/garage.geojson`.
 - **`README.md`**: what each file holds, its fields and how to change it, written for people. It carries the rules for entering a timetable and ends with the steps: run the check, commit to `main`, push. One line in `CLAUDE.md` points to it.
 
@@ -57,7 +60,7 @@ To add when the loader is built: the `headsigns`, the readme, and a `default: tr
 - A service day is a weekday or a weekend day by the date it starts on. Mor Ring's Friday-night 00:30 is a weekday departure.
 - **In semester**: its holiday first, then a temporary schedule, then the default.
 - **Out of semester**: its holiday first, then a temporary schedule. With neither, the day is treated as if an `unknown` entry covered it. A day after the last semester in `semesters.json` is out of semester.
-- **A day with no timetable** is a holiday, a day an `unknown` entry covers, or an out-of-semester day with no entry. It has no departures: no trips are derived for it, and the map shows live buses only (part 6).
+- **A day with no timetable** is a holiday whose timetable isn't entered, a day an `unknown` entry covers, or an out-of-semester day with no entry. It has no departures: no trips are derived for it, and the map shows live buses only (part 6).
 
 ### First stops and windows
 

@@ -37,7 +37,9 @@ Route data and the schedule live in separate files under `data/`, which moves in
     - `{ name, start, end, default: true }` says the default schedule runs over the range. Out of semester it is the only way the default applies ([How does the user find out the map is on the wrong timetable?](28-unannounced-schedule.md)).
     - A date with no service would be an empty temporary schedule. There has never been one: service always runs, and gaps in the logs are logger or upstream failures.
   - **`holidays`**:
-    - Entries of `{ name, start, end }`. An arife counts as a whole holiday and is folded into its bayram's entry.
+    - Entries of `{ name, start, end }`, sorted by start and never overlapping. One with no timetable entered is live positions only.
+    - Once a holiday's email arrives, its entry gets `departures`: one block mapping a line id to its HH:MM departures, which runs on every day of the entry.
+    - An arife is folded into its bayram's entry until the two have different timetables. Then the entry is split.
     - The user updates the list by hand, for example when a holiday is extended.
 - **Precedence**: a service day's timetable comes from its holiday first, then a temporary schedule, then the default. Out of semester the default doesn't apply by itself: a day with no holiday and no temporary schedule is treated as `unknown`. All dates are service days, and both `start` and `end` are included.
 - **Times**:

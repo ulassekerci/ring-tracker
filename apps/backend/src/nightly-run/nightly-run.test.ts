@@ -267,7 +267,10 @@ test.each<{ edit: string; file: string; change: (json: any) => void; changes: st
   {
     edit: 'a holiday entered',
     file: 'schedule.json',
-    change: (schedule) => schedule.holidays.push({ name: 'Snow', start: '2026-10-07', end: '2026-10-08' }),
+    change: (schedule) => {
+      schedule.holidays.push({ name: 'Snow', start: '2026-10-07', end: '2026-10-08' })
+      schedule.holidays.sort((a: any, b: any) => a.start.localeCompare(b.start))
+    },
     changes: ['2026-10-07', '2026-10-08'],
     to: /^holiday$/,
   },

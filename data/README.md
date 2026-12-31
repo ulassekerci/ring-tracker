@@ -121,7 +121,28 @@ Entries that take the default's place over a date range. Each is one of three ki
 
 ### `holidays`
 
-Entries of `{ name, start, end }`. A holiday has no timetable.
+Days of reduced service. Each entry is one of two kinds:
+
+| Entry | What it means |
+|---|---|
+| `{ name, start, end }` | A holiday whose timetable isn't known yet. It has no timetable. |
+| `{ name, start, end, departures }` | A holiday with its own timetable, which fully replaces any other. |
+
+`departures` maps a line id to its departures, as a `weekdays` or `weekends` block does. It runs on every day of the holiday, whichever day of the week it is:
+
+```json
+{
+  "name": "Yılbaşı",
+  "start": "2027-01-01",
+  "end": "2027-01-01",
+  "departures": {
+    "gray-day": ["08:30", "09:30", "10:30"],
+    "gray-night": ["19:30", "20:30"]
+  }
+}
+```
+
+Riders read a holiday's `name` while it has no timetable, so it carries no year.
 
 ### Which timetable a day has
 
@@ -134,11 +155,11 @@ So out of semester the default never runs by itself. Every break needs an entry 
 ### Entering a timetable
 
 - **Dates are service days, and both `start` and `end` count.** An entry for one day has the same `start` and `end`.
-- **Temporary entries are sorted by `start` and never overlap.** Put a new one in its place by date.
-- **A temporary timetable replaces the default whole.** A line missing from one of its blocks doesn't run on those days, so write out every line that still runs.
-- **Both blocks are written**, `weekdays` and `weekends`. A block with no service is `{}`.
+- **Temporary entries are sorted by `start` and never overlap, and so are holidays.** Put a new one in its place by date.
+- **A temporary or holiday timetable replaces the default whole.** A line missing from it doesn't run on those days, so write out every line that still runs.
+- **A temporary timetable has both blocks**, `weekdays` and `weekends`. A block with no service is `{}`. A holiday has the one `departures` block instead.
 - **A holiday needs no gap in a temporary entry.** The holiday comes first on its days.
-- **An arife is folded into its holiday's entry**: the entry starts on the arife.
+- **A holiday entry has one timetable.** An arife is folded into its holiday's entry, which starts on the arife, until the two are known to have different timetables. Then split the entry: "Cumhuriyet Bayramı Arifesi" on 28 October and "Cumhuriyet Bayramı" on the 29th.
 - **Times are `HH:MM` with two digits each**, `"09:00"` and not `"9:00"` or `"09.00"`. A line's departures aren't listed twice.
 - **Two lines that depart from the same first stop must not depart too close together.** A bus that departs from that stop is given a departure by its time alone, so each departure's window must hold one line only. The check names the two departures when they collide.
 - **A departure's window is worked out from the times you enter.** It is how long before and after a departure time a bus that departs from the first stop still counts as that departure.
@@ -154,6 +175,7 @@ So out of semester the default never runs by itself. Every break needs an entry 
   | Mor | `a1Kapisi` | 5 min before to 20 min after |
   | Lacivert | `doguYurtlar` | 5 min before to 15 min after |
 
+- **When a holiday's email arrives**, add its `departures` to its entry in `holidays`, splitting the entry if its days differ.
 - **When a break's email arrives**, add its timetable as a temporary entry.
 - **When a break gets no email**, mark it `unknown: true`. A wrong timetable shows buses that aren't there. An unknown one shows less, but nothing false.
 

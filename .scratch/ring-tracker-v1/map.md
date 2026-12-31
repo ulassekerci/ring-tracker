@@ -17,7 +17,7 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
     - Mor Ring's 00:30 runs every weekday night, but upstream never lists it, so it is a ghost bus every time.
   - A trip almost always has either full tracking or no data at all. Losing tracking mid-trip is rare: 1–6% of tracked trips per line, except Gri Akşam at 22% (see [Do today's tracked trips improve ghost-bus estimates?](issues/11-same-day-adjustment.md)).
   - Holidays get reduced service, announced by email and different every time.
-    - On holidays show live data only: no ghost buses, no arrival estimates.
+    - Until a holiday's timetable is entered, show live data only: no ghost buses, no arrival estimates.
     - The same applies to days an `unknown` temporary schedule covers, and to out-of-semester days that no temporary schedule covers.
   - The default schedule hasn't changed over the logged year.
     - Temporary schedules (summer school, semester breaks) fully replace it for a date range.
@@ -50,7 +50,7 @@ A spec, ready to build from, at `.scratch/ring-tracker-v1/spec.md` for v1: a pub
 - [How accurately does the timetable alone place a bus?](issues/03-timetable-baseline-accuracy.md): p90 about 2 km and 6.4 min, growing through the trip. The timetable runs too slow and does much worse outside semesters. A historical profile from a matching period cuts Sarı-Kırmızı error by about a third.
 - [What shape should the schedule file have?](issues/04-schedule-file-shape.md): route data (`data/lines.json`) is kept apart from `data/schedule.json`. The schedule file holds:
   - a default and non-overlapping temporary schedules, each with weekday and weekend blocks of HH:MM departures by line id
-  - holidays as date ranges, with each arife counted as a whole day
+  - non-overlapping holidays as date ranges, each with one block of departures once its timetable is known, and an arife in its own entry once its timetable differs
 
   A holiday beats a temporary schedule, which beats the default. An `unknown` temporary schedule marks service that ran on a timetable nobody has, and a `default: true` one says the default runs. Out of semester the default applies only through such an entry.
 - [What should the new logger store?](issues/05-logger-storage.md): observations (one row per new fix, in upstream's fields, polled every second), listings and blind spots, all kept forever. A fix is timed at its poll time minus `ago`, where the row has `ago`. Trips (one per departure: tracked, ghost bus or blind) and stop passages are derived from them nightly. Assigned buses are live only.

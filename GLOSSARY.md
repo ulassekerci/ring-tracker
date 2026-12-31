@@ -61,11 +61,11 @@ The term timetable of departures for every line. In semester it applies on any s
 _Avoid_: term schedule, normal schedule
 
 **Temporary schedule**:
-A timetable that fully replaces the default schedule for a date range, e.g. summer school or a semester break. A line it doesn't list doesn't run. It can instead say that the default schedule runs over its range. When service ran on a timetable nobody has, the temporary schedule is marked unknown, and its days are treated like holidays. Out of semester, a service day that no temporary schedule or holiday covers is treated as if an unknown one covered it.
+A timetable that fully replaces the default schedule for a date range, e.g. summer school or a semester break. A line it doesn't list doesn't run. It can instead say that the default schedule runs over its range. When service ran on a timetable nobody has, the temporary schedule is marked unknown, and its days are treated like a holiday with no timetable. Out of semester, a service day that no temporary schedule or holiday covers is treated as if an unknown one covered it.
 _Avoid_: special schedule
 
 **Holiday**:
-A service day of reduced service, announced by email and different every time. An arife counts as a whole holiday. On a holiday only live positions are trustworthy.
+A service day of reduced service. Its timetable is announced by email, often just before the day, and can be different every time. Until it is entered, the holiday has no timetable and only live positions are trustworthy. An arife is part of its holiday, and may have its own timetable.
 _Avoid_: day off, break
 
 **Semester**:
@@ -103,7 +103,7 @@ A vehicle expected to drive a departure before it leaves: its assigned bus or a 
 _Avoid_: likely bus
 
 **Unmatched vehicle**:
-A listed vehicle that is neither driving a departure nor expected for one, such as a vehicle on a positioning run, on another service, or one that lost its departure. It gets no arrival estimate and belongs to no line. On a holiday, or a day an unknown temporary schedule covers, every listed vehicle is one.
+A listed vehicle that is neither driving a departure nor expected for one, such as a vehicle on a positioning run, on another service, or one that lost its departure. It gets no arrival estimate and belongs to no line. On a holiday with no timetable, or a day an unknown temporary schedule covers, every listed vehicle is one.
 _Avoid_: unidentified trip, stray
 
 **Ghost bus**:

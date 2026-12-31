@@ -19,8 +19,8 @@ const opensBefore = 5 * 60
 const longestAfter = 20 * 60
 
 /**
- * A holiday, or a day whose timetable nobody has: one an `unknown` entry covers, or one out of semester with
- * no entry.
+ * A holiday whose timetable isn't entered, or a day whose timetable nobody has: one an `unknown` entry covers,
+ * or one out of semester with no entry.
  */
 export type NoTimetable = { kind: 'holiday'; name: string } | { kind: 'unavailable' }
 
@@ -50,6 +50,9 @@ interface Range {
 }
 
 type Temporary = Range & { runs: Timetable | 'default' | 'unknown' }
+
+/** `runs` is null until the holiday's timetable is entered. */
+type Holiday = Range & { runs: Timetable | null }
 
 /**
  * Service days out of semester that no temporary entry covers, one after the other: from `from` to `to`, both
@@ -121,6 +124,21 @@ export function readSchedule(schedule: Value, semesters: Value, lines: Line[]): 
     weekends: readBlock(entry.get('weekends'), `${label}, weekends`),
   })
 
+  /** Fails ranges that aren't sorted by start, or that overlap. `kind` is what they are called together. */
+  const checkOrder = (ranges: Range[], kind: string) => {
+    ranges.slice(1).forEach((entry, i) => {
+      const before = ranges[i]
+      if (entry.start < before.start) {
+        const [late, early] = [`"${entry.name}" (${entry.start})`, `"${before.name}" (${before.start})`]
+        fail(`${kind} aren't sorted by start: ${late} comes after ${early}`)
+      }
+      if (entry.start <= before.end) {
+        const dated = (range: Range) => `"${range.name}" (${range.start} to ${range.end})`
+        fail(`${kind} ${dated(before)} and ${dated(entry)} overlap`)
+      }
+    })
+  }
+
   const defaultSchedule = readTimetable(schedule.get('default'), 'default schedule')
 
   const temporary: Temporary[] = schedule
@@ -140,22 +158,19 @@ export function readSchedule(schedule: Value, semesters: Value, lines: Line[]): 
       }
       return { ...range, runs: hasTimetable ? readTimetable(entry, label) : flags[0] }
     })
-  temporary.slice(1).forEach((entry, i) => {
-    const before = temporary[i]
-    if (entry.start < before.start) {
-      const [late, early] = [`"${entry.name}" (${entry.start})`, `"${before.name}" (${before.start})`]
-      fail(`temporary entries aren't sorted by start: ${late} comes after ${early}`)
-    }
-    if (entry.start <= before.end) {
-      const dated = (range: Range) => `"${range.name}" (${range.start} to ${range.end})`
-      fail(`temporary entries ${dated(before)} and ${dated(entry)} overlap`)
-    }
-  })
+  checkOrder(temporary, 'temporary entries')
 
-  const holidays = schedule
+  const holidays: Holiday[] = schedule
     .get('holidays')
     .list()
-    .map((entry) => readRange(entry, 'holiday'))
+    .map((entry) => {
+      const range = readRange(entry, 'holiday')
+      if (!entry.has('departures')) return { ...range, runs: null }
+      // A holiday's name comes back every year, so its start tells it apart.
+      const departures = readBlock(entry.get('departures'), `holiday "${range.name}" (${range.start})`)
+      return { ...range, runs: { weekdays: departures, weekends: departures } }
+    })
+  checkOrder(holidays, 'holidays')
 
   const semesterDates = semesters
     .get('dates')
@@ -169,7 +184,7 @@ export function readSchedule(schedule: Value, semesters: Value, lines: Line[]): 
    */
   const timetableOf = (date: string): Timetable | NoTimetable => {
     const holiday = holidays.find((entry) => covers(entry, date))
-    if (holiday) return { kind: 'holiday', name: holiday.name }
+    if (holiday) return holiday.runs ?? { kind: 'holiday', name: holiday.name }
 
     const entry = temporary.find((entry) => covers(entry, date))
     if (entry) {

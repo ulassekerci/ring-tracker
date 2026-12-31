@@ -130,6 +130,7 @@ test('a holiday inside a stretch doesn’t end it, and one at either end isn’t
         { name: 'Inside', start: '2026-07-01', end: '2026-07-01' },
         { name: 'At the end', start: '2026-07-11', end: '2026-07-12' },
       )
+      schedule.holidays.sort((a: any, b: any) => a.start.localeCompare(b.start))
     },
   })
   const named = (clock: string) => timetableReminder(files, at(clock))?.split('.')[0]

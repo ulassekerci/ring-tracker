@@ -111,7 +111,7 @@ test('a weekend day reads the weekends block, on the default and in Semester Bre
   expect(inBreak.departures).toHaveLength(10)
 })
 
-test('a holiday comes first: 2026-07-15 inside Summer School 2026, and 2026-03-19 in semester', () => {
+test('a holiday with no timetable entered comes first: 2026-07-15 inside Summer School 2026, and 2026-03-19 in semester', () => {
   expect(data.serviceDay('2026-07-15')).toMatchObject({
     noTimetable: { kind: 'holiday', name: 'Demokrasi ve Millî Birlik Günü' },
     departures: [],
@@ -122,14 +122,16 @@ test('a holiday comes first: 2026-07-15 inside Summer School 2026, and 2026-03-1
   })
 })
 
-test('Cumhuriyet Bayramı 2026 runs Sarı-Kırmızı until 14:00 on the 28th, then Gri every hour until 23:30 on the 29th', () => {
+test('a holiday with its timetable entered runs it: Cumhuriyet Bayramı 2026 runs Sarı-Kırmızı until 14:00 on the 28th, then Gri every hour until 23:30 on the 29th', () => {
   const arife = data.serviceDay('2026-10-28')
+  expect(arife.noTimetable).toBeNull()
   expect(times(arife, 'yellow-red').at(-1)).toBe('14:00')
   expect(times(arife, 'gray-day')).toEqual(['14:30', '15:30', '16:30', '17:30', '18:30'])
   expect(times(arife, 'gray-night')).toEqual(['19:30', '20:30', '21:30', '22:30', '23:30'])
   expect(arife.departures).toHaveLength(26)
 
   const bayram = data.serviceDay('2026-10-29')
+  expect(bayram.noTimetable).toBeNull()
   expect(bayram.departures.map((departure) => departure.line.id)).not.toContain('yellow-red')
   expect(times(bayram, 'gray-day')[0]).toBe('08:30')
   expect(times(bayram, 'gray-night').at(-1)).toBe('23:30')

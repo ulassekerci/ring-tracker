@@ -47,7 +47,7 @@ Today a timetable change is an edit to `data/schedule.json`, committed and pushe
 ### `data/README.md`
 
 - **One readme for everything under `data/`, written for people**: what each file holds, its fields, and how to change it.
-  - It carries the rules for entering a timetable: dates are service days and both ends count, temporary entries are sorted by start and never overlap, an arife is folded into its holiday's entry, and a line missing from a block doesn't run.
+  - It carries the rules for entering a timetable: dates are service days and both ends count, temporary entries and holidays are sorted by start and never overlap, a holiday entry has one timetable, so an arife with its own gets its own entry, and a line missing from a block doesn't run.
   - It ends with the steps: run the check, commit to `main`, push.
 - **One line in `CLAUDE.md` points to it**, so an agent session always finds it.
 - It is written when the loader is built, as part of v1, and moves with `data/` into its package.

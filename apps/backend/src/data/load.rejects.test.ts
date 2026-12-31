@@ -61,6 +61,7 @@ test('a missing polygon fails, naming the file', () => {
 
 const line = (json: any, id: string) => json.lines.find((line: any) => line.id === id)
 const temporary = (json: any, name: string) => json.temporary.find((entry: any) => entry.name === name)
+const holiday = (json: any, start: string) => json.holidays.find((entry: any) => entry.start === start)
 // Gri Ring Sabah, which passes seven stops twice.
 const griSabah = (json: any) => line(json, 'gray-day').sections[0]
 
@@ -144,6 +145,40 @@ test('an entry that ends the day before the next one starts is fine', () => {
   expect(loadData(dir).serviceDay('2026-06-20').noTimetable).toBeNull()
 })
 
+test('holidays that overlap fail, naming both', () => {
+  edit('schedule.json', (json) => {
+    holiday(json, '2026-10-28').end = '2026-10-29'
+  })
+  expect(failure()).toBe(
+    'schedule.json: holidays "Cumhuriyet Bayramı Arifesi" (2026-10-28 to 2026-10-29) and "Cumhuriyet Bayramı" (2026-10-29 to 2026-10-29) overlap',
+  )
+})
+
+test("holidays that aren't sorted by start fail, naming the one out of place", () => {
+  edit('schedule.json', (json) => {
+    json.holidays.push({ name: 'Snow', start: '2026-10-07', end: '2026-10-07' })
+  })
+  expect(failure()).toBe(
+    `schedule.json: holidays aren't sorted by start: "Snow" (2026-10-07) comes after "Cumhuriyet Bayramı" (2027-10-28)`,
+  )
+})
+
+test("a holiday's departures run on each of its days, a weekday or a weekend day", () => {
+  // Kurban Bayramı 2027 runs from Saturday 15 May to Wednesday 19 May.
+  edit('schedule.json', (json) => {
+    holiday(json, '2027-05-15').departures = { 'gray-day': ['08:30', '10:30'] }
+  })
+  const { serviceDay } = loadData(dir)
+  for (const date of ['2027-05-15', '2027-05-16', '2027-05-17', '2027-05-19']) {
+    const { noTimetable, departures } = serviceDay(date)
+    expect(noTimetable).toBeNull()
+    expect(departures.map(({ line, time }) => [line.id, time.toHuman()])).toEqual([
+      ['gray-day', '08:30'],
+      ['gray-day', '10:30'],
+    ])
+  }
+})
+
 test('lines sharing a first stop whose windows overlap fail, compared by service time across midnight', () => {
   // Kahverengi's 00:00 is 10 min after Mor's 23:50, not 23 h 50 min before it.
   edit('schedule.json', (json) => {
@@ -160,6 +195,15 @@ test('the overlap is named by its temporary entry and block', () => {
   })
   expect(failure()).toBe(
     'schedule.json: temporary entry "Summer School 2026", weekends: "gray-day" 18:30 and "yellow-red" 18:40 both start at "a2Metro", and their windows overlap',
+  )
+})
+
+test('the overlap is named by its holiday, with the date it starts on', () => {
+  edit('schedule.json', (json) => {
+    holiday(json, '2027-01-01').departures['yellow-red'] = ['18:40']
+  })
+  expect(failure()).toBe(
+    'schedule.json: holiday "Yılbaşı" (2027-01-01): "gray-day" 18:30 and "yellow-red" 18:40 both start at "a2Metro", and their windows overlap',
   )
 })
 
